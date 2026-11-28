@@ -1,0 +1,15 @@
+// PuzzleLibrary is the list of all categories the player can choose from on the first screen.
+// Each category has its own puzzles, played in order (see PuzzleCategory).
+// To add a new category: make a class like KitchenCategory with a Create() method, then add it here.
+// Folders:
+//   Assets/Common         = shared by every puzzle (game flow, UI, saving, player, kitchen, suspects, clue helpers)
+//   Assets/StarterPuzzles = the "Trouble in the Kitchen" category: 2 starter puzzles that teach how the game works
+// Put a new category in its own folder next to StarterPuzzles (for example Assets/SchoolPuzzles).
+public static class PuzzleLibrary
+{
+    // Every category in the game, in the order they are shown
+    public static readonly PuzzleCategory[] Categories =
+    {
+        KitchenCategory.Create(),
+    };
+}

@@ -1,0 +1,97 @@
+# =====================================================================
+# .gitignore for this Unity project
+# Lists the files and folders Git should NOT save.
+# Everything in Assets/ (including every .meta file), Packages/ and
+# ProjectSettings/ IS saved - those are the real project.
+# =====================================================================
+
+# ---------- Unity's own generated folders ----------
+# Library: Unity's cache of imported assets (large; Unity rebuilds it when the project opens)
+/[Ll]ibrary/
+# Temp: temporary files that only exist while Unity is open
+/[Tt]emp/
+# Obj: compiled script files
+/[Oo]bj/
+# Logs: Unity's log files
+/[Ll]ogs/
+# UserSettings: your personal Editor layout and preferences (not shared with others)
+/[Uu]ser[Ss]ettings/
+# Memory profiler snapshots
+/[Mm]emoryCaptures/
+# Recordings made with Unity's Recorder package
+/[Rr]ecordings/
+
+# ---------- Built games ----------
+/[Bb]uild/
+/[Bb]uilds/
+/[Bb]uild[s]-*/
+*.apk
+*.aab
+*.ipa
+*.app
+# Debug symbols created by builds
+*.pdb
+*.mdb
+*_BurstDebugInformation_DoNotShip/
+*_BackUpThisFolder_ButDontShipItWithYourGame/
+# Crash reports from built games
+sysinfo.txt
+crashlytics-build.properties
+
+# ---------- Code editor files (Unity recreates these) ----------
+# Visual Studio / VS Code / Rider project and solution files
+*.csproj
+*.unityproj
+*.sln
+*.slnx
+*.suo
+*.tmp
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.opendb
+*.VC.db
+# Editor settings folders
+.vs/
+.vscode/
+.idea/
+.gradle/
+# Visual Studio's "ExportedObj" folder
+ExportedObj/
+.consulo/
+
+# ---------- Unity's automatic leftovers ----------
+# Meta file for a "Library" or "Temp" folder that was once inside Assets
+/[Aa]ssets/[Ss]treamingAssets/aa.meta
+/[Aa]ssets/[Ss]treamingAssets/aa/*
+# Backup copies Unity makes when a scene or file is restored
+*.bak
+*.orig
+# Exported Unity packages (share these another way)
+*.unitypackage
+*.unitypackage.meta
+
+# ---------- Python (the audio generator scripts in Tools/) ----------
+# Compiled Python files, created automatically when a script runs
+__pycache__/
+*.pyc
+
+# ---------- Operating system files ----------
+# Windows thumbnail and folder settings files
+Thumbs.db
+Thumbs.db.meta
+ehthumbs.db
+Desktop.ini
+# macOS folder settings files
+.DS_Store
+.DS_Store.meta
+
+# ---------- Secrets: never save these in Git ----------
+# Android signing keys
+*.keystore
+*.jks
+# Local settings with passwords or API keys
+.env
+*.env

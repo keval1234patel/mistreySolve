@@ -1,0 +1,39 @@
+# Audio generators
+
+Python scripts that create the game's sounds. They save straight into the Unity project, into the
+folders the game loads sounds from. You only need them to make new sounds or change existing ones.
+
+## What you need
+
+- Python 3
+- Two packages: `pip install pyttsx3 numpy`
+- Windows text-to-speech voices (Microsoft David and Zira come with Windows)
+
+## The scripts
+
+| Script | What it makes | Saved to |
+|---|---|---|
+| `generate_audio.py` | Puzzle 1 voices (`rohan.wav`, `meera.wav`, `dad.wav`) and the "clue found" ding (`clue_found.wav`) | `Assets/StarterPuzzles/Resources/MissingCake/` and `Assets/Common/Audio/` |
+| `generate_puzzle_voices.py` | The voices of other puzzles (Broken Vase, Muddy Footprints, ...) | `Assets/StarterPuzzles/Resources/<Puzzle>/` |
+| `generate_celebration.py` | The 2-second fanfare and firecrackers played when a puzzle is solved (`puzzle_solved.wav`) | `Assets/Common/Audio/` |
+
+## How to run them
+
+Open a terminal in this folder, then:
+
+```
+python generate_audio.py
+python generate_puzzle_voices.py MuddyFootprints
+python generate_puzzle_voices.py
+python generate_celebration.py
+```
+
+- `generate_puzzle_voices.py` with a puzzle name makes only that puzzle's voices; with no name it makes all of them.
+- Running a script **replaces** the existing sound files. Unity re-imports them when you switch back to it.
+
+## Adding voices for a new puzzle
+
+1. Open `generate_puzzle_voices.py` and add the puzzle to `PUZZLE_LINES`, with the same lines the
+   suspects say in the puzzle's C# file.
+2. Run `python generate_puzzle_voices.py <PuzzleFolder>`.
+3. In the puzzle's C# file, load them with `StarterProps.LoadVoice("<PuzzleFolder>/rohan")` (and so on).
