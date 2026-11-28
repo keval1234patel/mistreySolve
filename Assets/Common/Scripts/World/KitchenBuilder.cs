@@ -54,7 +54,11 @@ public static class KitchenBuilder
         game.Player = BuildPlayer();
 
         // The puzzle adds everything that is different from one mystery to the next
-        puzzle.Build(new PuzzleScene { game = game, rohan = rohan, meera = meera, dad = dad, meeraRightPalm = meeraRightPalm });
+        puzzle.Build(new PuzzleScene
+        {
+            game = game, rohan = rohan, meera = meera, dad = dad,
+            meeraRightPalm = meeraRightPalm, rohanRightPalm = rohanRightPalm, dadMug = dadMug,
+        });
     }
 
     // ================= Lights =================
@@ -191,9 +195,13 @@ public static class KitchenBuilder
     }
 
     // A silver fridge with handles and colourful magnets
+    // The fridge, so a puzzle can change it (for example open its door)
+    public static Transform FridgeRoot { get; private set; }
+
     static void BuildFridge()
     {
         Transform f = new GameObject("Fridge").transform;
+        FridgeRoot = f;
         Shapes.Part(PrimitiveType.Cube, "Body", new Vector3(-4.45f, 1f, -2.5f), new Vector3(0.8f, 2f, 0.8f), Steel, f, true, 0.6f);
         Shapes.Part(PrimitiveType.Cube, "Door Gap", new Vector3(-4.045f, 1.3f, -2.5f), new Vector3(0.01f, 0.02f, 0.78f), Color.black, f, false);
         Shapes.Part(PrimitiveType.Cube, "Top Handle", new Vector3(-4.03f, 1.6f, -2.2f), new Vector3(0.03f, 0.4f, 0.04f), Granite, f, false, 0.8f);
@@ -249,8 +257,35 @@ public static class KitchenBuilder
         }
     }
 
+    // ---------- Wall clock ----------
+    static readonly Vector3 ClockCentre = new Vector3(0f, 2.2f, 4.855f); // middle of the clock (hands sit just in front of the face)
+    const float HourHandLength = 0.1f;
+    const float MinuteHandLength = 0.15f;
+    const int DefaultClockHours = 2; // the clock shows 2 o'clock unless a puzzle sets another time
+    static Transform clockHourHand, clockMinuteHand;
+
+    // Set the wall clock's hands, e.g. SetClockTime(3, 30) for half past three (used by time puzzles)
+    public static void SetClockTime(int hours, int minutes)
+    {
+        float minuteAngle = minutes * 6f;                       // 360 degrees / 60 minutes
+        float hourAngle = (hours % 12) * 30f + minutes * 0.5f;  // 360 / 12 hours, plus a little for the minutes
+        PlaceClockHand(clockHourHand, hourAngle, HourHandLength, true);
+        PlaceClockHand(clockMinuteHand, minuteAngle, MinuteHandLength, false);
+    }
+
+    // Point one hand "clockwiseDegrees" round from 12 o'clock, with one end in the middle of the clock.
+    // lengthAlongX: the hour hand is long in its X direction, the minute hand in its Y direction.
+    static void PlaceClockHand(Transform hand, float clockwiseDegrees, float length, bool lengthAlongX)
+    {
+        float radians = clockwiseDegrees * Mathf.Deg2Rad;
+        Vector3 direction = new Vector3(Mathf.Sin(radians), Mathf.Cos(radians), 0f); // seen from the room: right = +X, up = +Y
+        hand.localPosition = ClockCentre + direction * (length / 2f);
+        float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
+        hand.localRotation = Quaternion.Euler(0f, 0f, lengthAlongX ? angle : angle - 90f);
+    }
+
     // A wooden chair. yaw = which way the seat faces (degrees)
-    static void BuildChair(Transform parent, Vector3 position, float yaw)
+    public static void BuildChair(Transform parent, Vector3 position, float yaw)
     {
         Transform chair = new GameObject("Chair").transform;
         chair.SetParent(parent, false);
@@ -366,8 +401,9 @@ public static class KitchenBuilder
         // Wall clock on the north wall
         Shapes.Part(PrimitiveType.Cylinder, "Clock Rim", new Vector3(0f, 2.2f, 4.885f), new Vector3(0.46f, 0.01f, 0.46f), Granite, new Vector3(90f, 0f, 0f), d, false);
         Shapes.Part(PrimitiveType.Cylinder, "Clock Face", new Vector3(0f, 2.2f, 4.87f), new Vector3(0.4f, 0.01f, 0.4f), Color.white, new Vector3(90f, 0f, 0f), d, false);
-        Shapes.Part(PrimitiveType.Cube, "Hour Hand", new Vector3(0.04f, 2.22f, 4.855f), new Vector3(0.1f, 0.015f, 0.005f), Color.black, new Vector3(0f, 0f, 30f), d, false);
-        Shapes.Part(PrimitiveType.Cube, "Minute Hand", new Vector3(0f, 2.27f, 4.855f), new Vector3(0.012f, 0.15f, 0.005f), Color.black, d, false);
+        clockHourHand = Shapes.Part(PrimitiveType.Cube, "Hour Hand", ClockCentre, new Vector3(HourHandLength, 0.015f, 0.005f), Color.black, d, false).transform;
+        clockMinuteHand = Shapes.Part(PrimitiveType.Cube, "Minute Hand", ClockCentre, new Vector3(0.012f, MinuteHandLength, 0.005f), Color.black, d, false).transform;
+        SetClockTime(DefaultClockHours, 0);
 
         // Two framed pictures on the south wall (a simple sky-and-grass landscape)
         for (int i = -1; i <= 1; i += 2)
@@ -410,7 +446,7 @@ public static class KitchenBuilder
             shirt = Color.white, longSleeves = false, pants = new Color(0.25f, 0.35f, 0.6f),
             shoes = new Color(0.8f, 0.15f, 0.15f), soles = Color.white
         };
-        SuspectNPC rohan = CharacterBuilder.Build(style, new Vector3(-2.5f, 0f, 2.5f), PlayerStart, out Vector3 leftPalm, out _);
+        SuspectNPC rohan = CharacterBuilder.Build(style, new Vector3(-2.5f, 0f, 2.5f), PlayerStart, out Vector3 leftPalm, out rohanRightPalm);
         Transform t = rohan.transform;
 
         // Round T-shirt collar
@@ -482,6 +518,10 @@ public static class KitchenBuilder
     // Centre of Meera's raised right palm (in her body space), used by the finger clue
     static Vector3 meeraRightPalm;
 
+    // Centre of Rohan's free right hand and of Dad's mug (in their body spaces), for puzzles that add clues there
+    static Vector3 rohanRightPalm;
+    static Vector3 dadMug;
+
     // Meera: kid sister, BLUE hoodie, long hair, right hand held up in front of her (puzzles use it)
     static SuspectNPC BuildMeera()
     {
@@ -538,6 +578,7 @@ public static class KitchenBuilder
         // Coffee mug in his right hand, with coffee inside and a handle
         // The mug sits just inside his hand, which wraps around the handle
         Vector3 mug = rightPalm + new Vector3(-0.065f, 0f, 0f);
+        dadMug = mug;
         Shapes.Part(PrimitiveType.Cylinder, "Coffee Mug", mug, new Vector3(0.08f, 0.05f, 0.08f), Color.white, t, false, 0.7f);
         Shapes.Part(PrimitiveType.Cylinder, "Coffee", mug + Vector3.up * 0.049f, new Vector3(0.07f, 0.002f, 0.07f), new Color(0.3f, 0.18f, 0.1f), t, false, 0.8f);
         Shapes.Part(PrimitiveType.Cube, "Mug Handle", mug + new Vector3(0.045f, 0f, 0f), new Vector3(0.015f, 0.05f, 0.03f), Color.white, t, false);

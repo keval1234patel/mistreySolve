@@ -12,6 +12,18 @@ public class SuspectNPC : Interactable
     // What the suspect says when the player talks to them
     [TextArea] public string dialogue = "...";
 
+    // "Ask again": after the player finds secondLineAfter, the suspect says secondLine instead
+    // (usually admitting something). Not used unless a puzzle calls AddSecondLine.
+    [TextArea] public string secondLine = "";
+    public ClueObject secondLineAfter;
+    AudioClip firstVoice, secondVoice; // the recorded voices for the two lines
+    bool heardSecondLine;              // true once the player has listened to the new line
+
+    // True when the player has found the right clue but has not talked to this suspect again yet.
+    // While it is true, a "?" marker floats above their head and the clue text says "ask again".
+    public bool HasNewLineWaiting =>
+        secondLineAfter != null && secondLineAfter.IsFound && secondLine != "" && !heardSecondLine;
+
     // How high above the suspect's feet the name label floats (metres)
     public float labelHeight = 2.15f;
 
@@ -67,11 +79,29 @@ public class SuspectNPC : Interactable
     // Called when the player presses E on this suspect
     public override void Interact()
     {
+        // Once the player has found the right clue, the suspect has something new to say
+        bool sayNewLine = secondLineAfter != null && secondLineAfter.IsFound && secondLine != "";
+        string line = sayNewLine ? secondLine : dialogue;
+        if (secondLineAfter != null) Voice.clip = sayNewLine ? secondVoice : firstVoice;
+        if (sayNewLine) heardSecondLine = true; // the "?" marker goes away
+
         // Let the GameManager stop any other voice and play ours
         GameManager.Instance.PlayVoice(Voice);
 
-        // Show "Name: line" at the bottom of the screen
-        UIManager.Instance.ShowMessage(suspectName + ": \"" + dialogue + "\"");
+        // Show "Name: line" at the bottom of the screen, and write it in the detective notebook
+        UIManager.Instance.ShowMessage(suspectName + ": \"" + line + "\"");
+        GameManager.Instance.RecordStatement(suspectName, line);
+    }
+
+    // Give this suspect a second line, said after the player finds a clue ("ask again").
+    // Call it after the normal line and voice are set up. voice can be null (text only).
+    public void AddSecondLine(ClueObject afterClue, string line, AudioClip voice)
+    {
+        secondLineAfter = afterClue;
+        secondLine = line;
+        afterClue.askAgainSuspect = this; // so the clue can tell the player to come back and ask again
+        firstVoice = Voice.clip;
+        secondVoice = voice;
     }
 
     // Update runs every frame: play the little animations

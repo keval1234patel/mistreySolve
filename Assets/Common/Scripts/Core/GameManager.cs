@@ -41,6 +41,11 @@ public class GameManager : MonoBehaviour
     readonly List<ClueObject> clues = new List<ClueObject>();
     public IReadOnlyList<ClueObject> Clues => clues;
 
+    // Everything the suspects have said so far in this puzzle, e.g. "Dad: I came home at 3:15"
+    // (the detective notebook lists them, so the player can compare stories)
+    readonly List<string> statements = new List<string>();
+    public IReadOnlyList<string> Statements => statements;
+
     // Number of clues the player must find before they can answer
     public int TotalClues => clues.Count;
 
@@ -230,6 +235,13 @@ public class GameManager : MonoBehaviour
         HintsUsed = true;
     }
 
+    // Called by SuspectNPC when someone says something: remember it for the notebook (once per line)
+    public void RecordStatement(string suspectName, string line)
+    {
+        string entry = suspectName + ": \"" + line + "\"";
+        if (!statements.Contains(entry)) statements.Add(entry);
+    }
+
     // Called by every ClueObject when it is created, so we can count it and show its hint
     public void RegisterClue(ClueObject clue)
     {
@@ -269,7 +281,13 @@ public class GameManager : MonoBehaviour
     // The player picked a suspect: returns true if they were right
     public bool Accuse(string suspectName)
     {
-        bool correct = suspectName == CurrentPuzzle.Culprit;
+        return Accuse(new[] { suspectName });
+    }
+
+    // The player picked one or more suspects: right only if they picked exactly everyone who did it
+    public bool Accuse(string[] suspectNames)
+    {
+        bool correct = new HashSet<string>(suspectNames).SetEquals(CurrentPuzzle.Culprits);
         if (correct)
         {
             State = GameState.Solved;

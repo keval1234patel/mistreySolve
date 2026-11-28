@@ -17,6 +17,13 @@ public static class KitchenCategory
                 new MissingCakePuzzle(), // Puzzle 1
                 new BrokenVasePuzzle(),  // Puzzle 2
                 new MuddyFootprintsPuzzle(), // Puzzle 3 (medium)
+                new CookieJarPuzzle(),       // Puzzle 4 (medium)
+                new SpilledMilkPuzzle(),     // Puzzle 5 (medium)
+                new BurntToastPuzzle(),      // Puzzle 6 (hard)
+                new OpenFridgePuzzle(),      // Puzzle 7 (hard)
+                new LemonadePuzzle(),        // Puzzle 8 (hard)
+                new BirthdayPresentPuzzle(), // Puzzle 9 (hard)
+                new KitchenMixUpPuzzle(),    // Puzzle 10 (hard)
             },
         };
     }

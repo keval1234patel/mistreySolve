@@ -9,6 +9,8 @@ public class PuzzleScene
     public SuspectNPC meera;
     public SuspectNPC dad;
     public Vector3 meeraRightPalm; // centre of Meera's raised right hand (in her body space)
+    public Vector3 rohanRightPalm; // centre of Rohan's free right hand, hanging by his side (in his body space)
+    public Vector3 dadMug;         // centre of the coffee mug in Dad's hand (in his body space)
 }
 
 // How hard a puzzle is. Shown in the story popup as 1, 2 or 3 magnifying glasses.
@@ -39,6 +41,13 @@ public abstract class Puzzle
     // The suspect's name that is the right answer
     public abstract string Culprit { get; }
 
+    // Everyone who did it. Usually just the Culprit; a puzzle where several people did it lists them all.
+    public virtual string[] Culprits => new[] { Culprit };
+
+    // True if the answer panel should let the player pick more than one suspect.
+    // (Set it on puzzles with several culprits; the panel then does not give away how many there are.)
+    public virtual bool AskForSeveralCulprits => false;
+
     // Message shown when the player picks the right suspect
     public abstract string SolvedText { get; }
 
@@ -48,6 +57,10 @@ public abstract class Puzzle
     // Message for a wrong answer about one particular suspect. A puzzle can override this
     // to explain why that person is not the culprit (harder puzzles use it to teach the player).
     public virtual string WrongTextFor(string suspectName) => WrongText;
+
+    // Message for a wrong answer when the player picked one or more suspects.
+    // By default one suspect uses WrongTextFor; puzzles with several culprits can explain mixed answers.
+    public virtual string WrongTextForChoice(string[] chosen) => chosen.Length == 1 ? WrongTextFor(chosen[0]) : WrongText;
 
     // Add this puzzle's props, clues and suspect dialogue to the kitchen
     public abstract void Build(PuzzleScene scene);

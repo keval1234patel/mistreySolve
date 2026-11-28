@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 // Draws all on-screen UI using Unity's built-in immediate-mode GUI (OnGUI).
@@ -8,10 +9,13 @@ public class UIManager : MonoBehaviour
     public static UIManager Instance { get; private set; }
 
     // The controls, shown under every puzzle's story
-    const string ControlsText = "WASD = walk    Mouse = look    E / Click = inspect or talk    H = hints    P = read the story again    Tab = free the mouse    Esc = back";
+    const string ControlsText = "WASD = walk    Mouse = look    E / Click = inspect or talk    H = hints    N = notebook    P = read the story again    Tab = free the mouse    Esc = back";
 
     // Clues do not glow, so the player looks for them. Stuck? H (or the Hints button) shows where to look.
     const KeyCode HintKey = KeyCode.H;
+
+    // Opens / closes the detective notebook (every clue found and everything the suspects said)
+    const KeyCode NotebookKey = KeyCode.N;
 
     // Opens the puzzle's story again while playing (and closes it again), in case the player skipped it
     const KeyCode StoryKey = KeyCode.P;
@@ -32,14 +36,28 @@ public class UIManager : MonoBehaviour
     // Result text inside the accuse panel ("Not quite!" etc.)
     string accuseResult = "";
 
-    // True while the Hints panel is open
+    // True while the Hints panel is open, and how far it is scrolled
     bool showHints;
+    Vector2 hintsScroll;
 
     // True while the "Leave this puzzle?" question is on screen (after clicking Back)
     bool confirmLeave;
 
+    // True while the detective notebook is open, and how far it is scrolled
+    bool showNotebook;
+    Vector2 notebookScroll;
+
+    // Suspects ticked in the answer panel of a puzzle with several culprits
+    readonly List<string> pickedSuspects = new List<string>();
+
     // How far the puzzle list is scrolled (only matters when there are many puzzles)
     Vector2 puzzleListScroll;
+
+    // How far the open popup is scrolled, and which screen it belongs to
+    // (a new screen starts scrolled to the top)
+    Vector2 popupScroll;
+    GameState popupScrollState;
+    bool popupScrollLeaveBox;
 
     // ---------- Colours for the on-screen panels and the crosshair ----------
     static readonly Color PanelColor = new Color(0.1f, 0.12f, 0.2f, 1f);       // solid dark navy (fully opaque)
@@ -103,10 +121,16 @@ public class UIManager : MonoBehaviour
 
     // Text styles, created once inside OnGUI (GUI styles can only be made there)
     GUIStyle bigText, normalText, centerText, labelText;
+    GUIStyle markerText; // the "?" on the "ask again" marker above a suspect
     GUIStyle popupText, popupCenterText; // bigger text used inside popups
     GUIStyle hintFoundText;              // greyed-out text for hints of clues already found
     GUIStyle cardTitleText, cardDescriptionText, cardProgressText; // text on the category cards
     GUIStyle rowTitleText, rowLockedText, rowLockedCenterText;      // text on the puzzle list rows
+    GUIStyle inlineText;    // one-line bold text used inside rows of icons (never wraps)
+    GUIStyle topBarButton;  // the Back / Hints / Story buttons in the top-left corner
+
+    // Extra width given to one-line labels, so rounding never cuts off the last letter (pixels)
+    const float InlineTextPadding = 6f;
     int lastScreenHeight;
 
     // Awake: register as the shared instance
@@ -141,48 +165,119 @@ public class UIManager : MonoBehaviour
         // The H key opens and closes it
         if (Input.GetKeyDown(HintKey)) ToggleHints(game);
 
-        // A click anywhere outside the panel (and outside its button) closes it.
-        // The same click still works in the game, so the player can read a hint and click straight on the clue.
-        if (showHints && Input.GetMouseButtonDown(0) && !IsMouseOverHints(game))
+        // N opens and closes the notebook (it is free: it does not cost a star)
+        if (Input.GetKeyDown(NotebookKey)) ToggleNotebook(game);
+
+        // A click anywhere outside the open panel closes it and goes back to exploring.
+        // Clicks on the top-bar buttons are left alone: those buttons do their own job.
+        if (Input.GetMouseButtonDown(0) && !IsMouseOnTopBar(game))
         {
-            showHints = false;
+            if (showHints && !IsMouseOver(game, HintsPanelRect(), HintsButtonRect())) CloseHints(game);
+            if (showNotebook && !IsMouseOver(game, NotebookPanelRect(), NotebookButtonRect())) CloseNotebook(game);
         }
+    }
+
+    // True if the mouse cursor is on one of the top-bar buttons (Back, Hints, Story, Notebook)
+    bool IsMouseOnTopBar(GameManager game)
+    {
+        return IsMouseOver(game, BackButtonRect(), HintsButtonRect())
+            || IsMouseOver(game, StoryButtonRect(), NotebookButtonRect());
+    }
+
+    // Open or close the detective notebook (N key or the Notebook button)
+    void ToggleNotebook(GameManager game)
+    {
+        if (showNotebook) CloseNotebook(game);
+        else OpenNotebook(game);
+    }
+
+    // Open the notebook and free the mouse, so the player can move the cursor
+    // to its scrollbar (or use the mouse wheel) to read a long list.
+    // Only one panel is open at a time, so the Hints panel closes.
+    void OpenNotebook(GameManager game)
+    {
+        showHints = false;
+        showNotebook = true;
+        game.SetMouseFree(true);
+    }
+
+    // Close the notebook and lock the mouse again, so the player goes straight back to exploring
+    void CloseNotebook(GameManager game)
+    {
+        showNotebook = false;
+        game.SetMouseFree(false);
     }
 
     // Show the story screen again (and close the Hints panel so it is not in the way afterwards)
     void OpenStory(GameManager game)
     {
         showHints = false;
+        showNotebook = false;
         game.ShowStory();
     }
 
-    // True if the mouse cursor is on the Hints panel or the Hints button
-    bool IsMouseOverHints(GameManager game)
+    // True if the mouse cursor is on a panel or on its button
+    bool IsMouseOver(GameManager game, Rect panel, Rect button)
     {
         // While the mouse is locked, the cursor is hidden in the middle of the screen, so it is never on the panel
         if (!game.MouseFree) return false;
 
         // Input counts Y from the bottom of the screen, GUI counts it from the top, so flip it
         Vector2 mouse = new Vector2(Input.mousePosition.x, Screen.height - Input.mousePosition.y);
-        return HintsPanelRect().Contains(mouse) || HintsButtonRect().Contains(mouse);
+        return panel.Contains(mouse) || button.Contains(mouse);
     }
 
-    // Where the Hints button is drawn (top-left corner)
-    Rect HintsButtonRect()
-    {
-        return new Rect(Screen.width * 0.13f, Screen.height * 0.02f, Screen.width * 0.13f, Screen.height * 0.06f);
-    }
+    // The three buttons in the top-left corner, left to right: Back, Hints, Story.
+    // Each is as wide as its text (plus padding), so the text never gets cut off.
+    const string BackButtonText = "< Back (Esc)";
+    const string HintsButtonText = "Hints (H)";
+    const string HideHintsButtonText = "Hide hints (H)";
+    const string StoryButtonText = "Story (P)";
+    const string NotebookButtonText = "Notebook (N)";
+    const float TopBarGap = 8f;              // space between the buttons (pixels)
+    const float TopBarTextPadding = 24f;     // extra width around each button's text (pixels)
+    const float TopBarButtonTextScale = 0.85f; // their text is a little smaller than normal text
 
     // Where the Back button is drawn (the very top-left corner)
     Rect BackButtonRect()
     {
-        return new Rect(Screen.width * 0.02f, Screen.height * 0.02f, Screen.width * 0.1f, Screen.height * 0.06f);
+        return TopBarButtonRect(Screen.width * 0.02f, BackButtonText);
     }
 
-    // Where the Story button is drawn (top-left, right of the Hints button)
+    // Where the Hints button is drawn (right of the Back button).
+    // Sized for the longer "Hide hints" text, so it does not jump when the panel opens.
+    Rect HintsButtonRect()
+    {
+        return TopBarButtonRect(BackButtonRect().xMax + TopBarGap, HideHintsButtonText);
+    }
+
+    // Where the Story button is drawn (right of the Hints button)
     Rect StoryButtonRect()
     {
-        return new Rect(Screen.width * 0.27f, Screen.height * 0.02f, Screen.width * 0.095f, Screen.height * 0.06f);
+        return TopBarButtonRect(HintsButtonRect().xMax + TopBarGap, StoryButtonText);
+    }
+
+    // Where the Notebook button is drawn (right of the Story button)
+    Rect NotebookButtonRect()
+    {
+        return TopBarButtonRect(StoryButtonRect().xMax + TopBarGap, NotebookButtonText);
+    }
+
+    // Where the notebook panel is drawn (right side, below the answer button and the "Press TAB" sign)
+    Rect NotebookPanelRect()
+    {
+        return new Rect(Screen.width * 0.69f, Screen.height * 0.2f, Screen.width * 0.29f, Screen.height * 0.52f);
+    }
+
+    // A top-bar button starting at x, wide enough for its text
+    Rect TopBarButtonRect(float x, string text)
+    {
+        float height = Screen.height * 0.06f;
+        // The style is made in OnGUI; before the first OnGUI a rough width is good enough
+        float width = topBarButton != null
+            ? topBarButton.CalcSize(new GUIContent(text)).x + TopBarTextPadding
+            : Screen.width * 0.12f;
+        return new Rect(x, Screen.height * 0.02f, width, height);
     }
 
     // Where the Hints panel is drawn (left side, under the button)
@@ -205,6 +300,14 @@ public class UIManager : MonoBehaviour
         if (game == null) return;
 
         CreateStylesIfNeeded();
+
+        // A different popup starts scrolled back to the top
+        if (game.State != popupScrollState || confirmLeave != popupScrollLeaveBox)
+        {
+            popupScroll = Vector2.zero;
+            popupScrollState = game.State;
+            popupScrollLeaveBox = confirmLeave;
+        }
 
         switch (game.State)
         {
@@ -383,16 +486,18 @@ public class UIManager : MonoBehaviour
     // Intro story of the current puzzle with a Start button
     void DrawStoryPanel(GameManager game)
     {
-        Rect box = CenteredRect(0.75f, 0.85f);
+        Rect box = CenteredRect(0.75f, 0.88f);
         DrawPanel(box);
         GUILayout.BeginArea(Shrink(box, 25));
+        BeginPopupScroll(); // long stories scroll instead of being cut off
         GUILayout.Label(game.CurrentCategory.Title + "   -   " + PuzzleNumberText(game), centerText);
         GUILayout.Label(game.CurrentPuzzle.Title, bigText);
         DrawDifficulty(game.CurrentPuzzle.Difficulty);
         DrawBestStars(game);
         GUILayout.Space(15);
         GUILayout.Label(game.CurrentPuzzle.Story + "\n\n" + ControlsText, popupText);
-        GUILayout.FlexibleSpace();
+        EndPopupScroll();
+        GUILayout.Space(10);
         // First time: "Start". Opened again later with P or the Story button: "Continue" (clues found are kept)
         string startLabel = game.HasStarted ? "Continue (P)" : "Start";
         if (GUILayout.Button(startLabel, GUILayout.Height(Screen.height * 0.07f))) game.StartGame();
@@ -400,24 +505,37 @@ public class UIManager : MonoBehaviour
         GUILayout.EndArea();
     }
 
+    // Start the scrolling part of a popup: everything until EndPopupScroll() scrolls with the mouse
+    // wheel (or the scroll bar) when it is taller than the popup. Only an up/down bar is shown.
+    void BeginPopupScroll()
+    {
+        popupScroll = GUILayout.BeginScrollView(popupScroll, false, false, GUIStyle.none, GUI.skin.verticalScrollbar);
+    }
+
+    // End the scrolling part of a popup (the buttons drawn after it always stay visible)
+    void EndPopupScroll()
+    {
+        GUILayout.EndScrollView();
+    }
+
     // A centred row like "Difficulty: [glass][faint][faint] Easy"
     void DrawDifficulty(PuzzleDifficulty difficulty)
     {
-        if (magnifierTexture == null) magnifierTexture = MakeMagnifierTexture();
         float iconSize = Screen.height * 0.045f; // icons grow with the window, like the text
+
+        // The row is as tall as the taller of the icons and the text, so neither gets cut off
+        float rowHeight = Mathf.Max(iconSize, inlineText.CalcSize(new GUIContent("Medium")).y);
 
         GUILayout.BeginHorizontal();
         GUILayout.FlexibleSpace(); // pushes the row to the middle
-        FixedLabel("Difficulty: ", iconSize);
+        FixedLabel("Difficulty: ", rowHeight);
         for (int i = 1; i <= MaxDifficulty; i++)
         {
-            Rect icon = GUILayoutUtility.GetRect(iconSize, iconSize, GUILayout.Width(iconSize), GUILayout.Height(iconSize));
-            Color previous = GUI.color;
-            GUI.color = i <= (int)difficulty ? MagnifierOnColor : MagnifierOffColor; // tint the white picture
-            GUI.DrawTexture(icon, magnifierTexture);
-            GUI.color = previous;
+            // Each icon sits in the middle of a row-tall slot, so icons and text line up
+            Rect slot = GUILayoutUtility.GetRect(iconSize, rowHeight, GUILayout.Width(iconSize), GUILayout.Height(rowHeight));
+            DrawMagnifier(new Rect(slot.x, slot.center.y - iconSize / 2f, iconSize, iconSize), i <= (int)difficulty);
         }
-        FixedLabel("  " + difficulty, iconSize); // "Easy", "Medium" or "Hard"
+        FixedLabel("  " + difficulty, rowHeight); // "Easy", "Medium" or "Hard"
         GUILayout.FlexibleSpace();
         GUILayout.EndHorizontal();
     }
@@ -528,11 +646,11 @@ public class UIManager : MonoBehaviour
         return inside;
     }
 
-    // A label exactly as wide as its text (wrapping labels would otherwise stretch across the row)
+    // A label exactly as wide as its text, on one line (it never wraps, so it is never cut off)
     void FixedLabel(string text, float height)
     {
-        float width = centerText.CalcSize(new GUIContent(text)).x;
-        GUILayout.Label(text, centerText, GUILayout.Width(width), GUILayout.Height(height));
+        float width = inlineText.CalcSize(new GUIContent(text)).x + InlineTextPadding;
+        GUILayout.Label(text, inlineText, GUILayout.Width(width), GUILayout.Height(height));
     }
 
     // Draw a white magnifying glass (round frame, see-through glass, handle) into a small texture.
@@ -588,9 +706,12 @@ public class UIManager : MonoBehaviour
     {
         float w = Screen.width, h = Screen.height;
 
-        // Clue counter at the top, on its own solid panel
-        LabelOnPanel(new Rect(w * 0.37f, h * 0.02f, w * 0.26f, h * 0.06f),
-            "Clues found: " + game.CluesFound + "/" + game.TotalClues);
+        // Clue counter at the top, on its own solid panel.
+        // On a narrow window the top-left buttons may reach the middle: then the counter moves just below them.
+        Rect counter = new Rect(w * 0.37f, h * 0.02f, w * 0.26f, h * 0.06f);
+        Rect lastTopButton = NotebookButtonRect();
+        if (lastTopButton.xMax + TopBarGap > counter.x) counter.y = lastTopButton.yMax + TopBarGap;
+        LabelOnPanel(counter, "Clues found: " + game.CluesFound + "/" + game.TotalClues);
 
         // Is the player looking at something they can inspect or talk to?
         PlayerController player = game.Player;
@@ -612,10 +733,14 @@ public class UIManager : MonoBehaviour
         DrawHintsButtonAndPanel(game);
 
         // Story button next to the Hints button, to read the puzzle's story again
-        if (GUI.Button(StoryButtonRect(), "Story (P)")) OpenStory(game);
+        if (GUI.Button(StoryButtonRect(), StoryButtonText, topBarButton)) OpenStory(game);
+
+        // Notebook button next to the Story button, and the notebook itself when it is open
+        if (GUI.Button(NotebookButtonRect(), NotebookButtonText, topBarButton)) ToggleNotebook(game);
+        if (showNotebook) DrawNotebook(game);
 
         // Back button in the top-left corner: leave the puzzle and go back to the category screen
-        if (GUI.Button(BackButtonRect(), "< Back (Esc)")) AskToLeave(game);
+        if (GUI.Button(BackButtonRect(), BackButtonText, topBarButton)) AskToLeave(game);
         if (confirmLeave) DrawLeaveQuestion(game);
 
         // Clue text / dialogue box at the bottom
@@ -646,10 +771,44 @@ public class UIManager : MonoBehaviour
         }
     }
 
+    // The detective notebook: every clue found so far and everything the suspects said, so the
+    // player can compare them (for example times and stories). It scrolls when it gets long.
+    void DrawNotebook(GameManager game)
+    {
+        // If the player pressed Tab to lock the mouse again, they chose to keep exploring: close it
+        if (!game.MouseFree) { showNotebook = false; return; }
+
+        Rect box = NotebookPanelRect();
+        DrawPanel(box);
+        GUILayout.BeginArea(Shrink(box, 15));
+        GUILayout.Label("Detective notebook", centerText);
+        notebookScroll = GUILayout.BeginScrollView(notebookScroll, false, false, GUIStyle.none, GUI.skin.verticalScrollbar);
+
+        GUILayout.Label("Clues found:", cardProgressText);
+        bool anyClue = false;
+        foreach (ClueObject clue in game.Clues)
+        {
+            if (!clue.IsFound) continue;
+            GUILayout.Label("- " + clue.clueText, normalText);
+            anyClue = true;
+        }
+        if (!anyClue) GUILayout.Label("(none yet)", hintFoundText);
+
+        GUILayout.Space(10);
+        GUILayout.Label("What people said:", cardProgressText);
+        foreach (string said in game.Statements) GUILayout.Label("- " + said, normalText);
+        if (game.Statements.Count == 0) GUILayout.Label("(talk to the suspects)", hintFoundText);
+
+        GUILayout.EndScrollView();
+        GUILayout.Label("Press N or click outside to close.", hintFoundText);
+        GUILayout.EndArea();
+    }
+
     // Show the "Leave this puzzle?" box, with the mouse free so its buttons can be clicked
     void AskToLeave(GameManager game)
     {
         showHints = false;
+        showNotebook = false;
         confirmLeave = true;
         game.SetMouseFree(true);
     }
@@ -668,12 +827,14 @@ public class UIManager : MonoBehaviour
         // If the player pressed Tab to lock the mouse again, they chose to keep playing
         if (!game.MouseFree) { confirmLeave = false; return; }
 
-        Rect box = CenteredRect(0.45f, 0.32f);
+        Rect box = CenteredRect(0.5f, 0.42f);
         DrawPanel(box);
         GUILayout.BeginArea(Shrink(box, 20));
+        BeginPopupScroll(); // on a small window the message scrolls instead of being cut off
         GUILayout.Label("Leave this puzzle?", popupCenterText);
         GUILayout.Label("You will go back to the puzzle list. Clues found in this puzzle will be lost; solved puzzles and stars stay saved.", centerText);
-        GUILayout.FlexibleSpace();
+        EndPopupScroll();
+        GUILayout.Space(10);
 
         float buttonHeight = Screen.height * 0.06f;
         GUILayout.BeginHorizontal();
@@ -695,11 +856,14 @@ public class UIManager : MonoBehaviour
     }
 
     // The "Hints" button and, when open, the panel listing one hint per clue.
-    // The panel sits on the left so the player can keep it open while they walk and search.
+    // The panel sits on the left. While it is open the mouse is free, so its scrollbar can be used.
     void DrawHintsButtonAndPanel(GameManager game)
     {
-        if (GUI.Button(HintsButtonRect(), showHints ? "Hide hints (H)" : "Hints (H)")) ToggleHints(game);
+        if (GUI.Button(HintsButtonRect(), showHints ? HideHintsButtonText : HintsButtonText, topBarButton)) ToggleHints(game);
         if (!showHints) return;
+
+        // If the player pressed Tab to lock the mouse again, they chose to keep exploring: close it
+        if (!game.MouseFree) { showHints = false; return; }
 
         Rect box = HintsPanelRect();
         DrawPanel(box);
@@ -707,6 +871,9 @@ public class UIManager : MonoBehaviour
         GUILayout.Label("Hints", centerText);
         GUILayout.Label("Hints used: you can now earn up to " + game.StarsStillPossible + " stars.", hintFoundText);
         GUILayout.Space(8);
+
+        // The hints scroll when there are many (drag the scrollbar or use the mouse wheel)
+        hintsScroll = GUILayout.BeginScrollView(hintsScroll, false, false, GUIStyle.none, GUI.skin.verticalScrollbar);
 
         // One hint per clue, numbered in the order the puzzle added them.
         // Found clues are marked and greyed out, so the player knows what is left to find.
@@ -719,16 +886,33 @@ public class UIManager : MonoBehaviour
             GUILayout.Space(6);
         }
 
-        GUILayout.FlexibleSpace();
-        GUILayout.Label("Read a hint, then find it and click on it! Click anywhere else to close.", hintFoundText);
+        GUILayout.EndScrollView();
+        GUILayout.Label("Read a hint, then press H or click outside to close it and go find the clue!", hintFoundText);
         GUILayout.EndArea();
     }
 
-    // Open or close the Hints panel. Opening it counts as using hints (costs 1 star).
+    // Open or close the Hints panel (H key or the Hints button)
     void ToggleHints(GameManager game)
     {
-        showHints = !showHints;
-        if (showHints) game.OnHintsOpened();
+        if (showHints) CloseHints(game);
+        else OpenHints(game);
+    }
+
+    // Open the Hints panel and free the mouse, so the player can use its scrollbar.
+    // Opening it counts as using hints (costs 1 star). Only one panel is open at a time.
+    void OpenHints(GameManager game)
+    {
+        showNotebook = false;
+        showHints = true;
+        game.OnHintsOpened();
+        game.SetMouseFree(true);
+    }
+
+    // Close the Hints panel and lock the mouse again, so the player goes straight back to exploring
+    void CloseHints(GameManager game)
+    {
+        showHints = false;
+        game.SetMouseFree(false);
     }
 
     // Opens the accuse panel and clears the old result text
@@ -737,33 +921,62 @@ public class UIManager : MonoBehaviour
     {
         accuseResult = "";
         showHints = false;
+        showNotebook = false;
+        pickedSuspects.Clear();
         game.OpenAccusation();
     }
 
     // Panel with one button per suspect
     void DrawAccusePanel(GameManager game)
     {
-        Rect box = CenteredRect(0.55f, 0.7f);
+        Rect box = CenteredRect(0.55f, 0.8f);
         DrawPanel(box);
         GUILayout.BeginArea(Shrink(box, 25));
+        BeginPopupScroll(); // a long "Not quite!" message scrolls instead of being cut off
         GUILayout.Label(game.CurrentPuzzle.Question, bigText);
         GUILayout.Space(10);
 
         float buttonHeight = Screen.height * 0.07f;
-        foreach (SuspectNPC suspect in game.Suspects)
+        if (game.CurrentPuzzle.AskForSeveralCulprits)
         {
-            if (GUILayout.Button(suspect.suspectName, GUILayout.Height(buttonHeight)))
+            // Several people may have done it: tick everyone, then confirm
+            GUILayout.Label("Pick everyone who did it, then press \"This is my answer\".", centerText);
+            foreach (SuspectNPC suspect in game.Suspects)
             {
-                bool correct = game.Accuse(suspect.suspectName);
-                accuseResult = correct ? "" : game.CurrentPuzzle.WrongTextFor(suspect.suspectName);
+                string name = suspect.suspectName;
+                bool picked = pickedSuspects.Contains(name);
+                if (GUILayout.Button((picked ? "[X]   " : "[   ]   ") + name, GUILayout.Height(buttonHeight)))
+                {
+                    if (picked) pickedSuspects.Remove(name);
+                    else pickedSuspects.Add(name);
+                }
+            }
+            GUI.enabled = pickedSuspects.Count > 0; // nothing ticked yet: the button cannot be pressed
+            if (GUILayout.Button("This is my answer", GUILayout.Height(buttonHeight))) GiveAnswer(game, pickedSuspects.ToArray());
+            GUI.enabled = true;
+        }
+        else
+        {
+            // One culprit: clicking a name is the answer
+            foreach (SuspectNPC suspect in game.Suspects)
+            {
+                if (GUILayout.Button(suspect.suspectName, GUILayout.Height(buttonHeight))) GiveAnswer(game, new[] { suspect.suspectName });
             }
         }
 
         GUILayout.Space(10);
         GUILayout.Label(accuseResult, popupCenterText);
-        GUILayout.FlexibleSpace();
+        EndPopupScroll();
+        GUILayout.Space(10);
         if (GUILayout.Button("Back to the kitchen", GUILayout.Height(buttonHeight * 0.8f))) game.CloseAccusation();
         GUILayout.EndArea();
+    }
+
+    // Check the player's answer; a wrong one shows the puzzle's explanation
+    void GiveAnswer(GameManager game, string[] chosen)
+    {
+        bool correct = game.Accuse(chosen);
+        accuseResult = correct ? "" : game.CurrentPuzzle.WrongTextForChoice(chosen);
     }
 
     // "You solved it" panel, with a button to the next puzzle (or to play everything again)
@@ -772,22 +985,23 @@ public class UIManager : MonoBehaviour
         Rect box = CenteredRect(0.7f, 0.85f);
         DrawPanel(box);
         GUILayout.BeginArea(Shrink(box, 25));
+        BeginPopupScroll(); // a long ending scrolls instead of being cut off
         GUILayout.Label("Case closed!", bigText);
         DrawStarRow(game.StarsEarned, Screen.height * 0.07f); // big stars: what the player earned
         GUILayout.Label(StarsMessage(game), centerText);
         GUILayout.Space(10);
         GUILayout.Label(game.CurrentPuzzle.SolvedText, popupText);
-        GUILayout.FlexibleSpace();
+        GUILayout.Space(10);
+        GUILayout.Label(game.HasNextPuzzle
+            ? "Your progress is saved."
+            : "That was the last puzzle here - you solved them all! New mysteries are coming soon.", centerText);
+        EndPopupScroll();
+        GUILayout.Space(10);
 
         float buttonHeight = Screen.height * 0.07f;
         if (game.HasNextPuzzle)
         {
-            GUILayout.Label("Your progress is saved.", centerText);
             if (GUILayout.Button("Next puzzle", GUILayout.Height(buttonHeight))) game.GoToNextPuzzle();
-        }
-        else
-        {
-            GUILayout.Label("That was the last puzzle here - you solved them all! New mysteries are coming soon.", centerText);
         }
         BackToPuzzleListButton(game, buttonHeight * 0.8f);
         GUILayout.EndArea();
@@ -814,7 +1028,29 @@ public class UIManager : MonoBehaviour
             Rect backing = new Rect(screenPos.x - textSize.x / 2f - 8f, rect.center.y - textSize.y / 2f - 2f, textSize.x + 16f, textSize.y + 4f);
             DrawSolidRect(backing, PanelColor);
             GUI.Label(rect, suspect.suspectName, labelText);
+
+            // A bouncing "?" above the name when this suspect has something new to say ("ask again")
+            if (suspect.HasNewLineWaiting) DrawAskAgainMarker(screenPos.x, backing.y);
         }
+    }
+
+    // ---------- "Ask again" marker ----------
+    const string AskAgainMarkerText = "?";
+    const float AskAgainMarkerSize = 42f;      // width and height of the marker (pixels)
+    const float AskAgainMarkerGap = 6f;          // space between the marker and the name label (pixels)
+    const float AskAgainBounceHeight = 6f;       // how far it bobs up and down (pixels)
+    const float AskAgainBouncesPerSecond = 1.5f; // how fast it bobs
+
+    // Draw the orange "?" badge, centred at centreX, just above the name label's top edge (labelTop)
+    void DrawAskAgainMarker(float centreX, float labelTop)
+    {
+        // Gently bob up and down so it catches the player's eye
+        float bounce = Mathf.Abs(Mathf.Sin(Time.time * AskAgainBouncesPerSecond * Mathf.PI)) * AskAgainBounceHeight;
+        Rect badge = new Rect(centreX - AskAgainMarkerSize / 2f, labelTop - AskAgainMarkerGap - AskAgainMarkerSize - bounce,
+            AskAgainMarkerSize, AskAgainMarkerSize);
+
+        DrawSolidRect(badge, HintBlinkColor);              // bright orange square
+        GUI.Label(badge, AskAgainMarkerText, markerText); // big white "?"
     }
 
     // Build text styles; rebuilt if the window size changes so text scales with the screen
@@ -831,6 +1067,9 @@ public class UIManager : MonoBehaviour
         bigText = new GUIStyle(centerText) { fontSize = baseSize * 2 };
         labelText = new GUIStyle(centerText);
         labelText.normal.textColor = Color.yellow;
+
+        // The big white "?" on the "ask again" marker (it never wraps, so it is never cut)
+        markerText = new GUIStyle(centerText) { fontSize = Mathf.RoundToInt(AskAgainMarkerSize * 0.75f), wordWrap = false };
 
         // Bigger text for popups (story, messages, results)
         int popupSize = Mathf.RoundToInt(baseSize * PopupTextScale);
@@ -856,6 +1095,17 @@ public class UIManager : MonoBehaviour
         hintFoundText.normal.textColor = new Color(0.65f, 0.68f, 0.75f);
 
         GUI.skin.button.fontSize = baseSize; // bigger button text too
+
+        // One-line text for rows of icons, centred up and down so it lines up with the icons
+        inlineText = new GUIStyle(centerText) { wordWrap = false, clipping = TextClipping.Overflow };
+
+        // Top-left buttons: slightly smaller text, never wrapped
+        topBarButton = new GUIStyle(GUI.skin.button)
+        {
+            fontSize = Mathf.RoundToInt(baseSize * TopBarButtonTextScale),
+            wordWrap = false,
+            alignment = TextAnchor.MiddleCenter,
+        };
     }
 
     // A solid (not see-through) dark panel with a gold border, so text on it is always readable
