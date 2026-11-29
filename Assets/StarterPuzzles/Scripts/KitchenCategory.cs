@@ -10,6 +10,7 @@ public static class KitchenCategory
         {
             Id = "Kitchen", // used for saving: do not change it later
             Title = "Trouble in the Kitchen",
+            PlaceName = "kitchen",
             Description = "Strange things keep happening in the family kitchen. Look for clues and catch the culprit!",
             BuildPlace = KitchenBuilder.Build,
             Puzzles = new Puzzle[]

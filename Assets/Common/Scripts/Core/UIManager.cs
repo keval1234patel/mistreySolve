@@ -334,6 +334,9 @@ public class UIManager : MonoBehaviour
         }
     }
 
+    // Space kept free on the right of the category cards for the scrollbar (pixels)
+    const float CategoryScrollbarRoom = 22f;
+
     // The first screen: one big card per category. Clicking a card opens its puzzle list.
     void DrawCategoryPanel(GameManager game)
     {
@@ -345,11 +348,14 @@ public class UIManager : MonoBehaviour
         GUILayout.Label("Where do you want to investigate today?", centerText);
         GUILayout.Space(20);
 
+        // The cards scroll when there are too many to fit (leave room on the right for the scrollbar)
+        BeginPopupScroll();
         for (int i = 0; i < PuzzleLibrary.Categories.Length; i++)
         {
-            if (DrawCategoryCard(PuzzleLibrary.Categories[i], area.width)) game.ChooseCategory(i);
+            if (DrawCategoryCard(PuzzleLibrary.Categories[i], area.width - CategoryScrollbarRoom)) game.ChooseCategory(i);
             GUILayout.Space(12);
         }
+        EndPopupScroll();
 
         GUILayout.FlexibleSpace();
         GUILayout.Label("More places to investigate are coming soon!", hintFoundText);
@@ -968,7 +974,7 @@ public class UIManager : MonoBehaviour
         GUILayout.Label(accuseResult, popupCenterText);
         EndPopupScroll();
         GUILayout.Space(10);
-        if (GUILayout.Button("Back to the kitchen", GUILayout.Height(buttonHeight * 0.8f))) game.CloseAccusation();
+        if (GUILayout.Button("Back to the " + game.CurrentCategory.PlaceName, GUILayout.Height(buttonHeight * 0.8f))) game.CloseAccusation();
         GUILayout.EndArea();
     }
 

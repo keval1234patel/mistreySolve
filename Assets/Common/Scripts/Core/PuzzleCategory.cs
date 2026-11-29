@@ -13,6 +13,9 @@ public class PuzzleCategory
     // Name shown on the category screen, e.g. "Trouble in the Kitchen"
     public string Title;
 
+    // The place in a few words, used in buttons like "Back to the kitchen" (e.g. "kitchen", "garden")
+    public string PlaceName = "room";
+
     // One or two sentences shown under the title, to make players curious
     public string Description;
 

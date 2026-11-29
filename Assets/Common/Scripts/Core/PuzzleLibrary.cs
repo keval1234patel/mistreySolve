@@ -11,5 +11,6 @@ public static class PuzzleLibrary
     public static readonly PuzzleCategory[] Categories =
     {
         KitchenCategory.Create(),
+        GardenCategory.Create(),
     };
 }

@@ -20,12 +20,7 @@ public static class StarterProps
 
     // Load a recorded voice from StarterPuzzles/Resources.
     // path is without ".wav", e.g. "MissingCake/rohan". Returns null (text only) if the file is missing.
-    public static AudioClip LoadVoice(string path)
-    {
-        AudioClip clip = Resources.Load<AudioClip>(path);
-        if (clip == null) Debug.LogWarning("Voice clip not found in a Resources folder: " + path + " (the line will be text only)");
-        return clip;
-    }
+    public static AudioClip LoadVoice(string path) => Voices.Load(path); // the shared loader in Common
 
     // A red book held upright in Meera's raised right hand
     public static void BuildBookInHand(Transform meera, Vector3 rightPalm)

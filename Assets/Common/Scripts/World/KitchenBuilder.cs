@@ -46,12 +46,12 @@ public static class KitchenBuilder
         BuildLivingCorner();
         BuildDecorations();
 
-        SuspectNPC rohan = BuildRohan();
-        SuspectNPC meera = BuildMeera();
-        SuspectNPC dad = BuildDad();
+        SuspectNPC rohan = PeopleBuilder.BuildRohan(RohanSpot, PlayerStart, out Vector3 rohanRightPalm);
+        SuspectNPC meera = PeopleBuilder.BuildMeera(MeeraSpot, PlayerStart, out Vector3 meeraRightPalm);
+        SuspectNPC dad = PeopleBuilder.BuildDad(DadSpot, PlayerStart, out Vector3 dadMug);
 
         game.Suspects = new[] { rohan, meera, dad };
-        game.Player = BuildPlayer();
+        game.Player = PeopleBuilder.BuildPlayer(PlayerStart);
 
         // The puzzle adds everything that is different from one mystery to the next
         puzzle.Build(new PuzzleScene
@@ -67,6 +67,7 @@ public static class KitchenBuilder
     static void BuildLights()
     {
         // Ambient light: a little blue from above, warm from the sides and floor
+        RenderSettings.fog = false; // indoors: no misty distance
         RenderSettings.ambientMode = AmbientMode.Trilight;
         RenderSettings.ambientSkyColor = new Color(0.75f, 0.77f, 0.85f);
         RenderSettings.ambientEquatorColor = new Color(0.62f, 0.56f, 0.5f);
@@ -436,187 +437,14 @@ public static class KitchenBuilder
 
     // ================= Suspects =================
 
-    // Rohan: kid brother, clean WHITE T-shirt, holding his cricket bat
-    static SuspectNPC BuildRohan()
-    {
-        Color skin = new Color(0.8f, 0.6f, 0.45f);
-        PersonStyle style = new PersonStyle
-        {
-            name = "Rohan", size = 0.82f, headSize = 1.12f, skin = skin, hair = new Color(0.08f, 0.06f, 0.05f),
-            shirt = Color.white, longSleeves = false, pants = new Color(0.25f, 0.35f, 0.6f),
-            shoes = new Color(0.8f, 0.15f, 0.15f), soles = Color.white
-        };
-        SuspectNPC rohan = CharacterBuilder.Build(style, new Vector3(-2.5f, 0f, 2.5f), PlayerStart, out Vector3 leftPalm, out rohanRightPalm);
-        Transform t = rohan.transform;
+    // Where each family member stands in the kitchen
+    static readonly Vector3 RohanSpot = new Vector3(-2.5f, 0f, 2.5f);
+    static readonly Vector3 MeeraSpot = new Vector3(2.2f, 0f, 3f);
+    static readonly Vector3 DadSpot = new Vector3(-3.6f, 0f, -0.8f);
 
-        // Round T-shirt collar
-        Shapes.Part(PrimitiveType.Cylinder, "T-shirt Collar", new Vector3(0f, 1.525f, 0f), new Vector3(0.12f, 0.01f, 0.12f), new Color(0.9f, 0.9f, 0.92f), t, false);
+    // Old name kept so the kitchen puzzles still work: the ball now lives in PeopleBuilder
+    public static Transform BuildCricketBall(Transform parent, Vector3 position) => PeopleBuilder.BuildCricketBall(parent, position);
 
-        // Grass stains on his knees from playing cricket outside
-        for (int side = -1; side <= 1; side += 2)
-            Shapes.Part(PrimitiveType.Sphere, "Grass Stain", new Vector3(side * 0.1f, 0.5f, 0.065f), new Vector3(0.07f, 0.06f, 0.02f), new Color(0.3f, 0.55f, 0.2f), t, false);
-
-        // His fingers hold the bat handle; the toe of the bat rests on the floor
-        Vector3 grip = leftPalm + new Vector3(0f, -0.03f, 0f);
-        BuildCricketBat(t, grip, new Vector3(0.2f, 1f, -0.15f));
-
-        return rohan;
-    }
-
-    // A proper cricket bat: flat willow blade with a curved back ridge, sloping shoulders,
-    // a splice, a rubber-gripped handle, stickers and red marks from the ball.
-    // grip = where the hand holds it; leanDirection = which way the bat points (toe to handle).
-    static void BuildCricketBat(Transform parent, Vector3 grip, Vector3 leanDirection)
-    {
-        Color willow = new Color(0.93f, 0.82f, 0.6f);
-        Color gripColor = new Color(0.1f, 0.1f, 0.1f);
-        Color gripStripe = new Color(0.8f, 0.1f, 0.1f);
-        const float GripHeight = 0.8f;     // how far up the bat (from the toe) the hand holds it
-        const float WillowShine = 0.35f;   // polished wood
-
-        Transform bat = new GameObject("Cricket Bat").transform;
-        bat.SetParent(parent, false);
-        Vector3 axis = leanDirection.normalized;
-        bat.localRotation = Quaternion.FromToRotation(Vector3.up, axis);
-        bat.localPosition = grip - axis * GripHeight; // puts the toe on the floor
-
-        // All measurements below go up from the toe (y), with the flat face pointing forward (+z)
-        Shapes.Part(PrimitiveType.Cube, "Blade", new Vector3(0f, 0.29f, 0.005f), new Vector3(0.108f, 0.56f, 0.022f), willow, bat, false, WillowShine);
-        Shapes.Part(PrimitiveType.Capsule, "Back Ridge", new Vector3(0f, 0.27f, -0.012f), new Vector3(0.08f, 0.22f, 0.05f), willow, bat, false, WillowShine);
-        Shapes.Part(PrimitiveType.Cube, "Toe Guard", new Vector3(0f, 0.006f, 0.005f), new Vector3(0.11f, 0.012f, 0.024f), willow * 0.8f, bat, false);
-        for (int side = -1; side <= 1; side += 2)
-            Shapes.Part(PrimitiveType.Cube, "Shoulder", new Vector3(side * 0.033f, 0.58f, 0.005f), new Vector3(0.05f, 0.03f, 0.022f), willow, new Vector3(0f, 0f, side * -25f), bat, false, WillowShine);
-        Shapes.Part(PrimitiveType.Cube, "Splice", new Vector3(0f, 0.61f, 0.003f), new Vector3(0.028f, 0.07f, 0.02f), willow * 0.9f, bat, false, WillowShine);
-
-        // Handle with rubber grip, red stripes and an end cap
-        Shapes.Part(PrimitiveType.Cylinder, "Handle Grip", new Vector3(0f, 0.73f, 0f), new Vector3(0.032f, 0.13f, 0.032f), gripColor, bat, false, 0.2f);
-        for (int i = 0; i < 4; i++)
-            Shapes.Part(PrimitiveType.Cylinder, "Grip Stripe", new Vector3(0f, 0.64f + i * 0.06f, 0f), new Vector3(0.034f, 0.003f, 0.034f), gripStripe, bat, false);
-        Shapes.Part(PrimitiveType.Cylinder, "Handle Cap", new Vector3(0f, 0.862f, 0f), new Vector3(0.034f, 0.006f, 0.034f), gripColor, bat, false);
-
-        // Maker's stickers on the face and red ball marks from playing
-        Shapes.Part(PrimitiveType.Cube, "Sticker", new Vector3(0f, 0.42f, 0.0165f), new Vector3(0.08f, 0.1f, 0.002f), new Color(0.1f, 0.3f, 0.7f), bat, false, 0.6f);
-        Shapes.Part(PrimitiveType.Cube, "Sticker Stripe", new Vector3(0f, 0.42f, 0.0177f), new Vector3(0.06f, 0.02f, 0.002f), gripStripe, bat, false, 0.6f);
-        Shapes.Part(PrimitiveType.Cube, "Toe Sticker", new Vector3(0f, 0.07f, 0.0165f), new Vector3(0.09f, 0.03f, 0.002f), gripStripe, bat, false, 0.6f);
-        Shapes.Part(PrimitiveType.Sphere, "Ball Mark", new Vector3(0.02f, 0.2f, 0.0165f), new Vector3(0.016f, 0.016f, 0.002f), gripStripe * 0.9f, bat, false);
-        Shapes.Part(PrimitiveType.Sphere, "Ball Mark", new Vector3(-0.025f, 0.15f, 0.0165f), new Vector3(0.014f, 0.014f, 0.002f), gripStripe * 0.9f, bat, false);
-    }
-
-    // A red leather cricket ball with its raised cream seam
-    public static Transform BuildCricketBall(Transform parent, Vector3 position)
-    {
-        Transform ball = new GameObject("Cricket Ball").transform;
-        ball.SetParent(parent, false);
-        ball.localPosition = position;
-        ball.localRotation = Quaternion.Euler(0f, 30f, 0f);
-
-        Shapes.Part(PrimitiveType.Sphere, "Leather", Vector3.zero, Vector3.one * 0.072f, new Color(0.7f, 0.08f, 0.08f), ball, false, 0.75f);
-        Shapes.Part(PrimitiveType.Cylinder, "Seam", Vector3.zero, new Vector3(0.0735f, 0.002f, 0.0735f), new Color(0.95f, 0.9f, 0.8f), new Vector3(90f, 0f, 0f), ball, false);
-        return ball;
-    }
-
-    // Centre of Meera's raised right palm (in her body space), used by the finger clue
-    static Vector3 meeraRightPalm;
-
-    // Centre of Rohan's free right hand and of Dad's mug (in their body spaces), for puzzles that add clues there
-    static Vector3 rohanRightPalm;
-    static Vector3 dadMug;
-
-    // Meera: kid sister, BLUE hoodie, long hair, right hand held up in front of her (puzzles use it)
-    static SuspectNPC BuildMeera()
-    {
-        Color hoodie = new Color(0.15f, 0.35f, 0.85f);
-        PersonStyle style = new PersonStyle
-        {
-            name = "Meera", size = 0.78f, headSize = 1.12f, skin = new Color(0.82f, 0.62f, 0.48f), hair = new Color(0.12f, 0.07f, 0.05f),
-            eyes = new Color(0.25f, 0.13f, 0.06f), shirt = hoodie, longSleeves = true, pants = new Color(0.15f, 0.15f, 0.2f),
-            shoes = new Color(0.95f, 0.45f, 0.6f), soles = Color.white, longHair = true, rightArmForward = true
-        };
-        SuspectNPC meera = CharacterBuilder.Build(style, new Vector3(2.2f, 0f, 3f), PlayerStart, out _, out meeraRightPalm);
-        Transform t = meera.transform;
-
-        // Hoodie details: hood behind the neck, front pocket and white drawstrings
-        Shapes.Part(PrimitiveType.Sphere, "Hood", new Vector3(0f, 1.5f, -0.12f), new Vector3(0.32f, 0.18f, 0.16f), hoodie * 0.9f, t, false);
-        Shapes.Part(PrimitiveType.Cube, "Pocket", new Vector3(0f, 1.06f, 0.11f), new Vector3(0.24f, 0.12f, 0.02f), hoodie * 0.8f, t, false);
-        for (int side = -1; side <= 1; side += 2)
-            Shapes.Part(PrimitiveType.Cylinder, "Drawstring", new Vector3(side * 0.04f, 1.42f, 0.125f), new Vector3(0.01f, 0.06f, 0.01f), Color.white, t, false);
-
-        return meera;
-    }
-
-    // Dad: tall, glasses and moustache, green collared shirt, holding a coffee mug
-    static SuspectNPC BuildDad()
-    {
-        Color shirt = new Color(0.3f, 0.55f, 0.38f);
-        PersonStyle style = new PersonStyle
-        {
-            name = "Dad", size = 1f, skin = new Color(0.76f, 0.56f, 0.42f), hair = new Color(0.22f, 0.2f, 0.2f),
-            shirt = shirt, longSleeves = true, pants = new Color(0.7f, 0.62f, 0.45f),
-            shoes = new Color(0.1f, 0.1f, 0.11f), soles = new Color(0.05f, 0.05f, 0.05f), rightArmForward = true // black shoes, so mud shows on them
-        };
-        SuspectNPC dad = CharacterBuilder.Build(style, new Vector3(-3.6f, 0f, -0.8f), PlayerStart, out _, out Vector3 rightPalm);
-        Transform t = dad.transform;
-
-        // Shirt collar, buttons and belt
-        for (int side = -1; side <= 1; side += 2)
-            Shapes.Part(PrimitiveType.Cube, "Collar", new Vector3(side * 0.05f, 1.5f, 0.09f), new Vector3(0.08f, 0.05f, 0.02f), shirt * 1.2f, new Vector3(0f, 0f, side * 25f), t, false);
-        for (int i = 0; i < 4; i++)
-            Shapes.Part(PrimitiveType.Sphere, "Button", new Vector3(0f, 1.42f - i * 0.12f, 0.12f), Vector3.one * 0.015f, Color.white, t, false);
-        Shapes.Part(PrimitiveType.Cube, "Belt", new Vector3(0f, 0.99f, 0f), new Vector3(0.35f, 0.04f, 0.23f), new Color(0.2f, 0.12f, 0.08f), t, false);
-
-        // Glasses and moustache, attached to the head so they turn with it
-        // Each lens frame = a thin top and bottom rim, so his eyes still show through
-        for (int side = -1; side <= 1; side += 2)
-        {
-            Shapes.Part(PrimitiveType.Cube, "Glasses Rim Top", new Vector3(side * 0.05f, 0.158f, 0.137f), new Vector3(0.055f, 0.006f, 0.004f), Color.black, dad.head, false);
-            Shapes.Part(PrimitiveType.Cube, "Glasses Rim Bottom", new Vector3(side * 0.05f, 0.122f, 0.137f), new Vector3(0.055f, 0.006f, 0.004f), Color.black, dad.head, false);
-            Shapes.Part(PrimitiveType.Cube, "Glasses Arm", new Vector3(side * 0.11f, 0.15f, 0.06f), new Vector3(0.004f, 0.006f, 0.15f), Color.black, dad.head, false);
-        }
-        Shapes.Part(PrimitiveType.Cube, "Glasses Bridge", new Vector3(0f, 0.145f, 0.137f), new Vector3(0.03f, 0.006f, 0.004f), Color.black, dad.head, false);
-        Shapes.Part(PrimitiveType.Cube, "Moustache", new Vector3(0f, 0.078f, 0.12f), new Vector3(0.08f, 0.015f, 0.015f), style.hair, dad.head, false);
-
-        // Coffee mug in his right hand, with coffee inside and a handle
-        // The mug sits just inside his hand, which wraps around the handle
-        Vector3 mug = rightPalm + new Vector3(-0.065f, 0f, 0f);
-        dadMug = mug;
-        Shapes.Part(PrimitiveType.Cylinder, "Coffee Mug", mug, new Vector3(0.08f, 0.05f, 0.08f), Color.white, t, false, 0.7f);
-        Shapes.Part(PrimitiveType.Cylinder, "Coffee", mug + Vector3.up * 0.049f, new Vector3(0.07f, 0.002f, 0.07f), new Color(0.3f, 0.18f, 0.1f), t, false, 0.8f);
-        Shapes.Part(PrimitiveType.Cube, "Mug Handle", mug + new Vector3(0.045f, 0f, 0f), new Vector3(0.015f, 0.05f, 0.03f), Color.white, t, false);
-
-        return dad;
-    }
-
-    // Give a suspect their dialogue and voice clip (voice can be null: then the line is text only)
-    public static SuspectNPC SetupSuspect(SuspectNPC npc, AudioClip voice, string line)
-    {
-        npc.dialogue = line;
-        npc.promptText = "Press E to talk to " + npc.suspectName;
-        npc.Voice.clip = voice;
-        npc.Voice.spatialBlend = 0f; // 2D sound: same volume wherever the player stands
-        return npc;
-    }
-
-    // ================= Player =================
-
-    // First-person player: a CharacterController body with a camera at eye height
-    static PlayerController BuildPlayer()
-    {
-        GameObject player = new GameObject("Player");
-        player.transform.position = PlayerStart;
-
-        CharacterController controller = player.AddComponent<CharacterController>();
-        controller.height = 1.8f;
-        controller.radius = 0.3f;
-        controller.center = new Vector3(0f, 0.9f, 0f);
-
-        GameObject camObject = new GameObject("Player Camera");
-        camObject.tag = "MainCamera"; // lets Camera.main find it
-        camObject.transform.SetParent(player.transform, false);
-        camObject.transform.localPosition = new Vector3(0f, 1.6f, 0f); // eye height
-        Camera cam = camObject.AddComponent<Camera>();
-        cam.nearClipPlane = 0.05f;
-        camObject.AddComponent<AudioListener>(); // the "ears" of the game
-
-        return player.AddComponent<PlayerController>();
-    }
+    // Old name kept so the kitchen puzzles still work: now in PeopleBuilder
+    public static SuspectNPC SetupSuspect(SuspectNPC npc, AudioClip voice, string line) => PeopleBuilder.SetupSuspect(npc, voice, line);
 }

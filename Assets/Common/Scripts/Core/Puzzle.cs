@@ -1,7 +1,7 @@
 using UnityEngine;
 
-// The things a puzzle can use when it sets itself up: the GameManager and the three
-// suspects that are already standing in the kitchen.
+// The things a puzzle can use when it sets itself up: the GameManager and the
+// suspects that are already standing in the place (kitchen, garden...).
 public class PuzzleScene
 {
     public GameManager game;
@@ -11,6 +11,11 @@ public class PuzzleScene
     public Vector3 meeraRightPalm; // centre of Meera's raised right hand (in her body space)
     public Vector3 rohanRightPalm; // centre of Rohan's free right hand, hanging by his side (in his body space)
     public Vector3 dadMug;         // centre of the coffee mug in Dad's hand (in his body space)
+
+    // Raju the gardener (only in the garden; null in the kitchen)
+    public SuspectNPC raju;
+    public Vector3 rajuRightPalm;  // centre of Raju's free right hand (in his body space)
+    public Transform rajuHat;      // his straw hat (a puzzle can take it off him)
 }
 
 // How hard a puzzle is. Shown in the story popup as 1, 2 or 3 magnifying glasses.
