@@ -18,6 +18,14 @@ public class ClueObject : Interactable
     // Set by SuspectNPC.AddSecondLine; empty for most clues.
     [HideInInspector] public SuspectNPC askAgainSuspect;
 
+    // Another clue hidden in the same place ("look again"). While it is not found yet, this clue's
+    // text ends with a tip telling the player to look at the same thing again.
+    // Set by SharedClueSpot.SetClues; empty for most clues.
+    [HideInInspector] public ClueObject moreToFindHere;
+
+    // The tip added under the clue text while the other clue in the same place is still not found
+    const string LookAgainText = "Hmm... look again. Is there something else strange here?";
+
     // Awake runs as soon as the clue is created: tell the GameManager about it,
     // so it can count the clues and list their hints in the same order they were added
     void Awake()
@@ -41,6 +49,9 @@ public class ClueObject : Interactable
         string message = clueText;
         if (askAgainSuspect != null && askAgainSuspect.HasNewLineWaiting)
             message += "\n" + AskAgainText(askAgainSuspect.suspectName);
+        // If another clue is hidden in the same place and not found yet, tell the player to look again
+        if (moreToFindHere != null && !moreToFindHere.IsFound)
+            message += "\n" + LookAgainText;
         UIManager.Instance.ShowMessage(message);
     }
 

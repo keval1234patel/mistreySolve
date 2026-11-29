@@ -15,6 +15,10 @@ public class RainFootprintsPuzzle : GardenPuzzle
     const float StepLength = 0.32f;    // very short steps, like a child in boots that are too big
     const float StepSideways = 0.12f;  // left and right feet
 
+    // The clickable box over one single boot print (every print shows the trail's two clues in turn)
+    static readonly Vector3 PrintClickSize = new Vector3(0.3f, 0.2f, 0.4f);
+    static readonly Vector3 PrintClickOffset = new Vector3(0f, 0.08f, 0f);
+
     // Colours used in this puzzle
     static readonly Color Mud = new Color(0.25f, 0.17f, 0.1f);
     static readonly Color BootBlack = new Color(0.1f, 0.1f, 0.1f);
@@ -64,9 +68,10 @@ public class RainFootprintsPuzzle : GardenPuzzle
         Say(scene.raju, "raju", "I went home at 3:00, before the rain. I only came back just now to collect my gloves.");
 
         // The 5 clues (the Hints panel lists them in this order)
-        BuildZigZagClue();
+        ClueObject zigZag = BuildZigZagClue();
         BuildRajusBootsClue(new Vector3(-4.12f, 0f, 7.75f));       // under the east side of the shed roof
-        BuildShortStepsClue();
+        ClueObject shortSteps = BuildShortStepsClue();
+        BuildTrailClickAreas(zigZag, shortSteps);                  // clicking any print shows clue 1, then clue 3, then 1 again...
         BuildSpareBootsClue(GardenBuilder.BackDoorStep + new Vector3(0.95f, 0.02f, 0.05f));
         ClueObject kite = BuildKiteClue();
 
@@ -86,6 +91,9 @@ public class RainFootprintsPuzzle : GardenPuzzle
         GardenBuilder.BuildPuddle(puddles, new Vector3(5.2f, 0f, -1.0f), new Vector2(0.9f, 0.6f));
     }
 
+    // How many steps the trail has (the last step number)
+    static int LastStep => Mathf.FloorToInt(Vector3.Distance(TrailStart, TrailEnd) / StepLength);
+
     // Where step number "index" lands, and which way the foot points
     static Vector3 StepPosition(int index, out Quaternion facing)
     {
@@ -100,8 +108,7 @@ public class RainFootprintsPuzzle : GardenPuzzle
     static void BuildBootPrints()
     {
         Transform trail = new GameObject("Boot Prints").transform;
-        int steps = Mathf.FloorToInt(Vector3.Distance(TrailStart, TrailEnd) / StepLength);
-        for (int i = 0; i <= steps; i++)
+        for (int i = 0; i <= LastStep; i++)
         {
             Vector3 spot = StepPosition(i, out Quaternion facing);
             BuildBootPrint(trail, spot, facing);
@@ -122,21 +129,35 @@ public class RainFootprintsPuzzle : GardenPuzzle
             Shapes.Part(PrimitiveType.Cube, "Zig-zag", new Vector3(0f, 0.002f, 0.12f - i * 0.05f), new Vector3(0.09f, 0.002f, 0.012f), Mud * 0.6f, new Vector3(0f, i % 2 == 0 ? 30f : -30f, 0f), print, false);
     }
 
-    // A clickable area over a stretch of the trail, from step "first" to step "last"
-    static Transform TrailClueArea(string name, int first, int last)
+    // The clickable boxes over the boot prints: one small box on every print, all inside one
+    // "shared clue spot". The first click on any print shows the zig-zag clue, the next click
+    // the short-steps clue, then the zig-zag clue again, and so on.
+    static void BuildTrailClickAreas(ClueObject zigZag, ClueObject shortSteps)
     {
-        Vector3 a = StepPosition(first, out _), b = StepPosition(last, out _);
-        Transform area = ClueBuilder.MakeClueArea(name, null, (a + b) / 2f,
-            new Vector3(0.7f, 0.25f, Vector3.Distance(a, b) + 0.5f), new Vector3(0f, 0.08f, 0f));
-        area.rotation = Quaternion.LookRotation(TrailEnd - TrailStart);
-        return area;
+        Transform spot = new GameObject("Boot Prints - Click Areas").transform;
+        for (int i = 0; i <= LastStep; i++)
+        {
+            Vector3 printSpot = StepPosition(i, out Quaternion facing);
+            Transform box = ClueBuilder.MakeClueArea("Print Click Area", spot, printSpot, PrintClickSize, PrintClickOffset);
+            box.localRotation = facing;
+        }
+
+        SharedClueSpot shared = spot.gameObject.AddComponent<SharedClueSpot>();
+        shared.SetClues(zigZag, shortSteps); // the zig-zag clue also tells the player to look again
+    }
+
+    // A clue that lives on the boot-print trail. It has no clickable box of its own:
+    // the player clicks the prints (see BuildTrailClickAreas), which show it in turn.
+    static ClueObject TrailClue(string name, string text, string hint)
+    {
+        GameObject holder = new GameObject(name);
+        return ClueBuilder.AddClue(holder, text, hint);
     }
 
     // Clue 1: the boot prints have a big zig-zag pattern, like a gardener's rubber boots
-    static void BuildZigZagClue()
+    static ClueObject BuildZigZagClue()
     {
-        Transform clue = TrailClueArea("Clue - Zig-zag Boot Prints", 5, 9);
-        ClueBuilder.AddClue(clue.gameObject,
+        return TrailClue("Clue - Zig-zag Boot Prints",
             "Big muddy boot prints cross the lawn. They have a zig-zag pattern, just like a gardener's rubber boots.",
             "Look at the boot prints on the lawn. What pattern do they have?");
     }
@@ -155,10 +176,9 @@ public class RainFootprintsPuzzle : GardenPuzzle
     }
 
     // Clue 3: the steps are very short and close together, like a child walking in boots that are too big
-    static void BuildShortStepsClue()
+    static ClueObject BuildShortStepsClue()
     {
-        Transform clue = TrailClueArea("Clue - Short Steps", 22, 26);
-        ClueBuilder.AddClue(clue.gameObject,
+        return TrailClue("Clue - Short Steps",
             "Look at the gaps between the boot prints: the steps are very short and close together - like a child walking in boots that are much too big!",
             "Grown-ups take long steps. How long are these steps?");
     }
