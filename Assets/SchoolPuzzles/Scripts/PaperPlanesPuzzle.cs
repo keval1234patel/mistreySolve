@@ -43,9 +43,9 @@ public class PaperPlanesPuzzle : SchoolPuzzle
 
     public override CastSpot[] Cast => new[]
     {
-        new CastSpot(SchoolPeople.Aarav, new Vector3(-6.0f, F, 8.15f)),
-        new CastSpot(SchoolPeople.Rohan, new Vector3(-8.6f, F, 8.15f)),
-        new CastSpot(SchoolPeople.Meera, new Vector3(-7.2f, F, 5.85f)),
+        new CastSpot(SchoolPeople.Aarav, new Vector3(-6.0f, F, SchoolBuilder.NorthAisleStandZ)),
+        new CastSpot(SchoolPeople.Rohan, new Vector3(-8.6f, F, SchoolBuilder.NorthAisleStandZ)),
+        new CastSpot(SchoolPeople.Meera, new Vector3(-7.2f, F, SchoolBuilder.SouthAisleStandZ)),
         new CastSpot(SchoolPeople.Priya, new Vector3(-3.9f, F, 9.2f)),
     };
 

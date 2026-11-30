@@ -15,6 +15,7 @@ folders the game loads sounds from. You only need them to make new sounds or cha
 |---|---|---|
 | `generate_audio.py` | Puzzle 1 voices (`rohan.wav`, `meera.wav`, `dad.wav`) and the "clue found" ding (`clue_found.wav`) | `Assets/StarterPuzzles/Resources/MissingCake/` and `Assets/Common/Audio/` |
 | `generate_puzzle_voices.py` | The voices of every other puzzle (kitchen, garden and school), and every character's "Say hello" greeting | `Assets/<Category>/Resources/<Puzzle>/` and `Assets/Common/Resources/Greetings/` |
+| `generate_ambience.py` | Background sounds for each place (kitchen clock and fridge, garden birds and breeze, children playing at school), and the four music tunes (menu, kitchen, garden, school). All made by the script itself, no downloads. | `Assets/Common/Resources/Sounds/` |
 | `generate_celebration.py` | The 2-second fanfare and firecrackers played when a puzzle is solved (`puzzle_solved.wav`) | `Assets/Common/Audio/` |
 
 ## How to run them

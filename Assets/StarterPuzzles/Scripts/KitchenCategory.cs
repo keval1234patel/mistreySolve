@@ -11,6 +11,9 @@ public static class KitchenCategory
             Id = "Kitchen", // used for saving: do not change it later
             Title = "Trouble in the Kitchen",
             PlaceName = "kitchen",
+            BuildPersonForPhoto = PeopleBuilder.BuildByName,
+            // A cosy kitchen in the afternoon: a ticking clock, the fridge humming, dust floating in the light
+            Mood = new PlaceMood { SoundTheme = "kitchen", Warmth = 0.09f, DustAreas = new[] { new UnityEngine.Bounds(new UnityEngine.Vector3(0f, 1.4f, 0f), new UnityEngine.Vector3(8f, 2.2f, 8f)) } },
             Description = "Strange things keep happening in the family kitchen. Look for clues and catch the culprit!",
             BuildPlace = KitchenBuilder.Build,
             Puzzles = new Puzzle[]

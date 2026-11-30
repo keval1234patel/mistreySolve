@@ -16,6 +16,14 @@ public class PuzzleCategory
     // The place in a few words, used in buttons like "Back to the kitchen" (e.g. "kitchen", "garden")
     public string PlaceName = "room";
 
+    // How the place feels: its sounds, music, light and the little moving things in it
+    public PlaceMood Mood = new PlaceMood();
+
+    // Builds a fresh, clean copy of one person (by name) at a spot, facing another spot. The story screen's
+    // "Meet the suspects" photos are taken of these copies, so a person looks the same in every puzzle
+    // and no clue (like cake on someone's face) shows in their photo. Returns null for an unknown name.
+    public Func<string, UnityEngine.Vector3, UnityEngine.Vector3, SuspectNPC> BuildPersonForPhoto;
+
     // One or two sentences shown under the title, to make players curious
     public string Description;
 

@@ -46,7 +46,7 @@ public class SqueakyCupboardPuzzle : SchoolPuzzle
 
     public override CastSpot[] Cast => new[]
     {
-        new CastSpot(SchoolPeople.Meera, new Vector3(-10.0f, F, 8.15f)),
+        new CastSpot(SchoolPeople.Meera, new Vector3(-10.0f, F, SchoolBuilder.NorthAisleStandZ)),
         new CastSpot(SchoolPeople.Aarav, new Vector3(-3.9f, F, 9.2f)),
         new CastSpot(SchoolPeople.Gopal, new Vector3(-10.9f, F, 10.4f)),
         new CastSpot(SchoolPeople.Sharma, new Vector3(-11.0f, SchoolBuilder.DaisTop, 9.0f)),

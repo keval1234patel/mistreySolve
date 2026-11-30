@@ -124,6 +124,7 @@ public class GameManager : MonoBehaviour
         sfxSource.playOnAwake = false;
 
         gameObject.AddComponent<UIManager>();   // on-screen text and buttons
+        gameObject.AddComponent<AmbientSound>(); // background sounds and music
 
         ApplyCursor(free: true); // cursor visible so on-screen buttons can be clicked
 
@@ -132,6 +133,7 @@ public class GameManager : MonoBehaviour
         {
             State = GameState.ChooseCategory;
             BuildMenuCamera();
+            AmbientSound.Instance.PlayMenuTheme();
             return;
         }
 
@@ -141,6 +143,7 @@ public class GameManager : MonoBehaviour
         {
             State = GameState.ChoosePuzzle;
             BuildMenuCamera();
+            AmbientSound.Instance.PlayMenuTheme();
             return;
         }
 
@@ -150,6 +153,9 @@ public class GameManager : MonoBehaviour
         State = GameState.Story;
 
         CurrentCategory.BuildPlace(this, CurrentPuzzle); // create room, suspects, player and this puzzle's clues
+
+        // Finishing touches: real textures, reflections, the camera's look, moving leaves and birds, sounds and music
+        PlaceFinisher.Finish(this, CurrentCategory);
 
         // Take a photo of every suspect's face for the "Meet the suspects" cards on the story screen
         Portraits = gameObject.AddComponent<PortraitStudio>();

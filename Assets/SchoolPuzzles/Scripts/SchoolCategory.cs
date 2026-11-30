@@ -12,6 +12,17 @@ public static class SchoolCategory
             Id = "School", // used for saving: do not change it later
             Title = "School Day Secrets",
             PlaceName = "school",
+            BuildPersonForPhoto = SchoolPeople.BuildForPhoto, // the children in their school uniforms
+            // A fresh school morning: children playing in the distance, dust in the sunlight in Class 5B and the lab
+            Mood = new PlaceMood
+            {
+                SoundTheme = "school", Outdoors = true, Warmth = 0.02f,
+                DustAreas = new[]
+                {
+                    new UnityEngine.Bounds(new UnityEngine.Vector3(-8f, 1.8f, 7f), new UnityEngine.Vector3(9f, 2.4f, 7f)),
+                    new UnityEngine.Bounds(new UnityEngine.Vector3(0.5f, 1.8f, 7f), new UnityEngine.Vector3(6f, 2.4f, 7f)),
+                },
+            },
             Description = "Strange things keep happening at Sunrise Public School! Meet the children, the teachers and the watchman, look for clues, and find out who did it.",
             BuildPlace = SchoolBuilder.Build,
             Puzzles = new Puzzle[]

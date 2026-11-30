@@ -252,6 +252,19 @@ public static class PeopleBuilder
 
     // ================= Shared helpers =================
 
+    // Build one of the family or Raju by name (used for the clean "Meet the suspects" photos)
+    public static SuspectNPC BuildByName(string name, Vector3 position, Vector3 lookAt)
+    {
+        switch (name)
+        {
+            case "Rohan": return BuildRohan(position, lookAt, out _);
+            case "Meera": return BuildMeera(position, lookAt, out _);
+            case "Dad": return BuildDad(position, lookAt, out _);
+            case "Raju": return BuildRaju(position, lookAt, out _, out _);
+            default: return null;
+        }
+    }
+
     // Give a suspect their dialogue and voice clip (voice can be null: then the line is text only)
     public static SuspectNPC SetupSuspect(SuspectNPC npc, AudioClip voice, string line)
     {

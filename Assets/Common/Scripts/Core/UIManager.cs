@@ -9,7 +9,7 @@ public class UIManager : MonoBehaviour
     public static UIManager Instance { get; private set; }
 
     // The controls, shown under every puzzle's story
-    const string ControlsText = "WASD = walk    Mouse = look    E / Click = inspect or talk    H = hints    N = notebook    P = read the story again    Tab = free the mouse    Esc = back";
+    const string ControlsText = "WASD = walk    Mouse = look    E / Click = inspect or talk    H = hints    N = notebook    P = read the story again    Tab = free the mouse    M = music on/off    Esc = back";
 
     // Clues do not glow, so the player looks for them. Stuck? H (or the Hints button) shows where to look.
     const KeyCode HintKey = KeyCode.H;
@@ -32,6 +32,26 @@ public class UIManager : MonoBehaviour
     // The message at the bottom of the screen and when it should disappear
     string message = "";
     float messageHideTime;
+
+    // Who is talking (their face photo is shown next to their words), or null for a clue or a tip
+    SuspectNPC messageSpeaker;
+
+    // What people SAY "types itself out" (while their voice plays), this many letters every second.
+    // Clues and tips appear all at once, so they can be read straight away.
+    const float LettersPerSecond = 55f;
+    float messageStartTime;
+
+    // ---------- The friendly font and the "CASE CLOSED" stamp ----------
+    Font gameFont;                                       // Fredoka (Common/Resources/Fonts), rounded and easy to read
+    GUIStyle messageText;                                // the message text (it can hide the letters not typed yet)
+    GUIStyle stampText;                                  // the big red letters of the stamp
+    GameState lastState;                                 // so we know the moment a puzzle is solved
+    float solvedTime;                                    // when the puzzle was solved (the stamp lands just after)
+    const float StampDelay = 0.25f;                      // seconds before the stamp comes down
+    const float StampLandSeconds = 0.3f;                 // how long it takes to come down
+    const float StampStartSize = 2.4f;                   // it starts this much bigger, as if lifted off the page
+    const float StampTilt = -12f;                        // degrees it is tilted, like a real rubber stamp
+    static readonly Color StampRed = new Color(0.85f, 0.12f, 0.12f, 1f);
 
     // Result text inside the accuse panel ("Not quite!" etc.)
     string accuseResult = "";
@@ -122,6 +142,7 @@ public class UIManager : MonoBehaviour
     // Text styles, created once inside OnGUI (GUI styles can only be made there)
     GUIStyle bigText, normalText, centerText, labelText;
     GUIStyle markerText; // the "?" on the "ask again" marker above a suspect
+    GUIStyle nameTagText; // the names floating above people's heads
     GUIStyle popupText, popupCenterText; // bigger text used inside popups
     GUIStyle hintFoundText;              // greyed-out text for hints of clues already found
     GUIStyle cardTitleText, cardDescriptionText, cardProgressText; // text on the category cards
@@ -286,11 +307,30 @@ public class UIManager : MonoBehaviour
         return new Rect(Screen.width * 0.02f, Screen.height * 0.1f, Screen.width * 0.27f, Screen.height * 0.6f);
     }
 
-    // Show a message at the bottom of the screen for a few seconds
+    // Show a message at the bottom of the screen for a few seconds (a clue, a tip...)
     public void ShowMessage(string text)
     {
+        ShowSpeech(null, text);
+    }
+
+    // Show what someone says, with their face photo next to it (speaker can be null)
+    public void ShowSpeech(SuspectNPC speaker, string text)
+    {
         message = text;
-        messageHideTime = Time.time + MessageDuration;
+        messageSpeaker = speaker;
+        messageStartTime = Time.time;
+        float typingTime = speaker != null ? text.Length / LettersPerSecond : 0f; // only speech is typed out
+        messageHideTime = Time.time + typingTime + MessageDuration; // time to read it once it is all there
+    }
+
+    // The message with only the letters typed so far showing. The rest is there but see-through,
+    // so the lines do not jump about while the text appears.
+    string TypedMessage()
+    {
+        if (messageSpeaker == null) return message; // a clue or a tip: all at once
+        int shown = Mathf.Clamp(Mathf.FloorToInt((Time.time - messageStartTime) * LettersPerSecond), 0, message.Length);
+        if (shown >= message.Length) return message;
+        return message.Substring(0, shown) + "<color=#00000000>" + message.Substring(shown) + "</color>";
     }
 
     // OnGUI is called by Unity every frame (sometimes more) to draw the UI
@@ -329,9 +369,12 @@ public class UIManager : MonoBehaviour
                 DrawAccusePanel(game);
                 break;
             case GameState.Solved:
+                if (lastState != GameState.Solved) solvedTime = Time.time; // it has just been solved
                 DrawSolvedPanel(game);
+                DrawCaseClosedStamp();
                 break;
         }
+        lastState = game.State;
     }
 
     // Space kept free on the right of the category cards for the scrollbar (pixels)
@@ -866,12 +909,22 @@ public class UIManager : MonoBehaviour
         if (GUI.Button(BackButtonRect(), BackButtonText, topBarButton)) AskToLeave(game);
         if (confirmLeave) DrawLeaveQuestion(game);
 
-        // Clue text / dialogue box at the bottom
+        // Clue text / dialogue box at the bottom, with the speaker's face photo on the left
         if (Time.time < messageHideTime)
         {
             Rect box = new Rect(w * 0.1f, h * 0.74f, w * 0.8f, h * 0.2f);
             DrawPanel(box);
-            GUI.Label(Shrink(box, 12), message, popupCenterText);
+            Rect textArea = Shrink(box, 12);
+            Texture photo = messageSpeaker != null && game.Portraits != null ? game.Portraits.PhotoOf(messageSpeaker.suspectName) : null;
+            if (photo != null)
+            {
+                float size = textArea.height;
+                Rect photoRect = new Rect(textArea.x, textArea.y, size, size);
+                DrawSolidRect(Shrink(photoRect, -PanelBorder), PanelBorderColor); // a gold frame round the photo
+                GUI.DrawTexture(photoRect, photo, ScaleMode.ScaleAndCrop);
+                textArea.xMin += size + 14f;
+            }
+            GUI.Label(textArea, TypedMessage(), messageText);
         }
 
         // Accuse button once every clue is found
@@ -1130,6 +1183,38 @@ public class UIManager : MonoBehaviour
         GUILayout.EndArea();
     }
 
+    // A big red "CASE CLOSED" rubber stamp that comes down onto the corner of the "solved" panel
+    void DrawCaseClosedStamp()
+    {
+        float age = Time.time - solvedTime - StampDelay;
+        if (age < 0f) return;
+        float landed = Mathf.Clamp01(age / StampLandSeconds);
+        float size = Mathf.Lerp(StampStartSize, 1f, landed * landed);              // gets smaller as it comes down
+        if (landed >= 1f) size = 1f + Mathf.Sin(Mathf.Min(age - StampLandSeconds, 0.25f) * Mathf.PI * 4f) * 0.04f * (1f - Mathf.Clamp01((age - StampLandSeconds) / 0.25f)); // a tiny bounce
+        float alpha = Mathf.Clamp01(landed * 2f);
+
+        Rect panel = CenteredRect(0.7f, 0.85f);
+        Vector2 stampSize = stampText.CalcSize(new GUIContent("CASE CLOSED")) + new Vector2(30f, 14f);
+        Rect stamp = new Rect(panel.xMax - stampSize.x - Screen.width * 0.01f, panel.y + Screen.height * 0.015f, stampSize.x, stampSize.y);
+
+        Matrix4x4 before = GUI.matrix;
+        Color oldColor = GUI.color;
+        GUIUtility.RotateAroundPivot(StampTilt, stamp.center);
+        GUIUtility.ScaleAroundPivot(Vector2.one * size, stamp.center);
+        GUI.color = new Color(1f, 1f, 1f, alpha);
+
+        // A thick red border, a paper-coloured inside (so it shows on the dark panel), and the red letters
+        float border = Mathf.Max(4f, Screen.height * 0.006f);
+        DrawSolidRect(stamp, StampRed);
+        DrawSolidRect(Shrink(stamp, border), new Color(0.98f, 0.95f, 0.88f, 1f));
+        DrawSolidRect(Shrink(stamp, border * 2f), StampRed);
+        DrawSolidRect(Shrink(stamp, border * 3f), new Color(0.98f, 0.95f, 0.88f, 1f));
+        GUI.Label(stamp, "CASE CLOSED", stampText);
+
+        GUI.color = oldColor;
+        GUI.matrix = before;
+    }
+
     // Floating name labels above each suspect's head
     void DrawNameLabels(GameManager game)
     {
@@ -1144,18 +1229,22 @@ public class UIManager : MonoBehaviour
             // Skip labels that are behind the camera or too far away
             if (screenPos.z <= 0f || screenPos.z > LabelMaxDistance) continue;
 
-            // GUI's Y axis goes down, the screen's goes up, so flip it
-            Rect rect = new Rect(screenPos.x - 100, Screen.height - screenPos.y - 20, 200, 40);
-            // Dark backing sized to fit the name (plus a little padding)
-            Vector2 textSize = labelText.CalcSize(new GUIContent(suspect.suspectName));
-            Rect backing = new Rect(screenPos.x - textSize.x / 2f - 8f, rect.center.y - textSize.y / 2f - 2f, textSize.x + 16f, textSize.y + 4f);
+            // The label is exactly as wide as the name, on one line, so long names ("Mrs. Sharma") are never cut off.
+            // (GUI's Y axis goes down, the screen's goes up, so it is flipped.)
+            Vector2 textSize = nameTagText.CalcSize(new GUIContent(suspect.suspectName));
+            float centreY = Screen.height - screenPos.y;
+            Rect rect = new Rect(screenPos.x - textSize.x / 2f - NameTagPadding, centreY - textSize.y / 2f, textSize.x + NameTagPadding * 2f, textSize.y);
+            Rect backing = new Rect(rect.x, rect.y - 2f, rect.width, rect.height + 4f); // dark backing behind the name
             DrawSolidRect(backing, PanelColor);
-            GUI.Label(rect, suspect.suspectName, labelText);
+            GUI.Label(rect, suspect.suspectName, nameTagText);
 
             // A bouncing "?" above the name when this suspect has something new to say ("ask again")
             if (suspect.HasNewLineWaiting) DrawAskAgainMarker(screenPos.x, backing.y);
         }
     }
+
+    // Space on each side of a name inside its dark name tag (pixels)
+    const float NameTagPadding = 8f;
 
     // ---------- "Ask again" marker ----------
     const string AskAgainMarkerText = "?";
@@ -1184,12 +1273,19 @@ public class UIManager : MonoBehaviour
 
         int baseSize = Mathf.Max(14, Screen.height / 32); // text size grows with the window
 
+        // The friendly rounded font for every piece of text (Unity's plain font if it is missing)
+        if (gameFont == null) gameFont = Resources.Load<Font>("Fonts/Fredoka-Medium");
+        if (gameFont != null) GUI.skin.font = gameFont;
+
         normalText = new GUIStyle(GUI.skin.label) { fontSize = baseSize, wordWrap = true };
         normalText.normal.textColor = Color.white; // white text on the dark panels
         centerText = new GUIStyle(normalText) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
         bigText = new GUIStyle(centerText) { fontSize = baseSize * 2 };
         labelText = new GUIStyle(centerText);
         labelText.normal.textColor = Color.yellow;
+
+        // Name tags above people's heads: yellow, one line, never wrapped or cut off
+        nameTagText = new GUIStyle(labelText) { wordWrap = false, clipping = TextClipping.Overflow };
 
         // The big white "?" on the "ask again" marker (it never wraps, so it is never cut)
         markerText = new GUIStyle(centerText) { fontSize = Mathf.RoundToInt(AskAgainMarkerSize * 0.75f), wordWrap = false };
@@ -1212,6 +1308,13 @@ public class UIManager : MonoBehaviour
         rowLockedText.normal.textColor = new Color(0.55f, 0.57f, 0.63f);
         rowLockedCenterText = new GUIStyle(rowLockedText) { alignment = TextAnchor.MiddleCenter };
         cardProgressText.normal.textColor = new Color(0.6f, 0.95f, 0.6f);
+
+        // The message box text: it can show the not-yet-typed letters as see-through
+        messageText = new GUIStyle(popupCenterText) { richText = true };
+
+        // The stamp's big red letters, on one line
+        stampText = new GUIStyle(bigText) { wordWrap = false, alignment = TextAnchor.MiddleCenter, fontSize = Mathf.RoundToInt(baseSize * 1.6f) };
+        stampText.normal.textColor = StampRed;
 
         // Grey text for finished hints
         hintFoundText = new GUIStyle(normalText);

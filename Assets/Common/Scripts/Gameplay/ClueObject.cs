@@ -42,6 +42,10 @@ public class ClueObject : Interactable
         {
             IsFound = true;
             GameManager.Instance.OnClueFound();
+
+            // A clue found ON someone (muddy shoes, chalky fingers...): they react with a little "Oh no!"
+            SuspectNPC owner = GetComponentInParent<SuspectNPC>();
+            if (owner != null) owner.ReactToClue();
         }
 
         // Always show the clue text, so the player can re-read it.

@@ -20,7 +20,8 @@ public class PersonStyle
     public bool rightArmForward;        // bends the right arm to hold something
 }
 
-// CharacterBuilder builds a human figure from primitive shapes:
+// CharacterBuilder builds a human figure from smooth shapes (SmoothMesh: tapered arms and legs, a body
+// with a waist and shoulders) and primitive shapes (joints, hands, the head):
 // shoes, legs with knees, hips, waist, chest, shoulders, arms with elbows, hands with fingers,
 // neck, and a head with hair, eyes (white, iris, pupil, shine), eyelids, eyebrows, nose,
 // cheeks, ears, chin and lips. Measurements are for an adult (size = 1) and the whole
@@ -79,6 +80,7 @@ public static class CharacterBuilder
         // The talking / blinking / breathing / head-turning script
         SuspectNPC npc = root.AddComponent<SuspectNPC>();
         npc.suspectName = style.name;
+        npc.skinColor = style.skin;
         npc.labelHeight = (1.85f + 0.12f * style.headSize) * style.size;
         npc.head = head;
         npc.eyes = eyes;
@@ -100,11 +102,12 @@ public static class CharacterBuilder
         Shapes.Part(PrimitiveType.Sphere, "Shoe Toe", new Vector3(x, 0.05f, 0.1f), new Vector3(0.11f, 0.07f, 0.11f), s.shoes, t, false, 0.4f);
         Shapes.Part(PrimitiveType.Cube, "Laces", new Vector3(x, 0.087f, 0.06f), new Vector3(0.05f, 0.006f, 0.07f), s.soles, t, false);
 
-        // Leg: shin, knee and thigh, with a slightly darker hem at the ankle
-        Shapes.Part(PrimitiveType.Cylinder, "Pants Hem", new Vector3(x, 0.1f, 0f), new Vector3(0.13f, 0.015f, 0.13f), s.pants * 0.85f, t, false, ClothShine);
-        Shapes.Part(PrimitiveType.Capsule, "Shin", new Vector3(x, 0.3f, 0f), new Vector3(0.12f, 0.22f, 0.12f), s.pants, t, false, ClothShine);
-        Shapes.Part(PrimitiveType.Sphere, "Knee", new Vector3(x, 0.5f, 0.005f), Vector3.one * 0.125f, s.pants, t, false, ClothShine);
-        Shapes.Part(PrimitiveType.Capsule, "Thigh", new Vector3(x, 0.7f, 0f), new Vector3(0.145f, 0.22f, 0.15f), s.pants, t, false, ClothShine);
+        // Leg: a smooth thigh and shin that get narrower towards the knee and the ankle (like a real leg),
+        // a round knee between them, and a slightly darker hem at the ankle
+        Shapes.Part(PrimitiveType.Cylinder, "Pants Hem", new Vector3(x, 0.1f, 0f), new Vector3(0.12f, 0.015f, 0.12f), s.pants * 0.85f, t, false, ClothShine);
+        SmoothMesh.Limb("Shin", t, new Vector3(x, 0.5f, 0.005f), new Vector3(x, 0.1f, 0f), 0.058f, 0.045f, s.pants, ClothShine);
+        Shapes.Part(PrimitiveType.Sphere, "Knee", new Vector3(x, 0.5f, 0.005f), Vector3.one * 0.12f, s.pants, t, false, ClothShine);
+        SmoothMesh.Limb("Thigh", t, new Vector3(x, 0.93f, 0f), new Vector3(x, 0.5f, 0.005f), 0.08f, 0.06f, s.pants, ClothShine);
     }
 
     // ================= Body =================
@@ -112,9 +115,28 @@ public static class CharacterBuilder
     // Hips, waist, chest, shoulders and neck. Returns the chest (it moves when breathing).
     static Transform BuildBody(Transform t, PersonStyle s)
     {
-        Shapes.Part(PrimitiveType.Sphere, "Hips", new Vector3(0f, 0.92f, 0f), new Vector3(0.36f, 0.2f, 0.24f), s.pants, t, false, ClothShine);
-        Shapes.Part(PrimitiveType.Capsule, "Waist", new Vector3(0f, 1.05f, 0f), new Vector3(0.32f, 0.16f, 0.21f), s.shirt, t, false, ClothShine);
-        GameObject chest = Shapes.Part(PrimitiveType.Capsule, "Chest", new Vector3(0f, 1.3f, 0f), new Vector3(0.38f, 0.22f, 0.24f), s.shirt, t, false, ClothShine);
+        // Hips (in the trouser colour): rounded, widest in the middle
+        Mesh hips = SmoothMesh.Loft(new[]
+        {
+            new SmoothMesh.Ring(0.8f, 0.15f, 0.1f),
+            new SmoothMesh.Ring(0.88f, 0.175f, 0.118f),
+            new SmoothMesh.Ring(0.96f, 0.172f, 0.114f),
+            new SmoothMesh.Ring(1.02f, 0.16f, 0.105f),
+        });
+        Shapes.MeshPart("Hips", hips, Vector3.zero, s.pants, t, ClothShine);
+
+        // The body (in the shirt colour): a narrower waist, a fuller chest, then the shoulders sloping in to the neck
+        Mesh body = SmoothMesh.Loft(new[]
+        {
+            new SmoothMesh.Ring(0.99f, 0.158f, 0.104f),
+            new SmoothMesh.Ring(1.07f, 0.152f, 0.1f),
+            new SmoothMesh.Ring(1.2f, 0.172f, 0.112f),
+            new SmoothMesh.Ring(1.3f, 0.188f, 0.12f),
+            new SmoothMesh.Ring(1.4f, 0.19f, 0.115f),
+            new SmoothMesh.Ring(1.47f, 0.16f, 0.095f),
+            new SmoothMesh.Ring(1.53f, 0.075f, 0.055f),
+        });
+        GameObject chest = Shapes.MeshPart("Chest", body, Vector3.zero, s.shirt, t, ClothShine);
         for (int side = -1; side <= 1; side += 2)
             Shapes.Part(PrimitiveType.Sphere, "Shoulder", new Vector3(side * 0.19f, 1.44f, 0f), Vector3.one * 0.14f, s.shirt, t, false, ClothShine);
         Shapes.Part(PrimitiveType.Cylinder, "Neck", new Vector3(0f, 1.55f, 0f), new Vector3(0.085f, 0.06f, 0.085f), s.skin, t, false, SkinShine);
@@ -129,13 +151,19 @@ public static class CharacterBuilder
         float x = side * ShoulderX;
         Color forearm = s.longSleeves ? s.shirt : s.skin;
 
-        // Upper arm hangs from the shoulder to the elbow
-        Shapes.Part(PrimitiveType.Capsule, "Upper Arm", new Vector3(x, 1.29f, 0f), new Vector3(0.1f, 0.16f, 0.1f), s.shirt, t, false, ClothShine);
-        if (!s.longSleeves)
+        // Upper arm from the shoulder to the elbow, narrower towards the elbow
+        Vector3 shoulder = new Vector3(x, 1.43f, 0f), elbow = new Vector3(x, ElbowY, 0f);
+        if (s.longSleeves)
         {
-            // T-shirt: sleeve ends above the elbow, the rest of the arm is skin
-            Shapes.Part(PrimitiveType.Cylinder, "Sleeve Hem", new Vector3(x, 1.2f, 0f), new Vector3(0.108f, 0.012f, 0.108f), s.shirt * 0.95f, t, false, ClothShine);
-            Shapes.Part(PrimitiveType.Capsule, "Bare Upper Arm", new Vector3(x, 1.15f, 0f), new Vector3(0.09f, 0.06f, 0.09f), s.skin, t, false, SkinShine);
+            SmoothMesh.Limb("Upper Arm", t, shoulder, elbow, 0.056f, 0.046f, s.shirt, ClothShine);
+        }
+        else
+        {
+            // T-shirt: the sleeve ends above the elbow, the rest of the arm is skin
+            Vector3 sleeveEnd = new Vector3(x, 1.2f, 0f);
+            SmoothMesh.Limb("Upper Arm", t, shoulder, sleeveEnd, 0.058f, 0.052f, s.shirt, ClothShine);
+            Shapes.Part(PrimitiveType.Cylinder, "Sleeve Hem", sleeveEnd, new Vector3(0.108f, 0.012f, 0.108f), s.shirt * 0.95f, t, false, ClothShine);
+            SmoothMesh.Limb("Bare Upper Arm", t, sleeveEnd + Vector3.up * 0.01f, elbow, 0.045f, 0.042f, s.skin, SkinShine);
         }
         Shapes.Part(PrimitiveType.Sphere, "Elbow", new Vector3(x, ElbowY, 0f), Vector3.one * 0.092f, forearm, t, false);
 
@@ -144,15 +172,15 @@ public static class CharacterBuilder
         if (forward)
         {
             // Forearm points forward from the elbow (like holding a cup)
-            Shapes.Part(PrimitiveType.Capsule, "Forearm", new Vector3(x, ElbowY, WristDrop / 2f), new Vector3(0.085f, WristDrop / 2f, 0.085f), forearm, new Vector3(90f, 0f, 0f), t, false);
             wrist = new Vector3(x, ElbowY, WristDrop);
+            SmoothMesh.Limb("Forearm", t, new Vector3(x, ElbowY, 0f), wrist, 0.043f, 0.033f, forearm, s.longSleeves ? ClothShine : SkinShine);
             handRotation = Quaternion.Euler(-90f, 0f, 0f); // fingers point forward, thumb on top
         }
         else
         {
             // Forearm hangs straight down
-            Shapes.Part(PrimitiveType.Capsule, "Forearm", new Vector3(x, ElbowY - WristDrop / 2f, 0.01f), new Vector3(0.085f, WristDrop / 2f, 0.085f), forearm, t, false);
             wrist = new Vector3(x, ElbowY - WristDrop, 0.01f);
+            SmoothMesh.Limb("Forearm", t, new Vector3(x, ElbowY, 0f), wrist, 0.043f, 0.033f, forearm, s.longSleeves ? ClothShine : SkinShine);
             handRotation = Quaternion.identity; // fingers point down, thumb to the front
         }
 

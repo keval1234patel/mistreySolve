@@ -42,10 +42,10 @@ public class MrBonesPuzzle : SchoolPuzzle
 
     public override CastSpot[] Cast => new[]
     {
-        new CastSpot(SchoolPeople.Rohan, new Vector3(-6.0f, F, 5.85f)),
-        new CastSpot(SchoolPeople.Meera, new Vector3(-8.6f, F, 8.15f)),
+        new CastSpot(SchoolPeople.Rohan, new Vector3(-6.0f, F, SchoolBuilder.SouthAisleStandZ)),
+        new CastSpot(SchoolPeople.Meera, new Vector3(-8.6f, F, SchoolBuilder.NorthAisleStandZ)),
         new CastSpot(SchoolPeople.Gopal, new Vector3(-3.9f, F, 9.0f)),
-        new CastSpot(SchoolPeople.Sharma, new Vector3(-10.0f, F, 5.85f)),
+        new CastSpot(SchoolPeople.Sharma, new Vector3(-10.0f, F, SchoolBuilder.SouthAisleStandZ)),
     };
 
     public override Vector3 PlayerStart => SchoolBuilder.ClassroomStart;

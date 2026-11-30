@@ -11,6 +11,9 @@ public static class GardenCategory
             Id = "Garden", // used for saving: do not change it later
             Title = "Garden Detectives",
             PlaceName = "garden",
+            BuildPersonForPhoto = PeopleBuilder.BuildByName,
+            // A sunny afternoon outside: birdsong, wind in the trees, birds flying over
+            Mood = new PlaceMood { SoundTheme = "garden", Outdoors = true, Warmth = 0.06f },
             Description = "Something strange keeps happening in the back garden! Follow the tracks, look for clues, and catch the culprit.",
             BuildPlace = GardenBuilder.Build,
             Puzzles = new Puzzle[]

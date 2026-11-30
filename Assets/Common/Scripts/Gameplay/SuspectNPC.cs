@@ -24,6 +24,10 @@ public class SuspectNPC : Interactable
     public bool HasNewLineWaiting =>
         secondLineAfter != null && secondLineAfter.IsFound && secondLine != "" && !heardSecondLine;
 
+    // The colour of this person's skin (set by CharacterBuilder), so SurfaceDresser keeps skin smooth
+    // and only gives their clothes a fabric texture
+    [HideInInspector] public Color skinColor;
+
     // How high above the suspect's feet the name label floats (metres)
     public float labelHeight = 2.15f;
 
@@ -45,6 +49,32 @@ public class SuspectNPC : Interactable
     const float MouthSpeed = 16f;            // how fast the mouth moves while talking
     const float BreathSeconds = 3.5f;        // one slow breath in and out takes this long
     const float BreathAmount = 0.025f;       // the chest grows 2.5% when breathing in
+
+    // ---------- Feeling alive ----------
+    const float WeightShiftSpeed = 0.35f;    // slowly shifting weight from one foot to the other
+    const float WeightShiftLean = 1.2f;      // degrees they lean to the side
+    const float WeightShiftTurn = 2f;        // degrees they turn a little while shifting
+    const float MaxBodyTurn = 28f;           // while talking, they turn their body this far towards the player
+    const float BodyTurnSpeed = 2.5f;
+    const float IdleGlanceTurn = 22f;        // when nobody is near, they slowly look around (degrees)
+    const float IdleGlanceTilt = 6f;
+    const float NodDegrees = 3f;             // small nods while talking
+    const float NodSpeed = 5f;
+    const float EyebrowRaise = 0.006f;       // eyebrows lift this much (metres) while talking...
+    const float SurprisedEyebrowRaise = 0.014f; // ...and more when surprised
+    const float ReactSeconds = 0.7f;         // the little "Oh no!" reaction when a clue about them is found
+    const float ReactHop = 0.05f;            // metres they hop up
+    const float ReactHeadShake = 12f;        // degrees they shake their head
+
+    // Eyebrows (found on the head by name), and where they started
+    Transform[] eyebrows = new Transform[0];
+    Vector3[] eyebrowStart = new Vector3[0];
+
+    // Where and how they stood when the place was built (everything moves around this)
+    Vector3 startPosition;
+    Quaternion startRotation;
+    float bodyTurn;              // how far they are turned towards the player right now (degrees)
+    float reactStart = -100f;    // when the last reaction started
 
     // This suspect's own AudioSource (holds their voice clip)
     public AudioSource Voice { get; private set; }
@@ -74,6 +104,35 @@ public class SuspectNPC : Interactable
         if (chest != null) chestStartScale = chest.localScale;
         breathOffset = Random.Range(0f, BreathSeconds);
         nextBlinkTime = Time.time + Random.Range(MinBlinkGap, MaxBlinkGap);
+
+        startPosition = transform.position;
+        startRotation = transform.rotation;
+        FindEyebrows();
+    }
+
+    // Find the eyebrows on the head (CharacterBuilder names them "Eyebrow")
+    void FindEyebrows()
+    {
+        if (head == null) return;
+        System.Collections.Generic.List<Transform> found = new System.Collections.Generic.List<Transform>();
+        foreach (Transform t in head.GetComponentsInChildren<Transform>())
+            if (t.name == "Eyebrow") found.Add(t);
+        eyebrows = found.ToArray();
+        eyebrowStart = new Vector3[eyebrows.Length];
+        for (int i = 0; i < eyebrows.Length; i++) eyebrowStart[i] = eyebrows[i].localPosition;
+    }
+
+    // A little surprised hop and head shake, e.g. when the player finds a clue on them ("Oh no!")
+    public void ReactToClue()
+    {
+        reactStart = Time.time;
+    }
+
+    // How far through the reaction they are (0 to 1), or -1 if they are not reacting
+    float ReactionProgress()
+    {
+        float age = Time.time - reactStart;
+        return age >= 0f && age < ReactSeconds ? age / ReactSeconds : -1f;
     }
 
     // Called when the player presses E on this suspect
@@ -83,13 +142,14 @@ public class SuspectNPC : Interactable
         bool sayNewLine = secondLineAfter != null && secondLineAfter.IsFound && secondLine != "";
         string line = sayNewLine ? secondLine : dialogue;
         if (secondLineAfter != null) Voice.clip = sayNewLine ? secondVoice : firstVoice;
+        if (sayNewLine && !heardSecondLine) ReactToClue(); // caught out: a little "Oops!"
         if (sayNewLine) heardSecondLine = true; // the "?" marker goes away
 
         // Let the GameManager stop any other voice and play ours
         GameManager.Instance.PlayVoice(Voice);
 
         // Show "Name: line" at the bottom of the screen, and write it in the detective notebook
-        UIManager.Instance.ShowMessage(suspectName + ": \"" + line + "\"");
+        UIManager.Instance.ShowSpeech(this, suspectName + ": \"" + line + "\"");
         GameManager.Instance.RecordStatement(suspectName, line);
     }
 
@@ -110,7 +170,38 @@ public class SuspectNPC : Interactable
         Breathe();
         Blink();
         MoveMouth();
+        MoveBody();
         TurnHeadToPlayer();
+        MoveEyebrows();
+    }
+
+    // Shift weight slowly, turn a little towards the player while talking, and hop when surprised
+    void MoveBody()
+    {
+        float wantedTurn = 0f;
+        Camera cam = Camera.main;
+        if (Voice.isPlaying && cam != null)
+        {
+            Vector3 toPlayer = Quaternion.Inverse(startRotation) * (cam.transform.position - startPosition);
+            wantedTurn = Mathf.Clamp(Mathf.Atan2(toPlayer.x, toPlayer.z) * Mathf.Rad2Deg, -MaxBodyTurn, MaxBodyTurn);
+        }
+        bodyTurn = Mathf.Lerp(bodyTurn, wantedTurn, Time.deltaTime * BodyTurnSpeed);
+
+        float shift = Mathf.Sin(Time.time * WeightShiftSpeed + breathOffset);
+        transform.rotation = startRotation * Quaternion.Euler(0f, bodyTurn + shift * WeightShiftTurn, shift * WeightShiftLean);
+
+        float react = ReactionProgress();
+        float hop = react >= 0f ? Mathf.Sin(react * Mathf.PI) * ReactHop : 0f;
+        transform.position = startPosition + Vector3.up * hop;
+    }
+
+    // Lift the eyebrows a little while talking, and high when surprised
+    void MoveEyebrows()
+    {
+        float lift = Voice.isPlaying ? EyebrowRaise * (0.5f + 0.5f * Mathf.Sin(Time.time * 6f)) : 0f;
+        if (ReactionProgress() >= 0f) lift = SurprisedEyebrowRaise;
+        for (int i = 0; i < eyebrows.Length; i++)
+            if (eyebrows[i] != null) eyebrows[i].localPosition = eyebrowStart[i] + Vector3.up * lift;
     }
 
     // Gently grow and shrink the chest, like breathing in and out
@@ -150,7 +241,9 @@ public class SuspectNPC : Interactable
     {
         if (head == null) return;
 
-        Quaternion goal = Quaternion.identity; // looking straight ahead
+        // Nobody near: slowly look around
+        float t = Time.time;
+        Quaternion goal = Quaternion.Euler(Mathf.Sin(t * 0.23f + breathOffset) * IdleGlanceTilt, Mathf.Sin(t * 0.13f + breathOffset * 2f) * IdleGlanceTurn, 0f);
         Camera cam = Camera.main;
 
         if (cam != null && Vector3.Distance(cam.transform.position, head.position) < LookAtPlayerDistance)
@@ -163,6 +256,10 @@ public class SuspectNPC : Interactable
             goal = Quaternion.Euler(tilt, turn, 0f);
         }
 
+        // Small nods while talking, and a quick head shake when surprised
+        if (Voice.isPlaying) goal *= Quaternion.Euler(Mathf.Sin(t * NodSpeed) * NodDegrees, 0f, 0f);
         head.localRotation = Quaternion.Slerp(head.localRotation, goal, Time.deltaTime * HeadTurnSpeed);
+        float react = ReactionProgress();
+        if (react >= 0f) head.localRotation *= Quaternion.Euler(0f, Mathf.Sin(react * 28f) * ReactHeadShake * (1f - react), 0f);
     }
 }

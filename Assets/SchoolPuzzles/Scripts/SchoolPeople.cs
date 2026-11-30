@@ -56,6 +56,12 @@ public static class SchoolPeople
         }
     }
 
+    // Build one school person by name, for the clean "Meet the suspects" photos
+    public static SuspectNPC BuildForPhoto(string name, Vector3 position, Vector3 lookAt)
+    {
+        return Build(name, position, lookAt, out _);
+    }
+
     // ================= The children =================
 
     // Rohan at school: a neat uniform (white shirt, red tie, navy trousers), his hands by his sides

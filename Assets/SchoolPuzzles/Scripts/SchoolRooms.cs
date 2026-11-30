@@ -16,7 +16,13 @@ public static partial class SchoolBuilder
     public const float BlackboardFaceX = MinX + WallThickness / 2f + 0.04f; // the front of the blackboard
     public static readonly Vector3 BlackboardCentre = new Vector3(BlackboardFaceX, FloorY + 1.75f, 7f);
     public static readonly float[] DeskRowsX = { -9.3f, -7.9f, -6.5f, -5.1f }; // front row (nearest the board) first
-    public static readonly float[] DeskColumnsZ = { 4.7f, 7f, 9.3f };          // south, middle and north column
+    public static readonly float[] DeskColumnsZ = { 4.45f, 7f, 9.55f };        // south, middle and north column
+    public const float DeskWidth = 1.0f;                                       // each dual desk, along Z (two children side by side)
+
+    // Where people stand in the two aisles between the desk columns: right beside the desks on the
+    // aisle's south side, not in the middle, so the player can always walk past them (the aisles are ~1.55 m wide)
+    public const float SouthAisleStandZ = 5.25f;  // aisle between the south and middle columns
+    public const float NorthAisleStandZ = 7.8f;   // aisle between the middle and north columns
     public const float DeskTopY = FloorY + 0.72f;
     public static readonly Vector3 CupboardSpot = new Vector3(-12.6f, FloorY, 10.35f);  // the steel cupboard (its doors face east)
     public const float CupboardHeight = 1.9f;
@@ -155,7 +161,7 @@ public static partial class SchoolBuilder
         Transform desk = new GameObject("Student Desk").transform;
         desk.SetParent(parent, false);
         desk.localPosition = floorSpot;
-        const float TopHeight = 0.72f, Width = 1.1f, Depth = 0.45f;
+        const float TopHeight = 0.72f, Width = DeskWidth, Depth = 0.45f;
 
         // The desk: a sloping top with a book shelf under it and a front panel facing the board
         Shapes.Part(PrimitiveType.Cube, "Desk Top", new Vector3(0f, TopHeight - 0.015f, 0f), new Vector3(Depth, 0.03f, Width), DeskWood, desk, true, 0.35f);

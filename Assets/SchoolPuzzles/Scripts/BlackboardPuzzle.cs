@@ -45,9 +45,9 @@ public class BlackboardPuzzle : SchoolPuzzle
     // Who is in this puzzle and where they stand (in the aisles between the desks)
     public override CastSpot[] Cast => new[]
     {
-        new CastSpot(SchoolPeople.Priya, new Vector3(-8.6f, F, 5.85f)),
-        new CastSpot(SchoolPeople.Rohan, new Vector3(-6.0f, F, 8.15f)),
-        new CastSpot(SchoolPeople.Meera, new Vector3(-7.1f, F, 5.85f)),
+        new CastSpot(SchoolPeople.Priya, new Vector3(-8.6f, F, SchoolBuilder.SouthAisleStandZ)),
+        new CastSpot(SchoolPeople.Rohan, new Vector3(-6.0f, F, SchoolBuilder.NorthAisleStandZ)),
+        new CastSpot(SchoolPeople.Meera, new Vector3(-7.1f, F, SchoolBuilder.SouthAisleStandZ)),
         new CastSpot(SchoolPeople.Aarav, new Vector3(-3.9f, F, 9.0f)),
     };
 
@@ -86,16 +86,32 @@ public class BlackboardPuzzle : SchoolPuzzle
         }
     }
 
-    // Clue 1: Priya's fingers are covered in pink and yellow chalk dust
+    // The bright pink of the chalk dust on Priya's hand (stronger than the drawing, so it is easy to see on skin)
+    static readonly Color ChalkDustPink = new Color(1f, 0.38f, 0.68f);
+
+    // Clue 1: Priya's hand is covered in bright pink chalk dust (with a little yellow), her fingertips are
+    // bright pink, and there are pink finger smudges on her pinafore where she wiped her hand
     static void BuildChalkyHandsClue(PuzzleScene scene)
     {
         Vector3 palm = RightPalm(scene, SchoolPeople.Priya);
-        Transform clue = ClueOnPerson(scene, SchoolPeople.Priya, "Clue - Chalky Fingers", palm, new Vector3(0.18f, 0.18f, 0.2f));
-        Blobs(clue, Vector3.zero, new Vector3(0.06f, 0.05f, 0.1f), 9, 0.025f, ChalkPink, 0.05f, 31);
-        Blobs(clue, new Vector3(0f, 0f, 0.03f), new Vector3(0.05f, 0.04f, 0.06f), 5, 0.02f, ChalkYellow, 0.05f, 32);
+        Transform clue = ClueOnPerson(scene, SchoolPeople.Priya, "Clue - Chalky Fingers", palm + new Vector3(0f, 0f, 0.04f), new Vector3(0.2f, 0.2f, 0.3f));
+        Vector3 hand = new Vector3(0f, 0f, -0.04f); // the palm, measured from the middle of the clue area
+
+        // Chalk dust all over the palm and fingers (her hand points forward, fingers stacked one above another)
+        Blobs(clue, hand + new Vector3(0f, 0f, 0.03f), new Vector3(0.05f, 0.07f, 0.14f), 20, 0.035f, ChalkDustPink, 0.05f, 31);
+        Blobs(clue, hand + new Vector3(0f, 0.01f, 0.02f), new Vector3(0.045f, 0.05f, 0.08f), 6, 0.025f, ChalkYellow, 0.05f, 32);
+
+        // Every fingertip dipped in pink, like she has been drawing with them
+        for (int finger = 0; finger < 4; finger++)
+            Shapes.Part(PrimitiveType.Sphere, "Pink Fingertip", hand + new Vector3(0f, 0.027f - finger * 0.018f, 0.085f), Vector3.one * 0.03f, ChalkDustPink, clue, false, 0.05f);
+
+        // Pink finger smudges on the front of her pinafore, where she wiped her hand
+        Transform priya = Person(scene, SchoolPeople.Priya).transform;
+        for (int i = 0; i < 3; i++)
+            Shapes.Part(PrimitiveType.Sphere, "Chalk Smudge", new Vector3(0.03f + i * 0.035f, 1.1f - i * 0.025f, 0.131f), new Vector3(0.025f, 0.07f, 0.006f), ChalkDustPink, new Vector3(0f, 0f, -15f), priya, false, 0.05f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Priya's fingers are covered in pink and yellow chalk dust - the same colours as the drawing on the blackboard!",
+            "Priya's hand is covered in bright pink chalk dust, and her fingertips are pink too - the same pink as the drawing on the blackboard! There are pink finger smudges on her pinafore as well.",
             "Look at everyone's hands. Who has been using chalk?");
     }
 

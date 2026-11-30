@@ -27,7 +27,7 @@ public static class CharacterInfo
             about = "Kind and clever. She loves animals, books and science experiments.",
             greeting = "Hello! I'm Meera. I love cats, books and science!" } },
         { "Dad", new Info { role = "Rohan and Meera's dad", voiceFile = "dad",
-            about = "Loves his coffee, his newspaper and his giant pumpkins.",
+            about = "Loves his morning coffee, his newspaper and the cricket scores.",
             greeting = "Hello there! I'm Dad. Has anyone seen my coffee?" } },
         { "Raju", new Info { role = "The family's gardener", voiceFile = "raju",
             about = "Gentle and hard-working. He looks after every plant like a baby.",
