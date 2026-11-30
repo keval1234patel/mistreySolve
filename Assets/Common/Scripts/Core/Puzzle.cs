@@ -1,9 +1,15 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 // The things a puzzle can use when it sets itself up: the GameManager and the
 // suspects that are already standing in the place (kitchen, garden...).
 public class PuzzleScene
 {
+    // Everyone standing in the place, by name (the school fills these in, because each school
+    // puzzle has its own four people). rightPalms = centre of each person's right hand (in their body space).
+    public readonly Dictionary<string, SuspectNPC> people = new Dictionary<string, SuspectNPC>();
+    public readonly Dictionary<string, Vector3> rightPalms = new Dictionary<string, Vector3>();
+
     public GameManager game;
     public SuspectNPC rohan;
     public SuspectNPC meera;

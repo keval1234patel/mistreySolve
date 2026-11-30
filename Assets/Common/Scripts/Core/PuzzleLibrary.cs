@@ -4,6 +4,8 @@
 // Folders:
 //   Assets/Common         = shared by every puzzle (game flow, UI, saving, player, kitchen, suspects, clue helpers)
 //   Assets/StarterPuzzles = the "Trouble in the Kitchen" category: 2 starter puzzles that teach how the game works
+//   Assets/GardenPuzzles  = "Garden Detectives"
+//   Assets/SchoolPuzzles  = "School Day Secrets"
 // Put a new category in its own folder next to StarterPuzzles (for example Assets/SchoolPuzzles).
 public static class PuzzleLibrary
 {
@@ -12,5 +14,6 @@ public static class PuzzleLibrary
     {
         KitchenCategory.Create(),
         GardenCategory.Create(),
+        SchoolCategory.Create(),
     };
 }

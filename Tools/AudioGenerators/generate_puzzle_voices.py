@@ -5,24 +5,32 @@ Creates the suspects' voice lines for a puzzle and saves them straight into the 
 in <CategoryFolder>/Resources/<PuzzleFolder>/ (the game loads them from there by name):
     kitchen puzzles -> Assets/StarterPuzzles/Resources/...
     garden puzzles  -> Assets/GardenPuzzles/Resources/...
+    school puzzles  -> Assets/SchoolPuzzles/Resources/...
+    "Say hello" greetings on the story screen -> Assets/Common/Resources/Greetings/
 
-It reuses the text-to-speech code and settings in generate_audio.py (in this same folder),
-so every puzzle uses the same voices: David for Rohan and Dad (Dad slower), Zira for Meera,
-and David made a little deeper and slower for Raju the gardener.
+It reuses the text-to-speech code and settings in generate_audio.py (in this same folder).
+Windows only has two built-in voices (David and Zira), so every character gets their own sound
+by changing the speed and the pitch (how high or deep the voice is):
+    Rohan: David            Meera: Zira              Dad: David, slower
+    Raju: David, deeper     Aarav: David, higher     Priya: Zira, higher
+    Mrs. Sharma: Zira, a little deeper and calm      Mr. Kapoor: David, much deeper and slow
+    Gopal: David, a little deeper and quick
 
 How to use:
     python generate_puzzle_voices.py MuddyFootprints     -> makes one puzzle's voices
     python generate_puzzle_voices.py                     -> makes the voices of every puzzle below
 
-To add a new puzzle: add an entry to PUZZLE_LINES (kitchen) or GARDEN_PUZZLE_LINES (garden)
-with the same lines as in its C# script.
+    python generate_puzzle_voices.py Greetings           -> makes everyone's "Say hello" greeting
+
+To add a new puzzle: add an entry to PUZZLE_LINES (kitchen), GARDEN_PUZZLE_LINES (garden) or
+SCHOOL_PUZZLE_LINES (school) with the same lines as in its C# script.
 """
 
 # os builds file paths, sys reads the command line
 import os
 import sys
 
-# wave reads and writes .wav files; array holds their 16-bit sound samples (used to make Raju's voice deeper)
+# wave reads and writes .wav files; array holds their 16-bit sound samples (used to change a voice's pitch)
 import array
 import wave
 
@@ -167,17 +175,117 @@ GARDEN_PUZZLE_LINES = {
 
 }
 
-# Where each puzzle's voices go: every kitchen puzzle in StarterPuzzles, every garden puzzle in GardenPuzzles
+# The Resources folder of the school puzzles inside the Unity project
+SCHOOL_RESOURCES_FOLDER = os.path.join(PROJECT_FOLDER, "Assets", "SchoolPuzzles", "Resources")
+
+# Each school puzzle folder and the line every person says in it (copy these from the puzzle's C# file)
+SCHOOL_PUZZLE_LINES = {
+    "Blackboard": {
+        "priya": "As class monitor, I'm always the first one in the classroom. But I didn't draw anything!",
+        "rohan": "I came in after the bell. The cat was already on the board!",
+        "meera": "Priya loves drawing cats. But she's the monitor. She would never do that... would she?",
+        "aarav": "I was playing football before school. Ask anyone!",
+    },
+    "LunchBox": {
+        "aarav": "I didn't take it! But... if there are laddoos inside, I could help look for them.",
+        "meera": "Rohan left it on the bench under the big tree at break time. I saw it there.",
+        "priya": "I was in the classroom all break, putting up the new art chart.",
+        "gopal": "I walk round the whole playground every morning. Nothing gets lost on my watch!",
+    },
+    "FlowerPot": {
+        "rohan": "Football? I've just been sitting here reading my book. Very quietly!",
+        "aarav": "We're not allowed to play football on the veranda. I was out on the playground!",
+        "priya": "I heard a big crash, and then someone running into our classroom!",
+        "sharma": "No football near the classrooms. That is the school rule!",
+    },
+    "YellowFootprints": {
+        "sharma": "Yellow footprints? How strange! I've just been sitting here with my tea, marking homework.",
+        "priya": "The art paint tins were by our classroom door this morning. Somebody knocked them over!",
+        "aarav": "I was playing football in the playground. My shoes are dusty, not yellow!",
+        "gopal": "I swept this whole veranda this morning. Now look at it!",
+    },
+    "PaperPlanes": {
+        "aarav": "Paper planes? Wow! Who made those? They fly really well!",
+        "rohan": "I can't even fold a paper plane. Mine always crash straight down!",
+        "meera": "I was at assembly, singing in the front row.",
+        "priya": "As class monitor, I was at assembly too. I always stand at the front.",
+    },
+    "SqueakyCupboard": {
+        "meera": "A kitten? In the cupboard? Wow... how very surprising!",
+        "aarav": "I'm scared of cats! I would never put one in a cupboard.",
+        "gopal": "I heard squeaking and came running with my torch. I thought it was a mouse!",
+        "sharma": "When I opened the cupboard, there it was, drinking milk!",
+    },
+    "VanishingTrophy": {
+        "kapoor": "Someone has taken our cricket trophy! I have been busy in meetings all morning.",
+        "aarav": "I only looked at it! It's SO shiny. One day I'm going to win it.",
+        "gopal": "I was sweeping the veranda. I saw Aarav and Mrs. Sharma go in, and they both came out with empty hands.",
+        "sharma": "I only came in to give Mr. Kapoor the attendance register.",
+    },
+    "MrBones": {
+        "rohan": "Mr. Bones walked here all by himself! Spooky, isn't it?",
+        "meera": "Rohan went into the lab at break. He said he was looking for a ruler.",
+        "gopal": "That's my cap! I hung it on the hook by the lab door. I was at the gate all morning - I didn't even see it go!",
+        "sharma": "I nearly fell over when I saw him sitting in my chair!",
+    },
+    "EarlyBell": {
+        "gopal": "I rang the lunch bell at one o'clock sharp, like every day. I always look at the veranda clock!",
+        "aarav": "I was in class all morning! Then at lunch we had a big football match, of course.",
+        "rohan": "The match was brilliant! But I didn't touch any clock. I'm too short to reach it anyway.",
+        "sharma": "The bell rang at 12:40 by my watch. My maths test still had twenty minutes to go!",
+        "gopal_again": "Wait... now I remember! At 11:00 I saw Aarav standing on a chair by the clock. He said he was cleaning it!",
+    },
+    "Volcano": {
+        "priya": "I was in the library for the whole break, from 11:00 to 11:20, reading about famous painters.",
+        "meera": "I left my volcano on the table at 11:00 and went to eat my snack. When I came back, it had already erupted!",
+        "rohan": "I played football for the whole break. Ask Aarav!",
+        "aarav": "Rohan and I played football from 11:00 till the bell. We never stopped once!",
+        "priya_again": "Okay... it was me. I just wanted to see it fizz! I'm so sorry, Meera. I'll help you make a new one.",
+    },
+}
+
+# The "Say hello" greeting of every character, shown on the story screen before a puzzle starts
+# (copy these from Common/Scripts/Core/CharacterInfo.cs). They go in Common/Resources/Greetings.
+COMMON_RESOURCES_FOLDER = os.path.join(PROJECT_FOLDER, "Assets", "Common", "Resources")
+GREETING_LINES = {
+    "Greetings": {
+        "rohan": "Hi! I'm Rohan. Want to play cricket after this?",
+        "meera": "Hello! I'm Meera. I love cats, books and science!",
+        "dad": "Hello there! I'm Dad. Has anyone seen my coffee?",
+        "raju": "Namaste! I'm Raju. I look after the garden.",
+        "aarav": "Hey! I'm Aarav. Football is the best game ever!",
+        "priya": "Hi, I'm Priya, the class monitor. And I love to draw!",
+        "sharma": "Good morning, children. I am Mrs. Sharma, your class teacher.",
+        "kapoor": "Hello. I am Mr. Kapoor, the principal of this school.",
+        "gopal": "Namaste! I'm Gopal, the watchman. Nothing gets past my gate!",
+    },
+}
+
+# Where each puzzle's voices go: every kitchen puzzle in StarterPuzzles, every garden puzzle in GardenPuzzles,
+# every school puzzle in SchoolPuzzles, and the greetings in Common
 PUZZLE_FOLDERS = {name: RESOURCES_FOLDER for name in PUZZLE_LINES}
 PUZZLE_FOLDERS.update({name: GARDEN_RESOURCES_FOLDER for name in GARDEN_PUZZLE_LINES})
+PUZZLE_FOLDERS.update({name: SCHOOL_RESOURCES_FOLDER for name in SCHOOL_PUZZLE_LINES})
+PUZZLE_FOLDERS.update({name: COMMON_RESOURCES_FOLDER for name in GREETING_LINES})
 
 # All the lines of every puzzle together, so a puzzle can be found by its name
-ALL_PUZZLE_LINES = {**PUZZLE_LINES, **GARDEN_PUZZLE_LINES}
+ALL_PUZZLE_LINES = {**PUZZLE_LINES, **GARDEN_PUZZLE_LINES, **SCHOOL_PUZZLE_LINES, **GREETING_LINES}
 
-# Raju speaks a little faster, then his recording is slowed down and lowered by this much,
+# Changing the pitch also changes the speed (like playing a record faster or slower), so each
+# character's speech speed below is picked so that, after the pitch change, they talk at a natural speed.
+# Pitch: 1.0 = no change, smaller = deeper and slower, bigger = higher and quicker.
+
+# Raju speaks a little faster, then his recording is slowed down and lowered,
 # so he sounds deeper and calmer than Dad and Rohan (who use the same computer voice)
 RAJU_SPEECH_RATE = 165
-RAJU_PITCH_FACTOR = 0.86  # 1.0 = no change, smaller = deeper and slower
+RAJU_PITCH_FACTOR = 0.86
+
+# School: Aarav and Priya are children, so their voices are made higher; the grown-ups deeper
+AARAV_SPEECH_RATE, AARAV_PITCH_FACTOR = 150, 1.2     # a lively boy, higher than Rohan
+PRIYA_SPEECH_RATE, PRIYA_PITCH_FACTOR = 150, 1.14    # a girl, higher than Meera
+SHARMA_SPEECH_RATE, SHARMA_PITCH_FACTOR = 180, 0.9   # the teacher: a little deeper, calm and clear
+KAPOOR_SPEECH_RATE, KAPOOR_PITCH_FACTOR = 170, 0.8   # the principal: deep and slow
+GOPAL_SPEECH_RATE, GOPAL_PITCH_FACTOR = 195, 0.93    # the watchman: a little deeper, quick and cheerful
 
 # Which voice and speed each suspect uses
 SUSPECT_VOICES = {
@@ -185,6 +293,11 @@ SUSPECT_VOICES = {
     "meera": {"gender": "female", "rate": generate_audio.NORMAL_SPEECH_RATE},
     "dad": {"gender": "male", "rate": generate_audio.DAD_SPEECH_RATE},
     "raju": {"gender": "male", "rate": RAJU_SPEECH_RATE, "pitch": RAJU_PITCH_FACTOR},
+    "aarav": {"gender": "male", "rate": AARAV_SPEECH_RATE, "pitch": AARAV_PITCH_FACTOR},
+    "priya": {"gender": "female", "rate": PRIYA_SPEECH_RATE, "pitch": PRIYA_PITCH_FACTOR},
+    "sharma": {"gender": "female", "rate": SHARMA_SPEECH_RATE, "pitch": SHARMA_PITCH_FACTOR},
+    "kapoor": {"gender": "male", "rate": KAPOOR_SPEECH_RATE, "pitch": KAPOOR_PITCH_FACTOR},
+    "gopal": {"gender": "male", "rate": GOPAL_SPEECH_RATE, "pitch": GOPAL_PITCH_FACTOR},
 }
 
 
@@ -192,9 +305,9 @@ SUSPECT_VOICES = {
 # Main program
 # ---------------------------------------------------------------------------
 
-# Make a recorded voice deeper by stretching it: every sample is played a little slower,
-# which lowers the pitch (like playing a record too slowly). factor 0.86 = 14% deeper.
-def lower_pitch(wav_path, factor):
+# Change the pitch of a recorded voice by stretching or squeezing it, like playing a record slower or
+# faster: factor 0.86 = 14% deeper (and slower), factor 1.2 = 20% higher (and quicker).
+def change_pitch(wav_path, factor):
     with wave.open(wav_path, "rb") as source:
         settings = source.getparams()
         samples = array.array("h", source.readframes(settings.nframes))  # "h" = 16-bit samples
@@ -234,7 +347,7 @@ def make_puzzle_voices(puzzle_folder):
         try:
             path = generate_audio.generate_dialogue_file(line_info)
             if "pitch" in voice:
-                lower_pitch(path, voice["pitch"])  # Raju: a deeper voice
+                change_pitch(path, voice["pitch"])  # a deeper or higher voice
             print("Created", path)
         except Exception as error:
             # TTS can fail if no voices are installed or the audio driver has a problem

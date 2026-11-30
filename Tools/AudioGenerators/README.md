@@ -14,7 +14,7 @@ folders the game loads sounds from. You only need them to make new sounds or cha
 | Script | What it makes | Saved to |
 |---|---|---|
 | `generate_audio.py` | Puzzle 1 voices (`rohan.wav`, `meera.wav`, `dad.wav`) and the "clue found" ding (`clue_found.wav`) | `Assets/StarterPuzzles/Resources/MissingCake/` and `Assets/Common/Audio/` |
-| `generate_puzzle_voices.py` | The voices of other puzzles (Broken Vase, Muddy Footprints, ...) | `Assets/StarterPuzzles/Resources/<Puzzle>/` |
+| `generate_puzzle_voices.py` | The voices of every other puzzle (kitchen, garden and school), and every character's "Say hello" greeting | `Assets/<Category>/Resources/<Puzzle>/` and `Assets/Common/Resources/Greetings/` |
 | `generate_celebration.py` | The 2-second fanfare and firecrackers played when a puzzle is solved (`puzzle_solved.wav`) | `Assets/Common/Audio/` |
 
 ## How to run them
@@ -24,6 +24,7 @@ Open a terminal in this folder, then:
 ```
 python generate_audio.py
 python generate_puzzle_voices.py MuddyFootprints
+python generate_puzzle_voices.py Greetings
 python generate_puzzle_voices.py
 python generate_celebration.py
 ```
@@ -31,9 +32,27 @@ python generate_celebration.py
 - `generate_puzzle_voices.py` with a puzzle name makes only that puzzle's voices; with no name it makes all of them.
 - Running a script **replaces** the existing sound files. Unity re-imports them when you switch back to it.
 
+## Different voices for every character
+
+Windows only has two built-in voices, David (a man) and Zira (a woman). To give all nine characters
+their own voice, `generate_puzzle_voices.py` changes the speed and the pitch of each recording
+(see `SUSPECT_VOICES` in the script):
+
+| Character | Voice |
+|---|---|
+| Rohan | David |
+| Meera | Zira |
+| Dad | David, slower |
+| Raju (gardener) | David, deeper and calmer |
+| Aarav | David, higher (a lively boy) |
+| Priya | Zira, higher (a young girl) |
+| Mrs. Sharma (teacher) | Zira, a little deeper, calm and clear |
+| Mr. Kapoor (principal) | David, much deeper and slow |
+| Gopal (watchman) | David, a little deeper and quick |
+
 ## Adding voices for a new puzzle
 
-1. Open `generate_puzzle_voices.py` and add the puzzle to `PUZZLE_LINES`, with the same lines the
-   suspects say in the puzzle's C# file.
+1. Open `generate_puzzle_voices.py` and add the puzzle to `PUZZLE_LINES` (kitchen), `GARDEN_PUZZLE_LINES`
+   (garden) or `SCHOOL_PUZZLE_LINES` (school), with the same lines the suspects say in the puzzle's C# file.
 2. Run `python generate_puzzle_voices.py <PuzzleFolder>`.
-3. In the puzzle's C# file, load them with `StarterProps.LoadVoice("<PuzzleFolder>/rohan")` (and so on).
+3. In the puzzle's C# file, give each suspect their line with `Say(suspect, "rohan", "...")`.

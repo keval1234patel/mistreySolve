@@ -150,6 +150,31 @@ public class GameManager : MonoBehaviour
         State = GameState.Story;
 
         CurrentCategory.BuildPlace(this, CurrentPuzzle); // create room, suspects, player and this puzzle's clues
+
+        // Take a photo of every suspect's face for the "Meet the suspects" cards on the story screen
+        Portraits = gameObject.AddComponent<PortraitStudio>();
+    }
+
+    // The suspects' face photos for the story screen (null on the menu screens)
+    public PortraitStudio Portraits { get; private set; }
+
+    // A separate AudioSource for the suspects' "hello" on the story screen
+    AudioSource greetingSource;
+
+    // Play one suspect's greeting (from the "Say hello" button), stopping any other voice first
+    public void PlayGreeting(AudioClip clip)
+    {
+        if (clip == null) return; // no recording: the card still shows the words
+        if (currentVoice != null && currentVoice.isPlaying) currentVoice.Stop();
+        if (greetingSource == null)
+        {
+            greetingSource = gameObject.AddComponent<AudioSource>();
+            greetingSource.playOnAwake = false;
+        }
+        greetingSource.Stop();
+        greetingSource.clip = clip;
+        greetingSource.Play();
+        currentVoice = greetingSource; // so starting another voice stops this one
     }
 
     // A camera that only shows a plain dark colour, used behind the category screen and puzzle list
@@ -210,6 +235,7 @@ public class GameManager : MonoBehaviour
     public void StartGame()
     {
         HasStarted = true;
+        if (greetingSource != null) greetingSource.Stop(); // a "hello" from the story screen stops when the game starts
         State = GameState.Playing;
         SetMouseFree(false);
     }

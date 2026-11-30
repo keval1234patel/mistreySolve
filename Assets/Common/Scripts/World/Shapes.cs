@@ -62,6 +62,90 @@ public static class Shapes
         m.SetColor("_EmissionColor", color);
     }
 
+    // Make an object see-through, like glass. alpha = how solid it looks (0 = invisible, 1 = solid).
+    // This switches the Standard shader to its "Fade" mode.
+    public static void SeeThrough(GameObject obj, float alpha)
+    {
+        Material m = obj.GetComponent<Renderer>().material;
+        Color c = m.color;
+        c.a = alpha;
+        m.color = c;
+        m.SetFloat("_Mode", 2f); // 2 = Fade
+        m.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
+        m.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+        m.SetInt("_ZWrite", 0); // see-through things must not hide what is behind them
+        m.DisableKeyword("_ALPHATEST_ON");
+        m.EnableKeyword("_ALPHABLEND_ON");
+        m.DisableKeyword("_ALPHAPREMULTIPLY_ON");
+        m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+    }
+
+    // ================= Writing (3D text) =================
+
+    // Font size used to build the letters (bigger = sharper letters; the world size is set separately)
+    const int TextFontSize = 64;
+
+    // Unity's built-in font, and one material shared by every piece of writing
+    static Font textFont;
+    static Material textMaterial;
+
+    // Write some text in the world, e.g. a sign, a name on a lunch box or a page in a register.
+    //   position     = where the middle of the text goes (local to the parent)
+    //   letterHeight = how tall one line of text is, in metres
+    // The text faces along the parent's -Z side: it reads correctly when you look along the parent's +Z.
+    // "\n" starts a new line.
+    public static TextMesh Text(Transform parent, string text, Vector3 position, float letterHeight, Color color,
+        TextAnchor anchor = TextAnchor.MiddleCenter)
+    {
+        GameObject obj = new GameObject("Text: " + text.Replace("\n", " "));
+        obj.transform.SetParent(parent, false);
+        obj.transform.localPosition = position;
+
+        TextMesh mesh = obj.AddComponent<TextMesh>();
+        mesh.font = GetTextFont();
+        mesh.fontSize = TextFontSize;
+        mesh.characterSize = letterHeight / (TextFontSize * 0.1f); // one line is about fontSize x characterSize / 10 tall
+        mesh.anchor = anchor;
+        mesh.alignment = anchor == TextAnchor.MiddleLeft || anchor == TextAnchor.UpperLeft ? TextAlignment.Left : TextAlignment.Center;
+        mesh.color = color;
+        mesh.text = text;
+
+        // Make sure the letters are in the font's picture, then use our shared material
+        mesh.font.RequestCharactersInTexture(text, TextFontSize);
+        MeshRenderer renderer = obj.GetComponent<MeshRenderer>();
+        if (renderer == null) renderer = obj.AddComponent<MeshRenderer>();
+        renderer.sharedMaterial = GetTextMaterial();
+        renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        return mesh;
+    }
+
+    // Unity's built-in font (loaded once)
+    static Font GetTextFont()
+    {
+        if (textFont == null)
+        {
+            textFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            // When the font's letter picture grows, our material must use the new picture
+            Font.textureRebuilt += font => { if (font == textFont && textMaterial != null) textMaterial.mainTexture = font.material.mainTexture; };
+        }
+        return textFont;
+    }
+
+    // The material for writing. Our own small shader (Common/Resources/Text3D.shader) hides text behind
+    // walls like a normal object. If it cannot be found, the font's own material is used instead
+    // (that one also works, but its text shows through walls).
+    static Material GetTextMaterial()
+    {
+        if (textMaterial == null)
+        {
+            Font font = GetTextFont();
+            Shader shader = Shader.Find("SolveMystery/Text3D");
+            textMaterial = shader != null ? new Material(shader) : new Material(font.material);
+            textMaterial.mainTexture = font.material.mainTexture;
+        }
+        return textMaterial;
+    }
+
     // Create a new material with a colour and shininess
     static Material MakeMaterial(Color color, float smoothness)
     {

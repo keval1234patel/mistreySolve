@@ -501,15 +501,132 @@ public class UIManager : MonoBehaviour
         DrawDifficulty(game.CurrentPuzzle.Difficulty);
         DrawBestStars(game);
         GUILayout.Space(15);
-        GUILayout.Label(game.CurrentPuzzle.Story + "\n\n" + ControlsText, popupText);
+        GUILayout.Label(game.CurrentPuzzle.Story, popupText);
+        DrawMeetTheSuspects(game, Shrink(box, 25).width - CategoryScrollbarRoom);
+        GUILayout.Space(12);
+        GUILayout.Label(ControlsText, popupText);
         EndPopupScroll();
         GUILayout.Space(10);
         // First time: "Start". Opened again later with P or the Story button: "Continue" (clues found are kept)
+        if (greetingText != "") GUILayout.Label(greetingText, centerText); // the words of the last "Say hello"
         string startLabel = game.HasStarted ? "Continue (P)" : "Start";
         if (GUILayout.Button(startLabel, GUILayout.Height(Screen.height * 0.07f))) game.StartGame();
         BackToPuzzleListButton(game, Screen.height * 0.05f);
         GUILayout.EndArea();
     }
+
+    // ---------- "Meet the suspects" cards on the story screen ----------
+    const int SuspectCardsPerRow = 4;          // up to 4 cards side by side
+    const float SuspectCardGap = 10f;          // space between two cards (pixels)
+    const float SuspectCardPadding = 8f;       // space inside a card, round its photo and text (pixels)
+    const float SuspectPhotoMaxHeight = 0.2f;  // a photo is never taller than this part of the screen
+    static readonly Color SuspectCardColor = new Color(0.17f, 0.22f, 0.36f, 1f); // same navy as the category cards
+    static readonly Color PhotoMissingColor = new Color(0.3f, 0.36f, 0.5f, 1f);  // shown until the photo is ready
+
+    // Introduce everyone in this puzzle: a photo of their face, their name, who they are,
+    // a few words about them and a "Say hello" button that plays their greeting.
+    void DrawMeetTheSuspects(GameManager game, float width)
+    {
+        if (game.Suspects == null || game.Suspects.Length == 0) return;
+
+        GUILayout.Space(16);
+        GUILayout.Label("Meet the suspects", popupCenterText);
+        GUILayout.Label("Get to know everyone before you start. Click \"Say hello\" to hear them!", hintFoundText);
+        GUILayout.Space(6);
+
+        int perRow = Mathf.Min(SuspectCardsPerRow, game.Suspects.Length);
+        float cardWidth = (width - SuspectCardGap * (perRow - 1)) / perRow;
+
+        for (int first = 0; first < game.Suspects.Length; first += perRow)
+        {
+            int last = Mathf.Min(first + perRow, game.Suspects.Length);
+
+            // Every card in a row is as tall as the tallest one, so the row looks neat
+            float cardHeight = 0f;
+            for (int i = first; i < last; i++) cardHeight = Mathf.Max(cardHeight, SuspectCardHeight(game.Suspects[i], cardWidth));
+
+            GUILayout.BeginHorizontal();
+            for (int i = first; i < last; i++)
+            {
+                if (i > first) GUILayout.Space(SuspectCardGap);
+                DrawSuspectCard(game, game.Suspects[i], cardWidth, cardHeight);
+            }
+            GUILayout.FlexibleSpace();
+            GUILayout.EndHorizontal();
+            GUILayout.Space(SuspectCardGap);
+        }
+    }
+
+    // How big the photo on a card is (square)
+    float SuspectPhotoSize(float cardWidth)
+    {
+        return Mathf.Min(cardWidth - SuspectCardPadding * 2f, Screen.height * SuspectPhotoMaxHeight);
+    }
+
+    // Height of the "Say hello" button
+    float GreetingButtonHeight => Screen.height * 0.045f;
+
+    // How tall one card must be to fit its photo, texts and button
+    float SuspectCardHeight(SuspectNPC suspect, float cardWidth)
+    {
+        float textWidth = cardWidth - SuspectCardPadding * 2f;
+        CharacterInfo.Info info = CharacterInfo.Get(suspect.suspectName);
+        float height = SuspectCardPadding * 2f + SuspectPhotoSize(cardWidth) + CardLineGap;
+        height += cardTitleText.CalcHeight(new GUIContent(suspect.suspectName), textWidth);
+        if (info != null)
+        {
+            height += cardProgressText.CalcHeight(new GUIContent(info.role), textWidth);
+            height += normalText.CalcHeight(new GUIContent(info.about), textWidth) + CardLineGap;
+            height += GreetingButtonHeight + CardLineGap;
+        }
+        return height;
+    }
+
+    // One introduction card: photo, name, role, about, "Say hello"
+    void DrawSuspectCard(GameManager game, SuspectNPC suspect, float cardWidth, float cardHeight)
+    {
+        Rect card = GUILayoutUtility.GetRect(cardWidth, cardHeight, GUILayout.Width(cardWidth), GUILayout.Height(cardHeight));
+        DrawPanel(card, SuspectCardColor);
+
+        float x = card.x + SuspectCardPadding;
+        float y = card.y + SuspectCardPadding;
+        float textWidth = cardWidth - SuspectCardPadding * 2f;
+
+        // The face photo, in the middle of the card (a plain square until the photo is ready)
+        float photoSize = SuspectPhotoSize(cardWidth);
+        Rect photoRect = new Rect(card.center.x - photoSize / 2f, y, photoSize, photoSize);
+        Texture photo = game.Portraits != null ? game.Portraits.PhotoOf(suspect.suspectName) : null;
+        if (photo != null) GUI.DrawTexture(photoRect, photo, ScaleMode.ScaleAndCrop);
+        else DrawSolidRect(photoRect, PhotoMissingColor);
+        y += photoSize + CardLineGap;
+
+        // Name, then who they are and a few words about them
+        y = CardLine(suspect.suspectName, cardTitleText, x, y, textWidth);
+        CharacterInfo.Info info = CharacterInfo.Get(suspect.suspectName);
+        if (info == null) return;
+        y = CardLine(info.role, cardProgressText, x, y, textWidth);
+        CardLine(info.about, normalText, x, y, textWidth);
+
+        // "Say hello": they say their greeting out loud, and the words appear above the Start button
+        Rect button = new Rect(x, card.yMax - SuspectCardPadding - GreetingButtonHeight, textWidth, GreetingButtonHeight);
+        if (GUI.Button(button, "Say hello"))
+        {
+            game.PlayGreeting(CharacterInfo.GreetingVoice(suspect.suspectName));
+            greetingText = suspect.suspectName + ": \"" + info.greeting + "\"";
+        }
+    }
+
+    // Draw one wrapped piece of text on a card and return where the next line starts
+    float CardLine(string text, GUIStyle style, float x, float y, float width)
+    {
+        GUIContent content = new GUIContent(text);
+        float height = style.CalcHeight(content, width);
+        GUI.Label(new Rect(x, y, width, height), content, style);
+        return y + height;
+    }
+
+    // The words of the last "Say hello" on the story screen, shown above the Start button
+    string greetingText = "";
 
     // Start the scrolling part of a popup: everything until EndPopupScroll() scrolls with the mouse
     // wheel (or the scroll bar) when it is taller than the popup. Only an up/down bar is shown.
