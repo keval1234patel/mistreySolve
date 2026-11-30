@@ -49,26 +49,65 @@ public static class CharacterInfo
         { "Gopal", new Info { role = "The school watchman", voiceFile = "gopal",
             about = "Guards the gate, rings the school bell and writes everything in his register.",
             greeting = "Namaste! I'm Gopal, the watchman. Nothing gets past my gate!" } },
+
+        // Mystery at the Birthday Party
+        { "Mom", new Info { role = "Rohan and Meera's mom", voiceFile = "mom",
+            about = "She planned the whole party - and she never stops rushing about!",
+            greeting = "Hello, everyone! Welcome to Meera's birthday party!" } },
+        { "Dadi", new Info { role = "Rohan and Meera's grandma", voiceFile = "dadi",
+            about = "Sweet and wise. She loves knitting, old stories and secret toffees.",
+            greeting = "Hello, my dears! Come and give your Dadi a big hug." } },
+        { "Mr. Mystico", new Info { role = "The party magician", voiceFile = "mystico",
+            about = "Cape, top hat and a toy rabbit. He loves surprises and silly tricks!",
+            greeting = "Ta-daaa! I am the Great Mystico, master of magic!" } },
     };
 
-    // The information about one person, or null if they are not in the list
-    public static Info Get(string name)
+    // Some people are introduced differently in some places. For example, at the birthday party Meera is
+    // "the birthday girl" and Priya is not wearing her monitor badge. The key is the category's PlaceName.
+    // Anyone not listed for a place uses their normal information from the list above.
+    // A place greeting has its own voice file, named "<who>_<place>" (e.g. "meera_party").
+    static readonly Dictionary<string, Dictionary<string, Info>> placeVersions = new Dictionary<string, Dictionary<string, Info>>
     {
+        { "party", new Dictionary<string, Info>
+            {
+                { "Meera", new Info { role = "The birthday girl!", voiceFile = "meera_party",
+                    about = "Kind and clever. Today is her birthday, and she can't wait to open her presents!",
+                    greeting = "Hello! I'm Meera, and today is my birthday!" } },
+                { "Dad", new Info { role = "Rohan and Meera's dad", voiceFile = "dad_party",
+                    about = "Loves taking photos of everything - and he's great at keeping surprises.",
+                    greeting = "Hello there! I'm Dad. Smile, everyone - say cheese!" } },
+                { "Aarav", new Info { role = "Rohan's best friend", voiceFile = "aarav_party",
+                    about = "Football-mad and always in a hurry. He came to the party in his lucky number-10 shirt!",
+                    greeting = "Hey! I'm Aarav. Happy birthday, Meera! Let's play musical chairs!" } },
+                { "Priya", new Info { role = "Class monitor, Meera's friend", voiceFile = "priya_party",
+                    about = "Loves art and organising everything. She even brought her monitor badge to the party!",
+                    greeting = "Hi, I'm Priya! I made Meera a birthday card with glitter on it!" } },
+            }
+        },
+    };
+
+    // The information about one person in a place (e.g. "party"), or null if they are not in the list.
+    // If the place has its own version of the person, that one is used.
+    public static Info Get(string name, string place = null)
+    {
+        if (place != null && placeVersions.TryGetValue(place, out Dictionary<string, Info> placePeople)
+            && placePeople.TryGetValue(name, out Info placeInfo))
+            return placeInfo;
         return people.TryGetValue(name, out Info info) ? info : null;
     }
 
-    // Greeting voices already loaded (so each file is only loaded once)
+    // Greeting voices already loaded, by file name (so each file is only loaded once)
     static readonly Dictionary<string, AudioClip> greetingVoices = new Dictionary<string, AudioClip>();
 
-    // The recorded "hello" of one person (null if there is none: then only the text is shown)
-    public static AudioClip GreetingVoice(string name)
+    // The recorded "hello" of one person in a place (null if there is none: then only the text is shown)
+    public static AudioClip GreetingVoice(string name, string place = null)
     {
-        Info info = Get(name);
+        Info info = Get(name, place);
         if (info == null) return null;
-        if (!greetingVoices.TryGetValue(name, out AudioClip clip))
+        if (!greetingVoices.TryGetValue(info.voiceFile, out AudioClip clip))
         {
             clip = Voices.Load("Greetings/" + info.voiceFile);
-            greetingVoices[name] = clip;
+            greetingVoices[info.voiceFile] = clip;
         }
         return clip;
     }

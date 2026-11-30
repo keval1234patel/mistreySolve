@@ -6,6 +6,7 @@ in <CategoryFolder>/Resources/<PuzzleFolder>/ (the game loads them from there by
     kitchen puzzles -> Assets/StarterPuzzles/Resources/...
     garden puzzles  -> Assets/GardenPuzzles/Resources/...
     school puzzles  -> Assets/SchoolPuzzles/Resources/...
+    party puzzles   -> Assets/PartyPuzzles/Resources/...
     "Say hello" greetings on the story screen -> Assets/Common/Resources/Greetings/
 
 It reuses the text-to-speech code and settings in generate_audio.py (in this same folder).
@@ -14,7 +15,8 @@ by changing the speed and the pitch (how high or deep the voice is):
     Rohan: David            Meera: Zira              Dad: David, slower
     Raju: David, deeper     Aarav: David, higher     Priya: Zira, higher
     Mrs. Sharma: Zira, a little deeper and calm      Mr. Kapoor: David, much deeper and slow
-    Gopal: David, a little deeper and quick
+    Gopal: David, a little deeper and quick         Mom: Zira, a little deeper than Meera and quick
+    Dadi: Zira, deeper and slow (a gentle grandma)  Mr. Mystico: David, slow and theatrical
 
 How to use:
     python generate_puzzle_voices.py MuddyFootprints     -> makes one puzzle's voices
@@ -23,7 +25,7 @@ How to use:
     python generate_puzzle_voices.py Greetings           -> makes everyone's "Say hello" greeting
 
 To add a new puzzle: add an entry to PUZZLE_LINES (kitchen), GARDEN_PUZZLE_LINES (garden) or
-SCHOOL_PUZZLE_LINES (school) with the same lines as in its C# script.
+SCHOOL_PUZZLE_LINES (school) or PARTY_PUZZLE_LINES (party) with the same lines as in its C# script.
 """
 
 # os builds file paths, sys reads the command line
@@ -244,6 +246,75 @@ SCHOOL_PUZZLE_LINES = {
     },
 }
 
+# The Resources folder of the birthday-party puzzles inside the Unity project
+PARTY_RESOURCES_FOLDER = os.path.join(PROJECT_FOLDER, "Assets", "PartyPuzzles", "Resources")
+
+# Each party puzzle folder and the line every person says in it (copy these from the puzzle's C# file)
+PARTY_PUZZLE_LINES = {
+    "PoppedBalloons": {
+        "aarav": "Balloons? I was just sitting on the sofa, being very, very good.",
+        "rohan": "I heard pop, pop, pop! And then somebody laughing.",
+        "meera": "My lovely balloons! I wanted to take them all to school tomorrow.",
+        "priya": "I was helping Mom put the plates on the table.",
+    },
+    "PeekedPresents": {
+        "meera": "Peek at my presents? Me? I would never! ...Well, not very much.",
+        "rohan": "I only care about the cake, not the presents.",
+        "mom": "I wrapped every present myself last night. They were perfect!",
+        "dadi": "When I was little, we never peeked. We were very patient children!",
+    },
+    "MusicStopped": {
+        "dad": "The music stopped? Strange. I've just been taking photos of everyone!",
+        "rohan": "I was winning musical chairs! Then the music just... stopped.",
+        "aarav": "I didn't touch the speaker. I was dancing!",
+        "meera": "Somebody's phone was beeping really loudly before the music stopped.",
+    },
+    "PartyHats": {
+        "dadi": "Party hats? Hmm, I can't see a thing without my glasses, dear.",
+        "meera": "The hats were on the little table by the door. Now they're all gone!",
+        "priya": "Some of the hats had broken elastic. They kept falling off!",
+        "mystico": "Ha! I can make hats disappear... but not today, I promise!",
+    },
+    "Puppy": {
+        "priya": "I came in through the front gate, like everyone else. I'm sure I closed it... I think.",
+        "aarav": "A puppy! Can we keep it? Please, please, please?",
+        "rohan": "It's Mr. Verma's puppy from next door. It loves cake!",
+        "mom": "Everyone was here by half past five, so I shut the gate. I'm sure of it!",
+    },
+    "MagicWand": {
+        "mystico": "My magic wand has vanished! And not by magic - I would know!",
+        "rohan": "Magic? I don't know any tricks. Pick a card... I mean, I didn't do it!",
+        "meera": "Rohan has been reading a magic book all week.",
+        "dadi": "I saw somebody crawling near the sofa. Or was it the puppy?",
+    },
+    "MeltedIceCream": {
+        "mom": "I've been so busy! Drinks, plates, balloons... I haven't stopped all day!",
+        "aarav": "I only had ONE ice cream. Meera's mom said I could!",
+        "dad": "The ice cream was for after the cake. Now it's ice cream soup!",
+        "dadi": "In my day, we kept ice cream in a box of ice. It never melted!",
+    },
+    "SeatMixUp": {
+        "mystico": "A mix-up at the table? How very... mysterious! Ha ha!",
+        "priya": "I always make the seating plans at school. But I didn't make this one!",
+        "mom": "I put the name cards out myself. Now everybody is in the wrong seat!",
+        "meera": "I'm sitting next to Rohan? Nooo! Who did this?",
+    },
+    "MissingPresent": {
+        "dad": "I've been taking photos all the time! Every single minute!",
+        "rohan": "I didn't touch any present! Okay, I touched the table. It was already sticky!",
+        "meera": "Dad promised me a really special present. Now it's gone!",
+        "mom": "At five o'clock, all the presents were on the table. I counted them!",
+        "dad_again": "Ha! You caught me! I hid it for a treasure hunt. Follow the map, Meera!",
+    },
+    "CakeMystery": {
+        "rohan": "Cake before the candles? That's against the rules!",
+        "aarav": "I was helping Mr. Mystico with his magic tricks the whole time.",
+        "dadi": "Sweets? Me? Well... maybe one or two toffees. But never cake before the candles!",
+        "mom": "I went out to fetch the matches at 5:35. When I came back at 5:45, a slice was gone!",
+        "rohan_again": "Okay... we had ONE tiny slice. But Aarav did the thumbs-up first!",
+    },
+}
+
 # The "Say hello" greeting of every character, shown on the story screen before a puzzle starts
 # (copy these from Common/Scripts/Core/CharacterInfo.cs). They go in Common/Resources/Greetings.
 COMMON_RESOURCES_FOLDER = os.path.join(PROJECT_FOLDER, "Assets", "Common", "Resources")
@@ -258,6 +329,15 @@ GREETING_LINES = {
         "sharma": "Good morning, children. I am Mrs. Sharma, your class teacher.",
         "kapoor": "Hello. I am Mr. Kapoor, the principal of this school.",
         "gopal": "Namaste! I'm Gopal, the watchman. Nothing gets past my gate!",
+        "mom": "Hello, everyone! Welcome to Meera's birthday party!",
+        "dadi": "Hello, my dears! Come and give your Dadi a big hug.",
+        "mystico": "Ta-daaa! I am the Great Mystico, master of magic!",
+        # At the birthday party some people say hello differently (the "party" list in CharacterInfo.cs).
+        # The part before "_" still says whose voice it is.
+        "meera_party": "Hello! I'm Meera, and today is my birthday!",
+        "dad_party": "Hello there! I'm Dad. Smile, everyone - say cheese!",
+        "aarav_party": "Hey! I'm Aarav. Happy birthday, Meera! Let's play musical chairs!",
+        "priya_party": "Hi, I'm Priya! I made Meera a birthday card with glitter on it!",
     },
 }
 
@@ -266,10 +346,11 @@ GREETING_LINES = {
 PUZZLE_FOLDERS = {name: RESOURCES_FOLDER for name in PUZZLE_LINES}
 PUZZLE_FOLDERS.update({name: GARDEN_RESOURCES_FOLDER for name in GARDEN_PUZZLE_LINES})
 PUZZLE_FOLDERS.update({name: SCHOOL_RESOURCES_FOLDER for name in SCHOOL_PUZZLE_LINES})
+PUZZLE_FOLDERS.update({name: PARTY_RESOURCES_FOLDER for name in PARTY_PUZZLE_LINES})
 PUZZLE_FOLDERS.update({name: COMMON_RESOURCES_FOLDER for name in GREETING_LINES})
 
 # All the lines of every puzzle together, so a puzzle can be found by its name
-ALL_PUZZLE_LINES = {**PUZZLE_LINES, **GARDEN_PUZZLE_LINES, **SCHOOL_PUZZLE_LINES, **GREETING_LINES}
+ALL_PUZZLE_LINES = {**PUZZLE_LINES, **GARDEN_PUZZLE_LINES, **SCHOOL_PUZZLE_LINES, **PARTY_PUZZLE_LINES, **GREETING_LINES}
 
 # Changing the pitch also changes the speed (like playing a record faster or slower), so each
 # character's speech speed below is picked so that, after the pitch change, they talk at a natural speed.
@@ -287,6 +368,11 @@ SHARMA_SPEECH_RATE, SHARMA_PITCH_FACTOR = 180, 0.9   # the teacher: a little dee
 KAPOOR_SPEECH_RATE, KAPOOR_PITCH_FACTOR = 170, 0.8   # the principal: deep and slow
 GOPAL_SPEECH_RATE, GOPAL_PITCH_FACTOR = 195, 0.93    # the watchman: a little deeper, quick and cheerful
 
+# Birthday party: Mom, Dadi (grandma) and Mr. Mystico the magician
+MOM_SPEECH_RATE, MOM_PITCH_FACTOR = 182, 0.95        # a little deeper than Meera, and quick (she is always busy)
+DADI_SPEECH_RATE, DADI_PITCH_FACTOR = 150, 0.84      # a gentle grandma: deeper and slow
+MYSTICO_SPEECH_RATE, MYSTICO_PITCH_FACTOR = 140, 1.04  # the magician: slow and theatrical, a touch higher than Dad
+
 # Which voice and speed each suspect uses
 SUSPECT_VOICES = {
     "rohan": {"gender": "male", "rate": generate_audio.NORMAL_SPEECH_RATE},
@@ -298,6 +384,9 @@ SUSPECT_VOICES = {
     "sharma": {"gender": "female", "rate": SHARMA_SPEECH_RATE, "pitch": SHARMA_PITCH_FACTOR},
     "kapoor": {"gender": "male", "rate": KAPOOR_SPEECH_RATE, "pitch": KAPOOR_PITCH_FACTOR},
     "gopal": {"gender": "male", "rate": GOPAL_SPEECH_RATE, "pitch": GOPAL_PITCH_FACTOR},
+    "mom": {"gender": "female", "rate": MOM_SPEECH_RATE, "pitch": MOM_PITCH_FACTOR},
+    "dadi": {"gender": "female", "rate": DADI_SPEECH_RATE, "pitch": DADI_PITCH_FACTOR},
+    "mystico": {"gender": "male", "rate": MYSTICO_SPEECH_RATE, "pitch": MYSTICO_PITCH_FACTOR},
 }
 
 

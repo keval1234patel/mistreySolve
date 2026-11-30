@@ -119,19 +119,8 @@ public static partial class SchoolBuilder
         BuildWatchmanCabin();
         BuildBeyondTheWalls();
 
-        // The puzzle's four people, each where the puzzle wants them
-        PuzzleScene scene = new PuzzleScene { game = game };
-        List<SuspectNPC> suspects = new List<SuspectNPC>();
-        foreach (CastSpot spot in schoolPuzzle.Cast)
-        {
-            Vector3 lookAt = spot.hasLookAt ? spot.lookAt : schoolPuzzle.PlayerStart;
-            SuspectNPC person = SchoolPeople.Build(spot.name, spot.position, lookAt, out Vector3 rightPalm);
-            scene.people[spot.name] = person;
-            scene.rightPalms[spot.name] = rightPalm;
-            suspects.Add(person);
-        }
-        game.Suspects = suspects.ToArray();
-        game.Player = PeopleBuilder.BuildPlayer(schoolPuzzle.PlayerStart, schoolPuzzle.PlayerFacing);
+        // The puzzle's four people, each where the puzzle wants them, and the player
+        PuzzleScene scene = schoolPuzzle.PlaceCastAndPlayer(game, SchoolPeople.Build);
         UseSkyOnCamera(game.Player);
 
         // The puzzle adds everything that is different from one mystery to the next

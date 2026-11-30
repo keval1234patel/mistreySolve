@@ -14,8 +14,8 @@ folders the game loads sounds from. You only need them to make new sounds or cha
 | Script | What it makes | Saved to |
 |---|---|---|
 | `generate_audio.py` | Puzzle 1 voices (`rohan.wav`, `meera.wav`, `dad.wav`) and the "clue found" ding (`clue_found.wav`) | `Assets/StarterPuzzles/Resources/MissingCake/` and `Assets/Common/Audio/` |
-| `generate_puzzle_voices.py` | The voices of every other puzzle (kitchen, garden and school), and every character's "Say hello" greeting | `Assets/<Category>/Resources/<Puzzle>/` and `Assets/Common/Resources/Greetings/` |
-| `generate_ambience.py` | Background sounds for each place (kitchen clock and fridge, garden birds and breeze, children playing at school), and the four music tunes (menu, kitchen, garden, school). All made by the script itself, no downloads. | `Assets/Common/Resources/Sounds/` |
+| `generate_puzzle_voices.py` | The voices of every other puzzle (kitchen, garden, school and birthday party), and every character's "Say hello" greeting | `Assets/<Category>/Resources/<Puzzle>/` and `Assets/Common/Resources/Greetings/` |
+| `generate_ambience.py` | Background sounds for each place (kitchen clock and fridge, garden birds and breeze, children playing at school, chatter at the birthday party), and the five music tunes (menu, kitchen, garden, school, party). All made by the script itself, no downloads. | `Assets/Common/Resources/Sounds/` |
 | `generate_celebration.py` | The 2-second fanfare and firecrackers played when a puzzle is solved (`puzzle_solved.wav`) | `Assets/Common/Audio/` |
 
 ## How to run them
@@ -25,7 +25,7 @@ Open a terminal in this folder, then:
 ```
 python generate_audio.py
 python generate_puzzle_voices.py MuddyFootprints
-python generate_puzzle_voices.py Greetings
+python generate_puzzle_voices.py Greetings   # every "Say hello", including the party ones (e.g. meera_party.wav)
 python generate_puzzle_voices.py
 python generate_celebration.py
 ```
@@ -35,7 +35,7 @@ python generate_celebration.py
 
 ## Different voices for every character
 
-Windows only has two built-in voices, David (a man) and Zira (a woman). To give all nine characters
+Windows only has two built-in voices, David (a man) and Zira (a woman). To give all twelve characters
 their own voice, `generate_puzzle_voices.py` changes the speed and the pitch of each recording
 (see `SUSPECT_VOICES` in the script):
 
@@ -50,10 +50,13 @@ their own voice, `generate_puzzle_voices.py` changes the speed and the pitch of 
 | Mrs. Sharma (teacher) | Zira, a little deeper, calm and clear |
 | Mr. Kapoor (principal) | David, much deeper and slow |
 | Gopal (watchman) | David, a little deeper and quick |
+| Mom | Zira, a little deeper than Meera and quick |
+| Dadi (grandma) | Zira, deeper and slow |
+| Mr. Mystico (magician) | David, slow and theatrical |
 
 ## Adding voices for a new puzzle
 
 1. Open `generate_puzzle_voices.py` and add the puzzle to `PUZZLE_LINES` (kitchen), `GARDEN_PUZZLE_LINES`
-   (garden) or `SCHOOL_PUZZLE_LINES` (school), with the same lines the suspects say in the puzzle's C# file.
+   (garden) or `SCHOOL_PUZZLE_LINES` (school) or `PARTY_PUZZLE_LINES` (party), with the same lines the suspects say in the puzzle's C# file.
 2. Run `python generate_puzzle_voices.py <PuzzleFolder>`.
 3. In the puzzle's C# file, give each suspect their line with `Say(suspect, "rohan", "...")`.

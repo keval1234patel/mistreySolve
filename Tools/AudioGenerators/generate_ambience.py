@@ -7,10 +7,12 @@ Assets/Common/Resources/Sounds/ (AmbientSound.cs loads them from there):
     ambience_kitchen.wav  - a ticking clock, the fridge humming, now and then a bird outside
     ambience_garden.wav   - a soft breeze and birdsong
     ambience_school.wav   - children playing far away in the playground, and a few birds
+    ambience_party.wav    - happy party chatter and laughter in the next room, and clinking cups
     music_menu.wav        - the menu tune: curious and friendly
     music_kitchen.wav     - a bouncy, cosy kitchen mystery tune
     music_garden.wav      - a light, sunny garden tune
     music_school.wav      - a bright, cheerful school tune (marimba)
+    music_party.wav       - a bouncy, happy birthday-party tune
 
 Everything is made by this script (no downloads), so it is free to use. All the loops join up
 perfectly: anything that rings on past the end is added back at the start.
@@ -19,6 +21,7 @@ How to use:
     python generate_ambience.py          -> makes everything
     python generate_ambience.py music    -> only the music
     python generate_ambience.py ambience -> only the background sounds
+    python generate_ambience.py party    -> only the birthday party's background sound and tune
 
 You need: numpy and pyttsx3 (pip install numpy pyttsx3). The school sound uses the Windows voices.
 """
@@ -234,6 +237,49 @@ def make_school():
     save("ambience_school.wav", buffer)
 
 
+# Things people say at a birthday party (grown-ups and children, chatting in the next room)
+PARTY_WORDS = [
+    "Happy birthday!", "This cake looks yummy!", "Ha ha ha!", "Look at all the balloons!", "Wow!",
+    "Where are the presents?", "Hip hip hooray!", "Come and play!", "Ooh, magic!", "More juice, please!",
+    "Yay!", "That's so funny!", "Let's dance!", "Ha ha!",
+]
+
+
+def cup_clink():
+    """The little 'ting' of a cup or a spoon."""
+    samples = int(0.25 * SAMPLE_RATE)
+    t = np.arange(samples) / SAMPLE_RATE
+    freq = random.uniform(2200, 3400)
+    return (np.sin(2 * np.pi * freq * t) + 0.4 * np.sin(2 * np.pi * freq * 2.7 * t)) * np.exp(-t * 22)
+
+
+def make_party():
+    buffer = smooth_noise(AMBIENCE_SECONDS, 0.985) * 0.12   # the soft hum of a room full of people
+    folder = tempfile.mkdtemp()
+    generate_audio.OUTPUT_FOLDER = folder
+    clips = []
+    for i, words in enumerate(PARTY_WORDS):
+        info = {"file_name": f"party_{i}.wav", "text": words, "gender": "female" if i % 2 else "male",
+                "rate": generate_audio.NORMAL_SPEECH_RATE}
+        try:
+            clips.append(load_wav(generate_audio.generate_dialogue_file(info)))
+        except Exception as error:
+            # The computer voices may be missing: then the party is just the hum and the cups
+            print("Could not make a party voice:", error)
+
+    # Voices from the next room: some grown-up, some children (higher), softened by the walls
+    for _ in range(52):
+        if not clips:
+            break
+        clip = clips[int(random.integers(0, len(clips)))]
+        voice = pitch_up(clip, random.uniform(0.9, 1.45))
+        voice = low_pass(voice, random.uniform(0.45, 0.65)) * random.uniform(0.15, 0.35)
+        add_looped(buffer, voice, int(random.uniform(0, len(buffer))))
+    for _ in range(14):
+        add_looped(buffer, cup_clink() * random.uniform(0.05, 0.12), int(random.uniform(0, len(buffer))))
+    save("ambience_party.wav", buffer, 0.5)
+
+
 # ---------------------------------------------------------------------------
 # Music: soft, friendly mystery tunes
 # ---------------------------------------------------------------------------
@@ -352,6 +398,8 @@ def make_music():
     make_tune("garden", 96, ["G", "A", "B", "C", "D", "E", "F#"], ["G", "C", "D", "G", "E", "C", "D", "D"], "flute", 5, 0.22, 0.4, 3)
     # School: bright and cheerful, in C major, on a marimba
     make_tune("school", 108, ["C", "D", "E", "F", "G", "A", "B"], ["C", "F", "G", "C", "A", "F", "G", "G"], "marimba", 4, 0.45, 0.4, 4)
+    # Birthday party: bouncy and happy, in F major, bright plucked strings
+    make_tune("party", 118, ["F", "G", "A", "A#", "C", "D", "E"], ["F", "A#", "C", "F", "D", "A#", "C", "C"], "pluck", 5, 0.45, 0.42, 5)
 
 
 # ---------------------------------------------------------------------------
@@ -364,8 +412,12 @@ def main():
         make_kitchen()
         make_garden()
         make_school()
+        make_party()
     if "music" in wanted:
         make_music()
+    if "party" in wanted:
+        make_party()
+        make_tune("party", 118, ["F", "G", "A", "A#", "C", "D", "E"], ["F", "A#", "C", "F", "D", "A#", "C", "C"], "pluck", 5, 0.45, 0.42, 5)
 
 
 # Only run main() when this file is executed directly (not when imported)

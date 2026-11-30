@@ -606,6 +606,13 @@ public class UIManager : MonoBehaviour
         return Mathf.Min(cardWidth - SuspectCardPadding * 2f, Screen.height * SuspectPhotoMaxHeight);
     }
 
+    // The place of the category being played (e.g. "party"), so people are introduced the right way there
+    static string CurrentPlace()
+    {
+        GameManager game = GameManager.Instance;
+        return game != null && game.CurrentCategory != null ? game.CurrentCategory.PlaceName : null;
+    }
+
     // Height of the "Say hello" button
     float GreetingButtonHeight => Screen.height * 0.045f;
 
@@ -613,7 +620,7 @@ public class UIManager : MonoBehaviour
     float SuspectCardHeight(SuspectNPC suspect, float cardWidth)
     {
         float textWidth = cardWidth - SuspectCardPadding * 2f;
-        CharacterInfo.Info info = CharacterInfo.Get(suspect.suspectName);
+        CharacterInfo.Info info = CharacterInfo.Get(suspect.suspectName, CurrentPlace());
         float height = SuspectCardPadding * 2f + SuspectPhotoSize(cardWidth) + CardLineGap;
         height += cardTitleText.CalcHeight(new GUIContent(suspect.suspectName), textWidth);
         if (info != null)
@@ -645,7 +652,7 @@ public class UIManager : MonoBehaviour
 
         // Name, then who they are and a few words about them
         y = CardLine(suspect.suspectName, cardTitleText, x, y, textWidth);
-        CharacterInfo.Info info = CharacterInfo.Get(suspect.suspectName);
+        CharacterInfo.Info info = CharacterInfo.Get(suspect.suspectName, CurrentPlace());
         if (info == null) return;
         y = CardLine(info.role, cardProgressText, x, y, textWidth);
         CardLine(info.about, normalText, x, y, textWidth);
@@ -654,7 +661,7 @@ public class UIManager : MonoBehaviour
         Rect button = new Rect(x, card.yMax - SuspectCardPadding - GreetingButtonHeight, textWidth, GreetingButtonHeight);
         if (GUI.Button(button, "Say hello"))
         {
-            game.PlayGreeting(CharacterInfo.GreetingVoice(suspect.suspectName));
+            game.PlayGreeting(CharacterInfo.GreetingVoice(suspect.suspectName, CurrentPlace()));
             greetingText = suspect.suspectName + ": \"" + info.greeting + "\"";
         }
     }
