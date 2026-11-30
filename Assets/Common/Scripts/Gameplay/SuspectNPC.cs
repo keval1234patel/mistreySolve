@@ -18,6 +18,7 @@ public class SuspectNPC : Interactable
     public ClueObject secondLineAfter;
     AudioClip firstVoice, secondVoice; // the recorded voices for the two lines
     bool heardSecondLine;              // true once the player has listened to the new line
+    bool heardFirstLine;               // true once the player has heard their normal line at least once
 
     // True when the player has found the right clue but has not talked to this suspect again yet.
     // While it is true, a "?" marker floats above their head and the clue text says "ask again".
@@ -139,11 +140,14 @@ public class SuspectNPC : Interactable
     public override void Interact()
     {
         // Once the player has found the right clue, the suspect has something new to say
-        bool sayNewLine = secondLineAfter != null && secondLineAfter.IsFound && secondLine != "";
+        // The normal line always comes first: if the player found the clue before ever talking to us,
+        // we first say our normal line (the "?" marker stays), and the new line the next time.
+        bool sayNewLine = secondLineAfter != null && secondLineAfter.IsFound && secondLine != "" && heardFirstLine;
         string line = sayNewLine ? secondLine : dialogue;
         if (secondLineAfter != null) Voice.clip = sayNewLine ? secondVoice : firstVoice;
         if (sayNewLine && !heardSecondLine) ReactToClue(); // caught out: a little "Oops!"
         if (sayNewLine) heardSecondLine = true; // the "?" marker goes away
+        else heardFirstLine = true;
 
         // Let the GameManager stop any other voice and play ours
         GameManager.Instance.PlayVoice(Voice);

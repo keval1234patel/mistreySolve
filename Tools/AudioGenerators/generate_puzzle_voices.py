@@ -235,12 +235,12 @@ SCHOOL_PUZZLE_LINES = {
         "sharma": "The bell rang at 12:40 by my watch. My maths test still had twenty minutes to go!",
         "gopal_again": "Wait... now I remember! At 11:00 I saw Aarav standing on a chair by the clock. He said he was cleaning it!",
     },
-    "Volcano": {
-        "priya": "I was in the library for the whole break, from 11:00 to 11:20, reading about famous painters.",
-        "meera": "I left my volcano on the table at 11:00 and went to eat my snack. When I came back, it had already erupted!",
-        "rohan": "I played football for the whole break. Ask Aarav!",
-        "aarav": "Rohan and I played football from 11:00 till the bell. We never stopped once!",
-        "priya_again": "Okay... it was me. I just wanted to see it fizz! I'm so sorry, Meera. I'll help you make a new one.",
+    "SecretPlan": {
+        "priya": "As class monitor, I was helping in the library at eleven o'clock. I'm always very busy!",
+        "aarav": "I was looking for my football near the gate. That's all! Why is everyone looking at me?",
+        "rohan": "I took my library book back to Mrs. Sharma's desk before break. Then I played outside.",
+        "gopal": "Somebody put a big red book in my Lost and Found box. I didn't see who - I was busy at the gate!",
+        "aarav_again": "Okay, okay... it was me AND Priya! It's Mrs. Sharma's birthday today. Shhh, don't tell her!",
     },
 }
 

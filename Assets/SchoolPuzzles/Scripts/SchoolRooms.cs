@@ -54,6 +54,10 @@ public static partial class SchoolBuilder
     public static Transform Skeleton { get; private set; }              // Mr. Bones on his stand in the lab
     public static Transform Volcano { get; private set; }               // Meera's volcano on the science-fair table
     public static Transform CricketTrophy { get; private set; }         // the cricket trophy in the office cabinet
+    public static Transform AttendanceRegister { get; private set; }    // Mrs. Sharma's red register on her desk
+
+    // The colour of Mrs. Sharma's attendance register
+    public static readonly Color RegisterRed = new Color(0.72f, 0.12f, 0.12f);
 
     // Colours used inside the rooms
     static readonly Color DeskWood = new Color(0.62f, 0.42f, 0.24f);
@@ -123,7 +127,7 @@ public static partial class SchoolBuilder
             Shapes.Part(PrimitiveType.Cube, "Desk Side", floorSpot + new Vector3(0f, Height / 2f, side * 0.68f), new Vector3(0.7f, Height - 0.04f, 0.04f), DeskWood * 0.85f, parent, false, 0.3f);
 
         Vector3 top = floorSpot + Vector3.up * Height;
-        SchoolProps.ClosedBook(parent, top + new Vector3(-0.1f, 0f, -0.35f), 90f, new Color(0.15f, 0.25f, 0.5f), "ATTENDANCE");
+        AttendanceRegister = SchoolProps.ClosedBook(parent, top + new Vector3(-0.1f, 0f, -0.35f), 90f, RegisterRed, "ATTENDANCE");
         Shapes.Part(PrimitiveType.Cylinder, "Pen Stand", top + new Vector3(-0.2f, 0.06f, 0.5f), new Vector3(0.07f, 0.06f, 0.07f), new Color(0.2f, 0.45f, 0.7f), parent, false, 0.5f);
         for (int i = 0; i < 3; i++)
             Shapes.Part(PrimitiveType.Cylinder, "Pen", top + new Vector3(-0.2f + (i - 1) * 0.012f, 0.15f, 0.5f), new Vector3(0.01f, 0.07f, 0.01f), i == 0 ? new Color(0.85f, 0.1f, 0.1f) : SchoolProps.Ink, new Vector3(0f, 0f, (i - 1) * 8f), parent, false);
