@@ -18,6 +18,7 @@ public class PersonStyle
     public bool longHair;               // adds long hair and a ponytail
     public bool leftArmForward;         // bends the left arm to hold something
     public bool rightArmForward;        // bends the right arm to hold something
+    public FaceShape face = new FaceShape(); // the shape of the face and the hair cut (see Faces.cs)
 }
 
 // CharacterBuilder builds a human figure from smooth shapes (SmoothMesh: tapered arms and legs, a body
@@ -223,85 +224,175 @@ public static class CharacterBuilder
 
     // The head. Everything is attached to a "Head" pivot at the neck so it can turn as one piece.
     // Returns the pivot; also hands back the eyes (for blinking) and mouth (for talking).
+    // The person's FaceShape makes the face wider or longer, the eyes bigger, the nose smaller and so on.
     static Transform BuildHead(Transform t, PersonStyle s, out Transform eyes, out Transform mouth)
     {
+        FaceShape f = s.face ?? new FaceShape();
         Transform head = new GameObject("Head").transform;
         head.SetParent(t, false);
         head.localPosition = new Vector3(0f, NeckHeight, 0f);
         head.localScale = Vector3.one * s.headSize;
 
-        // Face shape: round head, chin/jaw, soft pink cheeks
-        Shapes.Part(PrimitiveType.Sphere, "Face", new Vector3(0f, 0.12f, 0f), new Vector3(0.24f, 0.28f, 0.25f), s.skin, head, false, SkinShine);
-        Shapes.Part(PrimitiveType.Sphere, "Chin", new Vector3(0f, 0.035f, 0.025f), new Vector3(0.17f, 0.12f, 0.18f), s.skin, head, false, SkinShine);
-        Color cheek = Color.Lerp(s.skin, BlushColor, 0.35f);
+        // Face shape: round head, chin/jaw (lower for a longer face), soft pink cheeks
+        float w = f.width, l = f.length;
+        Shapes.Part(PrimitiveType.Sphere, "Face", new Vector3(0f, 0.12f, 0f), new Vector3(0.24f * w, 0.28f * l, 0.25f), s.skin, head, false, SkinShine);
+        Shapes.Part(PrimitiveType.Sphere, "Chin", new Vector3(0f, 0.035f - (l - 1f) * 0.12f, 0.025f), new Vector3(0.17f * w, 0.12f * l, 0.18f), s.skin, head, false, SkinShine);
+        Color cheek = Color.Lerp(s.skin, BlushColor, f.blush);
         for (int side = -1; side <= 1; side += 2)
-            Shapes.Part(PrimitiveType.Sphere, "Cheek", new Vector3(side * 0.07f, 0.09f, 0.09f), new Vector3(0.06f, 0.045f, 0.03f), cheek, head, false, SkinShine);
+            Shapes.Part(PrimitiveType.Sphere, "Cheek", new Vector3(side * 0.07f * w, 0.09f, 0.09f), new Vector3(0.06f, 0.045f, 0.03f) * w, cheek, head, false, SkinShine);
 
-        // Ears with a darker inner part
+        // Ears with a darker inner part (bigger ears stick out a little more)
         for (int side = -1; side <= 1; side += 2)
         {
-            Shapes.Part(PrimitiveType.Sphere, "Ear", new Vector3(side * 0.12f, 0.12f, 0f), new Vector3(0.04f, 0.07f, 0.035f), s.skin, head, false, SkinShine);
-            Shapes.Part(PrimitiveType.Sphere, "Inner Ear", new Vector3(side * 0.137f, 0.12f, 0.003f), new Vector3(0.01f, 0.045f, 0.02f), s.skin * 0.85f, head, false);
+            float earX = side * (0.12f * w + (f.earSize - 1f) * 0.02f);
+            Shapes.Part(PrimitiveType.Sphere, "Ear", new Vector3(earX, 0.12f, 0f), new Vector3(0.04f, 0.07f, 0.035f) * f.earSize, s.skin, head, false, SkinShine);
+            Shapes.Part(PrimitiveType.Sphere, "Inner Ear", new Vector3(earX + side * 0.017f * f.earSize, 0.12f, 0.003f), new Vector3(0.01f, 0.045f, 0.02f) * f.earSize, s.skin * 0.85f, head, false);
         }
 
-        BuildHair(head, s);
-        eyes = BuildEyes(head, s);
+        BuildHair(head, s, f);
+        eyes = BuildEyes(head, s, f);
 
-        // Eyebrows (slightly angled)
+        // Eyebrows: their tilt and thickness change the whole look of a face
         for (int side = -1; side <= 1; side += 2)
-            Shapes.Part(PrimitiveType.Cube, "Eyebrow", new Vector3(side * 0.05f, 0.18f, 0.117f), new Vector3(0.05f, 0.01f, 0.01f), s.hair, new Vector3(0f, 0f, side * -8f), head, false);
+            Shapes.Part(PrimitiveType.Cube, "Eyebrow", new Vector3(side * 0.05f * f.eyeGap, 0.18f, 0.117f), new Vector3(0.05f, 0.01f * f.browThickness, 0.01f), s.hair, new Vector3(0f, 0f, side * -f.browAngle), head, false);
 
         // Nose: bridge and rounded tip
-        Shapes.Part(PrimitiveType.Sphere, "Nose Bridge", new Vector3(0f, 0.125f, 0.118f), new Vector3(0.022f, 0.05f, 0.03f), s.skin, head, false, SkinShine);
-        Shapes.Part(PrimitiveType.Sphere, "Nose Tip", new Vector3(0f, 0.097f, 0.128f), new Vector3(0.032f, 0.028f, 0.03f), s.skin * 0.97f, head, false, SkinShine);
+        float n = f.noseSize;
+        Shapes.Part(PrimitiveType.Sphere, "Nose Bridge", new Vector3(0f, 0.125f, 0.118f), new Vector3(0.022f * n, 0.05f, 0.03f * n), s.skin, head, false, SkinShine);
+        Shapes.Part(PrimitiveType.Sphere, "Nose Tip", new Vector3(0f, 0.097f, 0.124f + 0.004f * n), new Vector3(0.032f, 0.028f, 0.03f) * n, s.skin * 0.97f, head, false, SkinShine);
 
-        // Mouth: dark inside with upper and lower lips; scaling the group opens the mouth
-        mouth = new GameObject("Mouth").transform;
-        mouth.SetParent(head, false);
-        mouth.localPosition = new Vector3(0f, 0.06f, 0.112f);
-        Shapes.Part(PrimitiveType.Cube, "Mouth Inside", Vector3.zero, new Vector3(0.045f, 0.008f, 0.008f), MouthInside, mouth, false);
-        Shapes.Part(PrimitiveType.Sphere, "Upper Lip", new Vector3(0f, 0.005f, 0.002f), new Vector3(0.058f, 0.011f, 0.014f), LipColor, mouth, false, 0.45f);
-        Shapes.Part(PrimitiveType.Sphere, "Lower Lip", new Vector3(0f, -0.006f, 0.001f), new Vector3(0.052f, 0.013f, 0.014f), LipColor, mouth, false, 0.45f);
-
+        mouth = BuildMouth(head, f);
+        if (f.glasses) BuildGlasses(head, f);
         return head;
     }
 
-    // Hair: a cap on top, the back of the head, a fringe over the forehead, and optional long hair
-    static void BuildHair(Transform head, PersonStyle s)
+    // Mouth: dark inside with upper and lower lips; scaling the group opens the mouth.
+    // A grin is wider, shows the teeth and turns up at the corners.
+    static Transform BuildMouth(Transform head, FaceShape f)
     {
-        Shapes.Part(PrimitiveType.Sphere, "Hair Top", new Vector3(0f, 0.215f, -0.01f), new Vector3(0.255f, 0.17f, 0.265f), s.hair, head, false, 0.35f);
-        Shapes.Part(PrimitiveType.Sphere, "Hair Back", new Vector3(0f, 0.13f, -0.06f), new Vector3(0.245f, 0.21f, 0.15f), s.hair, head, false, 0.35f);
-        Shapes.Part(PrimitiveType.Sphere, "Fringe", new Vector3(0f, 0.228f, 0.075f), new Vector3(0.2f, 0.06f, 0.09f), s.hair, new Vector3(-12f, 0f, 0f), head, false, 0.35f);
+        Transform mouth = new GameObject("Mouth").transform;
+        mouth.SetParent(head, false);
+        mouth.localPosition = new Vector3(0f, 0.06f, 0.112f);
+        if (!f.grin)
+        {
+            Shapes.Part(PrimitiveType.Cube, "Mouth Inside", Vector3.zero, new Vector3(0.045f, 0.008f, 0.008f), MouthInside, mouth, false);
+            Shapes.Part(PrimitiveType.Sphere, "Upper Lip", new Vector3(0f, 0.005f, 0.002f), new Vector3(0.058f, 0.011f, 0.014f), LipColor, mouth, false, 0.45f);
+            Shapes.Part(PrimitiveType.Sphere, "Lower Lip", new Vector3(0f, -0.006f, 0.001f), new Vector3(0.052f, 0.013f, 0.014f), LipColor, mouth, false, 0.45f);
+            return mouth;
+        }
+
+        Shapes.Part(PrimitiveType.Cube, "Mouth Inside", new Vector3(0f, -0.001f, 0f), new Vector3(0.056f, 0.016f, 0.008f), MouthInside, mouth, false);
+        Shapes.Part(PrimitiveType.Cube, "Teeth", new Vector3(0f, 0.002f, 0.005f), new Vector3(0.046f, 0.008f, 0.004f), EyeWhite, mouth, false, 0.6f);
+        Shapes.Part(PrimitiveType.Sphere, "Upper Lip", new Vector3(0f, 0.009f, 0.002f), new Vector3(0.064f, 0.009f, 0.014f), LipColor, mouth, false, 0.45f);
+        Shapes.Part(PrimitiveType.Sphere, "Lower Lip", new Vector3(0f, -0.011f, 0.001f), new Vector3(0.056f, 0.012f, 0.014f), LipColor, mouth, false, 0.45f);
+        for (int side = -1; side <= 1; side += 2) // the corners of the smile turn up
+            Shapes.Part(PrimitiveType.Sphere, "Lip Corner", new Vector3(side * 0.031f, 0.006f, 0f), new Vector3(0.014f, 0.01f, 0.012f), LipColor, mouth, false, 0.45f);
+        return mouth;
+    }
+
+    // Round glasses: a ring of short pieces around each eye, a bridge over the nose and arms to the ears
+    static void BuildGlasses(Transform head, FaceShape f)
+    {
+        const int RimPieces = 14;          // more pieces = a smoother circle
+        const float RimRadius = 0.032f;
+        const float FrontZ = 0.139f;       // just in front of the eyes
+        float eyeX = 0.05f * f.eyeGap;
+        float eyeY = 0.14f;
+        float pieceLength = 2f * Mathf.PI * RimRadius / RimPieces * 1.15f; // a little overlap, so there are no gaps
+
         for (int side = -1; side <= 1; side += 2)
-            Shapes.Part(PrimitiveType.Sphere, "Sideburn", new Vector3(side * 0.112f, 0.16f, 0.02f), new Vector3(0.03f, 0.08f, 0.06f), s.hair, head, false, 0.35f);
+        {
+            for (int i = 0; i < RimPieces; i++)
+            {
+                float angle = i * 360f / RimPieces;
+                float a = angle * Mathf.Deg2Rad;
+                Vector3 spot = new Vector3(side * eyeX + Mathf.Cos(a) * RimRadius, eyeY + Mathf.Sin(a) * RimRadius, FrontZ);
+                Shapes.Part(PrimitiveType.Cube, "Glasses Rim", spot, new Vector3(0.006f, pieceLength, 0.005f), f.glassesColor, new Vector3(0f, 0f, angle), head, false, 0.7f);
+            }
+            float earX = side * 0.122f * f.width;
+            Shapes.Part(PrimitiveType.Cube, "Glasses Arm", new Vector3((side * (eyeX + RimRadius) + earX) / 2f, eyeY + 0.005f, 0.07f), new Vector3(0.005f, 0.006f, 0.15f), f.glassesColor, head, false, 0.7f);
+        }
+        Shapes.Part(PrimitiveType.Cube, "Glasses Bridge", new Vector3(0f, eyeY + 0.008f, FrontZ + 0.002f), new Vector3(2f * (eyeX - RimRadius) + 0.006f, 0.006f, 0.005f), f.glassesColor, head, false, 0.7f);
+    }
+
+    // Hair: a cap on top, the back of the head, the front of the hair cut, and optional long hair
+    static void BuildHair(Transform head, PersonStyle s, FaceShape f)
+    {
+        float w = f.width;
+        Shapes.Part(PrimitiveType.Sphere, "Hair Top", new Vector3(0f, 0.215f, -0.01f), new Vector3(0.255f * w, 0.17f, 0.265f), s.hair, head, false, 0.35f);
+        Shapes.Part(PrimitiveType.Sphere, "Hair Back", new Vector3(0f, 0.13f, -0.06f), new Vector3(0.245f * w, 0.21f, 0.15f), s.hair, head, false, 0.35f);
+        for (int side = -1; side <= 1; side += 2)
+            Shapes.Part(PrimitiveType.Sphere, "Sideburn", new Vector3(side * 0.112f * w, 0.16f, 0.02f), new Vector3(0.03f, 0.08f, 0.06f), s.hair, head, false, 0.35f);
+        BuildHairFront(head, s, f);
 
         if (s.longHair)
         {
-            Shapes.Part(PrimitiveType.Sphere, "Long Hair", new Vector3(0f, 0.03f, -0.07f), new Vector3(0.25f, 0.3f, 0.12f), s.hair, head, false, 0.35f);
+            Shapes.Part(PrimitiveType.Sphere, "Long Hair", new Vector3(0f, 0.03f, -0.07f), new Vector3(0.25f * w, 0.3f, 0.12f), s.hair, head, false, 0.35f);
             for (int side = -1; side <= 1; side += 2)
-                Shapes.Part(PrimitiveType.Sphere, "Side Hair", new Vector3(side * 0.115f, 0.08f, -0.02f), new Vector3(0.04f, 0.2f, 0.08f), s.hair, head, false, 0.35f);
+                Shapes.Part(PrimitiveType.Sphere, "Side Hair", new Vector3(side * 0.115f * w, 0.08f, -0.02f), new Vector3(0.04f, 0.2f, 0.08f), s.hair, head, false, 0.35f);
             Shapes.Part(PrimitiveType.Sphere, "Hair Tie", new Vector3(0f, 0.13f, -0.135f), Vector3.one * 0.035f, new Color(0.95f, 0.3f, 0.5f), head, false, 0.5f);
             Shapes.Part(PrimitiveType.Sphere, "Ponytail", new Vector3(0f, 0.04f, -0.16f), new Vector3(0.08f, 0.2f, 0.08f), s.hair, new Vector3(15f, 0f, 0f), head, false, 0.35f);
         }
     }
 
+    // The front of the hair, over the forehead: this is what makes each hair cut look different
+    static void BuildHairFront(Transform head, PersonStyle s, FaceShape f)
+    {
+        switch (f.hairCut)
+        {
+            case HairCut.SidePart:
+                // Swept over from a parting on the left, so the right side of the forehead shows
+                Shapes.Part(PrimitiveType.Sphere, "Fringe", new Vector3(-0.025f, 0.236f, 0.07f), new Vector3(0.2f, 0.055f, 0.09f), s.hair, new Vector3(-14f, 0f, -10f), head, false, 0.35f);
+                Shapes.Part(PrimitiveType.Sphere, "Hair Swoop", new Vector3(0.035f, 0.26f, 0.065f), new Vector3(0.13f, 0.05f, 0.08f), s.hair, new Vector3(-20f, 0f, 14f), head, false, 0.35f);
+                Shapes.Part(PrimitiveType.Cube, "Hair Parting", new Vector3(-0.045f, 0.292f, 0.015f), new Vector3(0.006f, 0.004f, 0.09f), s.hair * 0.6f, head, false);
+                break;
+
+            case HairCut.MiddleParting:
+                // Two halves falling away from a parting in the middle
+                for (int side = -1; side <= 1; side += 2)
+                    Shapes.Part(PrimitiveType.Sphere, "Fringe", new Vector3(side * 0.055f, 0.225f, 0.07f), new Vector3(0.12f, 0.05f, 0.09f), s.hair, new Vector3(-12f, 0f, side * 22f), head, false, 0.35f);
+                Shapes.Part(PrimitiveType.Cube, "Hair Parting", new Vector3(0f, 0.293f, 0.02f), new Vector3(0.007f, 0.004f, 0.1f), s.skin * 0.95f, head, false);
+                break;
+
+            case HairCut.Spiky:
+                // Short spikes standing up along the front of the hair line
+                for (int i = 0; i < 5; i++)
+                {
+                    float x = -0.08f + i * 0.04f;
+                    Shapes.Part(PrimitiveType.Capsule, "Hair Spike", new Vector3(x, 0.265f, 0.085f - Mathf.Abs(x) * 0.25f), new Vector3(0.035f, 0.035f, 0.035f), s.hair, new Vector3(-35f, 0f, -x * 250f), head, false, 0.35f);
+                }
+                break;
+
+            default:
+                // A straight fringe across the forehead
+                Shapes.Part(PrimitiveType.Sphere, "Fringe", new Vector3(0f, 0.228f, 0.075f), new Vector3(0.2f, 0.06f, 0.09f), s.hair, new Vector3(-12f, 0f, 0f), head, false, 0.35f);
+                break;
+        }
+    }
+
     // Eyes with white, coloured iris, pupil and a tiny shine, grouped so they blink together.
     // Eyelids sit above them (not in the group, so they stay put while the eyes squash).
-    static Transform BuildEyes(Transform head, PersonStyle s)
+    static Transform BuildEyes(Transform head, PersonStyle s, FaceShape f)
     {
+        float e = f.eyeSize;
         Transform eyes = new GameObject("Eyes").transform;
         eyes.SetParent(head, false);
         eyes.localPosition = new Vector3(0f, 0.14f, 0f);
 
         for (int side = -1; side <= 1; side += 2)
         {
-            float x = side * 0.05f;
-            Shapes.Part(PrimitiveType.Sphere, "Eye White", new Vector3(x, 0f, 0.11f), new Vector3(0.05f, 0.035f, 0.03f), EyeWhite, eyes, false, 0.7f);
-            Shapes.Part(PrimitiveType.Sphere, "Iris", new Vector3(x, 0f, 0.122f), new Vector3(0.027f, 0.027f, 0.01f), s.eyes, eyes, false, 0.8f);
-            Shapes.Part(PrimitiveType.Sphere, "Pupil", new Vector3(x, 0f, 0.127f), new Vector3(0.013f, 0.013f, 0.006f), PupilColor, eyes, false, 0.9f);
-            Shapes.Part(PrimitiveType.Sphere, "Eye Shine", new Vector3(x + 0.006f, 0.006f, 0.13f), Vector3.one * 0.005f, Color.white, eyes, false, 1f);
+            float x = side * 0.05f * f.eyeGap;
+            Shapes.Part(PrimitiveType.Sphere, "Eye White", new Vector3(x, 0f, 0.11f), new Vector3(0.05f * e, 0.035f * e, 0.03f), EyeWhite, eyes, false, 0.7f);
+            Shapes.Part(PrimitiveType.Sphere, "Iris", new Vector3(x, 0f, 0.122f), new Vector3(0.027f * e, 0.027f * e, 0.01f), s.eyes, eyes, false, 0.8f);
+            Shapes.Part(PrimitiveType.Sphere, "Pupil", new Vector3(x, 0f, 0.127f), new Vector3(0.013f * e, 0.013f * e, 0.006f), PupilColor, eyes, false, 0.9f);
+            Shapes.Part(PrimitiveType.Sphere, "Eye Shine", new Vector3(x + 0.006f * e, 0.006f * e, 0.13f), Vector3.one * 0.005f * e, Color.white, eyes, false, 1f);
 
-            Shapes.Part(PrimitiveType.Sphere, "Eyelid", new Vector3(x, 0.157f, 0.108f), new Vector3(0.056f, 0.018f, 0.032f), s.skin * 0.95f, head, false, SkinShine);
+            // Lashes: three tiny dark strokes at the outer corner (they blink with the eye)
+            if (f.eyelashes)
+                for (int i = 0; i < 3; i++)
+                    Shapes.Part(PrimitiveType.Cube, "Eye Lash", new Vector3(x + side * (0.012f + i * 0.007f) * e, 0.017f * e - i * 0.002f, 0.122f), new Vector3(0.003f, 0.011f, 0.002f), s.hair * 0.5f, new Vector3(0f, 0f, side * -(25f + i * 15f)), eyes, false);
+
+            Shapes.Part(PrimitiveType.Sphere, "Eyelid", new Vector3(x, 0.14f + 0.017f * e, 0.108f), new Vector3(0.056f * e, 0.018f, 0.032f), s.skin * 0.95f, head, false, SkinShine);
         }
         return eyes;
     }

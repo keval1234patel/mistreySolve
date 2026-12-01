@@ -60,6 +60,28 @@ public static class CharacterInfo
         { "Mr. Mystico", new Info { role = "The party magician", voiceFile = "mystico",
             about = "Cape, top hat and a toy rabbit. He loves surprises and silly tricks!",
             greeting = "Ta-daaa! I am the Great Mystico, master of magic!" } },
+
+        // Carnival Capers
+        { "Mr. Singh", new Info { role = "Owner of the carnival", voiceFile = "singh",
+            about = "Big-hearted and always busy. He runs every ride and wants every child to have fun.",
+            greeting = "Welcome, welcome! I am Mr. Singh. Enjoy the rides!" } },
+        { "Bubbles", new Info { role = "The carnival clown", voiceFile = "bubbles",
+            about = "Red nose, giant shoes and a hundred silly jokes. He makes balloon animals for everyone.",
+            greeting = "Honk honk! I'm Bubbles the Clown! Want a balloon dog?" } },
+        { "Auntie Rosa", new Info { role = "Candy floss and popcorn seller", voiceFile = "rosa",
+            about = "Always smiling and chatting. She knows everything that happens at the fair.",
+            greeting = "Hello, darling! I'm Auntie Rosa. Candy floss or popcorn?" } },
+
+        // Beach Holiday Mysteries
+        { "Kiran", new Info { role = "The beach lifeguard", voiceFile = "kiran",
+            about = "Sporty, quick and always watching the water. She keeps every swimmer safe.",
+            greeting = "Hi! I'm Kiran, the lifeguard. Always swim between the flags!" } },
+        { "Uncle Joe", new Info { role = "The ice-cream man", voiceFile = "joe",
+            about = "Round, jolly and always laughing. His van sells the best ice cream on the beach.",
+            greeting = "Hello, hello! I'm Uncle Joe. Who wants a strawberry cone?" } },
+        { "Captain Pinto", new Info { role = "The old fisherman", voiceFile = "pinto",
+            about = "He has fished this sea for fifty years - and he tells the tallest tales you've ever heard!",
+            greeting = "Ahoy there! I'm Captain Pinto. Did I ever tell you about the giant whale?" } },
     };
 
     // Some people are introduced differently in some places. For example, at the birthday party Meera is
@@ -82,6 +104,23 @@ public static class CharacterInfo
                 { "Priya", new Info { role = "Class monitor, Meera's friend", voiceFile = "priya_party",
                     about = "Loves art and organising everything. She even brought her monitor badge to the party!",
                     greeting = "Hi, I'm Priya! I made Meera a birthday card with glitter on it!" } },
+            }
+        },
+        { "carnival", new Dictionary<string, Info>
+            {
+                { "Mom", new Info { role = "Rohan and Meera's mom", voiceFile = "mom_carnival",
+                    about = "She planned the family's night at the carnival - and she keeps everyone together!",
+                    greeting = "Stay together, everyone! Hello, I'm Mom. Who wants popcorn?" } },
+            }
+        },
+        { "beach", new Dictionary<string, Info>
+            {
+                { "Mom", new Info { role = "Rohan and Meera's mom", voiceFile = "mom_beach",
+                    about = "She packed the picnic for the whole family - sandwiches, fruit and LOTS of sun cream!",
+                    greeting = "Sun cream, everyone! Hello, I'm Mom. Who wants a sandwich?" } },
+                { "Meera", new Info { role = "Rohan's sister", voiceFile = "meera_beach",
+                    about = "Kind and clever. Today she's building the best sandcastle on the beach - and playing pirates!",
+                    greeting = "Hello! I'm Meera. Want to see my sandcastle?" } },
             }
         },
     };

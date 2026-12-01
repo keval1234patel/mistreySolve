@@ -89,7 +89,7 @@ public static class SurfaceDresser
         ("Leaves", SurfaceKind.Leaves), ("Leaf", SurfaceKind.Leaves), ("Bush", SurfaceKind.Leaves), ("Hedge", SurfaceKind.Leaves),
         ("Vine", SurfaceKind.Leaves),
         ("Lawn", SurfaceKind.Grass), ("Grass", SurfaceKind.Grass), ("Tuft", SurfaceKind.Grass),
-        ("Soil", SurfaceKind.Soil), ("Compost", SurfaceKind.Soil), ("Mud", SurfaceKind.Soil),
+        ("Sand", SurfaceKind.Sand), ("Soil", SurfaceKind.Soil), ("Compost", SurfaceKind.Soil), ("Mud", SurfaceKind.Soil),
         ("Dust", SurfaceKind.Dirt),
         ("Gravel", SurfaceKind.Gravel), ("Pebble", SurfaceKind.Gravel),
         ("Road", SurfaceKind.Asphalt),

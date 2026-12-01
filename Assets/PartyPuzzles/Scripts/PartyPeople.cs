@@ -74,6 +74,7 @@ public static class PartyPeople
         style.longHair = true;
         style.rightArmForward = true;
         style.shoes = new Color(0.9f, 0.85f, 0.95f);
+        style.face = Faces.Meera; // the same face in every place (see Faces.cs)
         SuspectNPC meera = CharacterBuilder.Build(style, position, lookAt, out _, out rightPalm);
         Transform t = meera.transform;
         AddPartySkirt(t, dress, Color.white);
@@ -103,6 +104,7 @@ public static class PartyPeople
     {
         Color shirt = new Color(0.55f, 0.72f, 0.92f);
         PersonStyle style = KidStyle(Rohan, 0.82f, new Color(0.8f, 0.6f, 0.45f), new Color(0.08f, 0.06f, 0.05f), shirt, true);
+        style.face = Faces.Rohan; // the same face in every place (see Faces.cs)
         style.shoes = Color.white;
         style.soles = new Color(0.85f, 0.2f, 0.2f);
         SuspectNPC rohan = CharacterBuilder.Build(style, position, lookAt, out _, out rightPalm);
@@ -121,6 +123,7 @@ public static class PartyPeople
         Color trim = new Color(0.1f, 0.55f, 0.3f);
         Color hair = new Color(0.1f, 0.07f, 0.05f);
         PersonStyle style = KidStyle(Aarav, 0.83f, new Color(0.68f, 0.48f, 0.34f), hair, jersey, true);
+        style.face = Faces.Aarav; // the same face in every place (see Faces.cs)
         style.shoes = new Color(0.15f, 0.15f, 0.15f);
         SuspectNPC aarav = CharacterBuilder.Build(style, position, lookAt, out _, out rightPalm);
         Transform t = aarav.transform;
@@ -157,6 +160,7 @@ public static class PartyPeople
         Color dress = new Color(0.6f, 0.4f, 0.85f);
         Color hair = new Color(0.06f, 0.04f, 0.03f);
         PersonStyle style = KidStyle(Priya, 0.8f, new Color(0.74f, 0.53f, 0.4f), hair, dress, false);
+        style.face = Faces.Priya; // the same face in every place (see Faces.cs)
         style.shoes = new Color(0.95f, 0.95f, 0.95f);
         SuspectNPC priya = CharacterBuilder.Build(style, position, lookAt, out _, out rightPalm);
         AddPartySkirt(priya.transform, dress, new Color(0.85f, 0.75f, 1f));

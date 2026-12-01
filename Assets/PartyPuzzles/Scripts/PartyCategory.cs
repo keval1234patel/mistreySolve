@@ -15,7 +15,7 @@ public static class PartyCategory
             Title = "Mystery at the Birthday Party",
             PlaceName = "party",
             BuildPersonForPhoto = PartyPeople.BuildForPhoto, // everyone in their party clothes
-            // A cosy early evening: happy chatter, party music, warm lamps and twinkling fairy lights
+            // A cosy early evening: party music only (no background chatter), warm lamps and twinkling fairy lights
             Mood = new PlaceMood { SoundTheme = "party", Outdoors = false, Warmth = 0.11f },
             Description = "It's Meera's birthday! Balloons, presents, cake and a real magician... but things keep going wrong. Can you solve every party mystery?",
             BuildPlace = PartyBuilder.Build,

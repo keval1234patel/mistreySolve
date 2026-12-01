@@ -68,6 +68,7 @@ public static class SchoolPeople
     static SuspectNPC BuildRohan(Vector3 position, Vector3 lookAt, out Vector3 rightPalm)
     {
         PersonStyle style = BoyStyle(Rohan, 0.82f, new Color(0.8f, 0.6f, 0.45f), new Color(0.08f, 0.06f, 0.05f));
+        style.face = Faces.Rohan; // the same face in every place (see Faces.cs)
         SuspectNPC rohan = CharacterBuilder.Build(style, position, lookAt, out _, out rightPalm);
         AddShirtAndTie(rohan.transform, true);
         AddBelt(rohan.transform);
@@ -80,6 +81,7 @@ public static class SchoolPeople
         PersonStyle style = GirlStyle(Meera, 0.78f, new Color(0.82f, 0.62f, 0.48f), new Color(0.12f, 0.07f, 0.05f));
         style.longHair = true;
         style.rightArmForward = true;
+        style.face = Faces.Meera; // the same face in every place (see Faces.cs)
         SuspectNPC meera = CharacterBuilder.Build(style, position, lookAt, out _, out rightPalm);
         AddPinafore(meera.transform, style.skin);
         AddShirtAndTie(meera.transform, false);
@@ -91,6 +93,7 @@ public static class SchoolPeople
     {
         Color hair = new Color(0.1f, 0.07f, 0.05f);
         PersonStyle style = BoyStyle(Aarav, 0.83f, new Color(0.68f, 0.48f, 0.34f), hair);
+        style.face = Faces.Aarav; // the same face in every place (see Faces.cs)
         SuspectNPC aarav = CharacterBuilder.Build(style, position, lookAt, out _, out rightPalm);
         Transform t = aarav.transform;
 
@@ -121,6 +124,7 @@ public static class SchoolPeople
     {
         Color hair = new Color(0.06f, 0.04f, 0.03f);
         PersonStyle style = GirlStyle(Priya, 0.8f, new Color(0.74f, 0.53f, 0.4f), hair);
+        style.face = Faces.Priya; // the same face in every place (see Faces.cs)
         style.rightArmForward = true;
         SuspectNPC priya = CharacterBuilder.Build(style, position, lookAt, out _, out rightPalm);
         Transform t = priya.transform;

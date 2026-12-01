@@ -18,6 +18,7 @@ public static class PeopleBuilder
             shirt = Color.white, longSleeves = false, pants = new Color(0.25f, 0.35f, 0.6f),
             shoes = new Color(0.8f, 0.15f, 0.15f), soles = Color.white
         };
+        style.face = Faces.Rohan; // the same face in every place (see Faces.cs)
         SuspectNPC rohan = CharacterBuilder.Build(style, position, lookAt, out Vector3 leftPalm, out rightPalm);
         Transform t = rohan.transform;
 
@@ -100,6 +101,7 @@ public static class PeopleBuilder
             eyes = new Color(0.25f, 0.13f, 0.06f), shirt = hoodie, longSleeves = true, pants = new Color(0.15f, 0.15f, 0.2f),
             shoes = new Color(0.95f, 0.45f, 0.6f), soles = Color.white, longHair = true, rightArmForward = true
         };
+        style.face = Faces.Meera; // the same face in every place (see Faces.cs)
         SuspectNPC meera = CharacterBuilder.Build(style, position, lookAt, out _, out rightPalm);
         Transform t = meera.transform;
 

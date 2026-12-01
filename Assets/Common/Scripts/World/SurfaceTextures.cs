@@ -26,6 +26,7 @@ public enum SurfaceKind
     Metal,
     Carpet,
     Granite,
+    Sand,
 }
 
 // One real texture: its picture and bumpiness map (in Common/Resources/Textures), its average colour,
@@ -79,5 +80,6 @@ public static class SurfaceTextures
         { SurfaceKind.Metal, new SurfaceTexture("Metal", new Color(0.2435f, 0.1993f, 0.1118f), 0.5f, 1.0f, 0.5f, 0.5f) }, // metal_plate: steel cupboards, lockers, gates, taps
         { SurfaceKind.Carpet, new SurfaceTexture("Carpet", new Color(0.2081f, 0.1845f, 0.1449f), 0.6f, 1.0f, 0.6f, 0.8f) }, // dirty_carpet: rugs, carpets, door mats
         { SurfaceKind.Granite, new SurfaceTexture("Granite", new Color(0.3052f, 0.3071f, 0.3082f), 2.3f, 1.0f, 0.8f, 0.5f) }, // granite_tile: kitchen worktops
+        { SurfaceKind.Sand, new SurfaceTexture("Sand", new Color(0.6495f, 0.5873f, 0.4374f), 1.5f, 0.3f, 1.0f, 1.0f) }, // sand_01: the beach
     };
 }

@@ -7,6 +7,8 @@ in <CategoryFolder>/Resources/<PuzzleFolder>/ (the game loads them from there by
     garden puzzles  -> Assets/GardenPuzzles/Resources/...
     school puzzles  -> Assets/SchoolPuzzles/Resources/...
     party puzzles   -> Assets/PartyPuzzles/Resources/...
+    carnival puzzles -> Assets/CarnivalPuzzles/Resources/...
+    beach puzzles   -> Assets/BeachPuzzles/Resources/...
     "Say hello" greetings on the story screen -> Assets/Common/Resources/Greetings/
 
 It reuses the text-to-speech code and settings in generate_audio.py (in this same folder).
@@ -17,6 +19,10 @@ by changing the speed and the pitch (how high or deep the voice is):
     Mrs. Sharma: Zira, a little deeper and calm      Mr. Kapoor: David, much deeper and slow
     Gopal: David, a little deeper and quick         Mom: Zira, a little deeper than Meera and quick
     Dadi: Zira, deeper and slow (a gentle grandma)  Mr. Mystico: David, slow and theatrical
+    Mr. Singh: David, deep and cheerful             Bubbles: David, high and squeaky
+    Auntie Rosa: Zira, warm, a little deep and quick
+    Kiran: Zira, bright and quick (a sporty lifeguard)   Uncle Joe: David, jolly, a touch higher
+    Captain Pinto: David, old, deep and slow
 
 How to use:
     python generate_puzzle_voices.py MuddyFootprints     -> makes one puzzle's voices
@@ -25,7 +31,8 @@ How to use:
     python generate_puzzle_voices.py Greetings           -> makes everyone's "Say hello" greeting
 
 To add a new puzzle: add an entry to PUZZLE_LINES (kitchen), GARDEN_PUZZLE_LINES (garden) or
-SCHOOL_PUZZLE_LINES (school) or PARTY_PUZZLE_LINES (party) with the same lines as in its C# script.
+SCHOOL_PUZZLE_LINES (school), PARTY_PUZZLE_LINES (party), CARNIVAL_PUZZLE_LINES (carnival) or BEACH_PUZZLE_LINES (beach) with the same lines
+as in its C# script.
 """
 
 # os builds file paths, sys reads the command line
@@ -315,6 +322,144 @@ PARTY_PUZZLE_LINES = {
     },
 }
 
+# The Resources folder of the carnival puzzles inside the Unity project
+CARNIVAL_RESOURCES_FOLDER = os.path.join(PROJECT_FOLDER, "Assets", "CarnivalPuzzles", "Resources")
+
+# Each carnival puzzle folder and the line every person says in it (copy these from the puzzle's C# file)
+CARNIVAL_PUZZLE_LINES = {
+    "CandyFloss": {
+        "dad": "Candy floss? No, no. I've only had my coffee. Mmm, lovely coffee.",
+        "rosa": "My giant candy floss! I only turned round for one minute to fill the sugar jar!",
+        "meera": "I wanted to win that giant candy floss in the Biggest Smile contest!",
+        "bubbles": "Honk honk! I was busy making a balloon dog. Look, isn't he cute?",
+    },
+    "RunawayBalloons": {
+        "dadi": "Such a sweet little girl was crying here. Poor thing. Now she is smiling again.",
+        "bubbles": "My balloons! Somebody untied the knot, and up, up, up they went!",
+        "rohan": "Look up! They're floating right over the Ferris wheel!",
+        "mom": "I've been at Auntie Rosa's stall, buying popcorn for everyone.",
+    },
+    "CarouselStopped": {
+        "rohan": "I was just practising my cricket shots. Nowhere near that carousel. Honest!",
+        "singh": "Arre! My carousel has stopped! The horses are stuck in the middle of a gallop!",
+        "meera": "I was riding a pink horse when it suddenly stopped. I nearly fell off!",
+        "dad": "I've been waiting for the mirror maze. With my coffee, of course.",
+    },
+    "Popcorn": {
+        "mom": "Popcorn? I've been looking at the prizes. Aren't these teddies lovely?",
+        "rosa": "My poor machine! I went to fetch more corn, and when I came back, popcorn everywhere!",
+        "rohan": "I'm trying to ring the bell. I got GOOD! Well, nearly.",
+        "dadi": "I was helping Bubbles with his balloons. Such pretty colours.",
+    },
+    "GiantTeddy": {
+        "bubbles": "Teddy? What teddy? I'm just getting ready for my funny show. Honk honk!",
+        "singh": "The giant teddy was right there on the top shelf! Who would take the top prize?",
+        "meera": "I was going to win that teddy at the ring toss. I've been practising all week!",
+        "mom": "I saw something big and brown going past. It was moving very fast!",
+    },
+    "RingToss": {
+        "singh": "Ring toss too easy? Hmm. Maybe the children are just very, very good this year!",
+        "rohan": "I won five prizes! I'm a cricket bowler. I never miss!",
+        "rosa": "Everyone is walking past with prizes, and nobody is buying my candy floss!",
+        "dad": "I won a prize on my very first throw! I've never won anything before!",
+    },
+    "StrongmanBell": {
+        "meera": "A bell that rings by itself? How strange! Maybe it's science. I mean, magic!",
+        "dad": "I tried to ring it with the hammer. It said try again. I'm saving my strength.",
+        "singh": "Ding, ding, ding! Nobody is even holding the hammer! My bell has gone crazy!",
+        "bubbles": "Maybe a ghost is ringing it! Woooo! Ha ha, just joking!",
+    },
+    "MirrorMaze": {
+        "rosa": "I've been walking all round the fair tonight, selling popcorn from my big tray.",
+        "dadi": "I was lost in there for ages! All those mirrors. I saw a hundred Dadis!",
+        "rohan": "I went into the maze and came out of the same door I went in. Twice!",
+        "mom": "The arrows were fine this afternoon. Somebody must have moved them.",
+    },
+    "TicketBox": {
+        "dadi": "Me? At a quarter past six I was riding the lovely carousel. Round and round!",
+        "singh": "I went for my tea at ten past six. When I came back at half past six, the ticket box was gone!",
+        "bubbles": "I bought my tickets at six o'clock, before the break. Then I practised my juggling.",
+        "rosa": "At a quarter past six, I saw a lady in a shawl near the ticket booth. Her bag looked heavy!",
+        "dadi_again": "Oh my goodness! Now I remember! The box was open, so I locked it in the lost and found cupboard to keep it safe. Then I forgot all about it!",
+    },
+    "Goats": {
+        "rohan": "Goats? I've been on the Ferris wheel since seven o'clock. The view is amazing!",
+        "meera": "The poor goats looked so bored in their pen. I mean... I don't know anything about goats.",
+        "singh": "I locked the gate myself at seven o'clock! By ten past seven, Pepper was eating candy floss!",
+        "dad": "A goat ate my candy floss! Right out of my hand! I'm all sticky now.",
+        "meera_again": "Okay, it was us! I opened the gate, and Rohan led them out with goat food. Just for ten minutes, to see the lights!",
+    },
+}
+
+# The Resources folder of the beach puzzles inside the Unity project
+BEACH_RESOURCES_FOLDER = os.path.join(PROJECT_FOLDER, "Assets", "BeachPuzzles", "Resources")
+
+# Each beach puzzle folder and the line every person says in it (copy these from the puzzle's C# file)
+BEACH_PUZZLE_LINES = {
+    "Sandcastle": {
+        "dad": "I've been reading my newspaper under the umbrella. Very quietly. Nothing happened.",
+        "meera": "My sandcastle! It had four towers and a moat. Now it's just a pile of sand!",
+        "kiran": "I was watching the swimmers. Then I heard a big squish behind me!",
+        "rohan": "Not me! I've been playing cricket at the other end of the beach all afternoon.",
+    },
+    "Sandwich": {
+        "pinto": "Fishing is slow today. Mind you, the fish love my new bait. Best bait I've ever had!",
+        "mom": "My sandwiches are gone! And look what was left in their place. Worms! Ugh!",
+        "dadi": "It must be those cheeky seagulls. One took my biscuit yesterday!",
+        "joe": "Seagulls don't leave worms behind! Ha ha! Ice cream, anyone?",
+    },
+    "Sunglasses": {
+        "meera": "Have you ever been on a treasure hunt? It's the best game ever! Just saying.",
+        "dad": "My brand new sunglasses! I only put them on my towel for one minute!",
+        "rohan": "I've been batting all afternoon. Thirty-two runs, and not out!",
+        "kiran": "I saw something sparkly being carried towards the water. I couldn't see who.",
+    },
+    "Whistle": {
+        "rohan": "Owzat! I'm the best umpire on the beach. And the best batsman. And the best bowler.",
+        "kiran": "My whistle! I need it to call the swimmers back. A lifeguard can't work without her whistle!",
+        "joe": "I've got a bell on my van, if you need one. Ding-a-ling!",
+        "dadi": "I heard somebody blowing a whistle over by the cricket game. Very loud!",
+    },
+    "BeachHut": {
+        "joe": "Painting? Me? I'm an ice-cream man, not a painter! Who wants a strawberry cone?",
+        "mom": "Our lovely blue beach hut! Somebody has painted a giant ice cream on the door!",
+        "pinto": "In my day, I painted a whale on my boat. A real whale! It swam away. True story.",
+        "meera": "I think it looks rather nice, actually.",
+    },
+    "Bottle": {
+        "dadi": "A message in a bottle? How exciting! When I was a girl, we loved pirate stories.",
+        "pinto": "Seagull Island? I've sailed past it a hundred times. Never saw any treasure. Probably.",
+        "rohan": "I found it bobbing in the waves! I'm going to dig up the whole island!",
+        "mom": "Hmm. That flowery paper looks very familiar.",
+    },
+    "SwimFlags": {
+        "mom": "Sun cream, everyone! I've put sun cream on everybody this afternoon. Even on Dad's nose!",
+        "meera": "I was digging a moat by the umbrella. Those flags were already there!",
+        "kiran": "Those flags show where it's safe to swim! Without them, people might swim near the rocks!",
+        "joe": "I saw somebody carrying two flags past my van. A grown-up, I think. They were in a hurry.",
+    },
+    "Footprints": {
+        "kiran": "This morning? I was busy with my training. Lifeguards have to be very fit, you know!",
+        "pinto": "Footprints into the sea? A mermaid, I tell you! I saw one in nineteen seventy-five. She waved at me!",
+        "rohan": "It's a mermaid! Or a sea monster! The footprints go in and never come out!",
+        "dad": "I was asleep under the umbrella. I didn't see any mermaids. Or monsters.",
+    },
+    "GoldenSpade": {
+        "pinto": "Me? I was out at sea in my boat from two o'clock till three. Catching a whale. Nearly.",
+        "kiran": "I check the table every half hour. At two it was there, and at half past two it was gone!",
+        "meera": "I decorated my sandcastle with gold glitter. Isn't it sparkly?",
+        "joe": "I was much too busy to notice. Everybody wants ice cream on a hot day like this!",
+        "pinto_again": "Har har! You found me out! I took it to polish it, so it would shine like real pirate treasure. It's wrapped up safe in my jumper!",
+    },
+    "GiantHole": {
+        "dad": "I was having a nap under the umbrella from one o'clock till two. Very relaxing.",
+        "rohan": "I was swimming in the sea from one o'clock. Look how wet I... oh. I'm dry.",
+        "pinto": "Pirate gold? Yes, I might have told a little story about pirate gold. But I was fishing here on the pier!",
+        "kiran": "A hole that big is dangerous! Somebody could fall in and twist an ankle. I'm filling it in!",
+        "dad_again": "All right, all right! Captain Pinto told us about pirate gold, so Rohan and I had a little dig. Just a little one!",
+    },
+}
+
 # The "Say hello" greeting of every character, shown on the story screen before a puzzle starts
 # (copy these from Common/Scripts/Core/CharacterInfo.cs). They go in Common/Resources/Greetings.
 COMMON_RESOURCES_FOLDER = os.path.join(PROJECT_FOLDER, "Assets", "Common", "Resources")
@@ -338,6 +483,17 @@ GREETING_LINES = {
         "dad_party": "Hello there! I'm Dad. Smile, everyone - say cheese!",
         "aarav_party": "Hey! I'm Aarav. Happy birthday, Meera! Let's play musical chairs!",
         "priya_party": "Hi, I'm Priya! I made Meera a birthday card with glitter on it!",
+        # The carnival people, and Mom's carnival hello (the "carnival" list in CharacterInfo.cs)
+        "singh": "Welcome, welcome! I am Mr. Singh. Enjoy the rides!",
+        "bubbles": "Honk honk! I'm Bubbles the Clown! Want a balloon dog?",
+        "rosa": "Hello, darling! I'm Auntie Rosa. Candy floss or popcorn?",
+        "mom_carnival": "Stay together, everyone! Hello, I'm Mom. Who wants popcorn?",
+        # The beach people, and Mom's and Meera's beach hellos (the "beach" list in CharacterInfo.cs)
+        "kiran": "Hi! I'm Kiran, the lifeguard. Always swim between the flags!",
+        "joe": "Hello, hello! I'm Uncle Joe. Who wants a strawberry cone?",
+        "pinto": "Ahoy there! I'm Captain Pinto. Did I ever tell you about the giant whale?",
+        "mom_beach": "Sun cream, everyone! Hello, I'm Mom. Who wants a sandwich?",
+        "meera_beach": "Hello! I'm Meera. Want to see my sandcastle?",
     },
 }
 
@@ -347,10 +503,12 @@ PUZZLE_FOLDERS = {name: RESOURCES_FOLDER for name in PUZZLE_LINES}
 PUZZLE_FOLDERS.update({name: GARDEN_RESOURCES_FOLDER for name in GARDEN_PUZZLE_LINES})
 PUZZLE_FOLDERS.update({name: SCHOOL_RESOURCES_FOLDER for name in SCHOOL_PUZZLE_LINES})
 PUZZLE_FOLDERS.update({name: PARTY_RESOURCES_FOLDER for name in PARTY_PUZZLE_LINES})
+PUZZLE_FOLDERS.update({name: CARNIVAL_RESOURCES_FOLDER for name in CARNIVAL_PUZZLE_LINES})
+PUZZLE_FOLDERS.update({name: BEACH_RESOURCES_FOLDER for name in BEACH_PUZZLE_LINES})
 PUZZLE_FOLDERS.update({name: COMMON_RESOURCES_FOLDER for name in GREETING_LINES})
 
 # All the lines of every puzzle together, so a puzzle can be found by its name
-ALL_PUZZLE_LINES = {**PUZZLE_LINES, **GARDEN_PUZZLE_LINES, **SCHOOL_PUZZLE_LINES, **PARTY_PUZZLE_LINES, **GREETING_LINES}
+ALL_PUZZLE_LINES = {**PUZZLE_LINES, **GARDEN_PUZZLE_LINES, **SCHOOL_PUZZLE_LINES, **PARTY_PUZZLE_LINES, **CARNIVAL_PUZZLE_LINES, **BEACH_PUZZLE_LINES, **GREETING_LINES}
 
 # Changing the pitch also changes the speed (like playing a record faster or slower), so each
 # character's speech speed below is picked so that, after the pitch change, they talk at a natural speed.
@@ -373,6 +531,16 @@ MOM_SPEECH_RATE, MOM_PITCH_FACTOR = 182, 0.95        # a little deeper than Meer
 DADI_SPEECH_RATE, DADI_PITCH_FACTOR = 150, 0.84      # a gentle grandma: deeper and slow
 MYSTICO_SPEECH_RATE, MYSTICO_PITCH_FACTOR = 140, 1.04  # the magician: slow and theatrical, a touch higher than Dad
 
+# Carnival: Mr. Singh (the owner), Bubbles the Clown and Auntie Rosa (candy floss and popcorn)
+SINGH_SPEECH_RATE, SINGH_PITCH_FACTOR = 168, 0.86    # big and cheerful: deep, at an easy pace
+BUBBLES_SPEECH_RATE, BUBBLES_PITCH_FACTOR = 165, 1.3 # a squeaky, bouncy clown voice
+ROSA_SPEECH_RATE, ROSA_PITCH_FACTOR = 185, 0.9       # warm and chatty: a little deep, and quick
+
+# Beach: Kiran (the lifeguard), Uncle Joe (the ice-cream man) and Captain Pinto (the old fisherman)
+KIRAN_SPEECH_RATE, KIRAN_PITCH_FACTOR = 192, 1.06    # bright, sporty and quick
+JOE_SPEECH_RATE, JOE_PITCH_FACTOR = 170, 1.1         # jolly and bouncy, a touch higher than Dad
+PINTO_SPEECH_RATE, PINTO_PITCH_FACTOR = 138, 0.82    # an old sea captain: deep and slow
+
 # Which voice and speed each suspect uses
 SUSPECT_VOICES = {
     "rohan": {"gender": "male", "rate": generate_audio.NORMAL_SPEECH_RATE},
@@ -387,6 +555,12 @@ SUSPECT_VOICES = {
     "mom": {"gender": "female", "rate": MOM_SPEECH_RATE, "pitch": MOM_PITCH_FACTOR},
     "dadi": {"gender": "female", "rate": DADI_SPEECH_RATE, "pitch": DADI_PITCH_FACTOR},
     "mystico": {"gender": "male", "rate": MYSTICO_SPEECH_RATE, "pitch": MYSTICO_PITCH_FACTOR},
+    "singh": {"gender": "male", "rate": SINGH_SPEECH_RATE, "pitch": SINGH_PITCH_FACTOR},
+    "bubbles": {"gender": "male", "rate": BUBBLES_SPEECH_RATE, "pitch": BUBBLES_PITCH_FACTOR},
+    "rosa": {"gender": "female", "rate": ROSA_SPEECH_RATE, "pitch": ROSA_PITCH_FACTOR},
+    "kiran": {"gender": "female", "rate": KIRAN_SPEECH_RATE, "pitch": KIRAN_PITCH_FACTOR},
+    "joe": {"gender": "male", "rate": JOE_SPEECH_RATE, "pitch": JOE_PITCH_FACTOR},
+    "pinto": {"gender": "male", "rate": PINTO_SPEECH_RATE, "pitch": PINTO_PITCH_FACTOR},
 }
 
 

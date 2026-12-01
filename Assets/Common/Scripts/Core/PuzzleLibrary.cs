@@ -7,6 +7,8 @@
 //   Assets/GardenPuzzles  = "Garden Detectives"
 //   Assets/SchoolPuzzles  = "School Day Secrets"
 //   Assets/PartyPuzzles   = "Mystery at the Birthday Party"
+//   Assets/CarnivalPuzzles = "Carnival Capers"
+//   Assets/BeachPuzzles   = "Beach Holiday Mysteries"
 // Put a new category in its own folder next to StarterPuzzles (for example Assets/SchoolPuzzles).
 public static class PuzzleLibrary
 {
@@ -17,5 +19,7 @@ public static class PuzzleLibrary
         GardenCategory.Create(),
         SchoolCategory.Create(),
         PartyCategory.Create(),
+        CarnivalCategory.Create(),
+        BeachCategory.Create(),
     };
 }
