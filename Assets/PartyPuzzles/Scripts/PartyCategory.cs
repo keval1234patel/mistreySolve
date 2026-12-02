@@ -28,7 +28,7 @@ public static class PartyCategory
                 new PuppyPuzzle(),           // Puzzle 5 (easy)
                 new MagicWandPuzzle(),       // Puzzle 6 (medium)
                 new MeltedIceCreamPuzzle(),  // Puzzle 7 (medium)
-                new SeatMixUpPuzzle(),       // Puzzle 8 (medium)
+                new BubbleFloodPuzzle(),     // Puzzle 8 (medium)
                 new MissingPresentPuzzle(),  // Puzzle 9 (hard)
                 new CakeMysteryPuzzle(),     // Puzzle 10 (hard, two culprits)
             },

@@ -300,11 +300,11 @@ PARTY_PUZZLE_LINES = {
         "dad": "The ice cream was for after the cake. Now it's ice cream soup!",
         "dadi": "In my day, we kept ice cream in a box of ice. It never melted!",
     },
-    "SeatMixUp": {
-        "mystico": "A mix-up at the table? How very... mysterious! Ha ha!",
-        "priya": "I always make the seating plans at school. But I didn't make this one!",
-        "mom": "I put the name cards out myself. Now everybody is in the wrong seat!",
-        "meera": "I'm sitting next to Rohan? Nooo! Who did this?",
+    "BubbleFlood": {
+        "dad": "Bubbles everywhere? Wonderful! I mean... how strange! I've just been enjoying my coffee.",
+        "rohan": "Don't look at me! I've been nowhere near that machine. Or the cake. Nowhere!",
+        "meera": "It's raining bubbles on my birthday! Best party ever! But who did it?",
+        "dadi": "Somebody poured far too much soap into that little machine. I can smell it from here!",
     },
     "MissingPresent": {
         "dad": "I've been taking photos all the time! Every single minute!",
