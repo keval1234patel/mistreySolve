@@ -70,7 +70,7 @@ public class OpenFridgePuzzle : Puzzle
         KitchenBuilder.SetClockTime(ClockHours, ClockMinutes);
 
         // What each suspect says (in StarterPuzzles/Resources/OpenFridge). Rohan's first line is a lie.
-        KitchenBuilder.SetupSuspect(scene.rohan, StarterProps.LoadVoice(VoiceFolder + "rohan"), "I only got home five minutes ago! It wasn't me.");
+        KitchenBuilder.SetupSuspect(scene.rohan, StarterProps.LoadVoice(VoiceFolder + "rohan"), "I only got home 5 minutes ago! It wasn't me.");
         KitchenBuilder.SetupSuspect(scene.meera, StarterProps.LoadVoice(VoiceFolder + "meera"), "I was at my friend's house until 3:20.");
         KitchenBuilder.SetupSuspect(scene.dad, StarterProps.LoadVoice(VoiceFolder + "dad"), "I came home from work at 3:15. The fridge was already open!");
 

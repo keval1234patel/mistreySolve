@@ -19,6 +19,7 @@ public class PersonStyle
     public bool leftArmForward;         // bends the left arm to hold something
     public bool rightArmForward;        // bends the right arm to hold something
     public FaceShape face = new FaceShape(); // the shape of the face and the hair cut (see Faces.cs)
+    public bool hairHidden;             // true = a turban or big hat covers the hair (no hair strands are added)
 }
 
 // CharacterBuilder builds a human figure from smooth shapes (SmoothMesh: tapered arms and legs, a body
@@ -36,8 +37,25 @@ public static class CharacterBuilder
     static readonly Color MouthInside = new Color(0.35f, 0.1f, 0.1f);
     static readonly Color BlushColor = new Color(0.9f, 0.5f, 0.45f);
 
-    // Skin is a little shiny, clothes are matte
-    const float SkinShine = 0.3f;
+    // Skin is only a little shiny (real skin is soft, not plastic), clothes are matte
+    const float SkinShine = 0.18f;
+
+    // Real skin lets a little light through, so it never looks grey in the shade. A soft warm glow of the skin's
+    // own colour fakes that (0 = none).
+    const float SkinWarmth = 0.07f;
+    const float SkinColourTolerance = 0.02f;
+
+    // Cartoon proportions: bigger, rounder eyes and a smaller nose than a real face (like animated films)
+    const float CartoonEyes = 1.25f;
+    const float CartoonNose = 0.85f;
+
+    // Colours of the cartoon mouths and the sweat drop
+    static readonly Color MouthLine = new Color(0.5f, 0.2f, 0.2f);
+    static readonly Color Tongue = new Color(0.95f, 0.5f, 0.55f);
+    static readonly Color SweatBlue = new Color(0.6f, 0.85f, 1f);
+
+    // How see-through the rosy cheeks are, so they blend softly into the face
+    const float BlushAlpha = 0.35f;
     const float ClothShine = 0.08f;
 
     // Height of the neck joint the head turns around
@@ -77,6 +95,7 @@ public static class CharacterBuilder
         leftPalm = BuildArm(t, style, -1f, style.leftArmForward);
         rightPalm = BuildArm(t, style, 1f, style.rightArmForward);
         Transform head = BuildHead(t, style, out Transform eyes, out Transform mouth);
+        WarmTheSkin(t, style.skin);
 
         // The talking / blinking / breathing / head-turning script
         SuspectNPC npc = root.AddComponent<SuspectNPC>();
@@ -88,6 +107,17 @@ public static class CharacterBuilder
         npc.mouth = mouth;
         npc.chest = chest;
         return npc;
+    }
+
+    // Give every skin-coloured part (face, neck, hands, bare arms and legs) a soft warm glow of its own colour
+    static void WarmTheSkin(Transform person, Color skin)
+    {
+        foreach (MeshRenderer part in person.GetComponentsInChildren<MeshRenderer>())
+        {
+            Color c = part.sharedMaterial.color;
+            if (Mathf.Abs(c.r - skin.r) < SkinColourTolerance && Mathf.Abs(c.g - skin.g) < SkinColourTolerance && Mathf.Abs(c.b - skin.b) < SkinColourTolerance)
+                Shapes.Glow(part.gameObject, skin * SkinWarmth);
+        }
     }
 
     // ================= Legs =================
@@ -228,6 +258,7 @@ public static class CharacterBuilder
     static Transform BuildHead(Transform t, PersonStyle s, out Transform eyes, out Transform mouth)
     {
         FaceShape f = s.face ?? new FaceShape();
+        FaceExpression expression = t.gameObject.AddComponent<FaceExpression>(); // shows how they feel (see MoodDirector)
         Transform head = new GameObject("Head").transform;
         head.SetParent(t, false);
         head.localPosition = new Vector3(0f, NeckHeight, 0f);
@@ -237,9 +268,17 @@ public static class CharacterBuilder
         float w = f.width, l = f.length;
         Shapes.Part(PrimitiveType.Sphere, "Face", new Vector3(0f, 0.12f, 0f), new Vector3(0.24f * w, 0.28f * l, 0.25f), s.skin, head, false, SkinShine);
         Shapes.Part(PrimitiveType.Sphere, "Chin", new Vector3(0f, 0.035f - (l - 1f) * 0.12f, 0.025f), new Vector3(0.17f * w, 0.12f * l, 0.18f), s.skin, head, false, SkinShine);
-        Color cheek = Color.Lerp(s.skin, BlushColor, f.blush);
+        // A soft rosy blush on each cheek: a thin, see-through patch lying on the skin, so it blends in
+        // (it sits almost flat on the face, so it never shows up as a bump)
+        Color cheek = Color.Lerp(s.skin, BlushColor, Mathf.Clamp01(Mathf.Max(f.blush, 0.25f) * 1.6f));
+        System.Collections.Generic.List<Material> blushes = new System.Collections.Generic.List<Material>();
         for (int side = -1; side <= 1; side += 2)
-            Shapes.Part(PrimitiveType.Sphere, "Cheek", new Vector3(side * 0.07f * w, 0.09f, 0.09f), new Vector3(0.06f, 0.045f, 0.03f) * w, cheek, head, false, SkinShine);
+        {
+            GameObject blush = Shapes.Part(PrimitiveType.Sphere, "Cheek", new Vector3(side * 0.068f * w, 0.09f, 0.089f), new Vector3(0.055f, 0.035f, 0.022f) * w, cheek, head, false, SkinShine);
+            Shapes.SeeThrough(blush, f.blush < 0.01f ? 0f : BlushAlpha); // no blush shows until they're embarrassed
+            blushes.Add(blush.GetComponent<Renderer>().material);
+        }
+        expression.blush = blushes.ToArray();
 
         // Ears with a darker inner part (bigger ears stick out a little more)
         for (int side = -1; side <= 1; side += 2)
@@ -250,53 +289,143 @@ public static class CharacterBuilder
         }
 
         BuildHair(head, s, f);
-        eyes = BuildEyes(head, s, f);
+        eyes = BuildEyes(head, s, f, expression);
+        BuildEyebrows(head, s, f, expression);
 
-        // Eyebrows: their tilt and thickness change the whole look of a face
-        for (int side = -1; side <= 1; side += 2)
-            Shapes.Part(PrimitiveType.Cube, "Eyebrow", new Vector3(side * 0.05f * f.eyeGap, 0.18f, 0.117f), new Vector3(0.05f, 0.01f * f.browThickness, 0.01f), s.hair, new Vector3(0f, 0f, side * -f.browAngle), head, false);
+        // A cartoon drop of sweat on the forehead (only shown when they are worried or scared)
+        GameObject sweat = Shapes.Part(PrimitiveType.Sphere, "Sweat Water Drop", new Vector3(0.09f * w, 0.21f, 0.085f), new Vector3(0.022f, 0.032f, 0.014f), SweatBlue, new Vector3(0f, 0f, -15f), head, false, 0.95f);
+        Shapes.Glow(sweat, SweatBlue * 0.25f);
+        sweat.SetActive(false);
+        expression.sweatDrop = sweat;
 
-        // Nose: bridge and rounded tip
-        float n = f.noseSize;
+        // Nose: bridge and rounded tip (small, like a cartoon nose)
+        float n = f.noseSize * CartoonNose;
         Shapes.Part(PrimitiveType.Sphere, "Nose Bridge", new Vector3(0f, 0.125f, 0.118f), new Vector3(0.022f * n, 0.05f, 0.03f * n), s.skin, head, false, SkinShine);
         Shapes.Part(PrimitiveType.Sphere, "Nose Tip", new Vector3(0f, 0.097f, 0.124f + 0.004f * n), new Vector3(0.032f, 0.028f, 0.03f) * n, s.skin * 0.97f, head, false, SkinShine);
+        // The soft wings at each side of the nose, and two little nostrils underneath
+        for (int side = -1; side <= 1; side += 2)
+        {
+            Shapes.Part(PrimitiveType.Sphere, "Nose Wing", new Vector3(side * 0.016f * n, 0.092f, 0.118f + 0.004f * n), new Vector3(0.02f, 0.017f, 0.02f) * n, s.skin * 0.96f, head, false, SkinShine);
+            Shapes.Part(PrimitiveType.Sphere, "Nose Hole", new Vector3(side * 0.008f * n, 0.085f - 0.004f * (n - 1f), 0.122f + 0.004f * n), new Vector3(0.008f, 0.004f, 0.006f) * n, s.skin * 0.45f, head, false);
+        }
 
-        mouth = BuildMouth(head, f);
+        mouth = BuildMouth(head, f, expression);
         if (f.glasses) BuildGlasses(head, f);
         return head;
     }
 
-    // Mouth: dark inside with upper and lower lips; scaling the group opens the mouth.
-    // A grin is wider, shows the teeth and turns up at the corners.
-    static Transform BuildMouth(Transform head, FaceShape f)
+    // Thick, gently curved cartoon eyebrows. Each one is an "Eyebrow" group (SuspectNPC lifts it while talking)
+    // with a "Brow Shape" inside (FaceExpression tilts it for each mood), made of three soft pieces in an arch.
+    static void BuildEyebrows(Transform head, PersonStyle s, FaceShape f, FaceExpression expression)
+    {
+        Transform[] shapes = new Transform[2];
+        float[] sides = { -1f, 1f };
+        for (int i = 0; i < 2; i++)
+        {
+            float side = sides[i];
+            Transform brow = new GameObject("Eyebrow").transform;
+            brow.SetParent(head, false);
+            brow.localPosition = new Vector3(side * 0.053f * f.eyeGap, 0.187f, 0.117f);
+            Transform shape = new GameObject("Brow Shape").transform;
+            shape.SetParent(brow, false);
+            float thick = 0.012f * f.browThickness;
+            for (int piece = -1; piece <= 1; piece++)
+            {
+                float x = piece * 0.019f;
+                float arch = piece == 0 ? 0.004f : 0f; // the middle is a little higher: a soft arch
+                Shapes.Part(PrimitiveType.Capsule, "Eyebrow Arc", new Vector3(x, arch, piece == 0 ? 0.002f : 0f), new Vector3(thick, 0.014f, thick * 0.8f), s.hair * 0.8f, new Vector3(0f, 0f, 90f - piece * 14f), shape, false, 0.3f);
+            }
+            shapes[i] = shape;
+        }
+        expression.browShapes = shapes;
+        expression.browSides = sides;
+        expression.browAngle = f.browAngle;
+    }
+
+    // The mouth: a group holding one cartoon mouth for every feeling (FaceExpression shows one at a time).
+    // Scaling the group up and down opens the mouth while they talk (SuspectNPC).
+    static Transform BuildMouth(Transform head, FaceShape f, FaceExpression expression)
     {
         Transform mouth = new GameObject("Mouth").transform;
         mouth.SetParent(head, false);
         mouth.localPosition = new Vector3(0f, 0.06f, 0.112f);
-        if (!f.grin)
-        {
-            Shapes.Part(PrimitiveType.Cube, "Mouth Inside", Vector3.zero, new Vector3(0.045f, 0.008f, 0.008f), MouthInside, mouth, false);
-            Shapes.Part(PrimitiveType.Sphere, "Upper Lip", new Vector3(0f, 0.005f, 0.002f), new Vector3(0.058f, 0.011f, 0.014f), LipColor, mouth, false, 0.45f);
-            Shapes.Part(PrimitiveType.Sphere, "Lower Lip", new Vector3(0f, -0.006f, 0.001f), new Vector3(0.052f, 0.013f, 0.014f), LipColor, mouth, false, 0.45f);
-            return mouth;
-        }
+        GameObject[] shapes = new GameObject[6];
 
-        Shapes.Part(PrimitiveType.Cube, "Mouth Inside", new Vector3(0f, -0.001f, 0f), new Vector3(0.056f, 0.016f, 0.008f), MouthInside, mouth, false);
-        Shapes.Part(PrimitiveType.Cube, "Teeth", new Vector3(0f, 0.002f, 0.005f), new Vector3(0.046f, 0.008f, 0.004f), EyeWhite, mouth, false, 0.6f);
-        Shapes.Part(PrimitiveType.Sphere, "Upper Lip", new Vector3(0f, 0.009f, 0.002f), new Vector3(0.064f, 0.009f, 0.014f), LipColor, mouth, false, 0.45f);
-        Shapes.Part(PrimitiveType.Sphere, "Lower Lip", new Vector3(0f, -0.011f, 0.001f), new Vector3(0.056f, 0.012f, 0.014f), LipColor, mouth, false, 0.45f);
-        for (int side = -1; side <= 1; side += 2) // the corners of the smile turn up
-            Shapes.Part(PrimitiveType.Sphere, "Lip Corner", new Vector3(side * 0.031f, 0.006f, 0f), new Vector3(0.014f, 0.01f, 0.012f), LipColor, mouth, false, 0.45f);
+        // A big open smile: dark inside, a row of top teeth, a pink tongue and the corners turned up
+        Transform big = MouthShapeGroup(mouth, "Mouth Big Smile");
+        Shapes.Part(PrimitiveType.Sphere, "Mouth Inside", new Vector3(0f, -0.004f, 0f), new Vector3(0.05f, 0.026f, 0.01f), MouthInside, big, false);
+        Shapes.Part(PrimitiveType.Cube, "Teeth", new Vector3(0f, 0.004f, 0.004f), new Vector3(0.042f, 0.008f, 0.004f), EyeWhite, big, false, 0.6f);
+        Shapes.Part(PrimitiveType.Sphere, "Mouth Tongue", new Vector3(0f, -0.011f, 0.003f), new Vector3(0.024f, 0.01f, 0.006f), Tongue, big, false, 0.5f);
+        MouthArc(big, "Lip Line", 0.056f, 0.005f, 0.003f, LipColor, 0.008f);
+        shapes[(int)FaceExpression.MouthShape.BigSmile] = big.gameObject;
+
+        // A small, closed friendly smile
+        Transform smile = MouthShapeGroup(mouth, "Mouth Smile");
+        MouthArc(smile, "Lip Line", 0.044f, 0.007f, 0.0045f, MouthLine, 0f);
+        Shapes.Part(PrimitiveType.Sphere, "Lower Lip", new Vector3(0f, -0.006f, -0.002f), new Vector3(0.022f, 0.007f, 0.008f), LipColor, smile, false, 0.45f);
+        shapes[(int)FaceExpression.MouthShape.Smile] = smile.gameObject;
+
+        // A cheeky smile: lopsided, one corner higher than the other
+        Transform cheeky = MouthShapeGroup(mouth, "Mouth Cheeky");
+        cheeky.localRotation = Quaternion.Euler(0f, 0f, 9f);
+        cheeky.localPosition = new Vector3(0.004f, 0f, 0f);
+        MouthArc(cheeky, "Lip Line", 0.04f, 0.006f, 0.0045f, MouthLine, 0f);
+        shapes[(int)FaceExpression.MouthShape.CheekySmile] = cheeky.gameObject;
+
+        // A frown: the corners turned down
+        Transform frown = MouthShapeGroup(mouth, "Mouth Frown");
+        MouthArc(frown, "Lip Line", 0.04f, -0.007f, 0.0045f, MouthLine, 0f);
+        shapes[(int)FaceExpression.MouthShape.Frown] = frown.gameObject;
+
+        // A wobbly, worried mouth: a little zig-zag
+        Transform wobbly = MouthShapeGroup(mouth, "Mouth Wobbly");
+        for (int i = 0; i < 4; i++)
+            Shapes.Part(PrimitiveType.Cube, "Lip Line", new Vector3(-0.015f + i * 0.01f, 0f, 0.003f), new Vector3(0.012f, 0.004f, 0.004f), MouthLine, new Vector3(0f, 0f, i % 2 == 0 ? 30f : -30f), wobbly, false);
+        shapes[(int)FaceExpression.MouthShape.Wobbly] = wobbly.gameObject;
+
+        // An "O" of surprise or fright
+        Transform oh = MouthShapeGroup(mouth, "Mouth Oh");
+        Shapes.Part(PrimitiveType.Sphere, "Lip Ring", new Vector3(0f, -0.003f, 0f), new Vector3(0.026f, 0.03f, 0.01f), LipColor, oh, false, 0.45f);
+        Shapes.Part(PrimitiveType.Sphere, "Mouth Inside", new Vector3(0f, -0.003f, 0.003f), new Vector3(0.018f, 0.022f, 0.008f), MouthInside, oh, false);
+        shapes[(int)FaceExpression.MouthShape.Oh] = oh.gameObject;
+
+        foreach (GameObject shape in shapes) shape.SetActive(false);
+        shapes[(int)FaceExpression.MouthShape.BigSmile].SetActive(true);
+        expression.mouths = shapes;
         return mouth;
+    }
+
+    // An empty group for one mouth shape
+    static Transform MouthShapeGroup(Transform mouth, string name)
+    {
+        Transform group = new GameObject(name).transform;
+        group.SetParent(mouth, false);
+        return group;
+    }
+
+    // A curved line of lip: a smile when "curve" is positive (the ends higher), a frown when it is negative.
+    // lift raises the whole line (used for the top lip over an open mouth).
+    static void MouthArc(Transform parent, string name, float width, float curve, float thickness, Color color, float lift)
+    {
+        const int Pieces = 5;
+        float half = width / 2f;
+        for (int i = 0; i < Pieces; i++)
+        {
+            float x0 = -half + i * width / Pieces, x1 = x0 + width / Pieces;
+            float y0 = curve * (x0 / half) * (x0 / half) + lift, y1 = curve * (x1 / half) * (x1 / half) + lift;
+            float angle = Mathf.Atan2(y1 - y0, x1 - x0) * Mathf.Rad2Deg;
+            float length = Mathf.Sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0)) * 1.15f;
+            Shapes.Part(PrimitiveType.Cube, name, new Vector3((x0 + x1) / 2f, (y0 + y1) / 2f, 0.004f), new Vector3(length, thickness, 0.005f), color, new Vector3(0f, 0f, angle), parent, false, 0.4f);
+        }
     }
 
     // Round glasses: a ring of short pieces around each eye, a bridge over the nose and arms to the ears
     static void BuildGlasses(Transform head, FaceShape f)
     {
         const int RimPieces = 14;          // more pieces = a smoother circle
-        const float RimRadius = 0.032f;
+        const float RimRadius = 0.037f;
         const float FrontZ = 0.139f;       // just in front of the eyes
-        float eyeX = 0.05f * f.eyeGap;
+        float eyeX = 0.053f * f.eyeGap;
         float eyeY = 0.14f;
         float pieceLength = 2f * Mathf.PI * RimRadius / RimPieces * 1.15f; // a little overlap, so there are no gaps
 
@@ -324,6 +453,7 @@ public static class CharacterBuilder
         for (int side = -1; side <= 1; side += 2)
             Shapes.Part(PrimitiveType.Sphere, "Sideburn", new Vector3(side * 0.112f * w, 0.16f, 0.02f), new Vector3(0.03f, 0.08f, 0.06f), s.hair, head, false, 0.35f);
         BuildHairFront(head, s, f);
+        if (!s.hairHidden) AddHairClumps(head, s, f);
 
         if (s.longHair)
         {
@@ -332,6 +462,88 @@ public static class CharacterBuilder
                 Shapes.Part(PrimitiveType.Sphere, "Side Hair", new Vector3(side * 0.115f * w, 0.08f, -0.02f), new Vector3(0.04f, 0.2f, 0.08f), s.hair, head, false, 0.35f);
             Shapes.Part(PrimitiveType.Sphere, "Hair Tie", new Vector3(0f, 0.13f, -0.135f), Vector3.one * 0.035f, new Color(0.95f, 0.3f, 0.5f), head, false, 0.5f);
             Shapes.Part(PrimitiveType.Sphere, "Ponytail", new Vector3(0f, 0.04f, -0.16f), new Vector3(0.08f, 0.2f, 0.08f), s.hair, new Vector3(15f, 0f, 0f), head, false, 0.35f);
+            // A few wide, flat locks lying down the long hair (each a little different), and a soft tip on the ponytail
+            System.Random r = HairRandom(s);
+            for (int i = 0; i < 3; i++)
+            {
+                float x = -0.065f + i * 0.065f + Rand(r, -0.012f, 0.012f);
+                Vector3 spot = new Vector3(x, 0.0f + Rand(r, -0.02f, 0.03f), -0.122f + Mathf.Abs(x) * 0.15f);
+                Quaternion lie = Quaternion.LookRotation(Quaternion.Euler(0f, 0f, Rand(r, -12f, 12f)) * Vector3.down, Vector3.back);
+                GameObject lockPart = Shapes.Part(PrimitiveType.Sphere, "Hair Lock", spot, new Vector3(Rand(r, 0.085f, 0.11f), 0.03f, Rand(r, 0.2f, 0.25f)), HairShade(s.hair, i), head, false, 0.4f);
+                lockPart.transform.localRotation = lie;
+            }
+            Shapes.Part(PrimitiveType.Sphere, "Ponytail Tip", new Vector3(0f, -0.09f, -0.2f), new Vector3(0.06f, 0.09f, 0.06f), s.hair, new Vector3(25f, 0f, 0f), head, false, 0.4f);
+        }
+    }
+
+    // A slightly lighter or darker shade of the hair, so the strands don't all look the same (real hair has many shades)
+    static Color HairShade(Color hair, int i)
+    {
+        float[] shades = { 1f, 0.93f, 1.07f, 0.96f, 1.04f }; // gentle differences, so it doesn't look striped
+        Color c = hair * shades[i % shades.Length] + new Color(0.012f, 0.01f, 0.008f) * (i % 2);
+        c.a = 1f;
+        return c;
+    }
+
+    // Random numbers for one person's hair: always the same for the same person (so their hair never changes),
+    // but different from everyone else's
+    static System.Random HairRandom(PersonStyle s)
+    {
+        int seed = 17;
+        foreach (char c in s.name) seed = seed * 31 + c;
+        return new System.Random(seed);
+    }
+
+    static float Rand(System.Random r, float min, float max) => min + (float)r.NextDouble() * (max - min);
+
+    // Soft locks of hair lying over the top, sides and back of the head. Each lock is a wide, flat oval half-sunk
+    // into the hair, pointing the way hair falls (down from the crown), with its own size, a little sideways sweep
+    // and a slightly different shade - placed at random (but always the same for the same person), so the hair
+    // looks natural instead of striped. Nothing is added over the forehead (the fringe is there) or the face.
+    static void AddHairClumps(Transform head, PersonStyle s, FaceShape f)
+    {
+        const int Locks = 16;
+        Vector3 centre = new Vector3(0f, 0.215f, -0.01f);                 // the middle of the "Hair Top" shape
+        Vector3 radius = new Vector3(0.1275f * f.width, 0.085f, 0.1325f); // and its size
+        System.Random r = HairRandom(s);
+        float sweep = f.hairCut == HairCut.SidePart ? 18f : 0f;          // a side parting sweeps all the hair one way
+        bool spiky = f.hairCut == HairCut.Spiky;
+
+        for (int i = 0; i < Locks; i++)
+        {
+            float down = Rand(r, 12f, 92f) * Mathf.Deg2Rad;                 // from the crown down to just above the ears
+            float around = Rand(r, 0f, Mathf.PI * 2f);                      // 0 = the front of the head
+            if (Mathf.Cos(around) > 0.3f && down > 0.55f) continue;        // leave the forehead and face clear
+            if (down > 1.35f && Mathf.Abs(Mathf.Sin(around)) > 0.85f) continue; // and the ears
+
+            Vector3 onSurface = new Vector3(Mathf.Sin(around) * Mathf.Sin(down), Mathf.Cos(down), Mathf.Cos(around) * Mathf.Sin(down));
+            Vector3 normal = Vector3.Scale(onSurface, new Vector3(1f / radius.x, 1f / radius.y, 1f / radius.z)).normalized;
+            Vector3 spot = centre + Vector3.Scale(onSurface, radius) * 0.985f; // mostly sunk in: only a soft bump shows
+            Vector3 hangs = Vector3.Scale(new Vector3(Mathf.Sin(around) * Mathf.Cos(down), -Mathf.Sin(down), Mathf.Cos(around) * Mathf.Cos(down)), radius).normalized;
+            hangs = Quaternion.AngleAxis(Rand(r, -22f, 22f) + sweep, normal) * hangs; // each lock swept a little sideways
+
+            float size = Rand(r, 0.8f, 1.2f);
+            Vector3 scale = spiky ? new Vector3(0.07f, 0.045f, 0.09f) * size : new Vector3(0.09f, 0.03f, 0.14f) * size; // wide, thin and long
+            bool shiny = down < 0.7f && i % 3 == 0;                         // the light catches the top of the hair
+            Color shade = shiny ? HairShade(s.hair, 2) * 1.05f + new Color(0.012f, 0.012f, 0.012f) : HairShade(s.hair, i);
+            shade.a = 1f;
+            GameObject lockPart = Shapes.Part(PrimitiveType.Sphere, "Hair Lock", spot, scale, shade, head, false, shiny ? 0.5f : 0.35f);
+            lockPart.transform.localRotation = Quaternion.LookRotation(hangs, normal); // long side along the fall of the hair, flat on the head
+        }
+
+        // Three or four soft locks over the fringe, of different sizes, falling over the forehead
+        if (spiky) return;
+        float side = f.hairCut == HairCut.SidePart ? 1f : 0f;
+        float[] lockX = { -0.07f, -0.022f, 0.025f, 0.068f };
+        for (int i = 0; i < lockX.Length; i++)
+        {
+            float x = lockX[i] + Rand(r, -0.008f, 0.008f);
+            float parting = f.hairCut == HairCut.MiddleParting ? Mathf.Sign(x) : 0f;
+            Vector3 spot = new Vector3(x, 0.232f - Mathf.Abs(x) * 0.2f, 0.098f - x * x * 3f);
+            Vector3 falls = Quaternion.Euler(0f, 0f, -x * 180f - side * 25f - parting * 20f + Rand(r, -8f, 8f)) * new Vector3(0f, -0.85f, 0.5f);
+            Vector3 outward = new Vector3(x * 2f, 0.4f, 0.9f).normalized;
+            GameObject lockPart = Shapes.Part(PrimitiveType.Sphere, "Fringe Lock", spot, new Vector3(Rand(r, 0.055f, 0.07f), 0.026f, Rand(r, 0.07f, 0.09f)), HairShade(s.hair, i), head, false, 0.4f);
+            lockPart.transform.localRotation = Quaternion.LookRotation(falls, outward);
         }
     }
 
@@ -372,28 +584,47 @@ public static class CharacterBuilder
 
     // Eyes with white, coloured iris, pupil and a tiny shine, grouped so they blink together.
     // Eyelids sit above them (not in the group, so they stay put while the eyes squash).
-    static Transform BuildEyes(Transform head, PersonStyle s, FaceShape f)
+    static Transform BuildEyes(Transform head, PersonStyle s, FaceShape f, FaceExpression expression)
     {
-        float e = f.eyeSize;
+        float e = f.eyeSize * CartoonEyes;
+        System.Collections.Generic.List<Transform> upper = new System.Collections.Generic.List<Transform>();
+        System.Collections.Generic.List<Transform> lower = new System.Collections.Generic.List<Transform>();
+        System.Collections.Generic.List<Transform> pupils = new System.Collections.Generic.List<Transform>();
         Transform eyes = new GameObject("Eyes").transform;
         eyes.SetParent(head, false);
         eyes.localPosition = new Vector3(0f, 0.14f, 0f);
 
         for (int side = -1; side <= 1; side += 2)
         {
-            float x = side * 0.05f * f.eyeGap;
+            float x = side * 0.053f * f.eyeGap;
             Shapes.Part(PrimitiveType.Sphere, "Eye White", new Vector3(x, 0f, 0.11f), new Vector3(0.05f * e, 0.035f * e, 0.03f), EyeWhite, eyes, false, 0.7f);
-            Shapes.Part(PrimitiveType.Sphere, "Iris", new Vector3(x, 0f, 0.122f), new Vector3(0.027f * e, 0.027f * e, 0.01f), s.eyes, eyes, false, 0.8f);
-            Shapes.Part(PrimitiveType.Sphere, "Pupil", new Vector3(x, 0f, 0.127f), new Vector3(0.013f * e, 0.013f * e, 0.006f), PupilColor, eyes, false, 0.9f);
-            Shapes.Part(PrimitiveType.Sphere, "Eye Shine", new Vector3(x + 0.006f * e, 0.006f * e, 0.13f), Vector3.one * 0.005f * e, Color.white, eyes, false, 1f);
+            // The iris: a darker ring round the edge and a lighter middle, like a real eye
+            Shapes.Part(PrimitiveType.Sphere, "Iris Ring", new Vector3(x, 0f, 0.1215f), new Vector3(0.029f * e, 0.029f * e, 0.01f), s.eyes * 0.55f, eyes, false, 0.8f);
+            Shapes.Part(PrimitiveType.Sphere, "Iris", new Vector3(x, 0f, 0.1225f), new Vector3(0.025f * e, 0.025f * e, 0.01f), s.eyes, eyes, false, 0.8f);
+            Shapes.Part(PrimitiveType.Sphere, "Iris Light", new Vector3(x, -0.003f * e, 0.1245f), new Vector3(0.016f * e, 0.012f * e, 0.006f), Color.Lerp(s.eyes, Color.white, 0.25f), eyes, false, 0.8f);
+            pupils.Add(Shapes.Part(PrimitiveType.Sphere, "Pupil", new Vector3(x, 0f, 0.127f), new Vector3(0.013f * e, 0.013f * e, 0.006f), PupilColor, eyes, false, 0.9f).transform);
+            // Two sparkles of light: a big one up at the top and a tiny one at the bottom (it makes eyes look alive)
+            GameObject sparkle = Shapes.Part(PrimitiveType.Sphere, "Eye Shine", new Vector3(x + 0.006f * e, 0.007f * e, 0.1305f), Vector3.one * 0.0065f * e, Color.white, eyes, false, 1f);
+            Shapes.Glow(sparkle, Color.white * 0.5f);
+            Shapes.Part(PrimitiveType.Sphere, "Eye Shine", new Vector3(x - 0.005f * e, -0.006f * e, 0.1305f), Vector3.one * 0.003f * e, Color.white, eyes, false, 1f);
+            // A thin dark line of lashes along the top of the eye (thicker for people with eyelashes)
+            float lashLine = f.eyelashes ? 0.0055f : 0.0035f;
+            for (int part = -1; part <= 1; part++)
+                Shapes.Part(PrimitiveType.Cube, "Eye Lash Line", new Vector3(x + part * 0.015f * e, (0.0165f - Mathf.Abs(part) * 0.004f) * e, 0.1215f - Mathf.Abs(part) * 0.002f), new Vector3(0.018f * e, lashLine, 0.003f), s.hair * 0.4f, new Vector3(0f, 0f, part * -16f), eyes, false);
 
             // Lashes: three tiny dark strokes at the outer corner (they blink with the eye)
             if (f.eyelashes)
                 for (int i = 0; i < 3; i++)
                     Shapes.Part(PrimitiveType.Cube, "Eye Lash", new Vector3(x + side * (0.012f + i * 0.007f) * e, 0.017f * e - i * 0.002f, 0.122f), new Vector3(0.003f, 0.011f, 0.002f), s.hair * 0.5f, new Vector3(0f, 0f, side * -(25f + i * 15f)), eyes, false);
 
-            Shapes.Part(PrimitiveType.Sphere, "Eyelid", new Vector3(x, 0.14f + 0.017f * e, 0.108f), new Vector3(0.056f * e, 0.018f, 0.032f), s.skin * 0.95f, head, false, SkinShine);
+            upper.Add(Shapes.Part(PrimitiveType.Sphere, "Eyelid", new Vector3(x, 0.14f + 0.017f * e, 0.108f), new Vector3(0.056f * e, 0.018f, 0.032f), s.skin * 0.95f, head, false, SkinShine).transform);
+            // A soft lower lid under the eye, and gentle shading in the hollow between the eye and the eyebrow
+            lower.Add(Shapes.Part(PrimitiveType.Sphere, "Lower Eyelid", new Vector3(x, 0.14f - 0.019f * e, 0.106f), new Vector3(0.05f * e, 0.012f, 0.028f), s.skin * 0.96f, head, false, SkinShine).transform);
+            Shapes.Part(PrimitiveType.Sphere, "Eye Socket Face", new Vector3(x, 0.168f, 0.1f), new Vector3(0.062f * e, 0.022f, 0.03f), s.skin * 0.9f, head, false, SkinShine);
         }
+        expression.upperLids = upper.ToArray();
+        expression.lowerLids = lower.ToArray();
+        expression.pupils = pupils.ToArray();
         return eyes;
     }
 }

@@ -46,7 +46,8 @@ public class SuspectNPC : Interactable
     const float BlinkLength = 0.12f;         // a blink lasts this many seconds
     const float MinBlinkGap = 2f;            // time between blinks is random between these
     const float MaxBlinkGap = 5f;
-    const float MouthOpenAmount = 3f;        // how wide the mouth opens while talking
+    const float MouthClosed = 0.6f;          // while talking, the mouth goes from this size...
+    const float MouthOpenAmount = 1.2f;      // ...up to this much bigger
     const float MouthSpeed = 16f;            // how fast the mouth moves while talking
     const float BreathSeconds = 3.5f;        // one slow breath in and out takes this long
     const float BreathAmount = 0.025f;       // the chest grows 2.5% when breathing in
@@ -127,6 +128,7 @@ public class SuspectNPC : Interactable
     public void ReactToClue()
     {
         reactStart = Time.time;
+        MoodDirector.ClueFoundOn(this); // a surprised face for a moment
     }
 
     // How far through the reaction they are (0 to 1), or -1 if they are not reacting
@@ -145,7 +147,11 @@ public class SuspectNPC : Interactable
         bool sayNewLine = secondLineAfter != null && secondLineAfter.IsFound && secondLine != "" && heardFirstLine;
         string line = sayNewLine ? secondLine : dialogue;
         if (secondLineAfter != null) Voice.clip = sayNewLine ? secondVoice : firstVoice;
-        if (sayNewLine && !heardSecondLine) ReactToClue(); // caught out: a little "Oops!"
+        if (sayNewLine && !heardSecondLine)
+        {
+            ReactToClue();               // caught out: a little "Oops!"
+            MoodDirector.OwnedUp(this);  // ...and an embarrassed face from now on
+        }
         if (sayNewLine) heardSecondLine = true; // the "?" marker goes away
         else heardFirstLine = true;
 
@@ -236,7 +242,7 @@ public class SuspectNPC : Interactable
     {
         if (mouth == null) return;
 
-        float open = Voice.isPlaying ? 1f + MouthOpenAmount * Mathf.Abs(Mathf.Sin(Time.time * MouthSpeed)) : 1f;
+        float open = Voice.isPlaying ? MouthClosed + MouthOpenAmount * Mathf.Abs(Mathf.Sin(Time.time * MouthSpeed)) : 1f;
         mouth.localScale = new Vector3(mouthStartScale.x, mouthStartScale.y * open, mouthStartScale.z);
     }
 

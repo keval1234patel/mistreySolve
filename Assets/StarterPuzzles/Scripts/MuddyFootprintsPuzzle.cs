@@ -28,7 +28,7 @@ public class MuddyFootprintsPuzzle : Puzzle
     public override string Title => "The Muddy Footprints";
 
     public override string Story =>
-        "Mom just mopped the kitchen floor until it was shiny clean. Ten minutes later, there are muddy footprints everywhere! " +
+        "Mom just mopped the kitchen floor until it was shiny clean. 10 minutes later, there are muddy footprints everywhere! " +
         "Someone came in from the garden with dirty shoes.\n\n" +
         "Find all 4 clues and figure out who it was. Be careful: not every clue points to the culprit!";
 

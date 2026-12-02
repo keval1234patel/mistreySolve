@@ -10,7 +10,7 @@ using UnityEngine;
 public static class BeachProps
 {
     // ---------- Colours ----------
-    public static readonly Color SandColor = new Color(0.93f, 0.82f, 0.6f);
+    public static readonly Color SandColor = new Color(0.88f, 0.77f, 0.56f); // warm golden sand (not too pale, so it does not dazzle)
     public static readonly Color WetSandColor = new Color(0.72f, 0.6f, 0.42f);
     public static readonly Color[] BeachColors =
     {

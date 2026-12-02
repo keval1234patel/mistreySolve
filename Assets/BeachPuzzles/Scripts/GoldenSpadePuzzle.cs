@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // Beach puzzle 9 (hard): the golden spade trophy for the sandcastle contest vanished from the judges' table
-// between 2:00 and 2:30. Captain Pinto says he was out at sea in his boat from 2 o'clock till 3 - but it was LOW TIDE,
+// between 2:00 and 2:30. Captain Pinto says he was out at sea in his boat from 2:00 till 3:00 - but it was LOW TIDE,
 // the water was far out, and his boat never left the sand. He took the trophy to polish it! Five clues:
 //   1. Kiran's note on the table: "On show from 2:00 ... 2:30 - GONE!" (times)
 //   2. the tide board: LOW TIDE at 2:15 - boats can't go out (the tide)
@@ -60,8 +60,8 @@ public class GoldenSpadePuzzle : BeachPuzzle
 
         // What each person says (in BeachPuzzles/Resources/GoldenSpade)
         SuspectNPC pinto = Person(scene, BeachPeople.Pinto);
-        Say(pinto, "pinto", "Me? I was out at sea in my boat from two o'clock till three. Catching a whale. Nearly.");
-        Say(Person(scene, BeachPeople.Kiran), "kiran", "I check the table every half hour. At two it was there, and at half past two it was gone!");
+        Say(pinto, "pinto", "Me? I was out at sea in my boat from 2:00 till 3:00. Catching a whale. Nearly.");
+        Say(Person(scene, BeachPeople.Kiran), "kiran", "I check the table every half hour. At 2:00 it was there, and at 2:30 it was gone!");
         Say(Person(scene, BeachPeople.Meera), "meera", "I decorated my sandcastle with gold glitter. Isn't it sparkly?");
         Say(Person(scene, BeachPeople.Joe), "joe", "I was much too busy to notice. Everybody wants ice cream on a hot day like this!");
 
@@ -84,7 +84,7 @@ public class GoldenSpadePuzzle : BeachPuzzle
         SchoolProps.Note(clue, Vector3.zero, 180f, new Vector2(0.24f, 0.2f), "GOLDEN SPADE\non show from 2:00\n\n2:30 - GONE!!\n- Kiran", 0.018f, new Color(0.75f, 0.1f, 0.1f));
 
         ClueBuilder.AddClue(clue.gameObject,
-            "A note on the judges' table: \"GOLDEN SPADE on show from 2:00. 2:30 - GONE!! - Kiran.\" The trophy vanished between two o'clock and half past two.",
+            "A note on the judges' table: \"GOLDEN SPADE on show from 2:00. 2:30 - GONE!! - Kiran.\" The trophy vanished between 2:00 and 2:30.",
             "Look at the judges' table, by the empty trophy stand.");
     }
 

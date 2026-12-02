@@ -63,7 +63,7 @@ public class PuppyPuzzle : PartyPuzzle
         Say(Person(scene, PartyPeople.Priya), "priya", "I came in through the front gate, like everyone else. I'm sure I closed it... I think.");
         Say(Person(scene, PartyPeople.Aarav), "aarav", "A puppy! Can we keep it? Please, please, please?");
         Say(Person(scene, PartyPeople.Rohan), "rohan", "It's Mr. Verma's puppy from next door. It loves cake!");
-        Say(Person(scene, PartyPeople.Mom), "mom", "Everyone was here by half past five, so I shut the gate. I'm sure of it!");
+        Say(Person(scene, PartyPeople.Mom), "mom", "Everyone was here by 5:30, so I shut the gate. I'm sure of it!");
 
         // The 3 clues (the Hints panel lists them in this order)
         BuildOpenGateClue();

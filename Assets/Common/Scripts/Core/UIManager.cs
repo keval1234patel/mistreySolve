@@ -36,10 +36,9 @@ public class UIManager : MonoBehaviour
     // Who is talking (their face photo is shown next to their words), or null for a clue or a tip
     SuspectNPC messageSpeaker;
 
-    // What people SAY "types itself out" (while their voice plays), this many letters every second.
-    // Clues and tips appear all at once, so they can be read straight away.
-    const float LettersPerSecond = 55f;
-    float messageStartTime;
+    // Everything (what people say, clues and tips) appears all at once, so it can be read straight away.
+    // What people say stays on screen a little longer when it is long: this many letters of extra reading time per second.
+    const float ReadingLettersPerSecond = 55f;
 
     // ---------- The friendly font and the "CASE CLOSED" stamp ----------
     Font gameFont;                                       // Fredoka (Common/Resources/Fonts), rounded and easy to read
@@ -318,19 +317,8 @@ public class UIManager : MonoBehaviour
     {
         message = text;
         messageSpeaker = speaker;
-        messageStartTime = Time.time;
-        float typingTime = speaker != null ? text.Length / LettersPerSecond : 0f; // only speech is typed out
-        messageHideTime = Time.time + typingTime + MessageDuration; // time to read it once it is all there
-    }
-
-    // The message with only the letters typed so far showing. The rest is there but see-through,
-    // so the lines do not jump about while the text appears.
-    string TypedMessage()
-    {
-        if (messageSpeaker == null) return message; // a clue or a tip: all at once
-        int shown = Mathf.Clamp(Mathf.FloorToInt((Time.time - messageStartTime) * LettersPerSecond), 0, message.Length);
-        if (shown >= message.Length) return message;
-        return message.Substring(0, shown) + "<color=#00000000>" + message.Substring(shown) + "</color>";
+        float readingTime = speaker != null ? text.Length / ReadingLettersPerSecond : 0f; // long speeches stay longer
+        messageHideTime = Time.time + readingTime + MessageDuration;
     }
 
     // OnGUI is called by Unity every frame (sometimes more) to draw the UI
@@ -931,7 +919,7 @@ public class UIManager : MonoBehaviour
                 GUI.DrawTexture(photoRect, photo, ScaleMode.ScaleAndCrop);
                 textArea.xMin += size + 14f;
             }
-            GUI.Label(textArea, TypedMessage(), messageText);
+            GUI.Label(textArea, message, messageText); // the whole message at once
         }
 
         // Accuse button once every clue is found

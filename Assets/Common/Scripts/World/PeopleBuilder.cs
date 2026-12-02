@@ -9,7 +9,8 @@ public static class PeopleBuilder
 
     // Rohan: kid brother, clean WHITE T-shirt, holding his cricket bat in his left hand.
     // rightPalm = centre of his free right hand (in his body space), for puzzles that add clues there.
-    public static SuspectNPC BuildRohan(Vector3 position, Vector3 lookAt, out Vector3 rightPalm)
+    // withBat = false leaves the bat at home (e.g. at the carnival, where he wouldn't carry it).
+    public static SuspectNPC BuildRohan(Vector3 position, Vector3 lookAt, out Vector3 rightPalm, bool withBat = true)
     {
         Color skin = new Color(0.8f, 0.6f, 0.45f);
         PersonStyle style = new PersonStyle
@@ -30,8 +31,11 @@ public static class PeopleBuilder
             Shapes.Part(PrimitiveType.Sphere, "Grass Stain", new Vector3(side * 0.1f, 0.5f, 0.065f), new Vector3(0.07f, 0.06f, 0.02f), new Color(0.3f, 0.55f, 0.2f), t, false);
 
         // His fingers hold the bat handle; the toe of the bat rests on the floor
-        Vector3 grip = leftPalm + new Vector3(0f, -0.03f, 0f);
-        BuildCricketBat(t, grip, new Vector3(0.2f, 1f, -0.15f));
+        if (withBat)
+        {
+            Vector3 grip = leftPalm + new Vector3(0f, -0.03f, 0f);
+            BuildCricketBat(t, grip, new Vector3(0.2f, 1f, -0.15f));
+        }
 
         return rohan;
     }

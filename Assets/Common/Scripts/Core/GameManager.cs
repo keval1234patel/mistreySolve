@@ -157,6 +157,9 @@ public class GameManager : MonoBehaviour
         // Finishing touches: real textures, reflections, the camera's look, moving leaves and birds, sounds and music
         PlaceFinisher.Finish(this, CurrentCategory);
 
+        // How everyone feels at the start (happy, upset, or a cheeky "who, me?" for the culprit)
+        MoodDirector.Begin(this);
+
         // Take a photo of every suspect's face for the "Meet the suspects" cards on the story screen
         Portraits = gameObject.AddComponent<PortraitStudio>();
     }
@@ -285,6 +288,7 @@ public class GameManager : MonoBehaviour
     {
         CluesFound = Mathf.Min(CluesFound + 1, TotalClues);
         if (clueFoundClip != null) sfxSource.PlayOneShot(clueFoundClip);
+        MoodDirector.CluesChanged(this); // the culprit gets more and more nervous
     }
 
     // Play one suspect's voice, stopping whatever voice was playing before
@@ -320,6 +324,7 @@ public class GameManager : MonoBehaviour
     public bool Accuse(string[] suspectNames)
     {
         bool correct = new HashSet<string>(suspectNames).SetEquals(CurrentPuzzle.Culprits);
+        MoodDirector.Accused(this, suspectNames, correct); // hurt faces, or a blushing culprit and happy faces
         if (correct)
         {
             State = GameState.Solved;

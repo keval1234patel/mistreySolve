@@ -61,6 +61,7 @@ public static partial class CarnivalBuilder
 
     // ---------- Places that puzzles use (world positions) ----------
     public static readonly Vector3 CartSpot = new Vector3(-3.4f, 0f, -1.6f);        // Bubbles' balloon cart
+    public static readonly Vector3 CartKnot = new Vector3(-0.38f, 1.85f, -0.15f);   // where the balloons are tied on its pole (in the cart's own space)
     public static readonly Vector3 TentCentre = new Vector3(-9.6f, 0f, 16.6f);      // Bubbles' big top
     const float TentRadius = 3f;
     public static readonly Vector3 TentDoor = new Vector3(-6.6f, 0f, 16.6f);        // its doorway (facing east)
@@ -278,11 +279,15 @@ public static partial class CarnivalBuilder
         Shapes.Part(PrimitiveType.Cylinder, "Tank Valve Steel", new Vector3(0.75f, 1.15f, -0.1f), new Vector3(0.06f, 0.06f, 0.06f), Gold, cart, false, 0.9f);
         CarnivalProps.Sign(cart, new Vector3(0f, 1.18f, 0.2f), Vector3.right, new Vector2(0.55f, 0.28f), "BUBBLES'\nBALLOONS", Color.white, Red, 0.07f);
 
-        // The balloon post, and the big bunch of balloons tied to it
-        Shapes.Part(PrimitiveType.Cylinder, "Balloon Post", new Vector3(0f, 1.3f, -0.15f), new Vector3(0.04f, 0.3f, 0.04f), Color.white, cart, false, 0.5f);
+        // The balloon pole: tall, red-and-white striped, at the back corner of the cart (so the sign doesn't hide it),
+        // with a gold ball on top and a white knot near the top where the big bunch of balloons is tied
+        Vector3 knot = CartKnot;
+        for (int band = 0; band < 10; band++)
+            Shapes.Part(PrimitiveType.Cylinder, "Balloon Pole Band", new Vector3(knot.x, 1.05f + band * 0.1f, knot.z), new Vector3(0.065f, 0.05f, 0.065f), band % 2 == 0 ? Red : Color.white, cart, false, 0.5f);
+        Shapes.Part(PrimitiveType.Sphere, "Balloon Pole Top", new Vector3(knot.x, 2.06f, knot.z), Vector3.one * 0.09f, Gold, cart, false, 0.9f);
+        Shapes.Part(PrimitiveType.Cylinder, "Balloon Knot", knot, new Vector3(0.085f, 0.025f, 0.085f), Color.white, cart, false, 0.3f);
         CartBalloons = new GameObject("Cart Balloons").transform;
         CartBalloons.SetParent(cart, false);
-        Vector3 knot = new Vector3(0f, 1.6f, -0.15f);
         for (int i = 0; i < 16; i++)
         {
             float angle = i * 2.4f; // spread round like the seeds of a sunflower

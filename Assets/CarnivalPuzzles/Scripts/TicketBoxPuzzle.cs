@@ -6,7 +6,7 @@ using UnityEngine;
 //   1. the booth's sign: "Gone for tea at 6:10 - back at 6:30" (times)
 //   2. the lost-and-found book: "6:15 - blue box, found open. Locked in the cupboard to keep it safe. - D."
 //   3. the cupboard key with its tag, in Dadi's handbag on the bench (with her knitting)
-//   4. the carousel sign: CLOSED 6:00 to 6:30 for oiling - but Dadi says she rode it at a quarter past six (times)
+//   4. the carousel sign: CLOSED 6:00 to 6:30 for oiling - but Dadi says she rode it at 6:15 (times)
 //   5. the trick: Bubbles' white face-paint fingerprints on the booth counter (he bought tickets at 6:00)
 // "Ask again": once the key is found, Dadi remembers everything.
 public class TicketBoxPuzzle : CarnivalPuzzle
@@ -37,7 +37,7 @@ public class TicketBoxPuzzle : CarnivalPuzzle
         switch (suspectName)
         {
             case CarnivalPeople.Singh: return "Not Mr. Singh! It's his own ticket box - and he was on his tea break.";
-            case CarnivalPeople.Bubbles: return "Not Bubbles! His face-paint fingerprints are from 6 o'clock, when he bought his tickets - before the break.";
+            case CarnivalPeople.Bubbles: return "Not Bubbles! His face-paint fingerprints are from 6:00, when he bought his tickets - before the break.";
             case CarnivalPeople.Rosa: return "Not Auntie Rosa! She was busy at her stall - and she saw who was at the booth.";
             default: return WrongText;
         }
@@ -65,10 +65,10 @@ public class TicketBoxPuzzle : CarnivalPuzzle
 
         // What each person says (in CarnivalPuzzles/Resources/TicketBox)
         SuspectNPC dadi = Person(scene, CarnivalPeople.Dadi);
-        Say(dadi, "dadi", "Me? At a quarter past six I was riding the lovely carousel. Round and round!");
-        Say(Person(scene, CarnivalPeople.Singh), "singh", "I went for my tea at ten past six. When I came back at half past six, the ticket box was gone!");
-        Say(Person(scene, CarnivalPeople.Bubbles), "bubbles", "I bought my tickets at six o'clock, before the break. Then I practised my juggling.");
-        Say(Person(scene, CarnivalPeople.Rosa), "rosa", "At a quarter past six, I saw a lady in a shawl near the ticket booth. Her bag looked heavy!");
+        Say(dadi, "dadi", "Me? At 6:15 I was riding the lovely carousel. Round and round!");
+        Say(Person(scene, CarnivalPeople.Singh), "singh", "I went for my tea at 6:10. When I came back at 6:30, the ticket box was gone!");
+        Say(Person(scene, CarnivalPeople.Bubbles), "bubbles", "I bought my tickets at 6:00, before the break. Then I practised my juggling.");
+        Say(Person(scene, CarnivalPeople.Rosa), "rosa", "At 6:15, I saw a lady in a shawl near the ticket booth. Her bag looked heavy!");
 
         // The 5 clues (the Hints panel lists them in this order)
         BuildBreakSignClue();
@@ -133,7 +133,7 @@ public class TicketBoxPuzzle : CarnivalPuzzle
         CarnivalProps.SignOnPost(clue, Vector3.zero, Vector3.right, 1.1f, new Vector2(0.8f, 0.5f), "CAROUSEL CLOSED\n6:00 - 6:30\nfor oiling", Color.white, new Color(0.7f, 0.1f, 0.1f), 0.07f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "A sign at the carousel says it was CLOSED from 6:00 to 6:30 for oiling. Nobody could ride it at a quarter past six!",
+            "A sign at the carousel says it was CLOSED from 6:00 to 6:30 for oiling. Nobody could ride it at 6:15!",
             "Look for a sign near the carousel. When was it open?");
     }
 

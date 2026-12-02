@@ -86,7 +86,7 @@ public class SecretPlanPuzzle : SchoolPuzzle
 
         // What each person says (in SchoolPuzzles/Resources/SecretPlan)
         SuspectNPC aarav = Person(scene, SchoolPeople.Aarav);
-        Say(Person(scene, SchoolPeople.Priya), "priya", "As class monitor, I was helping in the library at eleven o'clock. I'm always very busy!");
+        Say(Person(scene, SchoolPeople.Priya), "priya", "As class monitor, I was helping in the library at 11:00. I'm always very busy!");
         Say(aarav, "aarav", "I was looking for my football near the gate. That's all! Why is everyone looking at me?");
         Say(Person(scene, SchoolPeople.Rohan), "rohan", "I took my library book back to Mrs. Sharma's desk before break. Then I played outside.");
         Say(Person(scene, SchoolPeople.Gopal), "gopal", "Somebody put a big red book in my Lost and Found box. I didn't see who - I was busy at the gate!");

@@ -24,6 +24,7 @@ public static partial class BeachBuilder
     // ---------- Colours ----------
     static readonly Color SeaBlue = new Color(0.08f, 0.5f, 0.62f);
     static readonly Color SeaShallow = new Color(0.2f, 0.72f, 0.72f);
+    static readonly Color SeaMiddle = new Color(0.1f, 0.6f, 0.7f);   // between the turquoise shallows and the deep blue
     static readonly Color WaveWater = new Color(0.6f, 0.88f, 0.9f);
     static readonly Color Paving = new Color(0.86f, 0.8f, 0.7f);
     static readonly Color RailBlue = new Color(0.2f, 0.5f, 0.8f);
@@ -54,6 +55,7 @@ public static partial class BeachBuilder
         BuildTown();
         BuildLighthouse();
         BuildSeaLife();
+        BuildScenery();
 
         BuildBeachHuts();
         BuildIceCreamVan();
@@ -72,14 +74,19 @@ public static partial class BeachBuilder
 
     // ================= Sky and sun =================
 
-    // A bright summer afternoon: a warm sun high in the southern sky (behind you as you look at the sea),
-    // a clear blue sky with fluffy white clouds, and light bouncing up off the pale sand
+    // ---------- How bright the beach is (kept a little soft, so the pale sand does not dazzle) ----------
+    const float SunBrightness = 1.0f;     // the sun's strength (was 1.25: too bright on the sand)
+    const float SkyBrightness = 1.1f;     // the sky picture's brightness (was 1.35)
+    const float CloudGlow = 0.25f;        // how much the clouds light up by themselves
+
+    // A sunny summer afternoon: a warm, golden sun high in the southern sky (behind you as you look at the sea),
+    // a deep blue sky with fluffy white clouds, and soft light bouncing up off the sand
     static void BuildSkyAndSun()
     {
         RenderSettings.ambientMode = AmbientMode.Trilight;
-        RenderSettings.ambientSkyColor = new Color(0.62f, 0.74f, 0.9f);
-        RenderSettings.ambientEquatorColor = new Color(0.8f, 0.77f, 0.68f);
-        RenderSettings.ambientGroundColor = new Color(0.78f, 0.68f, 0.5f);
+        RenderSettings.ambientSkyColor = new Color(0.54f, 0.65f, 0.82f);      // soft blue light from the sky
+        RenderSettings.ambientEquatorColor = new Color(0.68f, 0.65f, 0.58f);  // from the horizon
+        RenderSettings.ambientGroundColor = new Color(0.6f, 0.52f, 0.4f);     // warm light bounced off the sand
 
         RenderSettings.fog = true;
         RenderSettings.fogMode = FogMode.ExponentialSquared;
@@ -88,8 +95,8 @@ public static partial class BeachBuilder
 
         Light sun = new GameObject("Summer Sun").AddComponent<Light>();
         sun.type = LightType.Directional;
-        sun.intensity = 1.25f;
-        sun.color = new Color(1f, 0.96f, 0.88f);
+        sun.intensity = SunBrightness;
+        sun.color = new Color(1f, 0.93f, 0.82f); // a warm, golden afternoon sun
         sun.shadows = LightShadows.Soft;
         sun.shadowStrength = 0.75f;
         sun.transform.rotation = Quaternion.Euler(52f, 20f, 0f);
@@ -102,9 +109,9 @@ public static partial class BeachBuilder
             Material sky = new Material(skyShader);
             sky.SetFloat("_SunSize", 0.04f);
             sky.SetFloat("_AtmosphereThickness", 0.8f);
-            sky.SetColor("_SkyTint", new Color(0.45f, 0.6f, 0.85f));
+            sky.SetColor("_SkyTint", new Color(0.4f, 0.58f, 0.9f)); // a deeper holiday blue
             sky.SetColor("_GroundColor", new Color(0.55f, 0.65f, 0.7f));
-            sky.SetFloat("_Exposure", 1.35f);
+            sky.SetFloat("_Exposure", SkyBrightness);
             RenderSettings.skybox = sky;
         }
 
@@ -119,7 +126,7 @@ public static partial class BeachBuilder
             {
                 Vector3 puff = centre + new Vector3(Rand(-6f, 6f), Rand(-1.2f, 1.5f), Rand(-3f, 3f));
                 GameObject part = Shapes.Part(PrimitiveType.Sphere, "Cloud Puff", puff, new Vector3(Rand(7f, 11f), Rand(3.5f, 5f), Rand(5f, 8f)), Color.white, clouds, false, 0f);
-                Shapes.Glow(part, new Color(0.35f, 0.37f, 0.4f));
+                Shapes.Glow(part, new Color(CloudGlow, CloudGlow * 1.05f, CloudGlow * 1.15f)); // a soft, slightly blue-white glow
                 part.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
             }
         }
@@ -156,6 +163,8 @@ public static partial class BeachBuilder
         Motion.sea = sea;
         Shapes.Part(PrimitiveType.Cube, "Sea Water", new Vector3(0f, -0.03f, ShoreZ + 110f), new Vector3(500f, 0.1f, 220f), SeaBlue, sea, false, 0.93f);
         Shapes.Part(PrimitiveType.Cube, "Sea Water Shallow", new Vector3(0f, -0.02f, ShoreZ + 5.05f), new Vector3(500f, 0.1f, 10f), SeaShallow, sea, false, 0.93f);
+        // A middle band, so the sea fades gently from turquoise to deep blue instead of changing all at once
+        Shapes.Part(PrimitiveType.Cube, "Sea Water Middle", new Vector3(0f, -0.025f, ShoreZ + 19f), new Vector3(500f, 0.1f, 18f), SeaMiddle, sea, false, 0.93f);
         for (int i = 0; i < 50; i++) // sparkles of sunlight on the water
         {
             GameObject sparkle = Shapes.Part(PrimitiveType.Sphere, "Sea Sparkle", new Vector3(Rand(-30f, 30f), 0.05f, ShoreZ + Rand(3f, 45f)), Vector3.one * 0.1f, Color.white, sea, false, 1f);
@@ -319,5 +328,100 @@ public static partial class BeachBuilder
             BeachProps.Shell(life, new Vector3(Rand(-17f, 17f), 0.01f, Rand(WetSandZ - 1f, ShoreZ - 0.8f)), BeachProps.BeachColors[i % 6] * 0.5f + Color.white * 0.45f, Rand(0f, 360f));
         BeachProps.Starfish(life, new Vector3(-3.5f, 0.005f, 10.2f), new Color(1f, 0.55f, 0.25f), 20f);
         BeachProps.Starfish(life, new Vector3(8f, 0.005f, 9.8f), new Color(0.95f, 0.4f, 0.5f), 70f);
+    }
+
+    // ================= Extra scenery (to make the beach prettier) =================
+
+    // Pretty things that are not part of any puzzle: green headlands and little islands on the horizon,
+    // flags fluttering along the promenade, flower planters, tufts of beach grass, more umbrellas and a beach ball
+    static void BuildScenery()
+    {
+        Transform scenery = new GameObject("Beach Scenery").transform;
+        BuildHeadlands(scenery);
+        BuildPromenadeFlowers(scenery);
+        BuildBeachGrass(scenery);
+
+        // Two more striped umbrellas with towels, where other families are sunbathing (out of everyone's way)
+        BeachProps.Umbrella(scenery, new Vector3(-10.4f, 0f, 7.6f), BeachProps.BeachColors[0], Color.white, 6f);
+        BeachProps.Towel(scenery, new Vector3(-10.4f, 0f, 6.9f), 15f, new Vector2(0.9f, 1.8f), BeachProps.BeachColors[3], Color.white);
+        BeachProps.Umbrella(scenery, new Vector3(9.0f, 0f, 0.4f), BeachProps.BeachColors[2], BeachProps.BeachColors[5], -5f);
+        BeachProps.Towel(scenery, new Vector3(9.0f, 0f, -0.3f), -10f, new Vector2(0.9f, 1.8f), BeachProps.BeachColors[1], new Color(1f, 0.95f, 0.6f));
+        BeachBall(scenery, new Vector3(-8.6f, 0.2f, 8.4f));
+    }
+
+    // Green, rocky headlands at both ends of the bay and two small islands far out at sea
+    // (the soft haze makes them look far away)
+    static void BuildHeadlands(Transform parent)
+    {
+        Color grass = new Color(0.36f, 0.58f, 0.3f), rock = new Color(0.55f, 0.5f, 0.44f);
+        foreach (float side in new[] { -1f, 1f })
+        {
+            for (int i = 0; i < 4; i++)
+            {
+                // Each headland is a row of hills getting lower as it runs out to sea, sitting on a rocky cliff
+                Vector3 hill = new Vector3(side * (62f + i * 6f), -4f - i * 2f, 20f + i * 18f);
+                Shapes.Part(PrimitiveType.Sphere, "Headland Rock", hill + new Vector3(0f, -1f, 0f), new Vector3(34f, 18f - i * 2f, 26f), rock, parent, false, 0.05f);
+                Shapes.Part(PrimitiveType.Sphere, "Headland Grass", hill + new Vector3(0f, 2.5f, -1f), new Vector3(32f, 17f - i * 2f, 24f), grass * Rand(0.9f, 1.1f), parent, false, 0.05f);
+            }
+        }
+
+        // Two little islands far away, each with a couple of palm trees
+        Vector3[] islands = { new Vector3(28f, -1.2f, 95f), new Vector3(48f, -1.2f, 110f) };
+        foreach (Vector3 island in islands)
+        {
+            Shapes.Part(PrimitiveType.Sphere, "Island Sand", island, new Vector3(14f, 3.4f, 9f), BeachProps.SandColor, parent, false, 0.05f);
+            Shapes.Part(PrimitiveType.Sphere, "Island Grass", island + new Vector3(0f, 1f, 0f), new Vector3(9f, 3f, 6f), grass, parent, false, 0.05f);
+            BeachProps.PalmTree(parent, island + new Vector3(-1.5f, 2.2f, 0f), 5f, 20f);
+            BeachProps.PalmTree(parent, island + new Vector3(1.8f, 2.2f, 0.5f), 4.2f, -25f);
+        }
+    }
+
+    // Bright flags strung from lamp post to lamp post along the promenade, and planters full of flowers
+    static void BuildPromenadeFlowers(Transform parent)
+    {
+        const float FlagHeight = 3.05f;                 // the string is tied just under the lamps
+        const float LampZ = PromenadeSouthZ + 0.7f;     // where the lamp posts stand
+        const float LampGap = 8f;                       // the distance between two lamp posts
+        for (float x = -16f; x < 16f; x += LampGap)
+            CarnivalProps.Bunting(parent, new Vector3(x, FlagHeight, LampZ), new Vector3(x + LampGap, FlagHeight, LampZ), 14, 0.45f);
+
+        // Flower planters by the railing (between the benches, bins and lamp posts)
+        Color[] flowers = { new Color(0.95f, 0.3f, 0.6f), new Color(1f, 0.85f, 0.2f), new Color(1f, 0.45f, 0.25f), new Color(0.85f, 0.4f, 0.95f) };
+        float[] planterX = { -14f, -6f, 0.6f, 14f };
+        for (int i = 0; i < planterX.Length; i++)
+        {
+            Vector3 spot = new Vector3(planterX[i], 0f, PromenadeSouthZ + 0.6f);
+            Shapes.Part(PrimitiveType.Cube, "Planter Wood", spot + new Vector3(0f, 0.25f, 0f), new Vector3(1.2f, 0.5f, 0.5f), new Color(0.55f, 0.38f, 0.24f), parent, true, 0.2f);
+            Shapes.Part(PrimitiveType.Cube, "Planter Soil", spot + new Vector3(0f, 0.49f, 0f), new Vector3(1.1f, 0.03f, 0.42f), new Color(0.3f, 0.2f, 0.12f), parent, false, 0.05f);
+            for (int b = 0; b < 4; b++) // leafy bushes
+                Shapes.Part(PrimitiveType.Sphere, "Planter Bush Leaves", spot + new Vector3(-0.4f + b * 0.27f, 0.62f, Rand(-0.05f, 0.05f)), new Vector3(0.36f, 0.3f, 0.36f), new Color(0.25f, 0.5f, 0.22f) * Rand(0.9f, 1.1f), parent, false, 0.2f);
+            for (int f = 0; f < 12; f++) // and bright flowers all over them
+                Shapes.Part(PrimitiveType.Sphere, "Flower Petals", spot + new Vector3(Rand(-0.5f, 0.5f), Rand(0.68f, 0.8f), Rand(-0.16f, 0.16f)), Vector3.one * 0.08f, flowers[(i + f) % flowers.Length], parent, false, 0.3f);
+        }
+    }
+
+    // Tufts of tall beach grass along the top of the sand, by the promenade kerb
+    static void BuildBeachGrass(Transform parent)
+    {
+        const int Tufts = 22;
+        Color grass = new Color(0.55f, 0.62f, 0.32f);
+        for (int t = 0; t < Tufts; t++)
+        {
+            Vector3 tuft = new Vector3(Rand(-18f, 18f), 0f, PromenadeNorthZ + Rand(0.3f, 0.9f));
+            for (int b = 0; b < 5; b++) // each tuft is a few thin blades leaning out in different directions
+                Shapes.Part(PrimitiveType.Capsule, "Beach Grass Blade", tuft + new Vector3(Rand(-0.08f, 0.08f), 0.18f, Rand(-0.08f, 0.08f)), new Vector3(0.025f, 0.2f, 0.025f), grass * Rand(0.85f, 1.15f), new Vector3(Rand(-25f, 25f), 0f, Rand(-25f, 25f)), parent, false, 0.2f);
+        }
+    }
+
+    // A beach ball: a white ball with coloured stripes running from top to bottom
+    static void BeachBall(Transform parent, Vector3 position)
+    {
+        const float Size = 0.4f;
+        Transform ball = new GameObject("Beach Ball").transform;
+        ball.SetParent(parent, false);
+        ball.localPosition = position;
+        Shapes.Part(PrimitiveType.Sphere, "Beach Ball White", Vector3.zero, Vector3.one * Size, Color.white, ball, true, 0.7f);
+        for (int i = 0; i < 3; i++) // each thin disc pokes out on two opposite sides of the ball, making two stripes
+            Shapes.Part(PrimitiveType.Sphere, "Beach Ball Stripe", Vector3.zero, new Vector3(Size * 1.01f, Size * 1.01f, Size * 0.35f), BeachProps.BeachColors[i * 2], new Vector3(0f, i * 60f, 0f), ball, false, 0.7f);
     }
 }

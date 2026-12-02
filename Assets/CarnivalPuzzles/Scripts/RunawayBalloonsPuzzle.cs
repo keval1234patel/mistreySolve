@@ -1,9 +1,9 @@
 using UnityEngine;
 
 // Carnival puzzle 2 (easy): nearly all of Bubbles' balloons have floated away into the night sky.
-// Kind Dadi cut one free for a crying little girl - and cut the main string by mistake! Three clues:
-// small sewing scissors with dark red handles on the cart, dark red wool caught on the balloon knot
-// (from her knitted shawl), and the little girl's thank-you drawing: "THANK YOU GRANNY!"
+// Kind Dadi cut one free for a crying little girl (and one for herself) - and cut the main string by mistake!
+// Three clues: small sewing scissors with dark red handles on the cart (the same dark red as her shawl),
+// one of Bubbles' balloons tied to Dadi's walking stick, and the little girl's thank-you drawing: "THANK YOU GRANNY!"
 public class RunawayBalloonsPuzzle : CarnivalPuzzle
 {
     protected override string VoiceFolder => "RunawayBalloons/";
@@ -24,7 +24,7 @@ public class RunawayBalloonsPuzzle : CarnivalPuzzle
 
     public override string SolvedText =>
         "Correct! A little girl was crying because she had no balloon, so kind Dadi snipped one free for her with her " +
-        "sewing scissors... but she cut the main string, and the whole bunch floated away! Bubbles just laughed: " +
+        "sewing scissors - and one for herself, tied to her walking stick... but she cut the main string, and the whole bunch floated away! Bubbles just laughed: " +
         "\"At least the sky looks pretty!\"";
 
     // A wrong answer explains why that person did not do it
@@ -55,9 +55,9 @@ public class RunawayBalloonsPuzzle : CarnivalPuzzle
         Transform cart = CarnivalBuilder.CartBalloons.parent;
         for (int i = 0; i < 2; i++)
         {
-            Vector3 top = new Vector3(-0.15f + i * 0.3f, 2.4f + i * 0.2f, -0.15f);
+            Vector3 top = CarnivalBuilder.CartKnot + new Vector3(-0.15f + i * 0.3f, 0.75f + i * 0.2f, 0f);
             CarnivalProps.Balloon(cart, top, CarnivalProps.FairColors[i * 3], 0f);
-            CarnivalProps.Piece(cart, "Balloon String", new Vector3(0f, 1.6f, -0.15f), top + Vector3.down * 0.17f, 0.005f, Color.white);
+            CarnivalProps.Piece(cart, "Balloon String", CarnivalBuilder.CartKnot, top + Vector3.down * 0.17f, 0.005f, Color.white);
         }
         CarnivalBuilder.RunawayBalloons(12);
 
@@ -69,7 +69,7 @@ public class RunawayBalloonsPuzzle : CarnivalPuzzle
 
         // The 3 clues (the Hints panel lists them in this order)
         BuildScissorsClue(cart);
-        BuildWoolClue(cart);
+        BuildStickBalloonClue(scene);
         BuildDrawingClue();
     }
 
@@ -85,20 +85,22 @@ public class RunawayBalloonsPuzzle : CarnivalPuzzle
             "Look on top of the balloon cart. What cut the string?");
     }
 
-    // Clue 2: a strand of dark red knitting wool tangled round the knot where the balloons were tied
-    static void BuildWoolClue(Transform cart)
+    // Clue 2: one of Bubbles' shiny balloons, tied by its string to the handle of Dadi's walking stick
+    static void BuildStickBalloonClue(PuzzleScene scene)
     {
-        Transform clue = ClueBuilder.MakeClueArea("Clue - Wool on the Knot", cart, new Vector3(0f, 1.6f, -0.15f), new Vector3(0.25f, 0.25f, 0.25f), Vector3.zero);
-        for (int i = 0; i < 6; i++) // the wool wound round the post and hanging down
-        {
-            float angle = i * 60f;
-            Shapes.Part(PrimitiveType.Cube, "Wool Strand", Quaternion.Euler(0f, angle, 0f) * new Vector3(0f, -0.01f * i, 0.045f), new Vector3(0.05f, 0.008f, 0.008f), ShawlRed, new Vector3(0f, angle, 10f), clue, false, 0.05f);
-        }
-        Shapes.Part(PrimitiveType.Cube, "Wool Strand", new Vector3(0.03f, -0.1f, 0.05f), new Vector3(0.008f, 0.14f, 0.008f), ShawlRed, new Vector3(0f, 0f, 8f), clue, false, 0.05f);
+        SuspectNPC dadi = Person(scene, CarnivalPeople.Dadi);
+        Transform stick = dadi.transform.Find("Walking Stick");
+        Transform handle = stick != null ? stick.Find("Stick Handle") : null;
+        // Where the string is tied (on the stick's handle, in Dadi's own space), and the balloon floating above her
+        Vector3 tie = stick != null ? stick.localPosition + (handle != null ? handle.localPosition : new Vector3(0f, 0.8f, 0f)) : new Vector3(-0.25f, 0.8f, 0.2f);
+        Vector3 balloon = tie + new Vector3(-0.2f, 1.05f, 0.05f);
+        Transform clue = ClueOnPerson(scene, CarnivalPeople.Dadi, "Clue - Balloon on the Stick", balloon, new Vector3(0.5f, 0.6f, 0.5f));
+        CarnivalProps.Balloon(clue, Vector3.zero, new Color(1f, 0.45f, 0.75f), 0f);
+        CarnivalProps.Piece(clue, "Balloon String", tie - balloon, new Vector3(0f, -0.17f, 0f), 0.006f, Color.white);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "A strand of soft, dark red WOOL is caught on the knot where the balloons were tied. It looks like it came from a knitted shawl!",
-            "Look closely at the knot on the balloon post. Is anything caught on it?");
+            "A shiny pink balloon - one of Bubbles' balloons! - is tied to the handle of Dadi's walking stick. She has been at the balloon cart...",
+            "Look at the people. Is anyone holding on to a balloon?");
     }
 
     // Clue 3: a little girl's crayon drawing on the path: a smiling granny with glasses giving her a balloon

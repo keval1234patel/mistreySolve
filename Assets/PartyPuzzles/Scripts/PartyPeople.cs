@@ -231,6 +231,17 @@ public static class PartyPeople
         // A knitted shawl round her shoulders, hanging down her back
         Shapes.Part(PrimitiveType.Capsule, "Shawl Shoulders", new Vector3(0f, 1.44f, -0.02f), new Vector3(0.13f, 0.24f, 0.18f), shawl, new Vector3(0f, 0f, 90f), t, false, 0.05f);
         Shapes.Part(PrimitiveType.Cube, "Shawl Back", new Vector3(0f, 1.2f, -0.13f), new Vector3(0.42f, 0.45f, 0.03f), shawl, t, false, 0.05f);
+        // ...and its two ends hanging down her front over each shoulder, so you can see it face to face
+        // (some clues talk about her dark red knitted shawl), with knitted ribs and a little fringe at the bottom
+        for (int side = -1; side <= 1; side += 2)
+        {
+            Vector3 end = new Vector3(side * 0.13f, 1.22f, ChestFrontZ + 0.024f);
+            Shapes.Part(PrimitiveType.Cube, "Shawl Front", end, new Vector3(0.1f, 0.5f, 0.02f), shawl, new Vector3(0f, 0f, side * 5f), t, false, 0.05f);
+            for (int rib = 0; rib < 6; rib++)
+                Shapes.Part(PrimitiveType.Cube, "Shawl Rib", end + new Vector3(side * rib * -0.0035f, 0.2f - rib * 0.08f, 0.011f), new Vector3(0.095f, 0.012f, 0.004f), shawl * 0.8f, new Vector3(0f, 0f, side * 5f), t, false, 0.05f);
+            for (int tassel = 0; tassel < 4; tassel++)
+                Shapes.Part(PrimitiveType.Cube, "Shawl Fringe", end + new Vector3(-0.036f + tassel * 0.024f + side * 0.02f, -0.29f, 0f), new Vector3(0.008f, 0.06f, 0.008f), shawl * 1.15f, t, false, 0.05f);
+        }
 
         // Grey hair in a bun, and her glasses (in their own group, so a puzzle can take them off)
         Shapes.Part(PrimitiveType.Sphere, "Hair Bun", new Vector3(0f, 0.12f, -0.15f), new Vector3(0.12f, 0.11f, 0.1f), hair, dadi.head, false, 0.3f);

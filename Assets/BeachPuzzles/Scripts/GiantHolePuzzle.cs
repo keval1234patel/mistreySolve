@@ -69,8 +69,8 @@ public class GiantHolePuzzle : BeachPuzzle
 
         // What each person says (in BeachPuzzles/Resources/GiantHole)
         SuspectNPC dad = Person(scene, BeachPeople.Dad);
-        Say(dad, "dad", "I was having a nap under the umbrella from one o'clock till two. Very relaxing.");
-        Say(Person(scene, BeachPeople.Rohan), "rohan", "I was swimming in the sea from one o'clock. Look how wet I... oh. I'm dry.");
+        Say(dad, "dad", "I was having a nap under the umbrella from 1:00 till 2:00. Very relaxing.");
+        Say(Person(scene, BeachPeople.Rohan), "rohan", "I was swimming in the sea from 1:00. Look how wet I... oh. I'm dry.");
         Say(Person(scene, BeachPeople.Pinto), "pinto", "Pirate gold? Yes, I might have told a little story about pirate gold. But I was fishing here on the pier!");
         Say(Person(scene, BeachPeople.Kiran), "kiran", "A hole that big is dangerous! Somebody could fall in and twist an ankle. I'm filling it in!");
 

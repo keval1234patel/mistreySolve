@@ -57,7 +57,7 @@ public class CarouselStoppedPuzzle : CarnivalPuzzle
         CarnivalBuilder.PullLeverDown();
 
         // What each person says (in CarnivalPuzzles/Resources/CarouselStopped)
-        Say(Person(scene, CarnivalPeople.Rohan), "rohan", "I was just practising my cricket shots. Nowhere near that carousel. Honest!");
+        Say(Person(scene, CarnivalPeople.Rohan), "rohan", "I was just throwing my ball up and catching it. Nowhere near that carousel. Honest!");
         Say(Person(scene, CarnivalPeople.Singh), "singh", "Arre! My carousel has stopped! The horses are stuck in the middle of a gallop!");
         Say(Person(scene, CarnivalPeople.Meera), "meera", "I was riding a pink horse when it suddenly stopped. I nearly fell off!");
         Say(Person(scene, CarnivalPeople.Dad), "dad", "I've been waiting for the mirror maze. With my coffee, of course.");

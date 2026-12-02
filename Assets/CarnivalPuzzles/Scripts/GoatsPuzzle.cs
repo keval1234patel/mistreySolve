@@ -35,7 +35,7 @@ public class GoatsPuzzle : CarnivalPuzzle
     public override bool AskForSeveralCulprits => true;
 
     public override string SolvedText =>
-        "Correct! Rohan and Meera felt sorry for the goats, so they let them out \"just for ten minutes\" to see the carnival " +
+        "Correct! Rohan and Meera felt sorry for the goats, so they let them out \"just for 10 minutes\" to see the carnival " +
         "lights. Meera opened the gate and Rohan led them out with goat food. Now they're helping Mr. Singh round them up - " +
         "one candy floss at a time!";
 
@@ -83,9 +83,9 @@ public class GoatsPuzzle : CarnivalPuzzle
 
         // What each person says (in CarnivalPuzzles/Resources/Goats)
         SuspectNPC meera = Person(scene, CarnivalPeople.Meera);
-        Say(Person(scene, CarnivalPeople.Rohan), "rohan", "Goats? I've been on the Ferris wheel since seven o'clock. The view is amazing!");
+        Say(Person(scene, CarnivalPeople.Rohan), "rohan", "Goats? I've been on the Ferris wheel since 7:00. The view is amazing!");
         Say(meera, "meera", "The poor goats looked so bored in their pen. I mean... I don't know anything about goats.");
-        Say(Person(scene, CarnivalPeople.Singh), "singh", "I locked the gate myself at seven o'clock! By ten past seven, Pepper was eating candy floss!");
+        Say(Person(scene, CarnivalPeople.Singh), "singh", "I locked the gate myself at 7:00! By 7:10, Pepper was eating candy floss!");
         Say(Person(scene, CarnivalPeople.Dad), "dad", "A goat ate my candy floss! Right out of my hand! I'm all sticky now.");
 
         // The 6 clues (the Hints panel lists them in this order)
@@ -97,7 +97,7 @@ public class GoatsPuzzle : CarnivalPuzzle
         BuildNibbledFlossClue(scene);
 
         // "Ask again": once the note is found, Meera owns up - for both of them
-        SayAgain(meera, note, "meera_again", "Okay, it was us! I opened the gate, and Rohan led them out with goat food. Just for ten minutes, to see the lights!");
+        SayAgain(meera, note, "meera_again", "Okay, it was us! I opened the gate, and Rohan led them out with goat food. Just for 10 minutes, to see the lights!");
     }
 
     // Move one of the goats out of the pen to a new spot
@@ -118,7 +118,7 @@ public class GoatsPuzzle : CarnivalPuzzle
         SchoolProps.Write(note, "LOCKED AT 7:00\n- Mr. Singh", Vector2.zero, 0.035f, SchoolProps.Ink);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "The petting zoo gate is WIDE OPEN. A note on it says: \"LOCKED AT 7:00 - Mr. Singh\". So somebody opened it after seven o'clock.",
+            "The petting zoo gate is WIDE OPEN. A note on it says: \"LOCKED AT 7:00 - Mr. Singh\". So somebody opened it after 7:00.",
             "Go to the petting zoo. Look at the gate.");
     }
 
@@ -164,7 +164,7 @@ public class GoatsPuzzle : CarnivalPuzzle
         CarnivalProps.SignOnPost(clue, Vector3.zero, Vector3.back, 1.1f, new Vector2(0.9f, 0.5f), "CLOSED for a\nsafety check\n7:00 - 7:20", Color.white, new Color(0.7f, 0.1f, 0.1f), 0.07f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "A sign at the Ferris wheel says it was CLOSED for a safety check from 7:00 to 7:20. Nobody was riding it at seven o'clock!",
+            "A sign at the Ferris wheel says it was CLOSED for a safety check from 7:00 to 7:20. Nobody was riding it at 7:00!",
             "Look for a sign by the Ferris wheel. When was it open?");
     }
 

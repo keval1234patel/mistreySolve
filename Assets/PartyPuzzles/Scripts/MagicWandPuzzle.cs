@@ -3,12 +3,14 @@ using UnityEngine;
 // Party puzzle 6 (medium): Mr. Mystico's magic wand vanished just before his show.
 // Rohan borrowed it to practise "The Vanishing Wand" trick from his magic book, and hid it under the sofa.
 // Three clues point at him (his magic book, the silver magic sparkle from the wand's tips on his hand,
-// the wand under the sofa) and one is a trick: the magician's own empty top hat.
+// the wand under the sofa) and one is a trick: GOLD glitter on Meera's hands. It looks like the wand's sparkle,
+// but it comes from the thank-you card she made for Mr. Mystico - and the wand's sparkle is SILVER.
 public class MagicWandPuzzle : PartyPuzzle
 {
     protected override string VoiceFolder => "MagicWand/";
 
-    static readonly Color MagicSilver = new Color(0.85f, 0.88f, 0.95f);
+    static readonly Color MagicSilver = new Color(0.85f, 0.88f, 0.95f);   // the sparkle on the wand's tips
+    static readonly Color CardGold = new Color(1f, 0.78f, 0.15f);          // the glitter on Meera's card (not the same!)
 
     public override string Title => "The Vanishing Magic Wand";
 
@@ -32,7 +34,7 @@ public class MagicWandPuzzle : PartyPuzzle
         switch (suspectName)
         {
             case PartyPeople.Mystico: return "Not Mr. Mystico! A magician never loses his own wand on purpose. Who has silver sparkle on their hand?";
-            case PartyPeople.Meera: return "Not Meera! She only told you about Rohan's magic book.";
+            case PartyPeople.Meera: return "Not Meera! Her glitter is GOLD, from the thank-you card she made. The wand's sparkle is SILVER - look again at whose hand is silver!";
             case PartyPeople.Dadi: return "Not Dadi! She saw someone near the sofa - but it wasn't her.";
             default: return WrongText;
         }
@@ -61,7 +63,7 @@ public class MagicWandPuzzle : PartyPuzzle
         BuildMagicBookClue();
         BuildSparkleClue(scene);
         BuildWandUnderSofaClue();
-        BuildEmptyHatClue();
+        BuildGoldGlitterClue(scene);
     }
 
     // Clue 1: Rohan's magic book, open on the armchair at "The Vanishing Wand"
@@ -99,16 +101,20 @@ public class MagicWandPuzzle : PartyPuzzle
             "Where could something small be hidden in the living room? Look low down.");
     }
 
-    // Clue 4 (the trick): the magician's spare top hat on his table - empty
-    static void BuildEmptyHatClue()
+    // Clue 4 (the trick): GOLD glitter on Meera's hand, and the glittery thank-you card she made for Mr. Mystico
+    // on the TV unit. It looks like the wand's sparkle at first - but the wand's sparkle is SILVER.
+    static void BuildGoldGlitterClue(PuzzleScene scene)
     {
-        PartyBuilder.TopHatOnTable.gameObject.SetActive(false);
-        Vector3 spot = PartyBuilder.MagicTableTop + new Vector3(0.12f, 0f, 0.05f);
-        Transform clue = ClueBuilder.MakeClueArea("Clue - Empty Top Hat", null, spot, new Vector3(0.4f, 0.32f, 0.4f), new Vector3(0f, 0.13f, 0f));
-        PartyProps.TopHat(clue, Vector3.zero, true); // upside down, so you can see it's empty
+        Transform clue = MarksOnHand(scene, PartyPeople.Meera, "Clue - Gold Glitter", CardGold, 90, true);
+
+        // The card, lying on top of the TV unit (readable from the room), with gold glitter all over it
+        Transform card = new GameObject("Thank You Card").transform;
+        card.localPosition = new Vector3(-1.9f, F + 0.542f, 8.6f);
+        SchoolProps.Note(card, Vector3.zero, 0f, new Vector2(0.26f, 0.18f), "THANK YOU\nMR. MYSTICO!", 0.026f, new Color(0.85f, 0.2f, 0.5f));
+        SchoolProps.Blobs(card, new Vector3(0f, 0.004f, 0f), new Vector3(0.22f, 0.003f, 0.15f), 18, 0.008f, CardGold, 0.95f, 91);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Mr. Mystico's spare top hat is upside down on his table - and it's completely empty. Did the magician just forget where he put his own wand?",
-            "Magicians keep things in their hats. Look in Mr. Mystico's hat.");
+            "Meera's hand is covered in GOLD glitter! A glittery card she made is lying on the TV unit: \"THANK YOU MR. MYSTICO!\" Is gold glitter the same as the wand's sparkle?",
+            "Look at everyone's hands. Is all the sparkle the same colour?");
     }
 }

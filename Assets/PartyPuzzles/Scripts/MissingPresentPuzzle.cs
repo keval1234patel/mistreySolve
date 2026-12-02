@@ -61,7 +61,7 @@ public class MissingPresentPuzzle : PartyPuzzle
         Say(dad, "dad", "I've been taking photos all the time! Every single minute!");
         Say(Person(scene, PartyPeople.Rohan), "rohan", "I didn't touch any present! Okay, I touched the table. It was already sticky!");
         Say(Person(scene, PartyPeople.Meera), "meera", "Dad promised me a really special present. Now it's gone!");
-        Say(Person(scene, PartyPeople.Mom), "mom", "At five o'clock, all the presents were on the table. I counted them!");
+        Say(Person(scene, PartyPeople.Mom), "mom", "At 5:00, all the presents were on the table. I counted them!");
 
         // The 5 clues (the Hints panel lists them in this order)
         PhotoBoardClue();

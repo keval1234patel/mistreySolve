@@ -183,7 +183,7 @@ public static partial class BeachBuilder
         Shapes.Part(PrimitiveType.Cube, "Trophy Gold Blade", new Vector3(0f, 0.32f, 0f), new Vector3(0.16f, 0.2f, 0.02f), gold, Trophy, false, 0.95f);
         Shapes.Part(PrimitiveType.Cylinder, "Trophy Gold Handle", new Vector3(0f, 0.1f, 0f), new Vector3(0.03f, 0.12f, 0.03f), gold, Trophy, false, 0.95f);
         Shapes.Part(PrimitiveType.Cube, "Trophy Gold Grip", new Vector3(0f, 0.0f, 0f), new Vector3(0.1f, 0.03f, 0.03f), gold, Trophy, false, 0.95f);
-        CarnivalProps.SignOnPost(contest, new Vector3(-6.0f, 0f, 1.3f), Vector3.back, 1.1f, new Vector2(1.6f, 0.6f), "SANDCASTLE\nCONTEST\nPrizes at 4 o'clock!", Color.white, new Color(0.85f, 0.3f, 0.2f), 0.09f);
+        CarnivalProps.SignOnPost(contest, new Vector3(-6.0f, 0f, 1.3f), Vector3.back, 1.1f, new Vector2(1.6f, 0.6f), "SANDCASTLE\nCONTEST\nPrizes at 4:00!", Color.white, new Color(0.85f, 0.3f, 0.2f), 0.09f);
     }
 
     // ================= The family's picnic =================

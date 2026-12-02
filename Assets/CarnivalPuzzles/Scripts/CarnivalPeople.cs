@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // CarnivalPeople builds everyone at the carnival:
-//   the family as they look on an evening out - Rohan (white T-shirt and his cricket bat), Meera (blue hoodie),
+//   the family as they look on an evening out - Rohan (white T-shirt; his cricket bat stays at home), Meera (blue hoodie),
 //   Dad (with his coffee), Mom (teal kurta and dupatta) and Dadi (cream sari, shawl, glasses and walking stick) -
 //   and the three people who work at the carnival:
 //   Mr. Singh, the owner, who runs the rides: a saffron turban, a neat beard and a big moustache, a red waistcoat
@@ -48,7 +48,7 @@ public static class CarnivalPeople
     {
         switch (name)
         {
-            case Rohan: return PeopleBuilder.BuildRohan(position, lookAt, out rightPalm);
+            case Rohan: return PeopleBuilder.BuildRohan(position, lookAt, out rightPalm, false); // no bat at the carnival
             case Meera: return PeopleBuilder.BuildMeera(position, lookAt, out rightPalm);
             case Dad: return PeopleBuilder.BuildDad(position, lookAt, out rightPalm); // his "right palm" is where his mug is
             case Mom: return PartyPeople.Build(PartyPeople.Mom, position, lookAt, out rightPalm);
@@ -85,6 +85,7 @@ public static class CarnivalPeople
             shoes = new Color(0.3f, 0.18f, 0.1f), soles = Black,
         };
         style.face = new FaceShape { width = 1.06f, length = 1.04f, noseSize = 1.15f, browThickness = 1.6f, browAngle = 4f, blush = 0.15f };
+        style.hairHidden = true; // his hair is under his turban
         SuspectNPC singh = CharacterBuilder.Build(style, position, lookAt, out _, out rightPalm);
         Transform t = singh.transform;
 

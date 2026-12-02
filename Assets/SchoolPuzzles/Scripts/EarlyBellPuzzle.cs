@@ -26,7 +26,7 @@ public class EarlyBellPuzzle : SchoolPuzzle
     public override PuzzleDifficulty Difficulty => PuzzleDifficulty.Hard;
 
     public override string Story =>
-        "Ding! Ding! Ding! Today the lunch bell rang at 12:40 - twenty minutes early! Everyone ran out to eat, " +
+        "Ding! Ding! Ding! Today the lunch bell rang at 12:40 - 20 minutes early! Everyone ran out to eat, " +
         "and Mrs. Sharma's maths test was spoiled.\n\n" +
         "Gopal always rings the bell. But did he really get it wrong? Find all 5 clues, and think about the times!";
 
@@ -71,10 +71,10 @@ public class EarlyBellPuzzle : SchoolPuzzle
 
         // What each person says (in SchoolPuzzles/Resources/EarlyBell)
         SuspectNPC gopal = Person(scene, SchoolPeople.Gopal);
-        Say(gopal, "gopal", "I rang the lunch bell at one o'clock sharp, like every day. I always look at the veranda clock!");
+        Say(gopal, "gopal", "I rang the lunch bell at 1:00 sharp, like every day. I always look at the veranda clock!");
         Say(Person(scene, SchoolPeople.Aarav), "aarav", "I was in class all morning! Then at lunch we had a big football match, of course.");
         Say(Person(scene, SchoolPeople.Rohan), "rohan", "The match was brilliant! But I didn't touch any clock. I'm too short to reach it anyway.");
-        Say(Person(scene, SchoolPeople.Sharma), "sharma", "The bell rang at 12:40 by my watch. My maths test still had twenty minutes to go!");
+        Say(Person(scene, SchoolPeople.Sharma), "sharma", "The bell rang at 12:40 by my watch. My maths test still had 20 minutes to go!");
 
         // The 5 clues (the Hints panel lists them in this order)
         BuildClocksClue();

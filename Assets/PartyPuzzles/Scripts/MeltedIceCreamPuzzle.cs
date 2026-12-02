@@ -128,12 +128,33 @@ public class MeltedIceCreamPuzzle : PartyPuzzle
     static void BuildWetSleevesClue(PuzzleScene scene)
     {
         Vector3 palm = RightPalm(scene, PartyPeople.Mom);
-        Transform clue = ClueOnPerson(scene, PartyPeople.Mom, "Clue - Wet Sleeves", new Vector3(0f, palm.y + 0.1f, palm.z), new Vector3(0.62f, 0.18f, 0.16f));
+        Transform clue = ClueOnPerson(scene, PartyPeople.Mom, "Clue - Wet Sleeves", new Vector3(0f, palm.y + 0.1f, palm.z), new Vector3(0.62f, 0.32f, 0.2f));
+        Color soaked = new Color(0.05f, 0.27f, 0.29f);     // the cloth soaked right through (very dark and shiny)
+        Color damp = new Color(0.09f, 0.38f, 0.4f);        // a little less wet, further up the sleeve
+        float floor = -(palm.y + 0.1f);                    // the floor, measured from the cuffs
         for (int side = -1; side <= 1; side += 2)
         {
             Vector3 cuff = new Vector3(side * Mathf.Abs(palm.x), 0f, 0.02f);
-            Shapes.Part(PrimitiveType.Cylinder, "Wet Patch", cuff, new Vector3(0.096f, 0.04f, 0.096f), new Color(0.07f, 0.35f, 0.36f), clue, false, 0.9f); // a darker, shiny wet band round the sleeve
-            SchoolProps.Blobs(clue, cuff + new Vector3(0f, -0.03f, 0.03f), new Vector3(0.05f, 0.05f, 0.02f), 5, 0.012f, WaterDrops, 1f, 90 + side);
+
+            // A big, dark, shiny wet patch soaking up the sleeve from the cuff, fading to a damp band above it
+            Shapes.Part(PrimitiveType.Cylinder, "Wet Patch", cuff, new Vector3(0.102f, 0.07f, 0.102f), soaked, clue, false, 1f);
+            Shapes.Part(PrimitiveType.Cylinder, "Wet Patch Damp", cuff + new Vector3(0f, 0.1f, 0f), new Vector3(0.099f, 0.035f, 0.099f), damp, clue, false, 0.95f);
+
+            // Lots of water drops on the sleeve, glinting in the light
+            SchoolProps.Blobs(clue, cuff + new Vector3(0f, 0f, 0.035f), new Vector3(0.06f, 0.12f, 0.02f), 10, 0.013f, WaterDrops, 1f, 90 + side);
+
+            // Drips hanging from the bottom of the cuff, and drops falling on the way down
+            for (int d = 0; d < 3; d++)
+            {
+                Vector3 drip = cuff + new Vector3((d - 1) * 0.025f, -0.085f - (d % 2) * 0.015f, 0.02f);
+                GameObject hanging = Shapes.Part(PrimitiveType.Capsule, "Water Drip", drip, new Vector3(0.012f, 0.022f, 0.012f), WaterDrops, clue, false, 1f);
+                Shapes.Glow(hanging, WaterDrops * 0.25f);
+            }
+            GameObject falling = Shapes.Part(PrimitiveType.Sphere, "Water Drop Falling", cuff + new Vector3(0f, -0.25f, 0.02f), Vector3.one * 0.014f, WaterDrops, clue, false, 1f);
+            Shapes.Glow(falling, WaterDrops * 0.25f);
+
+            // A little puddle of drips on the floor under each hand
+            Shapes.Part(PrimitiveType.Cylinder, "Water Puddle", new Vector3(cuff.x, floor + 0.003f, cuff.z + 0.03f), new Vector3(0.16f, 0.002f, 0.12f), WaterDrops, clue, false, 1f);
         }
 
         ClueBuilder.AddClue(clue.gameObject,
