@@ -63,25 +63,31 @@ public static class KitchenBuilder
 
     // ================= Lights =================
 
+    // ---------- How bright the kitchen is (kept a little soft, so the pale walls and tiles don't glare) ----------
+    const float AmbientBrightness = 0.82f;    // the soft light everywhere (1 = the old, brighter level)
+    const float SunBrightness = 0.75f;        // sunlight through the window (was 0.9)
+    const float TableLampBrightness = 0.85f;  // the lamp over the dining table (was 1)
+    const float FloorLampBrightness = 0.65f;  // the lamp in the living corner (was 0.8)
+
     // Soft sunlight, warm ambient light and two lamps
     static void BuildLights()
     {
         // Ambient light: a little blue from above, warm from the sides and floor
         RenderSettings.fog = false; // indoors: no misty distance
         RenderSettings.ambientMode = AmbientMode.Trilight;
-        RenderSettings.ambientSkyColor = new Color(0.75f, 0.77f, 0.85f);
-        RenderSettings.ambientEquatorColor = new Color(0.62f, 0.56f, 0.5f);
-        RenderSettings.ambientGroundColor = new Color(0.4f, 0.33f, 0.27f);
+        RenderSettings.ambientSkyColor = new Color(0.75f, 0.77f, 0.85f) * AmbientBrightness;
+        RenderSettings.ambientEquatorColor = new Color(0.62f, 0.56f, 0.5f) * AmbientBrightness;
+        RenderSettings.ambientGroundColor = new Color(0.4f, 0.33f, 0.27f) * AmbientBrightness;
 
         Light sun = new GameObject("Sun").AddComponent<Light>();
         sun.type = LightType.Directional;
-        sun.intensity = 0.9f;
+        sun.intensity = SunBrightness;
         sun.color = new Color(1f, 0.96f, 0.88f);
         sun.shadows = LightShadows.Soft;
         sun.transform.rotation = Quaternion.Euler(55f, -30f, 0f);
 
         // Warm light hanging over the dining table
-        AddPointLight("Table Lamp Light", new Vector3(0f, 2.2f, 0f), 9f, 1f);
+        AddPointLight("Table Lamp Light", new Vector3(0f, 2.2f, 0f), 9f, TableLampBrightness);
     }
 
     // Create a warm point light
@@ -333,7 +339,7 @@ public static class KitchenBuilder
         Shapes.Part(PrimitiveType.Cylinder, "Lamp Pole", new Vector3(4.55f, 0.8f, 4.55f), new Vector3(0.03f, 0.78f, 0.03f), Steel, l, false, 0.8f);
         GameObject shade = Shapes.Part(PrimitiveType.Cylinder, "Lamp Shade", new Vector3(4.55f, 1.65f, 4.55f), new Vector3(0.4f, 0.15f, 0.4f), new Color(1f, 0.93f, 0.8f), l, false);
         Shapes.Glow(shade, new Color(0.8f, 0.65f, 0.4f));
-        AddPointLight("Floor Lamp Light", new Vector3(4.4f, 1.6f, 4.4f), 4f, 0.8f);
+        AddPointLight("Floor Lamp Light", new Vector3(4.4f, 1.6f, 4.4f), 4f, FloorLampBrightness);
 
         BuildBookshelf(l, new Vector3(4.7f, 0f, 1.8f));
     }

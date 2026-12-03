@@ -1,7 +1,8 @@
 // The fifth category: mysteries at the town carnival, on a starry night full of lights.
 // Eight people are at the carnival (the family: Rohan, Meera, Dad, Mom and Dadi, and the people who work there:
 // Mr. Singh the owner, Bubbles the Clown and Auntie Rosa), and each puzzle picks its own four suspects.
-// 5 easy puzzles first, then 3 medium (each with a trick clue), then 2 hard ones (times and "ask again";
+// 6 easy puzzles first ("Ride Ticket Rush!", puzzle 4, is a counting task, not a mystery), then 3 medium (each with
+// a trick clue), then "Light Up the Carousel!" (a pattern task), then 2 hard ones (times and "ask again";
 // the last one has two culprits).
 // To add another carnival puzzle, write a new CarnivalPuzzle class and add it to the list below.
 public static class CarnivalCategory
@@ -24,13 +25,15 @@ public static class CarnivalCategory
                 new CandyFlossPuzzle(),        // Puzzle 1 (easy)
                 new RunawayBalloonsPuzzle(),   // Puzzle 2 (easy)
                 new CarouselStoppedPuzzle(),   // Puzzle 3 (easy)
-                new PopcornPuzzle(),           // Puzzle 4 (easy)
-                new GiantTeddyPuzzle(),        // Puzzle 5 (easy)
-                new RingTossPuzzle(),          // Puzzle 6 (medium)
-                new StrongmanBellPuzzle(),     // Puzzle 7 (medium)
-                new MirrorMazePuzzle(),        // Puzzle 8 (medium)
-                new TicketBoxPuzzle(),         // Puzzle 9 (hard)
-                new GoatsPuzzle(),             // Puzzle 10 (hard, two culprits)
+                new RideTicketsPuzzle(),       // Puzzle 4 (easy, not a mystery: count the tickets for each ride)
+                new PopcornPuzzle(),           // Puzzle 5 (easy)
+                new GiantTeddyPuzzle(),        // Puzzle 6 (easy)
+                new RingTossPuzzle(),          // Puzzle 7 (medium)
+                new StrongmanBellPuzzle(),     // Puzzle 8 (medium)
+                new MirrorMazePuzzle(),        // Puzzle 9 (medium)
+                new CarouselLightsPuzzle(),    // Puzzle 10 (medium, not a mystery: complete the light patterns)
+                new TicketBoxPuzzle(),         // Puzzle 11 (hard)
+                new GoatsPuzzle(),             // Puzzle 12 (hard, two culprits)
             },
         };
     }

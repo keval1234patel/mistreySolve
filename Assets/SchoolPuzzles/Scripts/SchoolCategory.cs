@@ -1,6 +1,7 @@
 // The third category: mysteries at Sunrise Public School, with the children of Class 5B, their teacher
 // Mrs. Sharma, the principal Mr. Kapoor and Gopal the watchman. Each puzzle has its own four suspects.
-// 5 easy puzzles first, then 3 medium (each with a trick clue), then 2 hard ones ("ask again" and times;
+// 6 easy puzzles first ("Lost Property Rescue!", puzzle 4, is a task, not a mystery), then 3 medium (each with
+// a trick clue), then "Lunch Box Mix-Up!" (a task solved with clues), then 2 hard ones ("ask again" and times;
 // the last one has two culprits).
 // To add another school puzzle, write a new SchoolPuzzle class and add it to the list below.
 public static class SchoolCategory
@@ -31,13 +32,15 @@ public static class SchoolCategory
                 new BlackboardPuzzle(),       // Puzzle 1 (easy)
                 new LunchBoxPuzzle(),         // Puzzle 2 (easy)
                 new FlowerPotPuzzle(),        // Puzzle 3 (easy)
-                new YellowFootprintsPuzzle(), // Puzzle 4 (easy)
-                new PaperPlanesPuzzle(),      // Puzzle 5 (easy)
-                new SqueakyCupboardPuzzle(),  // Puzzle 6 (medium)
-                new VanishingTrophyPuzzle(),  // Puzzle 7 (medium)
-                new MrBonesPuzzle(),          // Puzzle 8 (medium)
-                new EarlyBellPuzzle(),        // Puzzle 9 (hard)
-                new SecretPlanPuzzle(),       // Puzzle 10 (hard, two culprits)
+                new LostPropertyPuzzle(),     // Puzzle 4 (easy, not a mystery: return the lost things to the cubbies)
+                new YellowFootprintsPuzzle(), // Puzzle 5 (easy)
+                new PaperPlanesPuzzle(),      // Puzzle 6 (easy)
+                new SqueakyCupboardPuzzle(),  // Puzzle 7 (medium)
+                new VanishingTrophyPuzzle(),  // Puzzle 8 (medium)
+                new MrBonesPuzzle(),          // Puzzle 9 (medium)
+                new LunchBoxMixUpPuzzle(),    // Puzzle 10 (medium, not a mystery: whose lunch box is whose?)
+                new EarlyBellPuzzle(),        // Puzzle 11 (hard)
+                new SecretPlanPuzzle(),       // Puzzle 12 (hard, two culprits)
             },
         };
     }

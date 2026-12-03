@@ -57,6 +57,69 @@ public static class SaveSystem
         }
     }
 
+    // ================= Updating old saves =================
+    // Progress and stars are saved by a puzzle's position in its category. When a new puzzle is added in the
+    // middle of a category, every puzzle after it moves down one place, so old saves must move with them.
+    // Each such change is listed here once; it is applied the first time the game starts after the update.
+
+    // One puzzle added in the middle of a category: which category, where (0 = first), and how many
+    // puzzles the category had before. "name" is remembered in the save so the change is only made once.
+    struct InsertedPuzzle
+    {
+        public string name, categoryId;
+        public int index, oldCount;
+    }
+
+    static readonly InsertedPuzzle[] InsertedPuzzles =
+    {
+        // "Put It Back!" became kitchen puzzle 3 (it was a list of 10)
+        new InsertedPuzzle { name = "Kitchen.PutItBack", categoryId = "Kitchen", index = 2, oldCount = 10 },
+        // "Pack Away the Shopping!" became kitchen puzzle 7 (it was a list of 11)
+        new InsertedPuzzle { name = "Kitchen.Shopping", categoryId = "Kitchen", index = 6, oldCount = 11 },
+        // "Recycling Rescue!" became garden puzzle 9 (it was a list of 10)
+        new InsertedPuzzle { name = "Garden.Recycling", categoryId = "Garden", index = 8, oldCount = 10 },
+        // "Planting Day!" became garden puzzle 4 (it was a list of 11)
+        new InsertedPuzzle { name = "Garden.Planting", categoryId = "Garden", index = 3, oldCount = 11 },
+        // "Lost Property Rescue!" became school puzzle 4 (it was a list of 10)
+        new InsertedPuzzle { name = "School.LostProperty", categoryId = "School", index = 3, oldCount = 10 },
+        // "Lunch Box Mix-Up!" became school puzzle 10 (it was a list of 11)
+        new InsertedPuzzle { name = "School.LunchMixUp", categoryId = "School", index = 9, oldCount = 11 },
+        // "Happy Birthday, Meera!" became party puzzle 4 (it was a list of 10)
+        new InsertedPuzzle { name = "Party.LetterBalloons", categoryId = "Party", index = 3, oldCount = 10 },
+        // "Dadi's Rainbow Punch" became party puzzle 10 (it was a list of 11)
+        new InsertedPuzzle { name = "Party.PunchRecipe", categoryId = "Party", index = 9, oldCount = 11 },
+        // "Ride Ticket Rush!" became carnival puzzle 4 (it was a list of 10)
+        new InsertedPuzzle { name = "Carnival.RideTickets", categoryId = "Carnival", index = 3, oldCount = 10 },
+        // "Light Up the Carousel!" became carnival puzzle 10 (it was a list of 11)
+        new InsertedPuzzle { name = "Carnival.CarouselLights", categoryId = "Carnival", index = 9, oldCount = 11 },
+    };
+
+    // Called once when the game starts: bring old saves up to date
+    public static void ApplySaveUpdates()
+    {
+        foreach (InsertedPuzzle inserted in InsertedPuzzles)
+        {
+            string doneKey = KeyStart + "Update." + inserted.name;
+            if (PlayerPrefs.GetInt(doneKey, 0) == 1) continue; // already done
+            MovePuzzlesDown(inserted);
+            PlayerPrefs.SetInt(doneKey, 1);
+            PlayerPrefs.Save();
+        }
+    }
+
+    // Move the saved stars of every puzzle from "index" onwards one place down, and leave the new puzzle
+    // with no stars. If the player had already got past that point, the new puzzle counts as solved
+    // (so nothing after it gets locked); they can play it any time to earn its stars.
+    static void MovePuzzlesDown(InsertedPuzzle inserted)
+    {
+        for (int i = inserted.oldCount - 1; i >= inserted.index; i--)
+            PlayerPrefs.SetInt(StarsKeyFor(inserted.categoryId, i + 1), BestStars(inserted.categoryId, i));
+        PlayerPrefs.DeleteKey(StarsKeyFor(inserted.categoryId, inserted.index));
+
+        int solved = SolvedCount(inserted.categoryId);
+        if (solved > inserted.index) PlayerPrefs.SetInt(KeyFor(inserted.categoryId), solved + 1);
+    }
+
     // Forget the progress of one category so it starts again from puzzle 1 (best stars are kept).
     // Not used by the game right now (any solved puzzle can be replayed from the puzzle list);
     // kept for a future "Reset progress" button in a settings screen.

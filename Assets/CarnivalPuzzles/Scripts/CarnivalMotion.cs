@@ -38,6 +38,7 @@ public class CarnivalMotion : MonoBehaviour
 
     // ---------- Things to move (filled in by CarnivalBuilder) ----------
     public Transform wheel;                          // turns round its own Z axis (the axle)
+    public bool wheelRunning = true;                 // false = stopped (a puzzle can stop it)
     public readonly List<Transform> gondolas = new List<Transform>();
     public Transform carousel;                       // turns round its own Y axis
     public readonly List<Transform> horses = new List<Transform>();
@@ -129,7 +130,7 @@ public class CarnivalMotion : MonoBehaviour
         float dt = Time.deltaTime;
 
         // The Ferris wheel turns; each gondola keeps hanging straight down
-        if (wheel != null)
+        if (wheel != null && wheelRunning)
         {
             wheel.Rotate(0f, 0f, WheelDegreesPerSecond * dt, Space.Self);
             for (int i = 0; i < gondolas.Count; i++) gondolas[i].rotation = gondolaRotations[i];

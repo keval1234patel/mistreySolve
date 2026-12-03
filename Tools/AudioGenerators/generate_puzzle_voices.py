@@ -60,6 +60,16 @@ RESOURCES_FOLDER = os.path.join(PROJECT_FOLDER, "Assets", "StarterPuzzles", "Res
 
 # Each puzzle folder and the line every suspect says in it (copy these from the puzzle's C# file)
 PUZZLE_LINES = {
+    "PutItBack": {
+        "dad": "Oh no, my tool board! Every tool has its own shape painted on the board. Can you put them all back for me?",
+        "rohan": "Sorry, Dad! It was a really good shot, though...",
+        "meera": "I saw the whisk roll over to the fridge! And something long landed on a chair.",
+    },
+    "Shopping": {
+        "dad": "Sorry! My phone rang and I left the shopping on the floor. Can you put it all away? Quick, before the ice cream melts!",
+        "meera": "Bananas don't go in the fridge. They go all brown! Dad always says that.",
+        "rohan": "I'll help! I could eat the ice cream, so it doesn't melt?",
+    },
     "BrokenVase": {
         "rohan": "I wasn't playing cricket inside! I was in the garden the whole time.",
         "meera": "I was on the sofa reading my book. I heard a big crash and then something bouncing!",
@@ -119,6 +129,18 @@ GARDEN_RESOURCES_FOLDER = os.path.join(PROJECT_FOLDER, "Assets", "GardenPuzzles"
 
 # Each garden puzzle folder and the line every suspect says in it (copy these from the puzzle's C# file)
 GARDEN_PUZZLE_LINES = {
+    "Planting": {
+        "dad": "I only wanted to help! Who put that hose there?",
+        "raju": "Every marker shows which flower lives there. Match the colours!",
+        "meera": "The sunflower is the tallest one. Daisies are tiny!",
+        "rohan": "I'll water them when they're planted!",
+    },
+    "Recycling": {
+        "dad": "What a windy day! Paper, plastic, glass, compost... every bin has a picture on it. Can you sort it all out?",
+        "rohan": "I took the rubbish out! I just... forgot to tie the bag. Then the wind went WHOOSH!",
+        "meera": "Some things are made of two parts. Look closely before you put them in a bin!",
+        "raju": "Grass cuttings and food scraps make lovely compost for my flowers!",
+    },
     "TrampledTulips": {
         "rohan": "I was just practising my batting on the lawn. I didn't go near the flowers!",
         "meera": "I was on the swing. I heard someone shout 'Six!' and then a rustle in the flowers.",
@@ -189,6 +211,18 @@ SCHOOL_RESOURCES_FOLDER = os.path.join(PROJECT_FOLDER, "Assets", "SchoolPuzzles"
 
 # Each school puzzle folder and the line every person says in it (copy these from the puzzle's C# file)
 SCHOOL_PUZZLE_LINES = {
+    "LostProperty": {
+        "gopal": "Sorry, children! I opened the Lost Property box to clean it, and the wind blew everything away!",
+        "rohan": "My cubby has a BLUE sticker. I lost my water bottle AND my cricket cap!",
+        "meera": "Mine is the PINK cubby. I can't find my pencil case or my hair bow!",
+        "aarav": "Yellow is my colour! Have you seen my football and my water bottle?",
+    },
+    "LunchMixUp": {
+        "aarav": "I'm allergic to peanuts, so Mom never packs them!",
+        "priya": "I don't eat meat. I'm vegetarian!",
+        "meera": "I asked for my favourite fruit today: mango!",
+        "rohan": "I need lots of energy for cricket. Mom packs me a big sandwich... with chicken!",
+    },
     "Blackboard": {
         "priya": "As class monitor, I'm always the first one in the classroom. But I didn't draw anything!",
         "rohan": "I came in after the bell. The cat was already on the board!",
@@ -258,6 +292,18 @@ PARTY_RESOURCES_FOLDER = os.path.join(PROJECT_FOLDER, "Assets", "PartyPuzzles", 
 
 # Each party puzzle folder and the line every person says in it (copy these from the puzzle's C# file)
 PARTY_PUZZLE_LINES = {
+    "LetterBalloons": {
+        "mom": "My letter balloons! They're supposed to spell MEERA on the wall, above the TV.",
+        "rohan": "I tried to carry all five at once... and WHOOSH, they floated away!",
+        "meera": "M, E, E, R, A! That's me! Two E's, right next to each other!",
+        "dadi": "I saw a big shiny letter float out of the door, onto the porch!",
+    },
+    "PunchRecipe": {
+        "dadi": "My secret? Always the ice first, and the mint last! My recipe card is next to the jug.",
+        "rohan": "Can I add chocolate? No? Okay...",
+        "meera": "It's my birthday punch - it has to be perfect!",
+        "aarav": "Is it ready yet? I'm SO thirsty!",
+    },
     "PoppedBalloons": {
         "aarav": "Balloons? I was just sitting on the sofa, being very, very good.",
         "rohan": "I heard pop, pop, pop! And then somebody laughing.",
@@ -327,6 +373,18 @@ CARNIVAL_RESOURCES_FOLDER = os.path.join(PROJECT_FOLDER, "Assets", "CarnivalPuzz
 
 # Each carnival puzzle folder and the line every person says in it (copy these from the puzzle's C# file)
 CARNIVAL_PUZZLE_LINES = {
+    "RideTickets": {
+        "singh": "Oh dear, I dropped my whole ticket bag! Every ride needs the right number of tickets before it can open.",
+        "bubbles": "Honk honk! Count carefully - one, two, three!",
+        "rohan": "I want to go on the Ferris wheel! It needs FIVE tickets!",
+        "dadi": "Look at the big number on each ticket box, beta.",
+    },
+    "CarouselLights": {
+        "bubbles": "Red, yellow, blue... red, yellow, blue! Can you see the pattern?",
+        "rohan": "Can we ride the carousel when it's fixed?",
+        "dadi": "Ooh, look carefully at the colours on both sides of each gap, beta.",
+        "singh": "The fireworks shook the bulbs right out of the carousel's light board! The carousel won't start without them.",
+    },
     "CandyFloss": {
         "dad": "Candy floss? No, no. I've only had my coffee. Mmm, lovely coffee.",
         "rosa": "My giant candy floss! I only turned round for one minute to fill the sugar jar!",

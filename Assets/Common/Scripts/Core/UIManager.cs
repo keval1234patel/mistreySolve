@@ -561,7 +561,7 @@ public class UIManager : MonoBehaviour
         if (game.Suspects == null || game.Suspects.Length == 0) return;
 
         GUILayout.Space(16);
-        GUILayout.Label("Meet the suspects", popupCenterText);
+        GUILayout.Label(game.CurrentPuzzle.PeopleHeading, popupCenterText);
         GUILayout.Label("Get to know everyone before you start. Click \"Say hello\" to hear them!", hintFoundText);
         GUILayout.Space(6);
 
@@ -872,7 +872,14 @@ public class UIManager : MonoBehaviour
         Rect counter = new Rect(w * 0.37f, h * 0.02f, w * 0.26f, h * 0.06f);
         Rect lastTopButton = NotebookButtonRect();
         if (lastTopButton.xMax + TopBarGap > counter.x) counter.y = lastTopButton.yMax + TopBarGap;
-        LabelOnPanel(counter, "Clues found: " + game.CluesFound + "/" + game.TotalClues);
+        string counterText = game.IsTask
+            ? game.CurrentPuzzle.TaskCounterText + ": " + game.TaskStepsDone + "/" + game.TotalTaskSteps
+            : "Clues found: " + game.CluesFound + "/" + game.TotalClues;
+        LabelOnPanel(counter, counterText);
+
+        // In a task, a short note under the counter (for example "Holding: the ladle")
+        if (game.IsTask && game.TaskNote != "")
+            LabelOnPanel(new Rect(counter.x, counter.yMax + TopBarGap, counter.width, counter.height * 0.85f), game.TaskNote);
 
         // Is the player looking at something they can inspect or talk to?
         PlayerController player = game.Player;
@@ -955,15 +962,8 @@ public class UIManager : MonoBehaviour
         GUILayout.Label("Detective notebook", centerText);
         notebookScroll = GUILayout.BeginScrollView(notebookScroll, false, false, GUIStyle.none, GUI.skin.verticalScrollbar);
 
-        GUILayout.Label("Clues found:", cardProgressText);
-        bool anyClue = false;
-        foreach (ClueObject clue in game.Clues)
-        {
-            if (!clue.IsFound) continue;
-            GUILayout.Label("- " + clue.clueText, normalText);
-            anyClue = true;
-        }
-        if (!anyClue) GUILayout.Label("(none yet)", hintFoundText);
+        if (game.IsTask) DrawTaskInNotebook(game);
+        else DrawCluesInNotebook(game);
 
         GUILayout.Space(10);
         GUILayout.Label("What people said:", cardProgressText);
@@ -973,6 +973,34 @@ public class UIManager : MonoBehaviour
         GUILayout.EndScrollView();
         GUILayout.Label("Press N or click outside to close.", hintFoundText);
         GUILayout.EndArea();
+    }
+
+    // The notebook's list of clues found so far
+    void DrawCluesInNotebook(GameManager game)
+    {
+        GUILayout.Label("Clues found:", cardProgressText);
+        bool anyClue = false;
+        foreach (ClueObject clue in game.Clues)
+        {
+            if (!clue.IsFound) continue;
+            GUILayout.Label("- " + clue.clueText, normalText);
+            anyClue = true;
+        }
+        if (!anyClue) GUILayout.Label("(none yet)", hintFoundText);
+    }
+
+    // The notebook's list of task steps done so far (for example the tools already put back)
+    void DrawTaskInNotebook(GameManager game)
+    {
+        GUILayout.Label(game.CurrentPuzzle.TaskCounterText + ":", cardProgressText);
+        bool anyDone = false;
+        foreach (TaskStep step in game.TaskSteps)
+        {
+            if (!step.IsDone) continue;
+            GUILayout.Label("- " + step.name, normalText);
+            anyDone = true;
+        }
+        if (!anyDone) GUILayout.Label("(none yet)", hintFoundText);
     }
 
     // Show the "Leave this puzzle?" box, with the mouse free so its buttons can be clicked
@@ -1046,19 +1074,33 @@ public class UIManager : MonoBehaviour
         // The hints scroll when there are many (drag the scrollbar or use the mouse wheel)
         hintsScroll = GUILayout.BeginScrollView(hintsScroll, false, false, GUIStyle.none, GUI.skin.verticalScrollbar);
 
-        // One hint per clue, numbered in the order the puzzle added them.
-        // Found clues are marked and greyed out, so the player knows what is left to find.
-        for (int i = 0; i < game.Clues.Count; i++)
+        // One hint per clue (or per task step), numbered in the order the puzzle added them.
+        // Found clues and done steps are marked and greyed out, so the player knows what is left.
+        if (game.IsTask)
         {
-            ClueObject clue = game.Clues[i];
-            GUIStyle style = clue.IsFound ? hintFoundText : normalText;
-            string status = clue.IsFound ? "  (found)" : "";
-            GUILayout.Label((i + 1) + ". " + clue.hintText + status, style);
-            GUILayout.Space(6);
+            for (int i = 0; i < game.TaskSteps.Count; i++)
+            {
+                TaskStep step = game.TaskSteps[i];
+                GUILayout.Label((i + 1) + ". " + step.hint + (step.IsDone ? "  (done)" : ""), step.IsDone ? hintFoundText : normalText);
+                GUILayout.Space(6);
+            }
+        }
+        else
+        {
+            for (int i = 0; i < game.Clues.Count; i++)
+            {
+                ClueObject clue = game.Clues[i];
+                GUIStyle style = clue.IsFound ? hintFoundText : normalText;
+                string status = clue.IsFound ? "  (found)" : "";
+                GUILayout.Label((i + 1) + ". " + clue.hintText + status, style);
+                GUILayout.Space(6);
+            }
         }
 
         GUILayout.EndScrollView();
-        GUILayout.Label("Read a hint, then press H or click outside to close it and go find the clue!", hintFoundText);
+        GUILayout.Label(game.IsTask
+            ? "Read a hint, then press H or click outside to close it and carry on!"
+            : "Read a hint, then press H or click outside to close it and go find the clue!", hintFoundText);
         GUILayout.EndArea();
     }
 
@@ -1157,7 +1199,7 @@ public class UIManager : MonoBehaviour
         DrawPanel(box);
         GUILayout.BeginArea(Shrink(box, 25));
         BeginPopupScroll(); // a long ending scrolls instead of being cut off
-        GUILayout.Label("Case closed!", bigText);
+        GUILayout.Label(game.CurrentPuzzle.SolvedTitle, bigText);
         DrawStarRow(game.StarsEarned, Screen.height * 0.07f); // big stars: what the player earned
         GUILayout.Label(StarsMessage(game), centerText);
         GUILayout.Space(10);
@@ -1189,7 +1231,8 @@ public class UIManager : MonoBehaviour
         float alpha = Mathf.Clamp01(landed * 2f);
 
         Rect panel = CenteredRect(0.7f, 0.85f);
-        Vector2 stampSize = stampText.CalcSize(new GUIContent("CASE CLOSED")) + new Vector2(30f, 14f);
+        string words = GameManager.Instance != null && GameManager.Instance.CurrentPuzzle != null ? GameManager.Instance.CurrentPuzzle.StampText : "CASE CLOSED";
+        Vector2 stampSize = stampText.CalcSize(new GUIContent(words)) + new Vector2(30f, 14f);
         Rect stamp = new Rect(panel.xMax - stampSize.x - Screen.width * 0.01f, panel.y + Screen.height * 0.015f, stampSize.x, stampSize.y);
 
         Matrix4x4 before = GUI.matrix;
@@ -1204,7 +1247,7 @@ public class UIManager : MonoBehaviour
         DrawSolidRect(Shrink(stamp, border), new Color(0.98f, 0.95f, 0.88f, 1f));
         DrawSolidRect(Shrink(stamp, border * 2f), StampRed);
         DrawSolidRect(Shrink(stamp, border * 3f), new Color(0.98f, 0.95f, 0.88f, 1f));
-        GUI.Label(stamp, "CASE CLOSED", stampText);
+        GUI.Label(stamp, words, stampText);
 
         GUI.color = oldColor;
         GUI.matrix = before;

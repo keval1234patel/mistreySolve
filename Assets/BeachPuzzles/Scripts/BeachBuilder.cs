@@ -75,18 +75,19 @@ public static partial class BeachBuilder
     // ================= Sky and sun =================
 
     // ---------- How bright the beach is (kept a little soft, so the pale sand does not dazzle) ----------
-    const float SunBrightness = 1.0f;     // the sun's strength (was 1.25: too bright on the sand)
-    const float SkyBrightness = 1.1f;     // the sky picture's brightness (was 1.35)
-    const float CloudGlow = 0.25f;        // how much the clouds light up by themselves
+    const float SunBrightness = 0.85f;    // the sun's strength (was 1.25, then 1.0: still too bright on the sand)
+    const float SkyBrightness = 1.0f;     // the sky picture's brightness (was 1.35, then 1.1)
+    const float AmbientBrightness = 0.85f; // the soft light everywhere, from the sky and the sand (1 = the old level)
+    const float CloudGlow = 0.2f;         // how much the clouds light up by themselves
 
     // A sunny summer afternoon: a warm, golden sun high in the southern sky (behind you as you look at the sea),
     // a deep blue sky with fluffy white clouds, and soft light bouncing up off the sand
     static void BuildSkyAndSun()
     {
         RenderSettings.ambientMode = AmbientMode.Trilight;
-        RenderSettings.ambientSkyColor = new Color(0.54f, 0.65f, 0.82f);      // soft blue light from the sky
-        RenderSettings.ambientEquatorColor = new Color(0.68f, 0.65f, 0.58f);  // from the horizon
-        RenderSettings.ambientGroundColor = new Color(0.6f, 0.52f, 0.4f);     // warm light bounced off the sand
+        RenderSettings.ambientSkyColor = new Color(0.54f, 0.65f, 0.82f) * AmbientBrightness;      // soft blue light from the sky
+        RenderSettings.ambientEquatorColor = new Color(0.68f, 0.65f, 0.58f) * AmbientBrightness;  // from the horizon
+        RenderSettings.ambientGroundColor = new Color(0.6f, 0.52f, 0.4f) * AmbientBrightness;     // warm light bounced off the sand
 
         RenderSettings.fog = true;
         RenderSettings.fogMode = FogMode.ExponentialSquared;

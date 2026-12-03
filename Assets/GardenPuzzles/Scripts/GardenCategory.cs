@@ -1,5 +1,6 @@
 // The second category: mysteries in the family's back garden, with a new suspect - Raju the gardener.
-// 5 easy puzzles first, then 3 medium (each with a trick clue), then 2 hard ones ("ask again", times, reasons).
+// 6 easy puzzles first ("Planting Day!", puzzle 4, is a task, not a mystery), then 3 medium (each with a trick clue),
+// then "Recycling Rescue!" (another task), then 2 hard ones ("ask again", times, reasons).
 // To add another garden puzzle, write a new GardenPuzzle class and add it to the list below.
 public static class GardenCategory
 {
@@ -21,13 +22,15 @@ public static class GardenCategory
                 new TrampledTulipsPuzzle(),  // Puzzle 1 (easy)
                 new RunningHosePuzzle(),     // Puzzle 2 (easy)
                 new StrawberryPuzzle(),      // Puzzle 3 (easy)
-                new OpenShedPuzzle(),        // Puzzle 4 (easy)
-                new ChalkDrawingPuzzle(),    // Puzzle 5 (easy)
-                new MissingGnomePuzzle(),    // Puzzle 6 (medium)
-                new DugHolesPuzzle(),        // Puzzle 7 (medium)
-                new FishFoodPuzzle(),        // Puzzle 8 (medium)
-                new RainFootprintsPuzzle(),  // Puzzle 9 (hard)
-                new PrizePumpkinPuzzle(),    // Puzzle 10 (hard)
+                new PlantingPuzzle(),        // Puzzle 4 (easy, not a mystery: plant each seedling by its marker)
+                new OpenShedPuzzle(),        // Puzzle 5 (easy)
+                new ChalkDrawingPuzzle(),    // Puzzle 6 (easy)
+                new MissingGnomePuzzle(),    // Puzzle 7 (medium)
+                new DugHolesPuzzle(),        // Puzzle 8 (medium)
+                new FishFoodPuzzle(),        // Puzzle 9 (medium)
+                new RecyclingPuzzle(),       // Puzzle 10 (medium, not a mystery: sort the rubbish into the recycling bins)
+                new RainFootprintsPuzzle(),  // Puzzle 11 (hard)
+                new PrizePumpkinPuzzle(),    // Puzzle 12 (hard)
             },
         };
     }

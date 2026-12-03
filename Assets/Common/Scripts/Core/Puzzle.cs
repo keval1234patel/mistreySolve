@@ -43,6 +43,21 @@ public abstract class Puzzle
     // How hard this puzzle is (Easy unless a puzzle says otherwise)
     public virtual PuzzleDifficulty Difficulty => PuzzleDifficulty.Easy;
 
+    // ---------- Task puzzles (not mysteries) ----------
+    // A "task" puzzle, like "Put It Back!", has no clues to find and no culprit to name: the player does a job
+    // (its TaskSteps, see GameManager.RegisterTaskStep), and the puzzle is solved as soon as every step is done.
+    public virtual bool IsTask => false;
+
+    // What the counter at the top of the screen says while playing a task, e.g. "Tools put back"
+    public virtual string TaskCounterText => "Done";
+
+    // The big title of the "solved" popup, and the words on its rubber stamp
+    public virtual string SolvedTitle => IsTask ? "All done!" : "Case closed!";
+    public virtual string StampText => IsTask ? "WELL DONE!" : "CASE CLOSED";
+
+    // The heading over the people's cards on the story screen
+    public virtual string PeopleHeading => IsTask ? "Meet the family" : "Meet the suspects";
+
     // The story shown before the puzzle starts
     public abstract string Story { get; }
 

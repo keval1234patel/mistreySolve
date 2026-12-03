@@ -89,8 +89,23 @@ public class GameManager : MonoBehaviour
     // The player may only move/look/interact while exploring with the mouse locked
     public bool CanPlayerAct => State == GameState.Playing && !MouseFree;
 
-    // True once all clues are found (UIManager shows the accuse button)
-    public bool AllCluesFound => CluesFound >= TotalClues;
+    // True once all clues are found (UIManager shows the accuse button). A task puzzle has no answer to give.
+    public bool AllCluesFound => !IsTask && CluesFound >= TotalClues;
+
+    // ---------- Task puzzles (like "Put It Back!") ----------
+    // True while playing a task puzzle instead of a mystery
+    public bool IsTask => CurrentPuzzle != null && CurrentPuzzle.IsTask;
+
+    // Every step of the task, in the order the puzzle added them (the Hints panel lists them)
+    readonly List<TaskStep> taskSteps = new List<TaskStep>();
+    public IReadOnlyList<TaskStep> TaskSteps => taskSteps;
+
+    // How many steps are done, and how many there are
+    public int TaskStepsDone => taskSteps.FindAll(step => step.IsDone).Count;
+    public int TotalTaskSteps => taskSteps.Count;
+
+    // A short line shown under the counter, e.g. "Holding: the ladle" ("" = nothing to show)
+    public string TaskNote { get; set; } = "";
 
     // The 3 suspects, filled in by KitchenBuilder (UIManager uses them for buttons and labels)
     public SuspectNPC[] Suspects { get; set; }
@@ -118,6 +133,7 @@ public class GameManager : MonoBehaviour
     void Awake()
     {
         Instance = this;
+        SaveSystem.ApplySaveUpdates(); // move old saved stars if puzzles were added in the middle of a category
         LoadMissingClipsInEditor();
 
         sfxSource = gameObject.AddComponent<AudioSource>();
@@ -281,6 +297,41 @@ public class GameManager : MonoBehaviour
     public void RegisterClue(ClueObject clue)
     {
         clues.Add(clue);
+    }
+
+    // Called by a task puzzle for each step the player must do
+    public void RegisterTaskStep(TaskStep step)
+    {
+        taskSteps.Add(step);
+    }
+
+    // Called when the player does one step of the task: count it (with the "ding"), and solve the
+    // puzzle when it was the last one
+    public void OnTaskStepDone(TaskStep step)
+    {
+        if (step.IsDone || State == GameState.Solved) return;
+        step.MarkDone();
+        if (clueFoundClip != null) sfxSource.PlayOneShot(clueFoundClip);
+        if (TaskStepsDone >= TotalTaskSteps) CompleteTask();
+    }
+
+    // Called when the player makes a mistake in a task (like the wrong spot): each one costs a star, like a wrong answer
+    public void OnTaskMistake()
+    {
+        WrongAnswers++;
+    }
+
+    // Every step is done: the puzzle is solved (saved with its stars, like a mystery)
+    void CompleteTask()
+    {
+        State = GameState.Solved;
+        TaskNote = "";
+        StarsEarned = StarsStillPossible;
+        SaveSystem.MarkSolved(CurrentCategory.Id, PuzzleIndex);
+        SaveSystem.SaveStars(CurrentCategory.Id, PuzzleIndex, StarsEarned);
+        MoodDirector.Accused(this, CurrentPuzzle.Culprits, true); // the one who made the mess blushes, everyone smiles
+        PlayCelebration();
+        SetMouseFree(true); // the cursor is needed for the "Next puzzle" button
     }
 
     // Called by a ClueObject the first time it is inspected
