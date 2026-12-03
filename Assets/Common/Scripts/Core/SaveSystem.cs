@@ -92,6 +92,10 @@ public static class SaveSystem
         new InsertedPuzzle { name = "Carnival.RideTickets", categoryId = "Carnival", index = 3, oldCount = 10 },
         // "Light Up the Carousel!" became carnival puzzle 10 (it was a list of 11)
         new InsertedPuzzle { name = "Carnival.CarouselLights", categoryId = "Carnival", index = 9, oldCount = 11 },
+        // "Meera's Bucket Tower!" became beach puzzle 4 (it was a list of 10)
+        new InsertedPuzzle { name = "Beach.BucketTower", categoryId = "Beach", index = 3, oldCount = 10 },
+        // "The Big Beach Dig" became beach puzzle 10 (it was a list of 11)
+        new InsertedPuzzle { name = "Beach.BeachDig", categoryId = "Beach", index = 9, oldCount = 11 },
     };
 
     // Called once when the game starts: bring old saves up to date

@@ -454,6 +454,18 @@ BEACH_RESOURCES_FOLDER = os.path.join(PROJECT_FOLDER, "Assets", "BeachPuzzles", 
 
 # Each beach puzzle folder and the line every person says in it (copy these from the puzzle's C# file)
 BEACH_PUZZLE_LINES = {
+    "BucketTower": {
+        "meera": "My bucket tower for the contest! The biggest bucket goes at the bottom, then smaller and smaller.",
+        "rohan": "A big wave came and WHOOSH - the buckets rolled everywhere!",
+        "kiran": "I saw a bucket float over to the pier!",
+        "dadi": "Start with the biggest one, beta. Then the next biggest.",
+    },
+    "BeachDig": {
+        "kiran": "Every flag has its own square on the digging grid. Find the row letter first, then the column number!",
+        "meera": "It's like a map! Letters go up the side, numbers go along the front.",
+        "dad": "I'm in the red team! I hope our flag ends up in the right square.",
+        "joe": "The winning team gets free ice cream - so plant those flags right!",
+    },
     "Sandcastle": {
         "dad": "I've been reading my newspaper under the umbrella. Very quietly. Nothing happened.",
         "meera": "My sandcastle! It had four towers and a moat. Now it's just a pile of sand!",

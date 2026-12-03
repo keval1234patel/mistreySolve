@@ -2,8 +2,9 @@
 // Eight people are on the beach (the family: Rohan, Meera, Dad, Mom and Dadi, and the people who work there:
 // Kiran the lifeguard, Uncle Joe the ice-cream man and Captain Pinto the old fisherman), and each puzzle picks
 // its own four suspects.
-// 5 easy puzzles first, then 3 medium (each with a trick clue), then 2 hard ones (times, the tide and
-// "ask again"; the last one has two culprits).
+// 6 easy puzzles first ("Meera's Bucket Tower!", puzzle 4, is a task, not a mystery), then 3 medium (each with a
+// trick clue), then "The Big Beach Dig" (a map-grid task), then 2 hard ones (times, the tide and "ask again";
+// the last one has two culprits).
 // To add another beach puzzle, write a new BeachPuzzle class and add it to the list below.
 public static class BeachCategory
 {
@@ -25,13 +26,15 @@ public static class BeachCategory
                 new SandcastlePuzzle(),        // Puzzle 1 (easy)
                 new SandwichPuzzle(),          // Puzzle 2 (easy)
                 new SunglassesPuzzle(),        // Puzzle 3 (easy)
-                new WhistlePuzzle(),           // Puzzle 4 (easy)
-                new BeachHutPuzzle(),          // Puzzle 5 (easy)
-                new BottlePuzzle(),            // Puzzle 6 (medium)
-                new SwimFlagsPuzzle(),         // Puzzle 7 (medium)
-                new FootprintsPuzzle(),        // Puzzle 8 (medium)
-                new GoldenSpadePuzzle(),       // Puzzle 9 (hard)
-                new GiantHolePuzzle(),         // Puzzle 10 (hard, two culprits)
+                new BucketTowerPuzzle(),       // Puzzle 4 (easy, not a mystery: stack the buckets, biggest first)
+                new WhistlePuzzle(),           // Puzzle 5 (easy)
+                new BeachHutPuzzle(),          // Puzzle 6 (easy)
+                new BottlePuzzle(),            // Puzzle 7 (medium)
+                new SwimFlagsPuzzle(),         // Puzzle 8 (medium)
+                new FootprintsPuzzle(),        // Puzzle 9 (medium)
+                new BeachDigPuzzle(),          // Puzzle 10 (medium, not a mystery: plant the flags on the map grid)
+                new GoldenSpadePuzzle(),       // Puzzle 11 (hard)
+                new GiantHolePuzzle(),         // Puzzle 12 (hard, two culprits)
             },
         };
     }
