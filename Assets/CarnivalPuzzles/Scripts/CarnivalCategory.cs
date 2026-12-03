@@ -5,6 +5,7 @@
 // a trick clue), then "Light Up the Carousel!" (a pattern task), then 2 hard ones (times and "ask again";
 // the last one has two culprits).
 // To add another carnival puzzle, write a new CarnivalPuzzle class and add it to the list below.
+// Every category has 3 treasure hunts (easy, medium and a little harder) among its puzzles.
 public static class CarnivalCategory
 {
     // Make the category with its title, description, place builder and puzzles
@@ -28,12 +29,15 @@ public static class CarnivalCategory
                 new RideTicketsPuzzle(),       // Puzzle 4 (easy, not a mystery: count the tickets for each ride)
                 new PopcornPuzzle(),           // Puzzle 5 (easy)
                 new GiantTeddyPuzzle(),        // Puzzle 6 (easy)
-                new RingTossPuzzle(),          // Puzzle 7 (medium)
-                new StrongmanBellPuzzle(),     // Puzzle 8 (medium)
-                new MirrorMazePuzzle(),        // Puzzle 9 (medium)
-                new CarouselLightsPuzzle(),    // Puzzle 10 (medium, not a mystery: complete the light patterns)
-                new TicketBoxPuzzle(),         // Puzzle 11 (hard)
-                new GoatsPuzzle(),             // Puzzle 12 (hard, two culprits)
+                new CarnivalFunHuntPuzzle(),    // Puzzle 7 (easy treasure hunt)
+                new CarnivalHidingHuntPuzzle(), // Puzzle 8 (medium treasure hunt: hiding words)
+                new RingTossPuzzle(),          // Puzzle 9 (medium)
+                new StrongmanBellPuzzle(),     // Puzzle 10 (medium)
+                new MirrorMazePuzzle(),        // Puzzle 11 (medium)
+                new CarouselLightsPuzzle(),    // Puzzle 12 (medium, not a mystery: complete the light patterns)
+                new CarnivalRiddleHuntPuzzle(), // Puzzle 13 (a little harder treasure hunt: riddles)
+                new TicketBoxPuzzle(),         // Puzzle 14 (hard)
+                new GoatsPuzzle(),             // Puzzle 15 (hard, two culprits)
             },
         };
     }

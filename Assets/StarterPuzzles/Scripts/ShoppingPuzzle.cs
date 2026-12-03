@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Kitchen puzzle 7: "Pack Away the Shopping!" - a task puzzle (not a mystery), a step up from "Put It Back!".
+// Kitchen puzzle 9: "Pack Away the Shopping!" - a task puzzle (not a mystery), a step up from "Put It Back!".
 // Dad came home with the shopping, but his phone rang and he left the bags on the kitchen floor.
 // The player puts all 8 things away in the right place: the fridge, the freezer, the fruit bowl, the food
 // cupboard or the bread bin. There are no outlines to match: the player has to THINK where each thing belongs.

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Beach puzzle 10: "The Big Beach Dig" - a medium task puzzle (not a mystery): reading a map grid.
+// Beach puzzle 12: "The Big Beach Dig" - a medium task puzzle (not a mystery): reading a map grid.
 // Kiran is getting the treasure dig ready: five teams will dig in their own square of a roped-off grid on the sand
 // (rows A, B, C and columns 1 to 4, like a map), and each team's flag must stand in its square. The wind blew the
 // flags off Kiran's table. Kiran's list says where each flag goes ("Red: A2"): the player finds the row letter along

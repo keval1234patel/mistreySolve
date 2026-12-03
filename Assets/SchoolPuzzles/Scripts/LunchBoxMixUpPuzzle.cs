@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// School puzzle 10: "Lunch Box Mix-Up!" - a medium task puzzle (not a mystery), after the medium mysteries.
+// School puzzle 12: "Lunch Box Mix-Up!" - a medium task puzzle (not a mystery), after the medium mysteries.
 // Gopal brought the four lunch boxes in from the school bus in the rain, and all their name stickers came off.
 // The boxes look exactly the same, so the player must work out whose is whose from what is INSIDE and from what
 // the children say (the notebook remembers it): Meera asked for mango, Rohan has a chicken sandwich, Priya is

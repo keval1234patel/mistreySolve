@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Party puzzle 10: "Dadi's Rainbow Punch" - a medium task puzzle (not a mystery), after the medium mysteries.
+// Party puzzle 12: "Dadi's Rainbow Punch" - a medium task puzzle (not a mystery), after the medium mysteries.
 // Dadi is busy with the cake, so she asks the player to make her famous rainbow punch: the five ingredients must go
 // into the big glass jug IN THE ORDER of her recipe card (the new twist: order matters). The ingredients are around
 // the house; the jug fills up with a new coloured layer each time. An ingredient out of order wobbles and stays in

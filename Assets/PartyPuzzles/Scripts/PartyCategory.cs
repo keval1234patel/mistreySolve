@@ -5,6 +5,7 @@
 // a trick clue), then "Dadi's Rainbow Punch" (a task done in order), then 2 hard ones (times and "ask again";
 // the last one has two culprits).
 // To add another party puzzle, write a new PartyPuzzle class and add it to the list below.
+// Every category has 3 treasure hunts (easy, medium and a little harder) among its puzzles.
 public static class PartyCategory
 {
     // Make the category with its title, description, place builder and puzzles
@@ -28,12 +29,15 @@ public static class PartyCategory
                 new LetterBalloonsPuzzle(),  // Puzzle 4 (easy, not a mystery: spell MEERA with the letter balloons)
                 new PartyHatsPuzzle(),       // Puzzle 5 (easy)
                 new PuppyPuzzle(),           // Puzzle 6 (easy)
-                new MagicWandPuzzle(),       // Puzzle 7 (medium)
-                new MeltedIceCreamPuzzle(),  // Puzzle 8 (medium)
-                new BubbleFloodPuzzle(),     // Puzzle 9 (medium)
-                new PunchRecipePuzzle(),     // Puzzle 10 (medium, not a mystery: Dadi's punch, step by step)
-                new MissingPresentPuzzle(),  // Puzzle 11 (hard)
-                new CakeMysteryPuzzle(),     // Puzzle 12 (hard, two culprits)
+                new PartyGameHuntPuzzle(),   // Puzzle 7 (easy treasure hunt)
+                new PartyHidingHuntPuzzle(), // Puzzle 8 (medium treasure hunt: hiding words)
+                new MagicWandPuzzle(),       // Puzzle 9 (medium)
+                new MeltedIceCreamPuzzle(),  // Puzzle 10 (medium)
+                new BubbleFloodPuzzle(),     // Puzzle 11 (medium)
+                new PunchRecipePuzzle(),     // Puzzle 12 (medium, not a mystery: Dadi's punch, step by step)
+                new PartyRiddleHuntPuzzle(), // Puzzle 13 (a little harder treasure hunt: riddles)
+                new MissingPresentPuzzle(),  // Puzzle 14 (hard)
+                new CakeMysteryPuzzle(),     // Puzzle 15 (hard, two culprits)
             },
         };
     }

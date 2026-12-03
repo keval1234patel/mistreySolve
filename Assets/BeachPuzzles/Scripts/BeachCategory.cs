@@ -6,6 +6,7 @@
 // trick clue), then "The Big Beach Dig" (a map-grid task), then 2 hard ones (times, the tide and "ask again";
 // the last one has two culprits).
 // To add another beach puzzle, write a new BeachPuzzle class and add it to the list below.
+// Every category has 3 treasure hunts (easy, medium and a little harder) among its puzzles.
 public static class BeachCategory
 {
     // Make the category with its title, description, place builder and puzzles
@@ -29,12 +30,15 @@ public static class BeachCategory
                 new BucketTowerPuzzle(),       // Puzzle 4 (easy, not a mystery: stack the buckets, biggest first)
                 new WhistlePuzzle(),           // Puzzle 5 (easy)
                 new BeachHutPuzzle(),          // Puzzle 6 (easy)
-                new BottlePuzzle(),            // Puzzle 7 (medium)
-                new SwimFlagsPuzzle(),         // Puzzle 8 (medium)
-                new FootprintsPuzzle(),        // Puzzle 9 (medium)
-                new BeachDigPuzzle(),          // Puzzle 10 (medium, not a mystery: plant the flags on the map grid)
-                new GoldenSpadePuzzle(),       // Puzzle 11 (hard)
-                new GiantHolePuzzle(),         // Puzzle 12 (hard, two culprits)
+                new BeachSeasideHuntPuzzle(),  // Puzzle 7 (easy treasure hunt)
+                new BeachHidingHuntPuzzle(),   // Puzzle 8 (medium treasure hunt: hiding words)
+                new BottlePuzzle(),            // Puzzle 9 (medium)
+                new SwimFlagsPuzzle(),         // Puzzle 10 (medium)
+                new FootprintsPuzzle(),        // Puzzle 11 (medium)
+                new BeachDigPuzzle(),          // Puzzle 12 (medium, not a mystery: plant the flags on the map grid)
+                new BeachRiddleHuntPuzzle(),   // Puzzle 13 (a little harder treasure hunt: riddles)
+                new GoldenSpadePuzzle(),       // Puzzle 14 (hard)
+                new GiantHolePuzzle(),         // Puzzle 15 (hard, two culprits)
             },
         };
     }

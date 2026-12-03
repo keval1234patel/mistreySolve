@@ -96,6 +96,42 @@ public static class SaveSystem
         new InsertedPuzzle { name = "Beach.BucketTower", categoryId = "Beach", index = 3, oldCount = 10 },
         // "The Big Beach Dig" became beach puzzle 10 (it was a list of 11)
         new InsertedPuzzle { name = "Beach.BeachDig", categoryId = "Beach", index = 9, oldCount = 11 },
+        // "Raju's Secret Seed Tin" became garden puzzle 7 (it was a list of 12)
+        new InsertedPuzzle { name = "Garden.SeedTinHunt", categoryId = "Garden", index = 6, oldCount = 12 },
+        // "Dad's Riddle Hunt" became garden puzzle 12 (it was a list of 13)
+        new InsertedPuzzle { name = "Garden.RiddleHunt", categoryId = "Garden", index = 11, oldCount = 13 },
+        // "Meera's Hiding Places" became garden puzzle 8 (it was a list of 14)
+        new InsertedPuzzle { name = "Garden.HidingWordsHunt", categoryId = "Garden", index = 7, oldCount = 14 },
+        // "Dad's Snack Hunt" became kitchen puzzle 4 (it was a list of 12)
+        new InsertedPuzzle { name = "Kitchen.SnackHunt", categoryId = "Kitchen", index = 3, oldCount = 12 },
+        // "Rohan's Riddle Trail" became kitchen puzzle 9 (it was a list of 13)
+        new InsertedPuzzle { name = "Kitchen.RiddleTrail", categoryId = "Kitchen", index = 8, oldCount = 13 },
+        // "Meera's Kitchen Hiding Spots" became kitchen puzzle 5 (it was a list of 14)
+        new InsertedPuzzle { name = "Kitchen.HidingHunt", categoryId = "Kitchen", index = 4, oldCount = 14 },
+        // the easy treasure hunt became school puzzle 7 (it was a list of 12)
+        new InsertedPuzzle { name = "School.EasyHunt", categoryId = "School", index = 6, oldCount = 12 },
+        // the medium treasure hunt became school puzzle 8 (it was a list of 13)
+        new InsertedPuzzle { name = "School.MediumHunt", categoryId = "School", index = 7, oldCount = 13 },
+        // the riddle treasure hunt became school puzzle 13 (it was a list of 14)
+        new InsertedPuzzle { name = "School.RiddleHunt", categoryId = "School", index = 12, oldCount = 14 },
+        // the easy treasure hunt became party puzzle 7 (it was a list of 12)
+        new InsertedPuzzle { name = "Party.EasyHunt", categoryId = "Party", index = 6, oldCount = 12 },
+        // the medium treasure hunt became party puzzle 8 (it was a list of 13)
+        new InsertedPuzzle { name = "Party.MediumHunt", categoryId = "Party", index = 7, oldCount = 13 },
+        // the riddle treasure hunt became party puzzle 13 (it was a list of 14)
+        new InsertedPuzzle { name = "Party.RiddleHunt", categoryId = "Party", index = 12, oldCount = 14 },
+        // the easy treasure hunt became carnival puzzle 7 (it was a list of 12)
+        new InsertedPuzzle { name = "Carnival.EasyHunt", categoryId = "Carnival", index = 6, oldCount = 12 },
+        // the medium treasure hunt became carnival puzzle 8 (it was a list of 13)
+        new InsertedPuzzle { name = "Carnival.MediumHunt", categoryId = "Carnival", index = 7, oldCount = 13 },
+        // the riddle treasure hunt became carnival puzzle 13 (it was a list of 14)
+        new InsertedPuzzle { name = "Carnival.RiddleHunt", categoryId = "Carnival", index = 12, oldCount = 14 },
+        // the easy treasure hunt became beach puzzle 7 (it was a list of 12)
+        new InsertedPuzzle { name = "Beach.EasyHunt", categoryId = "Beach", index = 6, oldCount = 12 },
+        // the medium treasure hunt became beach puzzle 8 (it was a list of 13)
+        new InsertedPuzzle { name = "Beach.MediumHunt", categoryId = "Beach", index = 7, oldCount = 13 },
+        // the riddle treasure hunt became beach puzzle 13 (it was a list of 14)
+        new InsertedPuzzle { name = "Beach.RiddleHunt", categoryId = "Beach", index = 12, oldCount = 14 },
     };
 
     // Called once when the game starts: bring old saves up to date

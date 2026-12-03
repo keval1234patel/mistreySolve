@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Garden puzzle 10: "Recycling Rescue!" - a task puzzle (not a mystery), like the kitchen's "Pack Away the Shopping!".
+// Garden puzzle 12: "Recycling Rescue!" - a task puzzle (not a mystery), like the kitchen's "Pack Away the Shopping!".
 // Rohan forgot to tie the rubbish bag, and a gust of wind blew the rubbish all over the garden.
 // The player puts each thing in the right recycling bin: PAPER & CARD, PLASTIC & TINS, GLASS or COMPOST.
 // The tricky ones: the tin can (metal goes with plastic here), the egg shells (food waste: compost) and the jam jar,

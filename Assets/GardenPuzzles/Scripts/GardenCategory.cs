@@ -1,6 +1,7 @@
 // The second category: mysteries in the family's back garden, with a new suspect - Raju the gardener.
-// 6 easy puzzles first ("Planting Day!", puzzle 4, is a task, not a mystery), then 3 medium (each with a trick clue),
-// then "Recycling Rescue!" (another task), then 2 hard ones ("ask again", times, reasons).
+// 7 easy puzzles first ("Planting Day!", puzzle 4, is a task, and "Raju's Secret Seed Tin", puzzle 7, an easy treasure
+// hunt), then "Meera's Hiding Places" (a slightly harder hunt), 3 medium mysteries (each with a trick clue),
+// "Recycling Rescue!" (a task) and "Dad's Riddle Hunt" (a harder hunt), then 2 hard ones ("ask again", times, reasons).
 // To add another garden puzzle, write a new GardenPuzzle class and add it to the list below.
 public static class GardenCategory
 {
@@ -25,12 +26,15 @@ public static class GardenCategory
                 new PlantingPuzzle(),        // Puzzle 4 (easy, not a mystery: plant each seedling by its marker)
                 new OpenShedPuzzle(),        // Puzzle 5 (easy)
                 new ChalkDrawingPuzzle(),    // Puzzle 6 (easy)
-                new MissingGnomePuzzle(),    // Puzzle 7 (medium)
-                new DugHolesPuzzle(),        // Puzzle 8 (medium)
-                new FishFoodPuzzle(),        // Puzzle 9 (medium)
-                new RecyclingPuzzle(),       // Puzzle 10 (medium, not a mystery: sort the rubbish into the recycling bins)
-                new RainFootprintsPuzzle(),  // Puzzle 11 (hard)
-                new PrizePumpkinPuzzle(),    // Puzzle 12 (hard)
+                new SeedTinHuntPuzzle(),     // Puzzle 7 (easy treasure hunt: follow the clue notes)
+                new HidingWordsHuntPuzzle(), // Puzzle 8 (treasure hunt, a little harder: under, behind, on top, inside)
+                new MissingGnomePuzzle(),    // Puzzle 9 (medium)
+                new DugHolesPuzzle(),        // Puzzle 10 (medium)
+                new FishFoodPuzzle(),        // Puzzle 11 (medium)
+                new RecyclingPuzzle(),       // Puzzle 12 (medium, not a mystery: sort the rubbish into the recycling bins)
+                new DadsRiddleHuntPuzzle(),  // Puzzle 13 (a harder treasure hunt: solve the riddles)
+                new RainFootprintsPuzzle(),  // Puzzle 14 (hard)
+                new PrizePumpkinPuzzle(),    // Puzzle 15 (hard)
             },
         };
     }

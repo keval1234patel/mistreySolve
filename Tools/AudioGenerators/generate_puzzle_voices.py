@@ -60,6 +60,21 @@ RESOURCES_FOLDER = os.path.join(PROJECT_FOLDER, "Assets", "StarterPuzzles", "Res
 
 # Each puzzle folder and the line every suspect says in it (copy these from the puzzle's C# file)
 PUZZLE_LINES = {
+    "KitchenHidingHunt": {
+        "meera": "I hid my notes with hiding words: UNDER, NEXT TO, ON TOP, INSIDE! The first one is on the rug.",
+        "rohan": "On top of the fridge? Meera must have used a chair!",
+        "dad": "Read every word - the little words tell you exactly where to look.",
+    },
+    "SnackHunt": {
+        "dad": "I hid a snack treasure in the kitchen! The first clue is on the dining table.",
+        "meera": "The note you're looking for glows a little. Look carefully!",
+        "rohan": "I hope the treasure is chocolate!",
+    },
+    "RiddleTrail": {
+        "rohan": "I made a riddle trail for you! The first riddle is on the chair at the table. No peeking!",
+        "meera": "Rohan's riddles are tricky. Think about what each thing DOES!",
+        "dad": "If you get stuck, your notebook keeps every riddle you've found.",
+    },
     "PutItBack": {
         "dad": "Oh no, my tool board! Every tool has its own shape painted on the board. Can you put them all back for me?",
         "rohan": "Sorry, Dad! It was a really good shot, though...",
@@ -129,6 +144,24 @@ GARDEN_RESOURCES_FOLDER = os.path.join(PROJECT_FOLDER, "Assets", "GardenPuzzles"
 
 # Each garden puzzle folder and the line every suspect says in it (copy these from the puzzle's C# file)
 GARDEN_PUZZLE_LINES = {
+    "HidingWordsHunt": {
+        "meera": "I hid my notes with hiding words: UNDER, BEHIND, ON TOP, INSIDE! The first one is on the bird bath.",
+        "raju": "Behind means the far side. You have to walk round and look!",
+        "rohan": "Under the bench? I never look there!",
+        "dad": "Read every word - the little words tell you exactly where to look.",
+    },
+    "SeedTinHunt": {
+        "raju": "I hid my secret seed tin for you to find! My first clue is on the patio table.",
+        "meera": "Treasure hunts are the best! The clue notes are rolled up like little scrolls.",
+        "rohan": "I bet the treasure is somewhere muddy!",
+        "dad": "Read each clue carefully - it tells you where to go next.",
+    },
+    "RiddleHunt": {
+        "dad": "I hid a surprise somewhere in the garden! The first riddle is on the back doorstep. Good luck, detective!",
+        "raju": "Riddles, eh? Think about what each thing DOES in the garden.",
+        "meera": "If you get stuck, read the riddle again - every word is a hint!",
+        "rohan": "I've been looking for ages! Can we look together?",
+    },
     "Planting": {
         "dad": "I only wanted to help! Who put that hose there?",
         "raju": "Every marker shows which flower lives there. Match the colours!",
@@ -211,6 +244,24 @@ SCHOOL_RESOURCES_FOLDER = os.path.join(PROJECT_FOLDER, "Assets", "SchoolPuzzles"
 
 # Each school puzzle folder and the line every person says in it (copy these from the puzzle's C# file)
 SCHOOL_PUZZLE_LINES = {
+    "PlaygroundHunt": {
+        "sharma": "Happy Fun Friday! I hid a treasure for the class. The first clue is on the veranda bench.",
+        "rohan": "I hope the treasure is a football!",
+        "meera": "The note you're looking for glows a little. Look carefully!",
+        "aarav": "Race you to the slide!",
+    },
+    "SchoolHidingHunt": {
+        "gopal": "I hid my notes with hiding words! The first one is on the bench outside Class 5B.",
+        "priya": "Read every word carefully. INSIDE is not the same as NEXT TO!",
+        "rohan": "Inside the football goal? That's my favourite place!",
+        "meera": "Behind the slide means the ladder side, I think!",
+    },
+    "SchoolRiddleHunt": {
+        "kapoor": "A good detective thinks before running! My first riddle is on the veranda bench.",
+        "sharma": "Think about what each thing DOES at school, and you'll find it.",
+        "aarav": "I love riddles! Well... the easy ones.",
+        "priya": "If you get stuck, your notebook keeps every riddle you've found.",
+    },
     "LostProperty": {
         "gopal": "Sorry, children! I opened the Lost Property box to clean it, and the wind blew everything away!",
         "rohan": "My cubby has a BLUE sticker. I lost my water bottle AND my cricket cap!",
@@ -292,6 +343,24 @@ PARTY_RESOURCES_FOLDER = os.path.join(PROJECT_FOLDER, "Assets", "PartyPuzzles", 
 
 # Each party puzzle folder and the line every person says in it (copy these from the puzzle's C# file)
 PARTY_PUZZLE_LINES = {
+    "PartyGameHunt": {
+        "mom": "Party game time! I hid a treasure. The first clue is on the coffee table.",
+        "meera": "A treasure hunt at MY party! The clue you need glows a little.",
+        "rohan": "I bet it's near the cake. Everything good is near the cake!",
+        "dadi": "Read each clue slowly, beta. It tells you where to go next.",
+    },
+    "PartyHidingHunt": {
+        "aarav": "I hid Meera's surprise with hiding words! The first note is on the TV unit.",
+        "priya": "Read carefully! UNDER the table is not the same as ON the table.",
+        "meera": "A surprise for me? Hurry, hurry!",
+        "dad": "Behind the sofa? Look over the top of it!",
+    },
+    "PartyRiddleHunt": {
+        "mystico": "Abracadabra! My first riddle waits on the armchair. Think, young detective, think!",
+        "dadi": "Think about what each thing DOES at a party, beta.",
+        "rohan": "Riddles at a party? My brain is too full of cake!",
+        "priya": "Your notebook keeps every riddle you've found. Press N!",
+    },
     "LetterBalloons": {
         "mom": "My letter balloons! They're supposed to spell MEERA on the wall, above the TV.",
         "rohan": "I tried to carry all five at once... and WHOOSH, they floated away!",
@@ -373,6 +442,24 @@ CARNIVAL_RESOURCES_FOLDER = os.path.join(PROJECT_FOLDER, "Assets", "CarnivalPuzz
 
 # Each carnival puzzle folder and the line every person says in it (copy these from the puzzle's C# file)
 CARNIVAL_PUZZLE_LINES = {
+    "CarnivalFunHunt": {
+        "bubbles": "Honk honk! I hid a treasure! The first clue is on the Lost and Found counter.",
+        "rohan": "A treasure hunt at the fair? This is the best night ever!",
+        "meera": "The note you need glows a little. Look carefully!",
+        "dadi": "Read each clue slowly, beta. It tells you where to go next.",
+    },
+    "CarnivalHidingHunt": {
+        "singh": "I hid my notes with hiding words! The first one is on the ring toss counter.",
+        "bubbles": "Under my balloon cart? Honk! Nobody looks there!",
+        "rohan": "Behind means the other side. You have to walk round!",
+        "meera": "Read every word. The little words tell you exactly where to look!",
+    },
+    "CarnivalRiddleHunt": {
+        "rosa": "Riddle time, sweetie! My first riddle is on my counter, next to the candy floss.",
+        "singh": "Think about what each ride DOES, and you'll find it.",
+        "dad": "If you get stuck, your notebook keeps every riddle you've found.",
+        "dadi": "Ooh, riddles! Read every word, beta - they're all hints.",
+    },
     "RideTickets": {
         "singh": "Oh dear, I dropped my whole ticket bag! Every ride needs the right number of tickets before it can open.",
         "bubbles": "Honk honk! Count carefully - one, two, three!",
@@ -454,6 +541,24 @@ BEACH_RESOURCES_FOLDER = os.path.join(PROJECT_FOLDER, "Assets", "BeachPuzzles", 
 
 # Each beach puzzle folder and the line every person says in it (copy these from the puzzle's C# file)
 BEACH_PUZZLE_LINES = {
+    "SeasideHunt": {
+        "pinto": "Ahoy! I buried a treasure for you. The first clue is on the picnic towel.",
+        "rohan": "Real pirate treasure? Let's go!",
+        "meera": "The note you need glows a little. Look carefully!",
+        "dadi": "Read each clue slowly, beta. It tells you where to go next.",
+    },
+    "BeachHidingHunt": {
+        "kiran": "I hid my notes with hiding words! The first one is on the judges' table.",
+        "meera": "The end of the pier? That's a long walk - race you!",
+        "dad": "Read every word. The little words tell you exactly where to look!",
+        "joe": "Behind my van? Hmm, I wonder what's back there...",
+    },
+    "BeachRiddleHunt": {
+        "joe": "Riddle time! My first riddle is on the promenade, right by your feet.",
+        "rohan": "I'm good at riddles. Well... some riddles.",
+        "kiran": "Think about what each thing DOES on the beach, and you'll find it.",
+        "mom": "If you get stuck, your notebook keeps every riddle you've found.",
+    },
     "BucketTower": {
         "meera": "My bucket tower for the contest! The biggest bucket goes at the bottom, then smaller and smaller.",
         "rohan": "A big wave came and WHOOSH - the buckets rolled everywhere!",

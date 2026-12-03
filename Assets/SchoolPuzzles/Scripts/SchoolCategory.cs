@@ -4,6 +4,7 @@
 // a trick clue), then "Lunch Box Mix-Up!" (a task solved with clues), then 2 hard ones ("ask again" and times;
 // the last one has two culprits).
 // To add another school puzzle, write a new SchoolPuzzle class and add it to the list below.
+// Every category has 3 treasure hunts (easy, medium and a little harder) among its puzzles.
 public static class SchoolCategory
 {
     // Make the category with its title, description, place builder and puzzles
@@ -35,12 +36,15 @@ public static class SchoolCategory
                 new LostPropertyPuzzle(),     // Puzzle 4 (easy, not a mystery: return the lost things to the cubbies)
                 new YellowFootprintsPuzzle(), // Puzzle 5 (easy)
                 new PaperPlanesPuzzle(),      // Puzzle 6 (easy)
-                new SqueakyCupboardPuzzle(),  // Puzzle 7 (medium)
-                new VanishingTrophyPuzzle(),  // Puzzle 8 (medium)
-                new MrBonesPuzzle(),          // Puzzle 9 (medium)
-                new LunchBoxMixUpPuzzle(),    // Puzzle 10 (medium, not a mystery: whose lunch box is whose?)
-                new EarlyBellPuzzle(),        // Puzzle 11 (hard)
-                new SecretPlanPuzzle(),       // Puzzle 12 (hard, two culprits)
+                new SchoolPlaygroundHuntPuzzle(), // Puzzle 7 (easy treasure hunt)
+                new SchoolHidingHuntPuzzle(),  // Puzzle 8 (medium treasure hunt: hiding words)
+                new SqueakyCupboardPuzzle(),  // Puzzle 9 (medium)
+                new VanishingTrophyPuzzle(),  // Puzzle 10 (medium)
+                new MrBonesPuzzle(),          // Puzzle 11 (medium)
+                new LunchBoxMixUpPuzzle(),    // Puzzle 12 (medium, not a mystery: whose lunch box is whose?)
+                new SchoolRiddleHuntPuzzle(),  // Puzzle 13 (a little harder treasure hunt: riddles)
+                new EarlyBellPuzzle(),        // Puzzle 14 (hard)
+                new SecretPlanPuzzle(),       // Puzzle 15 (hard, two culprits)
             },
         };
     }

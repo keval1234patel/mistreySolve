@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Carnival puzzle 10: "Light Up the Carousel!" - a medium task puzzle (not a mystery): complete the patterns.
+// Carnival puzzle 12: "Light Up the Carousel!" - a medium task puzzle (not a mystery): complete the patterns.
 // The fireworks shook some bulbs out of the big light board in front of the carousel. The board has two rows of
 // coloured bulbs, each following its own repeating pattern (top: red, yellow, blue... ; bottom: red, red, green...),
 // with dark gaps where bulbs are missing. Spare bulbs lie around the fair: the player works out which colour belongs in
