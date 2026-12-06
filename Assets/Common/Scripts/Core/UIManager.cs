@@ -878,8 +878,13 @@ public class UIManager : MonoBehaviour
         LabelOnPanel(counter, counterText);
 
         // In a task, a short note under the counter (for example "Holding: the ladle")
+        // The panel grows taller when a long note wraps onto two lines, so no words get cut off
         if (game.IsTask && game.TaskNote != "")
-            LabelOnPanel(new Rect(counter.x, counter.yMax + TopBarGap, counter.width, counter.height * 0.85f), game.TaskNote);
+        {
+            float oneLine = counter.height * 0.85f;
+            float textHeight = centerText.CalcHeight(new GUIContent(game.TaskNote), counter.width) + oneLine * 0.3f; // a little space above and below
+            LabelOnPanel(new Rect(counter.x, counter.yMax + TopBarGap, counter.width, Mathf.Max(oneLine, textHeight)), game.TaskNote);
+        }
 
         // Is the player looking at something they can inspect or talk to?
         PlayerController player = game.Player;
@@ -1261,6 +1266,7 @@ public class UIManager : MonoBehaviour
 
         foreach (SuspectNPC suspect in game.Suspects)
         {
+            if (suspect.nameHidden) continue; // hiding (Hide and Seek): no name to give them away
             Vector3 worldPos = suspect.transform.position + Vector3.up * suspect.labelHeight;
             Vector3 screenPos = cam.WorldToScreenPoint(worldPos);
 

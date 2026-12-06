@@ -28,6 +28,7 @@ public class PutBackOutline : Interactable
     public string holdingPrompt = "Hang {0} here";  // the prompt while holding an item ({0} = the item's name)
     public string emptyHandsPrompt = "What belongs here?";  // the prompt with empty hands
     public string emptyHandsText = "Something belongs here. Find it, then click here!"; // the message when clicked with empty hands
+    public System.Action onEmptyHands;              // instead of that message: something else to do (e.g. a person asks for something)
     public Transform door;                          // a door or lid that pops open when something goes in (optional)
     public Vector3 doorOpenTurn;                    // how it turns when it opens (degrees)
     public int capacity;                            // how many items fit here (0 = every item it accepts); e.g. a hook that

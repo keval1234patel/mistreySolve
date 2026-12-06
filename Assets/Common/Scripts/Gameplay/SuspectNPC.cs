@@ -9,6 +9,9 @@ public class SuspectNPC : Interactable
     // The suspect's name (also used for the floating label and the accuse buttons)
     public string suspectName = "Someone";
 
+    // True while the name label above their head is hidden (for example while they hide in Hide and Seek)
+    [HideInInspector] public bool nameHidden;
+
     // What the suspect says when the player talks to them
     [TextArea] public string dialogue = "...";
 

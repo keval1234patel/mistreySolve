@@ -60,14 +60,17 @@ public static class SaveSystem
     // ================= Updating old saves =================
     // Progress and stars are saved by a puzzle's position in its category. When a new puzzle is added in the
     // middle of a category, every puzzle after it moves down one place, so old saves must move with them.
-    // Each such change is listed here once; it is applied the first time the game starts after the update.
+    // The same when a category's puzzles are put in a new order. Each such change is listed here once, in the
+    // order it was made; it is applied the first time the game starts after the update.
 
     // One puzzle added in the middle of a category: which category, where (0 = first), and how many
     // puzzles the category had before. "name" is remembered in the save so the change is only made once.
+    // A NEW ORDER instead sets newOrder: for each new place, the old place (0 = first) of the puzzle now there.
     struct InsertedPuzzle
     {
         public string name, categoryId;
         public int index, oldCount;
+        public int[] newOrder;
     }
 
     static readonly InsertedPuzzle[] InsertedPuzzles =
@@ -132,6 +135,19 @@ public static class SaveSystem
         new InsertedPuzzle { name = "Beach.MediumHunt", categoryId = "Beach", index = 7, oldCount = 13 },
         // the riddle treasure hunt became beach puzzle 13 (it was a list of 14)
         new InsertedPuzzle { name = "Beach.RiddleHunt", categoryId = "Beach", index = 12, oldCount = 14 },
+        // "Kitchen Helper" became kitchen puzzle 5 (it was a list of 15)
+        new InsertedPuzzle { name = "Kitchen.DeliveryHelper", categoryId = "Kitchen", index = 4, oldCount = 15 },
+        // "Hide and Seek" became kitchen puzzle 6 (it was a list of 16)
+        new InsertedPuzzle { name = "Kitchen.HideSeek", categoryId = "Kitchen", index = 5, oldCount = 16 },
+        // "What Changed?" became kitchen puzzle 7 (it was a list of 17)
+        new InsertedPuzzle { name = "Kitchen.WhatChanged", categoryId = "Kitchen", index = 6, oldCount = 17 },
+        // "Sound Detective" became kitchen puzzle 8 (it was a list of 18)
+        new InsertedPuzzle { name = "Kitchen.SoundDetective", categoryId = "Kitchen", index = 7, oldCount = 18 },
+        // "Crack the Code" became kitchen puzzle 9 (it was a list of 19)
+        new InsertedPuzzle { name = "Kitchen.CrackTheCode", categoryId = "Kitchen", index = 8, oldCount = 19 },
+        // The kitchen's 20 puzzles were mixed so mysteries and other games take turns (old places listed in new order)
+        new InsertedPuzzle { name = "Kitchen.MixedOrder", categoryId = "Kitchen",
+            newOrder = new[] { 0, 2, 1, 3, 4, 10, 5, 11, 6, 12, 7, 15, 8, 16, 9, 17, 13, 18, 14, 19 } },
     };
 
     // Called once when the game starts: bring old saves up to date
@@ -141,7 +157,8 @@ public static class SaveSystem
         {
             string doneKey = KeyStart + "Update." + inserted.name;
             if (PlayerPrefs.GetInt(doneKey, 0) == 1) continue; // already done
-            MovePuzzlesDown(inserted);
+            if (inserted.newOrder != null) Reorder(inserted);
+            else MovePuzzlesDown(inserted);
             PlayerPrefs.SetInt(doneKey, 1);
             PlayerPrefs.Save();
         }
@@ -158,6 +175,26 @@ public static class SaveSystem
 
         int solved = SolvedCount(inserted.categoryId);
         if (solved > inserted.index) PlayerPrefs.SetInt(KeyFor(inserted.categoryId), solved + 1);
+    }
+
+    // Put the saved stars in the category's new order. Progress never goes backwards: every puzzle up to the
+    // furthest one the player had solved counts as solved (any they skipped can be played any time for stars).
+    static void Reorder(InsertedPuzzle update)
+    {
+        int count = update.newOrder.Length;
+        int[] oldStars = new int[count];
+        for (int i = 0; i < count; i++) oldStars[i] = BestStars(update.categoryId, i);
+
+        int oldSolved = SolvedCount(update.categoryId);
+        int newSolved = 0;
+        for (int newPlace = 0; newPlace < count; newPlace++)
+        {
+            int oldPlace = update.newOrder[newPlace];
+            if (oldStars[oldPlace] > 0) PlayerPrefs.SetInt(StarsKeyFor(update.categoryId, newPlace), oldStars[oldPlace]);
+            else PlayerPrefs.DeleteKey(StarsKeyFor(update.categoryId, newPlace));
+            if (oldPlace < oldSolved) newSolved = newPlace + 1;
+        }
+        if (oldSolved > 0) PlayerPrefs.SetInt(KeyFor(update.categoryId), Mathf.Max(oldSolved, newSolved));
     }
 
     // Forget the progress of one category so it starts again from puzzle 1 (best stars are kept).

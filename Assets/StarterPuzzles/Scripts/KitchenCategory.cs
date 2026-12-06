@@ -20,21 +20,27 @@ public static class KitchenCategory
             BuildPlace = KitchenBuilder.Build,
             Puzzles = new Puzzle[]
             {
-                new MissingCakePuzzle(), // Puzzle 1
-                new BrokenVasePuzzle(),  // Puzzle 2
-                new PutItBackPuzzle(),   // Puzzle 3 (easy, not a mystery: put the tools back on their outlines)
-                new SnackHuntPuzzle(),   // Puzzle 4 (easy treasure hunt: follow Dad's clue notes)
-                new KitchenHidingHuntPuzzle(), // Puzzle 5 (medium treasure hunt: hiding words)
-                new MuddyFootprintsPuzzle(), // Puzzle 6 (medium)
-                new CookieJarPuzzle(),       // Puzzle 7 (medium)
-                new SpilledMilkPuzzle(),     // Puzzle 8 (medium)
-                new ShoppingPuzzle(),        // Puzzle 9 (medium, not a mystery: put the shopping away)
-                new RiddleTrailPuzzle(),     // Puzzle 10 (treasure hunt, a little harder: Rohan's riddles)
-                new BurntToastPuzzle(),      // Puzzle 11 (hard)
-                new OpenFridgePuzzle(),      // Puzzle 12 (hard)
-                new LemonadePuzzle(),        // Puzzle 13 (hard)
-                new BirthdayPresentPuzzle(), // Puzzle 14 (hard)
-                new KitchenMixUpPuzzle(),    // Puzzle 15 (hard)
+                // Mysteries and other games take turns, and it gets harder as you go
+                new MissingCakePuzzle(),       // Puzzle 1  - Mystery (easy)
+                new PutItBackPuzzle(),         // Puzzle 2  - Put It Back (easy)
+                new BrokenVasePuzzle(),        // Puzzle 3  - Mystery (easy)
+                new SnackHuntPuzzle(),         // Puzzle 4  - Treasure Hunt (easy)
+                new DeliveryHelperPuzzle(),    // Puzzle 5  - Delivery Helper (easy)
+                new MuddyFootprintsPuzzle(),   // Puzzle 6  - Mystery (medium)
+                new KitchenHideSeekPuzzle(),   // Puzzle 7  - Hide and Seek (easy)
+                new CookieJarPuzzle(),         // Puzzle 8  - Mystery (medium)
+                new WhatChangedPuzzle(),       // Puzzle 9  - What Changed? (easy)
+                new SpilledMilkPuzzle(),       // Puzzle 10 - Mystery (medium)
+                new SoundDetectivePuzzle(),    // Puzzle 11 - Sound Detective (easy)
+                new BurntToastPuzzle(),        // Puzzle 12 - Mystery (hard)
+                new CrackTheCodePuzzle(),      // Puzzle 13 - Crack the Code (easy)
+                new OpenFridgePuzzle(),        // Puzzle 14 - Mystery (hard)
+                new KitchenHidingHuntPuzzle(), // Puzzle 15 - Treasure Hunt (medium)
+                new LemonadePuzzle(),          // Puzzle 16 - Mystery (hard)
+                new ShoppingPuzzle(),          // Puzzle 17 - Put It Back (medium)
+                new BirthdayPresentPuzzle(),   // Puzzle 18 - Mystery (hard)
+                new RiddleTrailPuzzle(),       // Puzzle 19 - Treasure Hunt (medium)
+                new KitchenMixUpPuzzle(),      // Puzzle 20 - Mystery (hard, the big finale)
             },
         };
     }

@@ -61,7 +61,8 @@ public class PutBackTask : MonoBehaviour
     {
         if (Held == null)
         {
-            UIManager.Instance.ShowMessage(outline.emptyHandsText);
+            if (outline.onEmptyHands != null) outline.onEmptyHands();
+            else UIManager.Instance.ShowMessage(outline.emptyHandsText);
             return;
         }
 

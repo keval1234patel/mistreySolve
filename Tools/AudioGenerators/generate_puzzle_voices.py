@@ -65,6 +65,31 @@ PUZZLE_LINES = {
         "rohan": "On top of the fridge? Meera must have used a chair!",
         "dad": "Read every word - the little words tell you exactly where to look.",
     },
+    "DeliveryHelper": {
+        "dad": "Hello, helper! Could you bring me my newspaper? I left it on the sofa.",
+        "meera": "I need my library book! I think I left it on the kitchen counter.",
+        "rohan": "Have you seen my cricket ball? It rolled under the dining table!",
+    },
+    "HideSeek": {
+        "rohan": "Aww, you found me! I thought this box was the perfect hiding place!",
+        "meera": "Hee hee! My feet gave me away, didn't they?",
+        "dad": "Found me! I guess I'm a bit too big to hide behind a bookshelf!",
+    },
+    "WhatChanged": {
+        "dad": "I know exactly where everything is in this kitchen... I think!",
+        "meera": "Look at everything really carefully before you close your eyes!",
+        "rohan": "I'm going to remember EVERYTHING. Well... most things.",
+    },
+    "SoundDetective": {
+        "rohan": "Do you hear that? Something keeps making noises!",
+        "meera": "Follow your ears! The sound gets louder when you get closer.",
+        "dad": "If you can't hear it, watch the hot and cold words at the top!",
+    },
+    "CrackTheCode": {
+        "dad": "My secret biscuit tin has a number lock. The clues are on the note next to it!",
+        "rohan": "I tried lots of numbers... it's still locked!",
+        "meera": "Read Dad's note, and count really carefully!",
+    },
     "SnackHunt": {
         "dad": "I hid a snack treasure in the kitchen! The first clue is on the dining table.",
         "meera": "The note you're looking for glows a little. Look carefully!",
