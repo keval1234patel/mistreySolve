@@ -23,6 +23,25 @@ public static class ClueBuilder
         return area;
     }
 
+    // Make a long trail on the floor (footprints, drips, crumbs...) clickable ALL the way along, not just in one spot.
+    // A thin, flat click area is laid along each leg of the trail (from path[0] to path[1], path[1] to path[2]...),
+    // as children of the clue, so clicking any footprint or drip anywhere on the trail finds the clue.
+    //   width  = how wide the click strip is (a little wider than the trail, so it's easy to hit)
+    public static void CoverTrail(Transform clue, Vector3[] path, float width)
+    {
+        const float StripHeight = 0.2f;   // low and flat, so the player can still walk over the trail
+        for (int i = 0; i + 1 < path.Length; i++)
+        {
+            Vector3 a = new Vector3(path[i].x, 0f, path[i].z), b = new Vector3(path[i + 1].x, 0f, path[i + 1].z);
+            Vector3 along = b - a;
+            if (along.sqrMagnitude < 0.0001f) continue;
+            Transform strip = new GameObject("Trail Click Area").transform;
+            strip.SetParent(clue, false);
+            strip.SetPositionAndRotation((a + b) / 2f + new Vector3(0f, path[i].y + StripHeight / 2f, 0f), Quaternion.LookRotation(along));
+            strip.gameObject.AddComponent<BoxCollider>().size = new Vector3(width, StripHeight, along.magnitude + width / 2f);
+        }
+    }
+
     // Turn an object into a clue.
     //   text = what the player reads when they inspect it
     //   hint = where to look, shown in the Hints panel if the player gets stuck

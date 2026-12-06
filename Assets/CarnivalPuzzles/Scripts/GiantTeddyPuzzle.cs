@@ -69,6 +69,7 @@ public class GiantTeddyPuzzle : CarnivalPuzzle
         Transform clue = ClueBuilder.MakeClueArea("Clue - Giant Shoe Prints", null, (from + to) / 2f, new Vector3(3.2f, 0.2f, 3.8f), new Vector3(0f, 0.05f, 0f));
         CarnivalProps.FootPrints(clue, from - (from + to) / 2f, to - (from + to) / 2f, 6, 0.5f, 0.2f, CarnivalProps.DustPrint);
         CarnivalProps.FootPrints(null, new Vector3(-3.6f, 0f, 13.4f), new Vector3(-5.9f, 0f, 16.9f), 6, 0.5f, 0.2f, CarnivalProps.DustPrint);
+        ClueBuilder.CoverTrail(clue, new[] { new Vector3(-3.6f, 0f, 13.4f), new Vector3(-5.9f, 0f, 16.9f) }, 1.0f); // every part of the trail can be clicked
 
         ClueBuilder.AddClue(clue.gameObject,
             "ENORMOUS, floppy shoe prints lead away from the prize stand, towards the north of the fair. Nobody has feet THAT big... except a clown!",

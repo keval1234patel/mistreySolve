@@ -9,6 +9,8 @@ in <CategoryFolder>/Resources/<PuzzleFolder>/ (the game loads them from there by
     party puzzles   -> Assets/PartyPuzzles/Resources/...
     carnival puzzles -> Assets/CarnivalPuzzles/Resources/...
     beach puzzles   -> Assets/BeachPuzzles/Resources/...
+    railway puzzles -> Assets/RailwayPuzzles/Resources/...
+    space puzzles   -> Assets/SpacePuzzles/Resources/...
     "Say hello" greetings on the story screen -> Assets/Common/Resources/Greetings/
 
 It reuses the text-to-speech code and settings in generate_audio.py (in this same folder).
@@ -23,6 +25,8 @@ by changing the speed and the pitch (how high or deep the voice is):
     Auntie Rosa: Zira, warm, a little deep and quick
     Kiran: Zira, bright and quick (a sporty lifeguard)   Uncle Joe: David, jolly, a touch higher
     Captain Pinto: David, old, deep and slow
+    Mr. Bose: David, a little deep and steady    Lata: Zira, warm and quick    Mr. Fernandes: David, jolly and hearty
+    Commander Asha: Zira, calm and clear    Dr. Osei: David, deep and warm    Chef Marco: David, loud and quick
 
 How to use:
     python generate_puzzle_voices.py MuddyFootprints     -> makes one puzzle's voices
@@ -31,7 +35,7 @@ How to use:
     python generate_puzzle_voices.py Greetings           -> makes everyone's "Say hello" greeting
 
 To add a new puzzle: add an entry to PUZZLE_LINES (kitchen), GARDEN_PUZZLE_LINES (garden) or
-SCHOOL_PUZZLE_LINES (school), PARTY_PUZZLE_LINES (party), CARNIVAL_PUZZLE_LINES (carnival) or BEACH_PUZZLE_LINES (beach) with the same lines
+SCHOOL_PUZZLE_LINES (school), PARTY_PUZZLE_LINES (party), CARNIVAL_PUZZLE_LINES (carnival), BEACH_PUZZLE_LINES (beach), RAILWAY_PUZZLE_LINES (railway) or SPACE_PUZZLE_LINES (space) with the same lines
 as in its C# script.
 """
 
@@ -683,6 +687,8 @@ CARNIVAL_PUZZLE_LINES = {
 
 # The Resources folder of the beach puzzles inside the Unity project
 BEACH_RESOURCES_FOLDER = os.path.join(PROJECT_FOLDER, "Assets", "BeachPuzzles", "Resources")
+RAILWAY_RESOURCES_FOLDER = os.path.join(PROJECT_FOLDER, "Assets", "RailwayPuzzles", "Resources")
+SPACE_RESOURCES_FOLDER = os.path.join(PROJECT_FOLDER, "Assets", "SpacePuzzles", "Resources")
 
 # Each beach puzzle folder and the line every person says in it (copy these from the puzzle's C# file)
 BEACH_PUZZLE_LINES = {
@@ -813,6 +819,256 @@ BEACH_PUZZLE_LINES = {
 # The "Say hello" greeting of every character, shown on the story screen before a puzzle starts
 # (copy these from Common/Scripts/Core/CharacterInfo.cs). They go in Common/Resources/Greetings.
 COMMON_RESOURCES_FOLDER = os.path.join(PROJECT_FOLDER, "Assets", "Common", "Resources")
+RAILWAY_PUZZLE_LINES = {
+    "ClockRanFast": {
+        "mom": "I've been here in the waiting room since 9:30, counting our bags. Isn't it lovely to be early for once?",
+        "bose": "At 9:00 my clock was perfect. At 10:00 it was 20 minutes fast! Somebody has been fiddling with it.",
+        "rohan": "My watch says 9:20. Is that wrong? I never know how to set it.",
+        "lata": "Everyone came running for the train so early, I sold all my chai! At about 9:45 I saw somebody on a ladder under the clock, but the steam was in my eyes.",
+        "mom_again": "Oh dear, you found my list! Yes, I moved the clock forward. Our family is ALWAYS late, and I didn't want us to miss the train!",
+    },
+    "GoatOnTrain": {
+        "lata": "A goat? On the train? How very strange! I've been here at my stall all morning.",
+        "dad": "That goat took a bite of my newspaper! Right out of the cricket scores!",
+        "bose": "No goats on the Sunnyvale Express! Not even with a ticket!",
+        "meera": "She's so sweet! And she has a little bell on her collar.",
+    },
+    "LuggageTrolley": {
+        "bose": "Every bag has a coloured tag. Put each one on the square of the same colour, and my trolley is ready!",
+        "dad": "I put my suitcase down somewhere to read the cricket news. Now where was it?",
+        "mom": "Four bags, four colours! Look at the little tag on each bag.",
+        "dadi": "My flowery bag has a GREEN tag, beta. I tied it on myself!",
+    },
+    "MissingChai": {
+        "dad": "Chai? Me? You know I only drink coffee. Mostly. Usually.",
+        "lata": "I poured three glasses, turned round to get the samosas, and whoosh - they were gone!",
+        "dadi": "I would love a glass of Lata's chai. Nobody has brought me one yet!",
+        "fernandes": "I've been busy oiling Little Star all morning. Look at my hands!",
+    },
+    "MissingSamosas": {
+        "fernandes": "Samosas? I was oiling Little Star's front wheels from 9:30 till 10:00. Hard work, very hard work!",
+        "dad": "I was reading the newspaper in the waiting room, from 9:30 till 10:15. Very quiet. Very boring.",
+        "lata": "Twenty samosas at 9:30! I went for milk at 9:45, and at 10:00 there were only four left!",
+        "rohan": "I had a ketchup sandwich for breakfast. With LOTS of ketchup!",
+        "fernandes_again": "Oh dear, you've caught us! I showed your Dad round Little Star, and we had a samosa. Then another. And another...",
+    },
+    "ParcelSort": {
+        "bose": "Read the town on each parcel, then find the hamper with that town on its sign. Every parcel must reach the right town!",
+        "meera": "Coral Cove sounds like the seaside. But check the signs to be sure!",
+        "dadi": "Read slowly, beta. The town's name is on the label on top of each parcel.",
+        "lata": "I saw a parcel by the steam engine, and another one in the waiting room!",
+    },
+    "PigeonParty": {
+        "meera": "Look at all the pigeons! Aren't they sweet? They look SO hungry.",
+        "lata": "Pigeons love my samosas, but I keep them covered. Every single one is still in my basket!",
+        "rohan": "The pigeons are standing on the comics! I wanted to read those!",
+        "mom": "Has anyone seen Meera's sandwich? She said she wasn't hungry.",
+    },
+    "Puddle": {
+        "fernandes": "A puddle? I've been right here by my engine. Little Star needs lots of looking after!",
+        "mom": "I filled my water bottle at that tap this morning. I'm sure I turned it off!",
+        "lata": "I nearly slipped with a whole tray of chai! Who left that tap running?",
+        "bose": "Water all over my platform! Somebody could slip and hurt themselves.",
+    },
+    "StationHelper": {
+        "bose": "Could you bring me my ticket punch, please? I left it on the shelf under the ticket window.",
+        "lata": "I've run out of tea leaves! I left my tin of tea on a bench in the waiting room.",
+        "mom": "I left my water bottle by the drinking-water tap. Could you fetch it for me?",
+        "rohan": "My cricket ball rolled away! I think it's next to the luggage trolley.",
+    },
+    "StationHideSeek": {
+        "bose": "The train is late, so we're playing hide and seek! But I can't find Rohan, Meera and Dad. Can you help me?",
+        "rohan": "Aww, you found me! My bat was sticking up over the suitcases, wasn't it?",
+        "meera": "Lata let me hide behind her counter! But you spotted the top of my head.",
+        "dad": "Found me! I suppose an iron pillar is a bit too thin to hide behind!",
+    },
+    "StationWhatChanged": {
+        "bose": "A good station master notices everything. Let's see if you can too!",
+        "lata": "Look at everything really carefully before you close your eyes!",
+        "fernandes": "Don't forget to look at my engine, Little Star!",
+        "meera": "I'm going to remember EVERYTHING. Well... most things.",
+    },
+    "StationSounds": {
+        "mom": "Have you seen my phone? I can hear it ringing somewhere!",
+        "rohan": "Do you hear that? Something keeps making noises!",
+        "bose": "Follow your ears! The sound gets louder when you get closer.",
+        "fernandes": "If Little Star's puffing is too loud, watch the hot and cold words at the top!",
+    },
+    "StationCode": {
+        "bose": "I've forgotten the code for my lost property box! Luckily I wrote some clues on a note, on the bench.",
+        "dadi": "I lost my reading glasses at this station last year. Perhaps they're in that box!",
+        "rohan": "I tried 1-2-3... it's still locked!",
+        "meera": "Count really carefully - every number is somewhere at the station!",
+    },
+    "StationHunt": {
+        "bose": "The train is a little late, so I made a treasure hunt! The first clue is on the bench near the clock.",
+        "rohan": "A treasure hunt at a railway station? Brilliant!",
+        "meera": "The note you need glows a little. Look carefully!",
+        "dadi": "Read each clue slowly, beta. It tells you where to go next.",
+    },
+    "StationHidingHunt": {
+        "lata": "I hid my notes with hiding words! The first one is under the ticket window.",
+        "fernandes": "In front of my engine? Mind you don't step on my oil can!",
+        "meera": "UNDER and ON are different! Read every word carefully.",
+        "dad": "The little words tell you exactly where to look!",
+    },
+    "StationRiddleHunt": {
+        "fernandes": "Riddle time! My first riddle is on a bench in the waiting room. Think hard!",
+        "bose": "Think about what each thing DOES at a station, and you'll find it.",
+        "rohan": "I love riddles! Well... the easy ones.",
+        "mom": "If you get stuck, your notebook keeps every riddle you've found.",
+    },
+    "RunawayTrolley": {
+        "bose": "A runaway trolley on MY platform? Shocking! I've been busy in my office all morning, doing important paperwork.",
+        "rohan": "My cricket ball! It rolled away, and now it's on the trolley. I didn't push it, honest!",
+        "meera": "I was reading comics when it came rolling down the platform. CRASH! Comics everywhere!",
+        "dad": "I heard it rumble right past me. It must have rolled all the way from the far end!",
+    },
+    "SootyFootprints": {
+        "rohan": "Footprints? Not mine! I've been right here by the trolley. Nowhere near any coal.",
+        "lata": "I mopped this floor until it shone! Now look at it - black footprints everywhere!",
+        "fernandes": "Coal? I shovel coal all day long. Look at my hands - black as night!",
+        "mom": "Those footprints are very small. And they go everywhere!",
+    },
+    "VanishingWhistle": {
+        "bose": "My whistle! I hung it on its hook while I drank my chai, and now it's gone. The train can't leave without it!",
+        "rohan": "Whistle? What whistle? I've just been playing trains. All by myself.",
+        "meera": "I've been reading comics at the bookstall. Rohan was playing station master again, though.",
+        "lata": "Mr. Bose always hangs his whistle on that hook when he has his chai. Every single day!",
+    },
+    "WhoTooted": {
+        "dadi": "Did you hear that TOOT? I nearly jumped out of my sandals! Such a big engine.",
+        "fernandes": "I was oiling the front wheels when Little Star tooted. Only someone in the cab could do that!",
+        "rohan": "I wish it was me! I've always wanted to toot a real train horn.",
+        "bose": "That horn is only for emergencies! All my pigeons flew away.",
+    },
+}
+
+SPACE_PUZZLE_LINES = {
+    "DiscoStation": {
+        "dadi": "Ooh, such pretty colours! I only wanted a nice cup of tea, you know.",
+        "asha": "Party lights?! Those are only for birthdays. Somebody has been pressing buttons on my control desk!",
+        "rohan": "Disco space station! Can we keep it like this? Please?",
+        "osei": "I was in my lab, studying a rock. Pink light is very bad for looking at rocks!",
+    },
+    "EarlyAlarm": {
+        "osei": "Yawn! I went to bed early last night. By 10:00, fast asleep! Did you see the sunrise, though? Wonderful!",
+        "rohan": "I set an alarm for 5:00 too. But that's for space cricket!",
+        "asha": "Only someone at the control desk can change the alarm. I was asleep by 10:30!",
+        "marco": "5:00! Even my bread wasn't awake at 5:00!",
+        "osei_again": "Ah... you found my notebook! Yes, I changed the alarm. The sunrise over the Earth was too beautiful to miss!",
+    },
+    "HelmetShelf": {
+        "asha": "Every helmet has a coloured ring. Put each one on the spot of the same colour, please!",
+        "rohan": "I wore ALL the helmets for my photos. One after the other!",
+        "meera": "I think I saw a red helmet in the space garden!",
+        "dadi": "Look at the colour round the bottom of each helmet, beta.",
+    },
+    "IceCreamMystery": {
+        "asha": "I went to bed at 10:00, as always. A commander needs her sleep!",
+        "dadi": "I slept like a baby, beta. Space beds are very comfy. Yawn!",
+        "marco": "All nine ice creams were there at 11:00 last night. Now - nothing! Not even one!",
+        "rohan": "I had chocolate pudding for breakfast. Not ice cream! I wish it was ice cream.",
+        "asha_again": "Oh dear. You've found us out! Dadi and I couldn't sleep, so we watched the Earth and ate ice cream. It was a lovely midnight feast!",
+    },
+    "MissingHelmet": {
+        "dad": "A helmet? I've just been enjoying the view. And my coffee. Lovely view.",
+        "asha": "My helmet! My space walk is at 11:00 and I can't go outside without it!",
+        "meera": "I've been watering the space tomatoes. They're growing so fast!",
+        "marco": "I have been making breakfast. Who would take a helmet? It doesn't even fit in the oven!",
+    },
+    "MissingMoonRock": {
+        "meera": "I've been studying in my pod all morning. Science is SO interesting!",
+        "osei": "My moon rock! It was in its case this morning. It's billions of years old!",
+        "rohan": "Moon rocks are boring. I've been looking for snacks in the galley.",
+        "dadi": "A rock from the Moon? In my day, we just looked at the Moon from the roof!",
+    },
+    "PlanetLineUp": {
+        "osei": "My Solar System! Read each planet's name, then look at the poster to find its number.",
+        "meera": "I know this! My Very Excellent Mother Just Served Us Noodles. That's the order of the planets!",
+        "asha": "Earth is number 3. That's where we all come from!",
+        "rohan": "Saturn is the one with rings. I saw it roll into the sleeping pods!",
+    },
+    "RobotFootball": {
+        "rohan": "Bolt is playing football? Wow! I mean... how strange. Very strange.",
+        "osei": "Bolt should be charging! Someone has changed his settings. I was busy mending the telescope.",
+        "meera": "I've been watering the tomatoes. Bolt kicked a ball right past me!",
+        "marco": "Bolt is supposed to help me carry plates, not play football!",
+    },
+    "SpaceHelper": {
+        "asha": "Could you bring me my mission tablet, please? I left it on the floor by the telescope.",
+        "osei": "I need my safety goggles! I left them on a shelf in the space garden.",
+        "marco": "My recipe book! I left it on the mission table. I can't cook lunch without it!",
+        "dadi": "Beta, could you fetch my knitting? I left it in sleeping pod number 3.",
+    },
+    "SpaceHideSeek": {
+        "asha": "I'm the seeker, but I can't find Rohan, Meera and Dad anywhere! Can you help me?",
+        "rohan": "Aww, you found me! My bat was sticking up over the chair, wasn't it?",
+        "meera": "I thought Bolt would hide me! I suppose he's a bit small.",
+        "dad": "Found me! I thought I'd blend in with the tomatoes. Big red face, you see!",
+    },
+    "SpaceWhatChanged": {
+        "asha": "An astronaut notices everything. Let's see if you can too!",
+        "osei": "Observe carefully, like a scientist! Every little detail matters.",
+        "marco": "Look at everything before you close your eyes - even my kitchen!",
+        "meera": "I'm going to remember EVERYTHING. Well... most things.",
+    },
+    "SpaceSounds": {
+        "mom": "Have you seen my phone? I can hear it ringing somewhere!",
+        "rohan": "Do you hear that? Something keeps making noises!",
+        "osei": "Sound gets louder as you get closer. That's science!",
+        "marco": "If you can't hear it, watch the hot and cold words at the top!",
+    },
+    "SpaceCode": {
+        "asha": "My mission box has a number lock! The clues are on my note, on the bench by the big window.",
+        "rohan": "I tried 1-2-3... it's still locked!",
+        "meera": "Count really carefully - every number is somewhere on the station!",
+        "dad": "Read the commander's note first. It tells you where to look.",
+    },
+    "SpacePizza": {
+        "rohan": "Pizza? What pizza? I've been playing space cricket. It makes you very hungry, though.",
+        "marco": "Mamma mia! My special space pizza for the party - gone! Only the crumbs are left!",
+        "dad": "I only had my coffee this morning. Space coffee is very good, by the way.",
+        "asha": "Food is precious on a space station. Somebody should not have eaten that pizza!",
+    },
+    "SpaceHunt": {
+        "asha": "Welcome aboard! I hid a treasure for you. The first clue is on the bench by the big window.",
+        "rohan": "A treasure hunt in SPACE? This is the best day ever!",
+        "meera": "The note you need glows a little. Look carefully!",
+        "dadi": "Read each clue slowly, beta. It tells you where to go next.",
+    },
+    "SpaceHidingHunt": {
+        "marco": "I hid my notes with hiding words! The first one is on the dining table. Buona fortuna - good luck!",
+        "asha": "UNDER and ON are different! Read every word carefully.",
+        "meera": "Behind the tomato plants? Mind you don't squash them!",
+        "dad": "The little words tell you exactly where to look!",
+    },
+    "SpaceRiddleHunt": {
+        "osei": "Riddle time! My first riddle is on the bench by the big window. Think like a scientist!",
+        "asha": "Think about what each thing DOES on the station, and you'll find it.",
+        "rohan": "I love riddles! Well... the easy ones.",
+        "mom": "If you get stuck, your notebook keeps every riddle you've found.",
+    },
+    "StarMap": {
+        "meera": "Stars are SO beautiful. I've been drawing all morning. Do you like glitter?",
+        "osei": "A star map? I would love to look at it. I need it for my telescope work!",
+        "asha": "My star map was in its tube this morning. Tonight we were going to find the Great Bear!",
+        "rohan": "Maps are boring. Unless they're treasure maps!",
+    },
+    "StickyDesk": {
+        "mom": "I've been unpacking in the sleeping pods all morning. Space holidays need a LOT of planning!",
+        "rohan": "My hands are sticky? Oh, that's just breakfast. Honey on toast!",
+        "asha": "Every button on my control desk is sticky! No drinks near the controls - that's the rule!",
+        "dad": "Purple juice? I only drink coffee. Black coffee, even in space.",
+    },
+    "TomatoMystery": {
+        "marco": "Tomatoes? Me? I have been cooking a very special lunch. You will love it!",
+        "osei": "My space tomatoes! I was going to measure them today. They were the first ever grown up here!",
+        "mom": "I've been unpacking in the sleeping pods. I didn't see anyone in the garden.",
+        "rohan": "Tomatoes? Yuck! I'd never pick a tomato!",
+    },
+}
+
 GREETING_LINES = {
     "Greetings": {
         "rohan": "Hi! I'm Rohan. Want to play cricket after this?",
@@ -844,6 +1100,16 @@ GREETING_LINES = {
         "pinto": "Ahoy there! I'm Captain Pinto. Did I ever tell you about the giant whale?",
         "mom_beach": "Sun cream, everyone! Hello, I'm Mom. Who wants a sandwich?",
         "meera_beach": "Hello! I'm Meera. Want to see my sandcastle?",
+        # The railway people, and Mom's railway hello (the "railway station" list in CharacterInfo.cs)
+        "bose": "Good morning! I am Mr. Bose, the station master. Trains leave on time at MY station!",
+        "lata": "Namaste! I'm Lata. One hot chai coming up!",
+        "fernandes": "Hello there! I'm Mr. Fernandes. I drive Little Star, the finest steam engine in the land!",
+        "mom_railway": "Hello, I'm Mom! Has everyone got their tickets?",
+        # The space crew, and Mom's space hello (the "space station" list in CharacterInfo.cs)
+        "asha": "Welcome aboard Star Base Seven! I'm Commander Asha.",
+        "osei": "Hello! I'm Dr. Osei, the scientist. Did you know a day on Venus is longer than its year?",
+        "marco": "Ciao! I'm Chef Marco. Who's hungry for space pizza?",
+        "mom_space": "Hello, I'm Mom! Look, everyone - you can see our house from here! Well, nearly.",
     },
 }
 
@@ -855,10 +1121,12 @@ PUZZLE_FOLDERS.update({name: SCHOOL_RESOURCES_FOLDER for name in SCHOOL_PUZZLE_L
 PUZZLE_FOLDERS.update({name: PARTY_RESOURCES_FOLDER for name in PARTY_PUZZLE_LINES})
 PUZZLE_FOLDERS.update({name: CARNIVAL_RESOURCES_FOLDER for name in CARNIVAL_PUZZLE_LINES})
 PUZZLE_FOLDERS.update({name: BEACH_RESOURCES_FOLDER for name in BEACH_PUZZLE_LINES})
+PUZZLE_FOLDERS.update({name: RAILWAY_RESOURCES_FOLDER for name in RAILWAY_PUZZLE_LINES})
+PUZZLE_FOLDERS.update({name: SPACE_RESOURCES_FOLDER for name in SPACE_PUZZLE_LINES})
 PUZZLE_FOLDERS.update({name: COMMON_RESOURCES_FOLDER for name in GREETING_LINES})
 
 # All the lines of every puzzle together, so a puzzle can be found by its name
-ALL_PUZZLE_LINES = {**PUZZLE_LINES, **GARDEN_PUZZLE_LINES, **SCHOOL_PUZZLE_LINES, **PARTY_PUZZLE_LINES, **CARNIVAL_PUZZLE_LINES, **BEACH_PUZZLE_LINES, **GREETING_LINES}
+ALL_PUZZLE_LINES = {**PUZZLE_LINES, **GARDEN_PUZZLE_LINES, **SCHOOL_PUZZLE_LINES, **PARTY_PUZZLE_LINES, **CARNIVAL_PUZZLE_LINES, **BEACH_PUZZLE_LINES, **RAILWAY_PUZZLE_LINES, **SPACE_PUZZLE_LINES, **GREETING_LINES}
 
 # Changing the pitch also changes the speed (like playing a record faster or slower), so each
 # character's speech speed below is picked so that, after the pitch change, they talk at a natural speed.
@@ -891,6 +1159,16 @@ KIRAN_SPEECH_RATE, KIRAN_PITCH_FACTOR = 192, 1.06    # bright, sporty and quick
 JOE_SPEECH_RATE, JOE_PITCH_FACTOR = 170, 1.1         # jolly and bouncy, a touch higher than Dad
 PINTO_SPEECH_RATE, PINTO_PITCH_FACTOR = 138, 0.82    # an old sea captain: deep and slow
 
+# Railway: Mr. Bose (the station master), Lata (the chai seller) and Mr. Fernandes (the engine driver)
+BOSE_SPEECH_RATE, BOSE_PITCH_FACTOR = 160, 0.88      # proper and precise: a little deep, at a steady pace
+LATA_SPEECH_RATE, LATA_PITCH_FACTOR = 190, 1.02      # warm, chatty and quick
+FERNANDES_SPEECH_RATE, FERNANDES_PITCH_FACTOR = 172, 0.95  # jolly and hearty
+
+# Space: Commander Asha (the commander), Dr. Osei (the scientist) and Chef Marco (the space cook)
+ASHA_SPEECH_RATE, ASHA_PITCH_FACTOR = 172, 0.94      # calm, clear and in charge
+OSEI_SPEECH_RATE, OSEI_PITCH_FACTOR = 165, 0.84      # deep, warm and thoughtful
+MARCO_SPEECH_RATE, MARCO_PITCH_FACTOR = 185, 1.0     # loud, cheerful and quick
+
 # Which voice and speed each suspect uses
 SUSPECT_VOICES = {
     "rohan": {"gender": "male", "rate": generate_audio.NORMAL_SPEECH_RATE},
@@ -911,6 +1189,12 @@ SUSPECT_VOICES = {
     "kiran": {"gender": "female", "rate": KIRAN_SPEECH_RATE, "pitch": KIRAN_PITCH_FACTOR},
     "joe": {"gender": "male", "rate": JOE_SPEECH_RATE, "pitch": JOE_PITCH_FACTOR},
     "pinto": {"gender": "male", "rate": PINTO_SPEECH_RATE, "pitch": PINTO_PITCH_FACTOR},
+    "bose": {"gender": "male", "rate": BOSE_SPEECH_RATE, "pitch": BOSE_PITCH_FACTOR},
+    "lata": {"gender": "female", "rate": LATA_SPEECH_RATE, "pitch": LATA_PITCH_FACTOR},
+    "fernandes": {"gender": "male", "rate": FERNANDES_SPEECH_RATE, "pitch": FERNANDES_PITCH_FACTOR},
+    "asha": {"gender": "female", "rate": ASHA_SPEECH_RATE, "pitch": ASHA_PITCH_FACTOR},
+    "osei": {"gender": "male", "rate": OSEI_SPEECH_RATE, "pitch": OSEI_PITCH_FACTOR},
+    "marco": {"gender": "male", "rate": MARCO_SPEECH_RATE, "pitch": MARCO_PITCH_FACTOR},
 }
 
 

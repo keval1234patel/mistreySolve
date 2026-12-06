@@ -82,6 +82,28 @@ public static class CharacterInfo
         { "Captain Pinto", new Info { role = "The old fisherman", voiceFile = "pinto",
             about = "He has fished this sea for fifty years - and he tells the tallest tales you've ever heard!",
             greeting = "Ahoy there! I'm Captain Pinto. Did I ever tell you about the giant whale?" } },
+
+        // Railway Station Riddles
+        { "Mr. Bose", new Info { role = "The station master", voiceFile = "bose",
+            about = "Smart, proud and always on time. His whistle and his green flag tell every train when to go.",
+            greeting = "Good morning! I am Mr. Bose, the station master. Trains leave on time at MY station!" } },
+        { "Lata", new Info { role = "Runs the chai stall", voiceFile = "lata",
+            about = "Warm, chatty and quick. Her chai and her hot samosas are the best in town.",
+            greeting = "Namaste! I'm Lata. One hot chai coming up!" } },
+        { "Mr. Fernandes", new Info { role = "The engine driver", voiceFile = "fernandes",
+            about = "Jolly and covered in soot. He loves his old steam engine, Little Star, like a pet.",
+            greeting = "Hello there! I'm Mr. Fernandes. I drive Little Star, the finest steam engine in the land!" } },
+
+        // Space Station Secrets
+        { "Commander Asha", new Info { role = "Commander of Star Base Seven", voiceFile = "asha",
+            about = "Calm, kind and in charge of everything on the station. She has walked in space twenty times!",
+            greeting = "Welcome aboard Star Base Seven! I'm Commander Asha." } },
+        { "Dr. Osei", new Info { role = "The station scientist", voiceFile = "osei",
+            about = "Curious about absolutely everything. He grows tomatoes in space and studies real moon rocks.",
+            greeting = "Hello! I'm Dr. Osei, the scientist. Did you know a day on Venus is longer than its year?" } },
+        { "Chef Marco", new Info { role = "The space cook", voiceFile = "marco",
+            about = "Loud, cheerful and very proud of his space food. His space pizza is famous across the galaxy!",
+            greeting = "Ciao! I'm Chef Marco. Who's hungry for space pizza?" } },
     };
 
     // Some people are introduced differently in some places. For example, at the birthday party Meera is
@@ -111,6 +133,20 @@ public static class CharacterInfo
                 { "Mom", new Info { role = "Rohan and Meera's mom", voiceFile = "mom_carnival",
                     about = "She planned the family's night at the carnival - and she keeps everyone together!",
                     greeting = "Stay together, everyone! Hello, I'm Mom. Who wants popcorn?" } },
+            }
+        },
+        { "space station", new Dictionary<string, Info>
+            {
+                { "Mom", new Info { role = "Rohan and Meera's mom", voiceFile = "mom_space",
+                    about = "She has always dreamed of seeing the Earth from space - and she's brought the camera!",
+                    greeting = "Hello, I'm Mom! Look, everyone - you can see our house from here! Well, nearly." } },
+            }
+        },
+        { "railway station", new Dictionary<string, Info>
+            {
+                { "Mom", new Info { role = "Rohan and Meera's mom", voiceFile = "mom_railway",
+                    about = "She has the tickets, the snacks and the timetable - and she does NOT want to miss the train!",
+                    greeting = "Hello, I'm Mom! Has everyone got their tickets?" } },
             }
         },
         { "beach", new Dictionary<string, Info>

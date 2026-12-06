@@ -105,6 +105,7 @@ public class PrizePumpkinPuzzle : GardenPuzzle
         Vector3 middle = Vector3.Lerp(TrackStart, TrackBend, 0.4f);
         Transform clue = ClueBuilder.MakeClueArea("Clue - Wheel Track", null, middle,
             new Vector3(2.2f, 0.25f, 0.6f), new Vector3(0f, 0.08f, 0f));
+        ClueBuilder.CoverTrail(clue, new[] { TrackStart, TrackBend, pavingEnd }, 0.5f); // every part of the trail can be clicked
 
         ClueBuilder.AddClue(clue.gameObject,
             "A long, thin wheel track is pressed into the grass. It starts at the pumpkin patch and goes towards the shed.",

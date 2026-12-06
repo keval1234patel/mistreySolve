@@ -19,6 +19,12 @@ Assets/Common/Resources/Sounds/ (AmbientSound.cs loads them from there):
     music_party.wav       - a happy party song: a written melody, chords, bouncy bass and a light dance beat
     music_carnival.wav    - a merry fairground waltz on a band organ, with oom-pah-pah and bells
     music_beach.wav       - a sunny island tune: steel drums, a strummed ukulele, bass, bongos and a shaker
+    ambience_railway.wav  - the railway station (no words): the steam engine chuffing slowly and hissing, people
+                            murmuring, pigeons cooing, the station chime and a train's horn far away
+    music_railway.wav     - a busy, chugging station tune, plucked, in D major
+    ambience_space.wav    - inside the space station (no words): the machines humming, air from the vents, soft
+                            computer beeps, Bolt the robot's bleeps and a crackly radio from Earth
+    music_space.wav       - a slow, dreamy, floating tune on a soft flute
 
 Everything is made by this script (no downloads), so it is free to use. All the loops join up
 perfectly: anything that rings on past the end is added back at the start.
@@ -30,6 +36,8 @@ How to use:
     python generate_ambience.py party    -> only the birthday party's tune
     python generate_ambience.py carnival -> only the carnival's background sound and tune
     python generate_ambience.py beach    -> only the beach's background sound and tune
+    python generate_ambience.py railway  -> only the railway station's background sound and tune
+    python generate_ambience.py space    -> only the space station's background sound and tune
 
 The birthday party has music only (no background chatter), so there is no ambience_party.wav.
 
@@ -963,6 +971,139 @@ def make_beach():
     save("ambience_beach.wav", buffer, 0.5)
 
 
+
+# ---------- The sounds of the railway station (no words) ----------
+
+RAILWAY_SECONDS = 40    # one loop
+
+
+def steam_hiss(station_random, seconds):
+    """The steam engine letting off steam: a soft, breathy hiss that swells and fades."""
+    samples = int(seconds * SAMPLE_RATE)
+    noise = station_random.standard_normal(samples)
+    hiss = noise - low_pass(noise, 0.5)
+    t = np.arange(samples) / SAMPLE_RATE
+    return hiss * np.sin(np.pi * t / seconds) ** 2
+
+
+def idle_chuff(station_random):
+    """One slow 'chuff' of an engine waiting at the platform: a puff of low noise."""
+    samples = int(0.5 * SAMPLE_RATE)
+    noise = station_random.standard_normal(samples)
+    return low_pass(noise, 0.9) * 4 * envelope(samples, 0.02, 7)
+
+
+def train_horn_far():
+    """A train's horn far away down the line: two long, soft, mellow notes together."""
+    t = np.arange(int(2.2 * SAMPLE_RATE)) / SAMPLE_RATE
+    tone = np.sin(2 * np.pi * 311 * t) + np.sin(2 * np.pi * 392 * t) + 0.3 * np.sin(2 * np.pi * 622 * t)
+    shape = np.clip(t / 0.15, 0, 1) * np.clip((t[-1] - t) / 0.4, 0, 1)
+    return low_pass(tone * shape, 0.6)
+
+
+def station_chime():
+    """The station's announcement chime: ding - dong - ding (the announcement after it has no words)."""
+    sound = np.zeros(int(2.4 * SAMPLE_RATE))
+    for i, note in enumerate(["E5", "C5", "G5"]):
+        ding = bell(note_from_text(note), 1.2)
+        start = int(i * 0.55 * SAMPLE_RATE)
+        sound[start:start + len(ding)] += ding
+    return sound
+
+
+def pigeon_coo(station_random):
+    """A pigeon: a soft, low 'coo-roo-coo', wobbling in pitch."""
+    sound = np.zeros(int(1.3 * SAMPLE_RATE))
+    for k, (length, pitch) in enumerate(((0.25, 420), (0.35, 380), (0.3, 440))):
+        t = np.arange(int(length * SAMPLE_RATE)) / SAMPLE_RATE
+        wobble = pitch * (1 + 0.06 * np.sin(2 * np.pi * 9 * t))
+        coo = np.sin(2 * np.pi * np.cumsum(wobble) / SAMPLE_RATE) * np.sin(np.pi * t / length)
+        start = int(k * 0.38 * SAMPLE_RATE)
+        sound[start:start + len(coo)] += coo
+    return low_pass(sound, 0.6)
+
+
+def make_railway():
+    station_random = np.random.default_rng(57)
+    buffer = smooth_noise(RAILWAY_SECONDS, 0.985) * 0.35          # the murmur of people waiting on the platform
+
+    def somewhere():
+        return int(station_random.uniform(0, len(buffer)))
+
+    for k in range(RAILWAY_SECONDS // 2):                          # the engine chuffing slowly while it waits
+        add_looped(buffer, idle_chuff(station_random) * 0.18, int(k * 2.0 * SAMPLE_RATE))
+    for start in (4, 19, 31):                                       # steam hissing out now and then
+        add_looped(buffer, steam_hiss(station_random, 3.0) * 0.25, int(start * SAMPLE_RATE))
+    for _ in range(6):
+        add_looped(buffer, pigeon_coo(station_random) * 0.12, somewhere())
+    add_looped(buffer, station_chime() * 0.14, int(11 * SAMPLE_RATE))
+    add_looped(buffer, train_horn_far() * 0.08, int(27 * SAMPLE_RATE))
+    save("ambience_railway.wav", buffer, 0.5)
+
+
+
+# ---------- The sounds of the space station (no words) ----------
+
+SPACE_SECONDS = 40    # one loop
+
+
+def machine_hum(seconds):
+    """The station's machines: a deep, steady hum with a slow, gentle wobble."""
+    t = np.arange(int(seconds * SAMPLE_RATE)) / SAMPLE_RATE
+    hum = np.sin(2 * np.pi * 55 * t) + 0.5 * np.sin(2 * np.pi * 110 * t) + 0.2 * np.sin(2 * np.pi * 165 * t)
+    return hum * (0.85 + 0.15 * np.sin(2 * np.pi * t / 8.0))
+
+
+def computer_beeps(space_random):
+    """A few quick, soft computer beeps (like the control desk thinking)."""
+    sound = np.zeros(int(1.2 * SAMPLE_RATE))
+    for k in range(int(space_random.integers(2, 5))):
+        t = np.arange(int(0.08 * SAMPLE_RATE)) / SAMPLE_RATE
+        beep = np.sin(2 * np.pi * space_random.choice([880, 1046, 1318, 1568]) * t) * envelope(len(t), 0.005, 30)
+        start = int(k * 0.15 * SAMPLE_RATE)
+        sound[start:start + len(beep)] += beep
+    return sound
+
+
+def robot_bleep():
+    """Bolt the robot: a happy little 'bee-boo-beep' that slides up and down."""
+    sound = np.zeros(int(0.9 * SAMPLE_RATE))
+    for k, (start_pitch, end_pitch) in enumerate(((700, 1100), (1100, 600), (800, 1400))):
+        t = np.arange(int(0.18 * SAMPLE_RATE)) / SAMPLE_RATE
+        pitch = start_pitch + (end_pitch - start_pitch) * t / t[-1]
+        bleep = np.sign(np.sin(2 * np.pi * np.cumsum(pitch) / SAMPLE_RATE)) * 0.5 * np.sin(np.pi * t / t[-1])
+        start = int(k * 0.24 * SAMPLE_RATE)
+        sound[start:start + len(bleep)] += bleep
+    return low_pass(sound, 0.5)
+
+
+def radio_crackle(space_random):
+    """A crackly radio message from Earth, far away (just crackle and a soft tone - no words)."""
+    samples = int(1.8 * SAMPLE_RATE)
+    noise = space_random.standard_normal(samples)
+    crackle = (noise - low_pass(noise, 0.4)) * (space_random.random(samples) > 0.97)
+    t = np.arange(samples) / SAMPLE_RATE
+    tone = np.sin(2 * np.pi * 1200 * t) * 0.3 * (np.sin(2 * np.pi * 3 * t) > 0)
+    return (crackle * 2 + tone) * np.sin(np.pi * t / t[-1])
+
+
+def make_space():
+    space_random = np.random.default_rng(42)
+    buffer = machine_hum(SPACE_SECONDS) * 0.25                        # the machines, always humming
+    buffer += smooth_noise(SPACE_SECONDS, 0.9) * 0.15                 # the soft rush of air from the vents
+
+    def somewhere():
+        return int(space_random.uniform(0, len(buffer)))
+
+    for _ in range(8):
+        add_looped(buffer, computer_beeps(space_random) * 0.08, somewhere())
+    for start in (6, 23):
+        add_looped(buffer, robot_bleep() * 0.12, int(start * SAMPLE_RATE))
+    add_looped(buffer, radio_crackle(space_random) * 0.08, int(15 * SAMPLE_RATE))
+    add_looped(buffer, radio_crackle(space_random) * 0.07, int(33 * SAMPLE_RATE))
+    save("ambience_space.wav", buffer, 0.45)
+
+
 def make_music():
     # Menu: curious and friendly, in A minor, plucked
     make_tune("menu", 92, ["A", "B", "C", "D", "E", "F", "G"], ["A", "F", "D", "E", "A", "F", "G", "E"], "pluck", 4, 0.5, 0.45, 1)
@@ -978,6 +1119,10 @@ def make_music():
     make_carnival_music()
     # Beach: a sunny island tune on steel drums and ukulele
     make_beach_music()
+    # Railway: a busy, chugging tune in D major, plucked, like a train on its way
+    make_tune("railway", 120, ["D", "E", "F#", "G", "A", "B", "C#"], ["D", "G", "A", "D", "B", "G", "A", "A"], "pluck", 4, 0.5, 0.45, 8)
+    # Space: a slow, dreamy, floating tune on a soft flute
+    make_tune("space", 84, ["A", "B", "C#", "D", "E", "F#", "G#"], ["A", "F#", "D", "E", "A", "C#", "D", "E"], "flute", 5, 0.25, 0.4, 11)
 
 
 # ---------------------------------------------------------------------------
@@ -992,6 +1137,8 @@ def main():
         make_school()
         make_carnival()
         make_beach()
+        make_railway()
+        make_space()
     if "music" in wanted:
         make_music()
     if "party" in wanted:
@@ -1002,6 +1149,12 @@ def main():
     if "beach" in wanted:
         make_beach()
         make_beach_music()
+    if "space" in wanted:
+        make_space()
+        make_tune("space", 84, ["A", "B", "C#", "D", "E", "F#", "G#"], ["A", "F#", "D", "E", "A", "C#", "D", "E"], "flute", 5, 0.25, 0.4, 11)
+    if "railway" in wanted:
+        make_railway()
+        make_tune("railway", 120, ["D", "E", "F#", "G", "A", "B", "C#"], ["D", "G", "A", "D", "B", "G", "A", "A"], "pluck", 4, 0.5, 0.45, 8)
 
 
 # Only run main() when this file is executed directly (not when imported)

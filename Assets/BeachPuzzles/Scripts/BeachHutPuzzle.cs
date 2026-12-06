@@ -94,6 +94,7 @@ public class BeachHutPuzzle : BeachPuzzle
         }
         Vector3 first = Vector3.Lerp(start, end, 0.1f);
         Transform clue = ClueBuilder.MakeClueArea("Clue - Paint Drips", null, first, new Vector3(3.2f, 0.2f, 1.6f), new Vector3(0f, 0.05f, 0f));
+        ClueBuilder.CoverTrail(clue, new[] { start, end }, 0.8f); // every part of the trail can be clicked
 
         ClueBuilder.AddClue(clue.gameObject,
             "A trail of pink and brown PAINT DRIPS leads away from the hut... along the beach towards the promenade. Follow them!",

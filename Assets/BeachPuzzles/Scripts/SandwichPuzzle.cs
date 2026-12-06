@@ -87,6 +87,7 @@ public class SandwichPuzzle : BeachPuzzle
         Transform clue = ClueBuilder.MakeClueArea("Clue - Rubber Boot Prints", null, (from + to) / 2f, new Vector3(2.4f, 0.2f, 2.6f), new Vector3(0f, 0.05f, 0f));
         CarnivalProps.FootPrints(clue, from - (from + to) / 2f, to - (from + to) / 2f, 6, 0.32f, 0.13f, BootPrint);
         CarnivalProps.FootPrints(null, to + new Vector3(0.2f, 0f, 0.3f), new Vector3(8.4f, 0f, 6.2f), 2, 0.32f, 0.13f, BootPrint);
+        ClueBuilder.CoverTrail(clue, new[] { from, to, new Vector3(8.4f, 0f, 6.2f) }, 0.8f); // every part of the trail can be clicked
 
         ClueBuilder.AddClue(clue.gameObject,
             "Big BOOT prints, with chunky rubber treads, walk away from the picnic... straight towards the pier.",

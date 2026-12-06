@@ -9,7 +9,7 @@ public class FootprintsPuzzle : BeachPuzzle
 {
     protected override string VoiceFolder => "Footprints/";
 
-    static readonly Color FootInSand = new Color(0.66f, 0.54f, 0.38f);
+    static readonly Color FootInSand = new Color(0.5f, 0.4f, 0.28f);   // darker than the wet sand, so the prints stand out
     static readonly Color WetBoards = new Color(0.33f, 0.25f, 0.18f);
 
     public override string Title => "The Footprints Into the Sea";

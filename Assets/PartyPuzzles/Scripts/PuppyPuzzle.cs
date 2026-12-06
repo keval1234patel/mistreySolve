@@ -58,6 +58,7 @@ public class PuppyPuzzle : PartyPuzzle
         PartyProps.PawPrints(prints, new Vector3(PartyBuilder.FrontDoorX, F, 0.4f), new Vector3(-1.7f, F, 2.8f), 9, Mud);
         PartyProps.PawPrints(prints, new Vector3(PartyBuilder.FrontDoorX + 0.1f, F, -2.0f), new Vector3(PartyBuilder.FrontDoorX, F, -0.2f), 5, Mud);
         PartyProps.PawPrints(prints, new Vector3(PartyBuilder.GateX + 0.2f, 0.02f, PartyBuilder.GardenFrontZ + 0.4f), new Vector3(PartyBuilder.GateX + 0.1f, 0.02f, -2.9f), 12, Mud); // along the garden path
+        MakePawPrintsClickable(prints);
 
         // What each person says (in PartyPuzzles/Resources/Puppy)
         Say(Person(scene, PartyPeople.Priya), "priya", "I came in through the front gate, like everyone else. I'm sure I closed it... I think.");
@@ -69,6 +70,21 @@ public class PuppyPuzzle : PartyPuzzle
         BuildOpenGateClue();
         BuildMuddyPresentClue();
         BuildLateCardClue();
+    }
+
+    // The puppy's paw prints are not a clue (they show where the puppy went, not who let it in), but a child will
+    // still click them - so every print along all three trails says something friendly when clicked.
+    static void MakePawPrintsClickable(Transform prints)
+    {
+        Vector3 door = new Vector3(PartyBuilder.FrontDoorX, F, 0.4f);
+        ReadableSign sign = prints.gameObject.AddComponent<ReadableSign>();
+        sign.Setup("Look at the paw prints",
+            "Muddy PAW PRINTS! The puppy ran in from the garden, through the front gate and the front door, all the way to the party. " +
+            "They show where the puppy went - but who let it in?",
+            new Vector3(0.6f, 0.2f, 0.6f), door + new Vector3(0f, 0.1f, 0f));
+        ClueBuilder.CoverTrail(prints, new[] { door, new Vector3(-1.7f, F, 2.8f) }, 0.6f);                                             // inside the house
+        ClueBuilder.CoverTrail(prints, new[] { new Vector3(PartyBuilder.FrontDoorX + 0.1f, F, -2.0f), new Vector3(PartyBuilder.FrontDoorX, F, -0.2f) }, 0.6f); // up to the door
+        ClueBuilder.CoverTrail(prints, new[] { new Vector3(PartyBuilder.GateX + 0.2f, 0.02f, PartyBuilder.GardenFrontZ + 0.4f), new Vector3(PartyBuilder.GateX + 0.1f, 0.02f, -2.9f) }, 0.6f); // along the garden path
     }
 
     // Clue 1: the front gate, standing wide open

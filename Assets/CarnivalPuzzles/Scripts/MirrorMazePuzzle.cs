@@ -80,6 +80,7 @@ public class MirrorMazePuzzle : CarnivalPuzzle
             CarnivalProps.PopcornPile(clue, new Vector3((i % 2) * 0.3f - 0.15f, 0.02f, -1.1f + i * 0.55f), 0.12f, 0.02f, 6, 50 + i);
         for (int i = 0; i < 6; i++) // the trail goes on round the corner and down the middle corridor
             CarnivalProps.PopcornPile(maze, new Vector3(-0.1f + (i % 2) * 0.25f, 0.02f, 2.3f - i * 0.8f), 0.12f, 0.02f, 6, 60 + i);
+        ClueBuilder.CoverTrail(clue, new[] { maze.TransformPoint(new Vector3(0f, 0f, 2.3f)), maze.TransformPoint(new Vector3(0f, 0f, 2.3f - 5 * 0.8f)) }, 0.7f); // every part of the trail can be clicked
 
         ClueBuilder.AddClue(clue.gameObject,
             "A trail of POPCORN runs along the maze floor, right past the arrow signs. Somebody carrying LOTS of popcorn came through here.",
