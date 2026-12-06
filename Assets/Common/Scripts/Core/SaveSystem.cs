@@ -65,7 +65,8 @@ public static class SaveSystem
 
     // One puzzle added in the middle of a category: which category, where (0 = first), and how many
     // puzzles the category had before. "name" is remembered in the save so the change is only made once.
-    // A NEW ORDER instead sets newOrder: for each new place, the old place (0 = first) of the puzzle now there.
+    // A NEW ORDER instead sets newOrder: for each new place, the old place (0 = first) of the puzzle now there,
+    // or -1 for a brand-new puzzle (it starts with no stars).
     struct InsertedPuzzle
     {
         public string name, categoryId;
@@ -148,6 +149,21 @@ public static class SaveSystem
         // The kitchen's 20 puzzles were mixed so mysteries and other games take turns (old places listed in new order)
         new InsertedPuzzle { name = "Kitchen.MixedOrder", categoryId = "Kitchen",
             newOrder = new[] { 0, 2, 1, 3, 4, 10, 5, 11, 6, 12, 7, 15, 8, 16, 9, 17, 13, 18, 14, 19 } },
+        // 5 new garden games were added and the garden's puzzles mixed in the kitchen's order (it was a list of 15)
+        new InsertedPuzzle { name = "Garden.NewGamesMixedOrder", categoryId = "Garden",
+            newOrder = new[] { 0, 3, 1, 6, -1, 2, -1, 4, -1, 5, -1, 8, -1, 9, 7, 10, 11, 13, 12, 14 } },
+        // 5 new school games were added and the puzzles mixed in the kitchen's order (it was a list of 15)
+        new InsertedPuzzle { name = "School.NewGamesMixedOrder", categoryId = "School",
+            newOrder = new[] { 0, 3, 1, 6, -1, 2, -1, 4, -1, 5, -1, 8, -1, 9, 7, 10, 11, 13, 12, 14 } },
+        // 5 new party games were added and the puzzles mixed in the kitchen's order (it was a list of 15)
+        new InsertedPuzzle { name = "Party.NewGamesMixedOrder", categoryId = "Party",
+            newOrder = new[] { 0, 3, 1, 6, -1, 2, -1, 4, -1, 5, -1, 8, -1, 9, 7, 10, 11, 13, 12, 14 } },
+        // 5 new carnival games were added and the puzzles mixed in the kitchen's order (it was a list of 15)
+        new InsertedPuzzle { name = "Carnival.NewGamesMixedOrder", categoryId = "Carnival",
+            newOrder = new[] { 0, 3, 1, 6, -1, 2, -1, 4, -1, 5, -1, 8, -1, 9, 7, 10, 11, 13, 12, 14 } },
+        // 5 new beach games were added and the puzzles mixed in the kitchen's order (it was a list of 15)
+        new InsertedPuzzle { name = "Beach.NewGamesMixedOrder", categoryId = "Beach",
+            newOrder = new[] { 0, 3, 1, 6, -1, 2, -1, 4, -1, 5, -1, 8, -1, 9, 7, 10, 11, 13, 12, 14 } },
     };
 
     // Called once when the game starts: bring old saves up to date
@@ -190,6 +206,7 @@ public static class SaveSystem
         for (int newPlace = 0; newPlace < count; newPlace++)
         {
             int oldPlace = update.newOrder[newPlace];
+            if (oldPlace < 0) { PlayerPrefs.DeleteKey(StarsKeyFor(update.categoryId, newPlace)); continue; } // a new puzzle
             if (oldStars[oldPlace] > 0) PlayerPrefs.SetInt(StarsKeyFor(update.categoryId, newPlace), oldStars[oldPlace]);
             else PlayerPrefs.DeleteKey(StarsKeyFor(update.categoryId, newPlace));
             if (oldPlace < oldSolved) newSolved = newPlace + 1;

@@ -175,6 +175,36 @@ GARDEN_PUZZLE_LINES = {
         "rohan": "Under the bench? I never look there!",
         "dad": "Read every word - the little words tell you exactly where to look.",
     },
+    "GardenHelper": {
+        "raju": "Could you bring me my watering can, please? I left it next to the bird bath.",
+        "dad": "It's so sunny! Could you find my sun hat? I think I left it on the swing.",
+        "meera": "Have you seen my skipping rope? I left it on the bench by the pond.",
+        "rohan": "My football rolled away! I think it's under the patio table.",
+    },
+    "GardenHideSeek": {
+        "raju": "I counted to 20, but I can't find anyone! Can you help me find Rohan, Meera and Dad?",
+        "rohan": "Phew, you found me! That compost bin is a bit smelly!",
+        "meera": "Oh no, my hair bow gave me away! Good spotting!",
+        "dad": "You found me! I suppose I'm a bit wider than this tree trunk!",
+    },
+    "GardenWhatChanged": {
+        "raju": "I know every corner of this garden. Let's see if you can remember it too!",
+        "meera": "Look at everything really carefully before you close your eyes!",
+        "rohan": "Don't forget to look behind you too!",
+        "dad": "Some changes are big and some are small. Take your time!",
+    },
+    "GardenSounds": {
+        "rohan": "Do you hear that? Something keeps making noises!",
+        "meera": "Follow your ears! The sound gets louder when you get closer.",
+        "dad": "If you can't hear it, watch the hot and cold words at the top!",
+        "raju": "A garden is full of sounds, if you listen carefully.",
+    },
+    "GardenCode": {
+        "raju": "I locked my special seed box! The clues are on the note next to it, on the bench.",
+        "rohan": "I tried 1-2-3... it's still locked!",
+        "meera": "Count really carefully - every number is somewhere in the garden!",
+        "dad": "Read Raju's note first. It tells you where to look.",
+    },
     "SeedTinHunt": {
         "raju": "I hid my secret seed tin for you to find! My first clue is on the patio table.",
         "meera": "Treasure hunts are the best! The clue notes are rolled up like little scrolls.",
@@ -269,6 +299,36 @@ SCHOOL_RESOURCES_FOLDER = os.path.join(PROJECT_FOLDER, "Assets", "SchoolPuzzles"
 
 # Each school puzzle folder and the line every person says in it (copy these from the puzzle's C# file)
 SCHOOL_PUZZLE_LINES = {
+    "SchoolHelper": {
+        "sharma": "Could you bring me my box of chalk, please? I left it on the veranda bench.",
+        "rohan": "My football is stuck in the goal at the end of the pitch! Can you get it for me?",
+        "meera": "I can't find my water bottle! I think I left it by the water cooler.",
+        "aarav": "I left my library book at the bottom of the slide. Could you bring it to me?",
+    },
+    "SchoolHideSeek": {
+        "sharma": "It's playtime, and Rohan, Meera and Aarav are hiding. Can you help me find them?",
+        "rohan": "Aww! I forgot that nets have holes in them!",
+        "meera": "That pillar was thinner than I thought! You found me!",
+        "aarav": "You found me! I thought nobody would look behind the bench!",
+    },
+    "SchoolWhatChanged": {
+        "sharma": "A good detective remembers everything. Let's see how good your memory is!",
+        "rohan": "Don't forget to look up high too!",
+        "meera": "Look at everything really carefully before you close your eyes!",
+        "aarav": "I'm going to remember EVERYTHING. Well... most things.",
+    },
+    "SchoolSounds": {
+        "kapoor": "Have you seen my phone? I can hear it ringing, but I can't find it!",
+        "rohan": "Do you hear that? Something keeps making noises!",
+        "meera": "Follow your ears! The sound gets louder when you get closer.",
+        "priya": "If you can't hear it, watch the hot and cold words at the top!",
+    },
+    "SchoolCode": {
+        "sharma": "My prize box has a number lock. The clues are on my note, on the veranda bench!",
+        "rohan": "I tried 1-2-3... it's still locked!",
+        "meera": "Count really carefully - every number is somewhere round the school!",
+        "aarav": "Read the note first. It tells you where to look.",
+    },
     "PlaygroundHunt": {
         "sharma": "Happy Fun Friday! I hid a treasure for the class. The first clue is on the veranda bench.",
         "rohan": "I hope the treasure is a football!",
@@ -368,6 +428,36 @@ PARTY_RESOURCES_FOLDER = os.path.join(PROJECT_FOLDER, "Assets", "PartyPuzzles", 
 
 # Each party puzzle folder and the line every person says in it (copy these from the puzzle's C# file)
 PARTY_PUZZLE_LINES = {
+    "PartyHelper": {
+        "dadi": "Beta, have you seen my glasses? I think I left them on the armchair.",
+        "mom": "I need my camera for the party photos! I left it on the sofa.",
+        "meera": "My birthday badge fell off! I think it rolled under the party table.",
+        "rohan": "Where's my party blower? I left it on the bench outside the front door.",
+    },
+    "PartyHideSeek": {
+        "meera": "Hide and seek is my favourite party game! But I can't find Rohan, Aarav and Priya. Can you help me?",
+        "rohan": "You found me! It's cosy under the party table!",
+        "aarav": "Oh no, my hair was sticking up, wasn't it? You found me!",
+        "priya": "I thought the balloons would hide me. I forgot about my legs!",
+    },
+    "PartyWhatChanged": {
+        "mom": "I decorated these rooms myself. Let's see if you can remember them!",
+        "dadi": "Look slowly at everything, beta. A good memory is like a good recipe!",
+        "rohan": "I'm going to remember EVERYTHING. Well... most things.",
+        "aarav": "Don't forget to look in the dining room too!",
+    },
+    "PartySounds": {
+        "mom": "Have you seen my phone? I can hear it ringing somewhere!",
+        "mystico": "Listen closely, young detective. Even a magician cannot hide a sound!",
+        "rohan": "Do you hear that? Something keeps making noises!",
+        "meera": "If you can't hear it, watch the hot and cold words at the top!",
+    },
+    "PartyCode": {
+        "dadi": "I locked a surprise for Meera in my box, beta. My note with the clues is on the little gift table!",
+        "meera": "A surprise for me? Please open it quickly!",
+        "rohan": "I tried 1-2-3... it's still locked!",
+        "aarav": "Count really carefully - every number is somewhere at the party!",
+    },
     "PartyGameHunt": {
         "mom": "Party game time! I hid a treasure. The first clue is on the coffee table.",
         "meera": "A treasure hunt at MY party! The clue you need glows a little.",
@@ -467,6 +557,36 @@ CARNIVAL_RESOURCES_FOLDER = os.path.join(PROJECT_FOLDER, "Assets", "CarnivalPuzz
 
 # Each carnival puzzle folder and the line every person says in it (copy these from the puzzle's C# file)
 CARNIVAL_PUZZLE_LINES = {
+    "CarnivalHelper": {
+        "dadi": "Beta, I'm feeling cold. I left my shawl on the bench near the carousel. Could you fetch it?",
+        "mom": "I've lost my purse! Maybe someone took it to the Lost and Found counter.",
+        "meera": "I won a teddy at the ring toss, but I forgot to take it! It's on their counter.",
+        "rohan": "My cricket ball rolled away! I think it's next to the bin near the Ferris wheel.",
+    },
+    "CarnivalHideSeek": {
+        "bubbles": "Honk honk! I'm the seeker, but I can't find Rohan, Meera and Dad! Can you help me?",
+        "rohan": "Aww, you found me! That bin wasn't big enough to hide me!",
+        "meera": "My pink hair tie gave me away, didn't it?",
+        "dad": "Found me! I suppose a lamp post is a bit too thin to hide behind!",
+    },
+    "CarnivalWhatChanged": {
+        "singh": "I know every corner of my fair. Let's see if you can remember it too!",
+        "rosa": "Look at everything really carefully before you close your eyes, sweetie!",
+        "rohan": "Don't forget to look up high too!",
+        "meera": "I'm going to remember EVERYTHING. Well... most things.",
+    },
+    "CarnivalSounds": {
+        "mom": "Have you seen my phone? I can hear it ringing somewhere!",
+        "bubbles": "Honk honk! Even a clown can't hide a sound from a good detective!",
+        "rohan": "Do you hear that? Something keeps making noises!",
+        "meera": "If you can't hear it, watch the hot and cold words at the top!",
+    },
+    "CarnivalCode": {
+        "singh": "My prize chest has a number lock! The clues are on my note, on the bench next to it.",
+        "rohan": "I tried 1-2-3... it's still locked!",
+        "meera": "Count really carefully - every number is somewhere at the fair!",
+        "dad": "Mr. Singh stopped the carousel, so you can count the horses.",
+    },
     "CarnivalFunHunt": {
         "bubbles": "Honk honk! I hid a treasure! The first clue is on the Lost and Found counter.",
         "rohan": "A treasure hunt at the fair? This is the best night ever!",
@@ -566,6 +686,36 @@ BEACH_RESOURCES_FOLDER = os.path.join(PROJECT_FOLDER, "Assets", "BeachPuzzles", 
 
 # Each beach puzzle folder and the line every person says in it (copy these from the puzzle's C# file)
 BEACH_PUZZLE_LINES = {
+    "BeachHelper": {
+        "dadi": "Beta, could you fetch my story book? I left it on a bench on the promenade.",
+        "dad": "It's so bright! I left my sunglasses on the orange towel, under the other umbrella.",
+        "meera": "I need my spade for my sandcastle! I left it by the rock pools.",
+        "rohan": "I kicked my football too hard! It rolled all the way to Captain Pinto's boat.",
+    },
+    "BeachHideSeek": {
+        "mom": "I'm the seeker, but I can't find Rohan, Meera and Dad anywhere! Can you help me?",
+        "rohan": "Aww, you found me! My bat was sticking up, wasn't it?",
+        "meera": "Hee hee! My feet gave me away, didn't they?",
+        "dad": "Found me! I suppose a palm tree is a bit too thin to hide behind!",
+    },
+    "BeachWhatChanged": {
+        "kiran": "A lifeguard has to notice everything. Let's see if you can too!",
+        "joe": "Look at everything really carefully before you close your eyes!",
+        "rohan": "I'm going to remember EVERYTHING. Well... most things.",
+        "meera": "Don't forget to look at the picnic too!",
+    },
+    "BeachSounds": {
+        "mom": "Have you seen my phone? I can hear it ringing somewhere!",
+        "joe": "Listen carefully! The sound gets louder when you get closer.",
+        "rohan": "Do you hear that? Something keeps making noises!",
+        "pinto": "Arr! If the waves are too loud, watch the hot and cold words at the top!",
+    },
+    "BeachCode": {
+        "pinto": "Arr! My treasure chest has a number lock. The clues are on my note, on the judges' table!",
+        "rohan": "I tried 1-2-3... it's still locked!",
+        "meera": "Count really carefully - every number is somewhere on the beach!",
+        "kiran": "Read the Captain's note first. It tells you where to look.",
+    },
     "SeasideHunt": {
         "pinto": "Ahoy! I buried a treasure for you. The first clue is on the picnic towel.",
         "rohan": "Real pirate treasure? Let's go!",

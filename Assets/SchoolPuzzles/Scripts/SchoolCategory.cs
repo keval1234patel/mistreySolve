@@ -1,8 +1,8 @@
 // The third category: mysteries at Sunrise Public School, with the children of Class 5B, their teacher
 // Mrs. Sharma, the principal Mr. Kapoor and Gopal the watchman. Each puzzle has its own four suspects.
-// 6 easy puzzles first ("Lost Property Rescue!", puzzle 4, is a task, not a mystery), then 3 medium (each with
-// a trick clue), then "Lunch Box Mix-Up!" (a task solved with clues), then 2 hard ones ("ask again" and times;
-// the last one has two culprits).
+// 20 puzzles: mysteries and other kinds of game take turns, in the same order of kinds as the kitchen
+// (put it back, treasure hunts, delivery helper, hide and seek, what changed?, sound detective, crack the code),
+// getting harder towards the end (the last one has two culprits).
 // To add another school puzzle, write a new SchoolPuzzle class and add it to the list below.
 // Every category has 3 treasure hunts (easy, medium and a little harder) among its puzzles.
 public static class SchoolCategory
@@ -30,21 +30,27 @@ public static class SchoolCategory
             BuildPlace = SchoolBuilder.Build,
             Puzzles = new Puzzle[]
             {
-                new BlackboardPuzzle(),       // Puzzle 1 (easy)
-                new LunchBoxPuzzle(),         // Puzzle 2 (easy)
-                new FlowerPotPuzzle(),        // Puzzle 3 (easy)
-                new LostPropertyPuzzle(),     // Puzzle 4 (easy, not a mystery: return the lost things to the cubbies)
-                new YellowFootprintsPuzzle(), // Puzzle 5 (easy)
-                new PaperPlanesPuzzle(),      // Puzzle 6 (easy)
-                new SchoolPlaygroundHuntPuzzle(), // Puzzle 7 (easy treasure hunt)
-                new SchoolHidingHuntPuzzle(),  // Puzzle 8 (medium treasure hunt: hiding words)
-                new SqueakyCupboardPuzzle(),  // Puzzle 9 (medium)
-                new VanishingTrophyPuzzle(),  // Puzzle 10 (medium)
-                new MrBonesPuzzle(),          // Puzzle 11 (medium)
-                new LunchBoxMixUpPuzzle(),    // Puzzle 12 (medium, not a mystery: whose lunch box is whose?)
-                new SchoolRiddleHuntPuzzle(),  // Puzzle 13 (a little harder treasure hunt: riddles)
-                new EarlyBellPuzzle(),        // Puzzle 14 (hard)
-                new SecretPlanPuzzle(),       // Puzzle 15 (hard, two culprits)
+                // Mysteries and other games take turns (the same kinds in the same order as the kitchen), getting harder
+                new BlackboardPuzzle(),       // Puzzle 1  - Mystery (easy)
+                new LostPropertyPuzzle(),     // Puzzle 2  - Put It Back (easy)
+                new LunchBoxPuzzle(),         // Puzzle 3  - Mystery (easy)
+                new SchoolPlaygroundHuntPuzzle(), // Puzzle 4  - Treasure Hunt (easy)
+                new SchoolHelperPuzzle(),     // Puzzle 5  - Delivery Helper (easy)
+                new FlowerPotPuzzle(),        // Puzzle 6  - Mystery (easy)
+                new SchoolHideSeekPuzzle(),   // Puzzle 7  - Hide and Seek (easy)
+                new YellowFootprintsPuzzle(), // Puzzle 8  - Mystery (easy)
+                new SchoolWhatChangedPuzzle(), // Puzzle 9  - What Changed? (easy)
+                new PaperPlanesPuzzle(),      // Puzzle 10 - Mystery (easy)
+                new SchoolSoundsPuzzle(),     // Puzzle 11 - Sound Detective (easy)
+                new SqueakyCupboardPuzzle(),  // Puzzle 12 - Mystery (medium)
+                new SharmaPrizeBoxPuzzle(),   // Puzzle 13 - Crack the Code (easy)
+                new VanishingTrophyPuzzle(),  // Puzzle 14 - Mystery (medium)
+                new SchoolHidingHuntPuzzle(), // Puzzle 15 - Treasure Hunt (medium)
+                new MrBonesPuzzle(),          // Puzzle 16 - Mystery (medium)
+                new LunchBoxMixUpPuzzle(),    // Puzzle 17 - Task (medium)
+                new EarlyBellPuzzle(),        // Puzzle 18 - Mystery (hard)
+                new SchoolRiddleHuntPuzzle(), // Puzzle 19 - Treasure Hunt (a little harder)
+                new SecretPlanPuzzle(),       // Puzzle 20 - Mystery (hard, the big finale)
             },
         };
     }

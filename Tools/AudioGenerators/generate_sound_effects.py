@@ -8,6 +8,7 @@ Every sound is made from simple waves (no recordings), so it can be changed here
     drip   - a tap dripping: "plip... plip..."
     tick   - an alarm clock: "tick, tock, tick, tock"
     squeak - a squeaky toy duck: "squee-squee", then a pause
+    croak  - a frog: "rib-bit", then a pause
 
 How to use:
     python generate_sound_effects.py          -> makes all of them
@@ -122,7 +123,21 @@ def make_squeak():
     return sound
 
 
-SOUNDS = {"ring": make_ring, "drip": make_drip, "tick": make_tick, "squeak": make_squeak}
+# A frog: "rib-bit" - two low, buzzy croaks close together, then a pause (2.5 seconds, loops)
+def make_croak():
+    sound = silence(2.5)
+    for start, length, base in ((0.0, 0.14, 170), (0.2, 0.22, 150)):
+        t = times(length)
+        pitch = base + 40 * (t / length)                              # rising a little, like "rib-BIT"
+        phase = 2 * np.pi * np.cumsum(pitch) / SAMPLE_RATE
+        buzz = np.sign(np.sin(phase)) * 0.6 + np.sin(3 * phase) * 0.4   # a rough, buzzy tone
+        rattle = 0.5 + 0.5 * np.sign(np.sin(2 * np.pi * 45 * t))       # the throat rattling
+        envelope = np.sin(np.pi * t / length)                         # soft start and end
+        add(sound, buzz * rattle * envelope, start)
+    return sound
+
+
+SOUNDS = {"ring": make_ring, "drip": make_drip, "tick": make_tick, "squeak": make_squeak, "croak": make_croak}
 
 
 # Make the sounds named on the command line, or all of them

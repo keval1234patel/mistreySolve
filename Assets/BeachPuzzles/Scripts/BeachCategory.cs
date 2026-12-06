@@ -2,9 +2,9 @@
 // Eight people are on the beach (the family: Rohan, Meera, Dad, Mom and Dadi, and the people who work there:
 // Kiran the lifeguard, Uncle Joe the ice-cream man and Captain Pinto the old fisherman), and each puzzle picks
 // its own four suspects.
-// 6 easy puzzles first ("Meera's Bucket Tower!", puzzle 4, is a task, not a mystery), then 3 medium (each with a
-// trick clue), then "The Big Beach Dig" (a map-grid task), then 2 hard ones (times, the tide and "ask again";
-// the last one has two culprits).
+// 20 puzzles: mysteries and other kinds of game take turns, in the same order of kinds as the kitchen
+// (put it back, treasure hunts, delivery helper, hide and seek, what changed?, sound detective, crack the code),
+// getting harder towards the end (the last one has two culprits).
 // To add another beach puzzle, write a new BeachPuzzle class and add it to the list below.
 // Every category has 3 treasure hunts (easy, medium and a little harder) among its puzzles.
 public static class BeachCategory
@@ -24,21 +24,27 @@ public static class BeachCategory
             BuildPlace = BeachBuilder.Build,
             Puzzles = new Puzzle[]
             {
-                new SandcastlePuzzle(),        // Puzzle 1 (easy)
-                new SandwichPuzzle(),          // Puzzle 2 (easy)
-                new SunglassesPuzzle(),        // Puzzle 3 (easy)
-                new BucketTowerPuzzle(),       // Puzzle 4 (easy, not a mystery: stack the buckets, biggest first)
-                new WhistlePuzzle(),           // Puzzle 5 (easy)
-                new BeachHutPuzzle(),          // Puzzle 6 (easy)
-                new BeachSeasideHuntPuzzle(),  // Puzzle 7 (easy treasure hunt)
-                new BeachHidingHuntPuzzle(),   // Puzzle 8 (medium treasure hunt: hiding words)
-                new BottlePuzzle(),            // Puzzle 9 (medium)
-                new SwimFlagsPuzzle(),         // Puzzle 10 (medium)
-                new FootprintsPuzzle(),        // Puzzle 11 (medium)
-                new BeachDigPuzzle(),          // Puzzle 12 (medium, not a mystery: plant the flags on the map grid)
-                new BeachRiddleHuntPuzzle(),   // Puzzle 13 (a little harder treasure hunt: riddles)
-                new GoldenSpadePuzzle(),       // Puzzle 14 (hard)
-                new GiantHolePuzzle(),         // Puzzle 15 (hard, two culprits)
+                // Mysteries and other games take turns (the same kinds in the same order as the kitchen), getting harder
+                new SandcastlePuzzle(),       // Puzzle 1  - Mystery (easy)
+                new BucketTowerPuzzle(),      // Puzzle 2  - Put It Back (easy)
+                new SandwichPuzzle(),         // Puzzle 3  - Mystery (easy)
+                new BeachSeasideHuntPuzzle(), // Puzzle 4  - Treasure Hunt (easy)
+                new BeachHelperPuzzle(),      // Puzzle 5  - Delivery Helper (easy)
+                new SunglassesPuzzle(),       // Puzzle 6  - Mystery (easy)
+                new BeachHideSeekPuzzle(),    // Puzzle 7  - Hide and Seek (easy)
+                new WhistlePuzzle(),          // Puzzle 8  - Mystery (easy)
+                new BeachWhatChangedPuzzle(), // Puzzle 9  - What Changed? (easy)
+                new BeachHutPuzzle(),         // Puzzle 10 - Mystery (easy)
+                new BeachSoundsPuzzle(),      // Puzzle 11 - Sound Detective (easy)
+                new BottlePuzzle(),           // Puzzle 12 - Mystery (medium)
+                new PintoTreasureChestPuzzle(), // Puzzle 13 - Crack the Code (easy)
+                new SwimFlagsPuzzle(),        // Puzzle 14 - Mystery (medium)
+                new BeachHidingHuntPuzzle(),  // Puzzle 15 - Treasure Hunt (medium)
+                new FootprintsPuzzle(),       // Puzzle 16 - Mystery (medium)
+                new BeachDigPuzzle(),         // Puzzle 17 - Task (medium)
+                new GoldenSpadePuzzle(),      // Puzzle 18 - Mystery (hard)
+                new BeachRiddleHuntPuzzle(),  // Puzzle 19 - Treasure Hunt (a little harder)
+                new GiantHolePuzzle(),        // Puzzle 20 - Mystery (hard, the big finale)
             },
         };
     }

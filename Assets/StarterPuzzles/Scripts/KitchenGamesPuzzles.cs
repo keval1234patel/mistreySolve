@@ -9,40 +9,7 @@ using UnityEngine;
 //   CrackTheCodePuzzle    - Crack the Code: work out the 3 numbers of Dad's biscuit tin lock
 // Nobody did anything wrong in any of them, so nobody blushes at the end.
 
-// ================= Helpers the kitchen games share =================
-static class KitchenGameHelp
-{
-    // A part of the kitchen with this name, inside the object with this name, nearest to "near" (or null)
-    public static Transform FindPart(string groupName, string partName, Vector3 near)
-    {
-        GameObject group = GameObject.Find(groupName);
-        if (group == null) return null;
-        Transform best = null;
-        float bestDistance = 0.3f;
-        foreach (Transform part in group.GetComponentsInChildren<Transform>())
-        {
-            if (part.name != partName) continue;
-            float distance = Vector3.Distance(part.position, near);
-            if (distance < bestDistance) { bestDistance = distance; best = part; }
-        }
-        return best;
-    }
-
-    // A person looks pleased for a moment
-    public static void Smile(SuspectNPC person, float seconds = 3f)
-    {
-        FaceExpression face = person.GetComponent<FaceExpression>();
-        if (face != null) face.Flash(Mood.Happy, seconds);
-    }
-
-    // Turn a person to face a spot
-    public static void Face(SuspectNPC person, Vector3 spot)
-    {
-        Vector3 to = spot - person.transform.position;
-        to.y = 0f;
-        if (to.sqrMagnitude > 0.001f) person.transform.rotation = Quaternion.LookRotation(to);
-    }
-}
+// The shared building blocks (delivery, hiding, code box) are in Common/Scripts/Gameplay/FindGames.cs
 
 // ================= Delivery Helper =================
 
@@ -71,84 +38,29 @@ public class DeliveryHelperPuzzle : Puzzle
         KitchenBuilder.SetupSuspect(scene.meera, StarterProps.LoadVoice(VoiceFolder + "meera"), "I need my library book! I think I left it on the kitchen counter.");
         KitchenBuilder.SetupSuspect(scene.rohan, StarterProps.LoadVoice(VoiceFolder + "rohan"), "Have you seen my cricket ball? It rolled under the dining table!");
 
-        PutBackTask task = new GameObject("Delivery Task").AddComponent<PutBackTask>();
-        task.Setup(scene.game.Player.GetComponentInChildren<Camera>().transform);
-        task.pickUpTip = "Who asked for it? Click on that person to give it to them!";
+        PutBackTask task = FindGames.NewDeliveryTask(scene.game);
 
         // The three people (each one takes their own thing), and the three things
-        PutBackOutline dad = MakePerson(task, scene.dad, scene.dadMug, "Dad");
-        PutBackOutline meera = MakePerson(task, scene.meera, scene.meeraRightPalm, "Meera");
-        PutBackOutline rohan = MakePerson(task, scene.rohan, scene.rohanRightPalm, "Rohan");
+        PutBackOutline dad = FindGames.DeliveryReceiver(task, scene.dad, scene.dadMug, "Dad");
+        PutBackOutline meera = FindGames.DeliveryReceiver(task, scene.meera, scene.meeraRightPalm, "Meera");
+        PutBackOutline rohan = FindGames.DeliveryReceiver(task, scene.rohan, scene.rohanRightPalm, "Rohan");
 
         GameObject paper = new GameObject("Delivery - newspaper");
         paper.transform.SetPositionAndRotation(new Vector3(2.7f, 0.6f, 4.3f), Quaternion.Euler(0f, 20f, 0f));
         Recyclables.Build(Recyclable.Newspaper, paper.transform);
-        AddThing(scene.game, task, paper, "the newspaper", new Vector3(0.34f, 0.08f, 0.26f), dad, scene.dad, "Thank you! Now I can read the cricket news.", "Dad's newspaper is on the sofa, in the living corner.");
+        FindGames.AddDelivery(scene.game, task, paper, "the newspaper", new Vector3(0.34f, 0.08f, 0.26f), dad, scene.dad, "Thank you! Now I can read the cricket news.", "Dad's newspaper is on the sofa, in the living corner.");
 
         GameObject book = new GameObject("Delivery - library book");
         book.transform.SetPositionAndRotation(new Vector3(-4.45f, 0.93f, 0.2f), Quaternion.Euler(0f, 70f, 0f));
         Shapes.Part(PrimitiveType.Cube, "Library Book Cover", Vector3.zero, new Vector3(0.22f, 0.035f, 0.16f), new Color(0.2f, 0.45f, 0.8f), book.transform, false, 0.3f);
         Shapes.Part(PrimitiveType.Cube, "Library Book Pages", new Vector3(0.005f, 0f, 0f), new Vector3(0.21f, 0.028f, 0.152f), Color.white, book.transform, false, 0.1f);
-        AddThing(scene.game, task, book, "the library book", new Vector3(0.28f, 0.1f, 0.22f), meera, scene.meera, "My book! Thank you so much!", "Meera's library book is on the kitchen counter, near the coffee machine.");
+        FindGames.AddDelivery(scene.game, task, book, "the library book", new Vector3(0.28f, 0.1f, 0.22f), meera, scene.meera, "My book! Thank you so much!", "Meera's library book is on the kitchen counter, near the coffee machine.");
 
         GameObject ball = new GameObject("Delivery - cricket ball");
         ball.transform.position = new Vector3(0.25f, 0.036f, 0.35f);
         PeopleBuilder.BuildCricketBall(ball.transform, Vector3.zero);
-        AddThing(scene.game, task, ball, "the cricket ball", new Vector3(0.18f, 0.18f, 0.18f), rohan, scene.rohan, "My ball! You're the best!", "Rohan's cricket ball is on the floor under the dining table.");
-
-        // The tip for giving something to the wrong person
-        task.wrongPlaceTip = (item, person) =>
-            person.placeName + " didn't ask for " + item.itemName + ". Click on " + person.placeName + " with empty hands to hear what they need!";
+        FindGames.AddDelivery(scene.game, task, ball, "the cricket ball", new Vector3(0.18f, 0.18f, 0.18f), rohan, scene.rohan, "My ball! You're the best!", "Rohan's cricket ball is on the floor under the dining table.");
     }
-
-    // A person you can hand things to: a clickable box round them. With empty hands, clicking them lets them talk.
-    static PutBackOutline MakePerson(PutBackTask task, SuspectNPC person, Vector3 handInBody, string name)
-    {
-        GameObject box = new GameObject("Place - " + name);
-        box.transform.SetParent(person.transform, false);
-        box.transform.localPosition = new Vector3(0f, 0.9f, 0f);
-        PutBackOutline place = box.AddComponent<PutBackOutline>();
-        place.task = task;
-        place.placeName = name;
-        place.holdingPrompt = "Give {0} to " + name;
-        place.emptyHandsPrompt = "Talk to " + name;
-        place.onEmptyHands = person.Interact; // they say what they need (with their voice)
-
-        Transform hand = new GameObject("Hand").transform;
-        hand.SetParent(person.transform, false);
-        hand.localPosition = handInBody;
-        place.hangPoint = null;
-        place.Setup(new Vector3(0.8f, 1.9f, 0.8f), Vector3.zero);
-        place.door = null;
-        box.AddComponent<DeliveryHand>().hand = hand;
-        return place;
-    }
-
-    // One thing someone needs: picked up, and given to them (it goes into their hand, and they say thank you)
-    static void AddThing(GameManager game, PutBackTask task, GameObject thing, string name, Vector3 size, PutBackOutline person, SuspectNPC who, string thanks, string hint)
-    {
-        PutBackItem item = thing.AddComponent<PutBackItem>();
-        item.itemName = name;
-        item.home = person;
-        item.target = person.GetComponent<DeliveryHand>().hand;
-        item.hideOnArrival = true;
-        item.task = task;
-        item.landed = () =>
-        {
-            UIManager.Instance.ShowSpeech(who, thanks);
-            KitchenGameHelp.Smile(who);
-        };
-        item.Setup(size);
-        person.accepts.Add(item);
-        item.step = new TaskStep(name + " for " + person.placeName, hint);
-        game.RegisterTaskStep(item.step);
-    }
-}
-
-// The spot in a person's hand where a delivered thing goes
-public class DeliveryHand : MonoBehaviour
-{
-    public Transform hand;
 }
 
 // ================= Hide and Seek =================
@@ -184,43 +96,22 @@ public class KitchenHideSeekPuzzle : Puzzle
         // Rohan: in a big cardboard box by the fridge, his head and bat poking out
         Vector3 boxSpot = new Vector3(-3.6f, 0f, -3.35f);
         BuildCardboardBox(boxSpot);
-        Hide(scene, scene.rohan, boxSpot + new Vector3(0f, -0.42f, 0f), 90f,
+        FindGames.Hide(scene.game, scene.rohan, boxSpot + new Vector3(0f, -0.42f, 0f), 90f,
             FindSpot.Create("Rohan's box", boxSpot + new Vector3(0f, 0.6f, 0f), new Vector3(0.9f, 1.3f, 0.9f), "", "Found Rohan in the cardboard box!",
-                Step(scene.game, "Rohan", "Look by the fridge. Is that a cricket bat sticking out of a big box?")));
+                FindGames.Step(scene.game, "Rohan", "Look by the fridge. Is that a cricket bat sticking out of a big box?")));
 
         // Meera: behind a long curtain by the window, her feet showing underneath
         Vector3 curtainSpot = new Vector3(4.45f, 0f, -0.65f);
         BuildCurtain(curtainSpot);
-        Hide(scene, scene.meera, curtainSpot + new Vector3(0.27f, 0f, 0f), -90f,
+        FindGames.Hide(scene.game, scene.meera, curtainSpot + new Vector3(0.27f, 0f, 0f), -90f,
             FindSpot.Create("Meera's curtain", curtainSpot + new Vector3(0.15f, 1.0f, 0f), new Vector3(0.6f, 2.0f, 1.1f), "", "Found Meera behind the curtain!",
-                Step(scene.game, "Meera", "Look at the curtains by the window. Can you see two little feet underneath one?")));
+                FindGames.Step(scene.game, "Meera", "Look at the curtains by the window. Can you see two little feet underneath one?")));
 
         // Dad: "hiding" behind the bookshelf - but he's much too big!
         Vector3 dadSpot = new Vector3(4.6f, 0f, 2.75f);
-        Hide(scene, scene.dad, dadSpot, 180f,
+        FindGames.Hide(scene.game, scene.dad, dadSpot, 180f,
             FindSpot.Create("Dad behind the bookshelf", dadSpot + new Vector3(0f, 0.95f, 0f), new Vector3(0.8f, 1.9f, 0.8f), "", "Found Dad behind the bookshelf!",
-                Step(scene.game, "Dad", "Look next to the bookshelf by the window. Is that Dad's tummy sticking out?")));
-    }
-
-    static TaskStep Step(GameManager game, string who, string hint)
-    {
-        TaskStep step = new TaskStep(who, hint);
-        game.RegisterTaskStep(step);
-        return step;
-    }
-
-    // Put a person in their hiding place (with their name hidden); finding them makes them turn round and say something
-    static void Hide(PuzzleScene scene, SuspectNPC person, Vector3 position, float yaw, FindSpot spot)
-    {
-        person.transform.SetPositionAndRotation(position, Quaternion.Euler(0f, yaw, 0f));
-        person.nameHidden = true;
-        spot.found = () =>
-        {
-            person.nameHidden = false;
-            KitchenGameHelp.Face(person, scene.game.Player.transform.position);
-            person.Interact(); // "You found me!"
-            KitchenGameHelp.Smile(person, 4f);
-        };
+                FindGames.Step(scene.game, "Dad", "Look next to the bookshelf by the window. Is that Dad's tummy sticking out?")));
     }
 
     // A big open cardboard box (four sides, no lid)
@@ -276,7 +167,7 @@ public class WhatChangedPuzzle : Puzzle
         WhatChanged game = new GameObject("What Changed Game").AddComponent<WhatChanged>();
 
         // 1. The flower vase on the table changes from blue to red
-        Transform vase = KitchenGameHelp.FindPart("Flower Vase", "Vase", new Vector3(-0.55f, KitchenBuilder.TableHeight + 0.1f, 0.25f));
+        Transform vase = FindGames.FindPart("Flower Vase", "Vase", new Vector3(-0.55f, KitchenBuilder.TableHeight + 0.1f, 0.25f));
         game.AddChange(Spot(scene.game, "the vase", new Vector3(-0.55f, KitchenBuilder.TableHeight + 0.2f, 0.25f), new Vector3(0.4f, 0.55f, 0.4f),
             "Yes! The flower vase was BLUE - now it's RED!", "Look at the dining table. Did something change colour?"),
             () => { if (vase != null) vase.GetComponent<Renderer>().material.color = new Color(0.9f, 0.15f, 0.15f); });
@@ -287,14 +178,14 @@ public class WhatChangedPuzzle : Puzzle
             () => KitchenBuilder.SetClockTime(6, 30));
 
         // 3. The red pot disappears from the stove
-        Transform pot = KitchenGameHelp.FindPart("Kitchen Counter", "Pot", new Vector3(-4.45f, 1.01f, 1.05f));
-        Transform potLid = KitchenGameHelp.FindPart("Kitchen Counter", "Pot Lid", new Vector3(-4.45f, 1.095f, 1.05f));
+        Transform pot = FindGames.FindPart("Kitchen Counter", "Pot", new Vector3(-4.45f, 1.01f, 1.05f));
+        Transform potLid = FindGames.FindPart("Kitchen Counter", "Pot Lid", new Vector3(-4.45f, 1.095f, 1.05f));
         game.AddChange(Spot(scene.game, "the stove", new Vector3(-4.55f, 1.05f, 0.95f), new Vector3(0.6f, 0.4f, 0.7f),
             "Yes! The red cooking pot has VANISHED from the stove!", "Look at the stove on the kitchen counter. Is something missing?"),
             () => { if (pot != null) pot.gameObject.SetActive(false); if (potLid != null) potLid.gameObject.SetActive(false); });
 
         // 4. A chair moves away from the table
-        Transform chair = KitchenGameHelp.FindPart("Dining Area", "Chair", new Vector3(1.15f, 0f, 0f));
+        Transform chair = FindGames.FindPart("Dining Area", "Chair", new Vector3(1.15f, 0f, 0f));
         Vector3 newChairSpot = new Vector3(1.9f, 0f, -1.3f);
         game.AddChange(Spot(scene.game, "the chair", newChairSpot + new Vector3(0f, 0.5f, 0f), new Vector3(0.7f, 1.1f, 0.7f),
             "Yes! That chair was at the table - now it has moved away!", "Look at the chairs round the dining table. Is one in a strange place?"),
@@ -394,12 +285,9 @@ public class CrackTheCodePuzzle : Puzzle
     const string VoiceFolder = "CrackTheCode/";
     static readonly Vector3 TinSpot = new Vector3(0.35f, KitchenBuilder.TableHeight, -0.05f);
     static readonly Color TinBlue = new Color(0.2f, 0.4f, 0.75f);
-    static readonly Color Gold = new Color(0.95f, 0.78f, 0.3f);
-    static readonly Color ButtonRed = new Color(0.85f, 0.2f, 0.2f);
 
     // The code
     static readonly int[] Code = { 2, 4, 3 };
-    static readonly string[] WheelNames = { "the first wheel", "the middle wheel", "the last wheel" };
     const string NoteText =
         "DAD'S SECRET CODE\n1st: how many ORANGES\nin the fruit bowl?\n2nd: what HOUR does\nthe clock show?\n3rd: how many CHAIRS\nround the table?";
 
@@ -426,44 +314,37 @@ public class CrackTheCodePuzzle : Puzzle
 
         KitchenBuilder.SetClockTime(Code[1], 0); // the clock shows the middle number
 
-        CodeLock codeLock = BuildTin();
-        BuildLock(codeLock, scene.game);
+        // The blue tin on the table (biscuits inside), with its lock facing south, towards the player
+        CodeLock codeLock = FindGames.BuildCodeBox("Biscuit Tin", TinSpot, 0f, new Vector3(0.38f, 0.2f, 0.28f), TinBlue, Code, tin =>
+        {
+            for (int i = 0; i < 5; i++)
+                Shapes.Part(PrimitiveType.Cylinder, "Biscuit Cookie", new Vector3(-0.12f + i * 0.06f, 0.18f, (i % 2) * 0.05f - 0.02f), new Vector3(0.06f, 0.008f, 0.06f), new Color(0.45f, 0.25f, 0.12f), tin, false, 0.3f);
+        });
 
         // The steps: read the note, find the 3 clues, then open the tin (the clues can only be found once the note is read)
-        TaskStep noteStep = Step(scene.game, "Dad's note", "Dad's note is on the dining table, next to the blue biscuit tin.");
+        TaskStep noteStep = FindGames.Step(scene.game, "Dad's note", "Dad's note is on the dining table, next to the blue biscuit tin.");
         TaskStep[] clueSteps =
         {
-            Step(scene.game, "1st number: the oranges", "The 1st number: look in the fruit bowl on the kitchen counter and count only the ORANGE fruits."),
-            Step(scene.game, "2nd number: the clock", "The 2nd number: look up at the clock on the wall. Which hour does the short hand point to?"),
-            Step(scene.game, "3rd number: the chairs", "The 3rd number: count the chairs round the dining table."),
+            FindGames.Step(scene.game, "1st number: the oranges", "The 1st number: look in the fruit bowl on the kitchen counter and count only the ORANGE fruits."),
+            FindGames.Step(scene.game, "2nd number: the clock", "The 2nd number: look up at the clock on the wall. Which hour does the short hand point to?"),
+            FindGames.Step(scene.game, "3rd number: the chairs", "The 3rd number: count the chairs round the dining table."),
         };
-        codeLock.openStep = Step(scene.game, "open the tin", "Set the wheels to your 3 numbers (1st, 2nd, 3rd), then press the red OPEN button.");
+        codeLock.openStep = FindGames.Step(scene.game, "open the tin", "Set the wheels to your 3 numbers (1st, 2nd, 3rd), then press the red OPEN button.");
 
         FindSpot[] clues =
         {
-            Clue("the fruit bowl", new Vector3(-4.55f, 1.0f, 2.75f), new Vector3(0.45f, 0.35f, 0.45f), "Count the oranges",
+            FindSpot.Create("the fruit bowl", new Vector3(-4.55f, 1.0f, 2.75f), new Vector3(0.45f, 0.35f, 0.45f), "Count the oranges",
                 "The fruit bowl! Count only the ORANGE fruits - that's the 1st number of the code.", clueSteps[0]),
-            Clue("the clock", new Vector3(0f, 2.2f, 4.8f), new Vector3(0.6f, 0.6f, 0.3f), "Read the clock",
+            FindSpot.Create("the clock", new Vector3(0f, 2.2f, 4.8f), new Vector3(0.6f, 0.6f, 0.3f), "Read the clock",
                 "The clock! Which hour does it show? That's the 2nd number of the code.", clueSteps[1]),
-            Clue("the chairs", new Vector3(-1.15f, 0.5f, 0f), new Vector3(0.55f, 1.0f, 0.55f), "Count the chairs",
+            FindSpot.Create("the chairs", new Vector3(-1.15f, 0.5f, 0f), new Vector3(0.55f, 1.0f, 0.55f), "Count the chairs",
                 "The chairs! How many chairs are round the dining table? That's the 3rd number of the code.", clueSteps[2]),
         };
         foreach (FindSpot clue in clues) clue.Active = false;
 
-        // Dad's note: reading it is the first step, and switches the clues on. After that it can be read again any time.
-        Vector3 noteSpot = TinSpot + new Vector3(0.45f, 0.002f, -0.05f);
-        Transform note = SchoolProps.FlatOn(null, "Dad's Code Note", noteSpot, 0f);
-        Shapes.Part(PrimitiveType.Cube, "Note Paper", new Vector3(0f, 0f, -0.001f), new Vector3(0.24f, 0.3f, 0.003f), new Color(1f, 0.96f, 0.6f), note, false, 0.1f);
-        SchoolProps.Write(note, NoteText, Vector2.zero, 0.022f, new Color(0.1f, 0.25f, 0.55f));
-        Vector3 noteBox = new Vector3(0.26f, 0.08f, 0.32f);
-        FindSpot readNote = FindSpot.Create("Dad's note", noteSpot + new Vector3(0f, 0.03f, 0f), noteBox, "Read Dad's note", NoteText.Replace("\n", " "), noteStep);
-        readNote.found = () =>
-        {
-            foreach (FindSpot clue in clues) clue.Active = true;
-            ReadableSign reader = new GameObject("Dad's Note Reader").AddComponent<ReadableSign>();
-            reader.transform.position = noteSpot + new Vector3(0f, 0.03f, 0f);
-            reader.Setup("Read Dad's note", NoteText.Replace("\n", " "), noteBox, Vector3.zero);
-        };
+        // Dad's note: reading it is the first step, and switches the clues on
+        FindGames.BuildCodeNote("Dad's Code Note", TinSpot + new Vector3(0.45f, 0.002f, -0.05f), 0f, NoteText, noteStep,
+            () => { foreach (FindSpot clue in clues) clue.Active = true; });
 
         // If the player cracks the code without finding every clue, those steps count as done too
         codeLock.opened = () =>
@@ -473,68 +354,5 @@ public class CrackTheCodePuzzle : Puzzle
             foreach (TaskStep step in clueSteps)
                 if (!step.IsDone) scene.game.OnTaskStepDone(step);
         };
-    }
-
-    static TaskStep Step(GameManager game, string name, string hint)
-    {
-        TaskStep step = new TaskStep(name, hint);
-        game.RegisterTaskStep(step);
-        return step;
-    }
-
-    static FindSpot Clue(string name, Vector3 position, Vector3 size, string prompt, string text, TaskStep step)
-    {
-        return FindSpot.Create(name, position, size, prompt, text, step);
-    }
-
-    // The blue tin on the dining table, with its lid hinged at the back and biscuits inside
-    static CodeLock BuildTin()
-    {
-        Transform tin = new GameObject("Biscuit Tin").transform;
-        tin.position = TinSpot;
-        Shapes.Part(PrimitiveType.Cube, "Biscuit Tin", new Vector3(0f, 0.1f, 0f), new Vector3(0.38f, 0.2f, 0.28f), TinBlue, tin, false, 0.7f);
-        Transform lid = new GameObject("Tin Lid Hinge").transform;
-        lid.SetParent(tin, false);
-        lid.localPosition = new Vector3(0f, 0.2f, 0.14f);
-        Shapes.Part(PrimitiveType.Cube, "Biscuit Tin Lid", new Vector3(0f, 0.015f, -0.14f), new Vector3(0.4f, 0.03f, 0.3f), TinBlue * 1.15f, lid, false, 0.7f);
-        for (int i = 0; i < 5; i++) // the biscuits inside
-            Shapes.Part(PrimitiveType.Cylinder, "Biscuit Cookie", new Vector3(-0.12f + i * 0.06f, 0.18f, (i % 2) * 0.05f - 0.02f), new Vector3(0.06f, 0.008f, 0.06f), new Color(0.45f, 0.25f, 0.12f), tin, false, 0.3f);
-        CodeLock codeLock = tin.gameObject.AddComponent<CodeLock>();
-        codeLock.lid = lid;
-        return codeLock;
-    }
-
-    // The gold lock on the front of the tin: three number wheels and a red OPEN button
-    static void BuildLock(CodeLock codeLock, GameManager game)
-    {
-        Transform face = SchoolProps.OnSurface(codeLock.transform, "Lock Face", new Vector3(0f, 0.1f, -0.142f), Vector3.back);
-        Shapes.Part(PrimitiveType.Cube, "Lock Gold", new Vector3(0.02f, 0f, 0.005f), new Vector3(0.34f, 0.13f, 0.012f), Gold, face, false, 0.85f);
-        for (int i = 0; i < Code.Length; i++)
-        {
-            Vector3 at = new Vector3(-0.11f + i * 0.075f, 0f, -0.002f);
-            Shapes.Part(PrimitiveType.Cube, "Lock Wheel Paint", at, new Vector3(0.06f, 0.08f, 0.012f), Color.white, face, false, 0.4f);
-            TextMesh number = SchoolProps.Write(face, "0", new Vector2(at.x, at.y), 0.055f, new Color(0.15f, 0.15f, 0.2f));
-            number.transform.localPosition += new Vector3(0f, 0f, -0.008f);
-
-            CodeWheel wheel = new GameObject("Code Wheel " + (i + 1)).AddComponent<CodeWheel>();
-            wheel.transform.SetParent(face, false);
-            wheel.transform.localPosition = at;
-            wheel.numberText = number;
-            wheel.wheelName = WheelNames[i];
-            wheel.Setup(new Vector3(0.07f, 0.1f, 0.08f), 0);
-            codeLock.AddWheel(wheel, Code[i]);
-        }
-
-        // The red OPEN button, to the right of the wheels
-        Vector3 buttonAt = new Vector3(0.13f, 0f, -0.004f);
-        GameObject button = Shapes.Part(PrimitiveType.Cylinder, "Open Button Paint", buttonAt, new Vector3(0.06f, 0.008f, 0.06f), ButtonRed, new Vector3(90f, 0f, 0f), face, false, 0.6f);
-        TextMesh label = SchoolProps.Write(face, "OPEN", new Vector2(buttonAt.x, buttonAt.y), 0.016f, Color.white);
-        label.transform.localPosition += new Vector3(0f, 0f, -0.012f);
-        codeLock.buttonPaint = button.GetComponent<Renderer>();
-        CodeLockButton press = new GameObject("Open Button").AddComponent<CodeLockButton>();
-        press.transform.SetParent(face, false);
-        press.transform.localPosition = buttonAt;
-        press.codeLock = codeLock;
-        press.Setup(new Vector3(0.07f, 0.08f, 0.08f));
     }
 }

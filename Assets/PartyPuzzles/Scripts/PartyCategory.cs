@@ -1,9 +1,9 @@
 // The fourth category: mysteries at Meera's birthday party, in the family's house on an early evening.
 // Eight people are at the party (the family, Dadi, Aarav and Priya, and Mr. Mystico the magician),
 // and each puzzle picks its own four suspects.
-// 6 easy puzzles first ("Happy Birthday, Meera!", puzzle 4, is a task, not a mystery), then 3 medium (each with
-// a trick clue), then "Dadi's Rainbow Punch" (a task done in order), then 2 hard ones (times and "ask again";
-// the last one has two culprits).
+// 20 puzzles: mysteries and other kinds of game take turns, in the same order of kinds as the kitchen
+// (put it back, treasure hunts, delivery helper, hide and seek, what changed?, sound detective, crack the code),
+// getting harder towards the end (the last one has two culprits).
 // To add another party puzzle, write a new PartyPuzzle class and add it to the list below.
 // Every category has 3 treasure hunts (easy, medium and a little harder) among its puzzles.
 public static class PartyCategory
@@ -23,21 +23,27 @@ public static class PartyCategory
             BuildPlace = PartyBuilder.Build,
             Puzzles = new Puzzle[]
             {
-                new PoppedBalloonsPuzzle(),  // Puzzle 1 (easy)
-                new PeekedPresentsPuzzle(),  // Puzzle 2 (easy)
-                new MusicStoppedPuzzle(),    // Puzzle 3 (easy)
-                new LetterBalloonsPuzzle(),  // Puzzle 4 (easy, not a mystery: spell MEERA with the letter balloons)
-                new PartyHatsPuzzle(),       // Puzzle 5 (easy)
-                new PuppyPuzzle(),           // Puzzle 6 (easy)
-                new PartyGameHuntPuzzle(),   // Puzzle 7 (easy treasure hunt)
-                new PartyHidingHuntPuzzle(), // Puzzle 8 (medium treasure hunt: hiding words)
-                new MagicWandPuzzle(),       // Puzzle 9 (medium)
-                new MeltedIceCreamPuzzle(),  // Puzzle 10 (medium)
-                new BubbleFloodPuzzle(),     // Puzzle 11 (medium)
-                new PunchRecipePuzzle(),     // Puzzle 12 (medium, not a mystery: Dadi's punch, step by step)
-                new PartyRiddleHuntPuzzle(), // Puzzle 13 (a little harder treasure hunt: riddles)
-                new MissingPresentPuzzle(),  // Puzzle 14 (hard)
-                new CakeMysteryPuzzle(),     // Puzzle 15 (hard, two culprits)
+                // Mysteries and other games take turns (the same kinds in the same order as the kitchen), getting harder
+                new PoppedBalloonsPuzzle(),   // Puzzle 1  - Mystery (easy)
+                new LetterBalloonsPuzzle(),   // Puzzle 2  - Put It Back (easy)
+                new PeekedPresentsPuzzle(),   // Puzzle 3  - Mystery (easy)
+                new PartyGameHuntPuzzle(),    // Puzzle 4  - Treasure Hunt (easy)
+                new PartyHelperPuzzle(),      // Puzzle 5  - Delivery Helper (easy)
+                new MusicStoppedPuzzle(),     // Puzzle 6  - Mystery (easy)
+                new PartyHideSeekPuzzle(),    // Puzzle 7  - Hide and Seek (easy)
+                new PartyHatsPuzzle(),        // Puzzle 8  - Mystery (easy)
+                new PartyWhatChangedPuzzle(), // Puzzle 9  - What Changed? (easy)
+                new PuppyPuzzle(),            // Puzzle 10 - Mystery (easy)
+                new PartySoundsPuzzle(),      // Puzzle 11 - Sound Detective (easy)
+                new MagicWandPuzzle(),        // Puzzle 12 - Mystery (medium)
+                new DadiSurpriseBoxPuzzle(),  // Puzzle 13 - Crack the Code (easy)
+                new MeltedIceCreamPuzzle(),   // Puzzle 14 - Mystery (medium)
+                new PartyHidingHuntPuzzle(),  // Puzzle 15 - Treasure Hunt (medium)
+                new BubbleFloodPuzzle(),      // Puzzle 16 - Mystery (medium)
+                new PunchRecipePuzzle(),      // Puzzle 17 - Task (medium)
+                new MissingPresentPuzzle(),   // Puzzle 18 - Mystery (hard)
+                new PartyRiddleHuntPuzzle(),  // Puzzle 19 - Treasure Hunt (a little harder)
+                new CakeMysteryPuzzle(),      // Puzzle 20 - Mystery (hard, the big finale)
             },
         };
     }
