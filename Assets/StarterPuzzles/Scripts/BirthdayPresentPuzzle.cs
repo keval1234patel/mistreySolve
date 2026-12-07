@@ -21,8 +21,7 @@ public class BirthdayPresentPuzzle : Puzzle
     public override string Title => "The Secret Birthday Present";
 
     public override string Story =>
-        "Mom's sewing scissors, her wrapping paper and the sticky tape have all disappeared from her craft box!\n\n" +
-        "Find all 5 clues and work out who took them - and WHY. Sometimes the reason is the most important clue!";
+        "Mom's scissors, wrapping paper and sticky tape have vanished from her craft box!\n\nWho took them - and WHY? Find all 5 clues. The reason is an important clue!";
 
     public override string Question => "Who took Mom's scissors and tape?";
 

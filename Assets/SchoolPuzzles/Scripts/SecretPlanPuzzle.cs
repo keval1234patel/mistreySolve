@@ -28,9 +28,7 @@ public class SecretPlanPuzzle : SchoolPuzzle
     public override PuzzleDifficulty Difficulty => PuzzleDifficulty.Hard;
 
     public override string Story =>
-        "At 11:00, Mrs. Sharma's red attendance register vanished from her desk in Class 5B! She has searched the " +
-        "whole school for it and even missed her cup of tea.\n\n" +
-        "Who took it? Find all 5 clues, check the times - and be careful: maybe more than one person did it!";
+        "At 11:00, Mrs. Sharma's red register vanished from her desk! She has looked all over the school for it.\n\nWho took it? Find all 5 clues and check the times. Careful: more than one person may have done it!";
 
     public override string Question => "Who took Mrs. Sharma's register?";
 
@@ -185,7 +183,7 @@ public class SecretPlanPuzzle : SchoolPuzzle
         SchoolProps.Note(clue, new Vector3(0.12f, 0.004f, 0.02f), -90f, new Vector2(0.1f, 0.07f), "RETURNED\nRohan 10:40", 0.014f, new Color(0.8f, 0.1f, 0.1f));
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Small muddy shoe prints lead to Mrs. Sharma's desk, and Rohan's library book is lying there. Its slip says: \"RETURNED - Rohan 10:40\". The register vanished at 11:00...",
+            "Small muddy shoe prints go to Mrs. Sharma's desk. Rohan's library book is there. Its slip says: \"RETURNED - Rohan 10:40\". The register vanished at 11:00...",
             "Somebody's shoe prints lead to the teacher's desk. When were they there?");
     }
 

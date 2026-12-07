@@ -28,8 +28,7 @@ public class PrizePumpkinPuzzle : GardenPuzzle
     public override string Title => "The Missing Prize Pumpkin";
 
     public override string Story =>
-        "Today is the Village Vegetable Show, and Dad's giant pumpkin was going to win first prize! But this morning, it is gone from the pumpkin patch.\n\n" +
-        "Find all 5 clues - and try to work out WHY someone took it.";
+        "Dad's giant pumpkin was going to win first prize at the Vegetable Show today. But this morning it is gone from the pumpkin patch!\n\nWho took it - and WHY? Find all 5 clues.";
 
     public override string Question => "Who moved the pumpkin?";
 

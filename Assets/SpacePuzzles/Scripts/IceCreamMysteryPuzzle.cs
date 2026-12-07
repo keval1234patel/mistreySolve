@@ -24,9 +24,7 @@ public class IceCreamMysteryPuzzle : SpacePuzzle
     public override PuzzleDifficulty Difficulty => PuzzleDifficulty.Hard;
 
     public override string Story =>
-        "Chef Marco opened the freezer this morning... and every packet of astronaut ice cream was GONE! At 11:00 last night all nine " +
-        "were still there.\n\n" +
-        "Who ate the astronaut ice cream? Find all 6 clues, check the times - and be careful: maybe more than one person did it!";
+        "All the astronaut ice cream has vanished from the freezer! At 11:00 last night, all nine packets were still there.\n\nWho ate the ice cream? Find all 6 clues and check the times. Careful: more than one person may have done it!";
 
     public override string Question => "Who ate the astronaut ice cream?";
 

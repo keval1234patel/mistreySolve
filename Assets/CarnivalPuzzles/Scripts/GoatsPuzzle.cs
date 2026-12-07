@@ -22,10 +22,7 @@ public class GoatsPuzzle : CarnivalPuzzle
     public override PuzzleDifficulty Difficulty => PuzzleDifficulty.Hard;
 
     public override string Story =>
-        "The goats have escaped from the petting zoo! Pepper is eating candy floss, Ginger is trotting round the carousel, " +
-        "and Coco is nibbling the queue for the Ferris wheel!\n\n" +
-        "Mr. Singh locked the gate at 7:00 - and by 7:10 the goats were out. Who let them out? Find all 6 clues, " +
-        "check the times - and be careful: maybe more than one person did it!";
+        "The goats have escaped from the petting zoo! Mr. Singh locked the gate at 7:00. At 7:10 the goats were out.\n\nWho let them out? Find all 6 clues and check the times. Careful: more than one person may have done it!";
 
     public override string Question => "Who let the goats out?";
 
@@ -177,7 +174,7 @@ public class GoatsPuzzle : CarnivalPuzzle
             if (i % 2 == 0 && floss.GetChild(i).name == "Candy Floss Puff") floss.GetChild(i).gameObject.SetActive(false); // big bites gone
 
         ClueBuilder.AddClue(clue.gameObject,
-            "By Dad's feet is a candy floss stick with big GOAT-SIZED bites out of it. A goat ate Dad's candy floss... so Dad has been near a goat - but that doesn't mean he let it out!",
+            "By Dad's feet is a candy floss stick with big GOAT-SIZED bites out of it. A goat ate Dad's candy floss - but that doesn't mean Dad let it out!",
             "Look at the ground round everyone's feet.");
     }
 }

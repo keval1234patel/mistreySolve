@@ -150,7 +150,7 @@ public class GoatOnTrainPuzzle : RailwayPuzzle
         Shapes.Part(PrimitiveType.Cylinder, "Bite Hole Wood", new Vector3(0.13f, 0.008f, 0.17f), new Vector3(0.16f, 0.004f, 0.14f), new Color(0.55f, 0.36f, 0.2f), clue, false, 0.25f); // the bench shows through the bite
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Dad's newspaper, on the bench, has a big ragged BITE taken out of one corner! Who would bite a newspaper...?",
+            "Dad's newspaper, on the bench, has a big ragged BITE taken out of one corner! Who would bite a newspaper...? (Goats LOVE munching paper!)",
             "Look at the newspaper on the bench near the big clock.");
     }
 }

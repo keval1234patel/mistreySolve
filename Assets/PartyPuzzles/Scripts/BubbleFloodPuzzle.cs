@@ -169,7 +169,7 @@ public class BubbleFloodPuzzle : PartyPuzzle
         Shapes.Part(PrimitiveType.Sphere, "Cream on Cheek", new Vector3(0.05f, -0.01f, -0.015f), new Vector3(0.04f, 0.025f, 0.015f), WhippedCream, new Vector3(0f, 0f, 20f), clue, false, 0.6f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Rohan has white foam on his nose and cheek! Is it bubble soap... or something else?",
+            "Rohan has white foam on his nose and cheek! Is it bubble soap... or something else? (It smells sweet, like cake!)",
             "Is anyone's face covered in something white? Look closely.");
     }
 }

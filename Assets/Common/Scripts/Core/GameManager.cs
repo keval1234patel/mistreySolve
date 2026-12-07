@@ -57,7 +57,8 @@ public class GameManager : MonoBehaviour
     public AudioClip puzzleSolvedClip;
 
     // ---------- Stars (the reward for solving a puzzle well) ----------
-    // 3 stars = no hints and no wrong answers. Using hints costs 1 star, and so does each wrong answer.
+    // 3 stars = no hints and no wrong answers. Using hints costs 1 star, and so does each wrong answer
+    // and each detective tip after the first (free) one, and each clue the game finds for the player.
     // Solving a puzzle always earns at least 1 star.
     public const int MaxStars = 3;
     const int LeastStars = 1;
@@ -74,8 +75,128 @@ public class GameManager : MonoBehaviour
     // The best stars ever earned on this puzzle, from the save (0 = never solved)
     public int BestStars => SaveSystem.BestStars(CurrentCategory.Id, PuzzleIndex);
 
-    // Stars the player can still get if they solve it right now (shown in the Hints panel)
-    public int StarsStillPossible => Mathf.Max(LeastStars, MaxStars - (HintsUsed ? 1 : 0) - WrongAnswers);
+    // Stars the player can still get if they solve it right now (shown in the Hints panel).
+    // Detective tips: the first is free, and each one after it costs a star.
+    public int StarsStillPossible => Mathf.Max(LeastStars, MaxStars - (HintsUsed ? 1 : 0) - WrongAnswers - Mathf.Max(0, TipsUsed - FreeTips) - CluesRevealed);
+
+    // ---------- "Show me a clue" (in the notebook, for mysteries) ----------
+    // If a clue is too hard to find even with its hint, the player can ask the game to find it for them.
+    // Each clue found this way costs 1 star (a solved puzzle still always earns at least 1 star).
+    public int CluesRevealed { get; private set; }
+
+    // The next clue the player hasn't found yet (null when every clue is found)
+    public ClueObject NextMissingClue
+    {
+        get
+        {
+            foreach (ClueObject clue in clues)
+                if (!clue.IsFound) return clue;
+            return null;
+        }
+    }
+
+    // Find the next missing clue for the player: it counts as found, and they read it (and where it was)
+    public void RevealNextClue()
+    {
+        ClueObject clue = NextMissingClue;
+        if (clue == null || IsTask) return;
+        CluesRevealed++;
+        clue.Interact(); // exactly as if the player had clicked it: it counts, and its words are shown
+        string message = clue.clueText + "\n(Found for you! Where it was: " + clue.hintText + ")";
+        if (clue.askAgainSuspect != null && clue.askAgainSuspect.HasNewLineWaiting) // this clue unlocks someone's new line
+            message += "\n" + clue.askAgainSuspect.suspectName + " might have more to say now. Ask " + clue.askAgainSuspect.suspectName + " again!";
+        UIManager.Instance.ShowMessage(message);
+    }
+
+    // ---------- The suspect checklist (in the notebook, for every mystery) ----------
+    // The player marks each suspect: not sure yet, NOT THEM, or MAYBE! A wrong answer or a detective tip crosses
+    // someone out by itself, with the reason why they didn't do it.
+    public enum SuspectMark { NotSure, NotThem, Maybe }
+    readonly Dictionary<string, SuspectMark> suspectMarks = new Dictionary<string, SuspectMark>();
+    readonly Dictionary<string, string> clearedBecause = new Dictionary<string, string>();
+
+    // How the player has marked this suspect
+    public SuspectMark MarkOf(string suspectName) =>
+        suspectMarks.TryGetValue(suspectName, out SuspectMark mark) ? mark : SuspectMark.NotSure;
+
+    // Why this suspect is known to be innocent ("" if the game hasn't cleared them)
+    public string ClearedBecause(string suspectName) =>
+        clearedBecause.TryGetValue(suspectName, out string reason) ? reason : "";
+
+    // The player clicked a suspect's box: not sure -> NOT THEM -> MAYBE! -> not sure...
+    // (someone the game has cleared stays crossed out)
+    public void ChangeMark(string suspectName)
+    {
+        if (ClearedBecause(suspectName) != "") return;
+        SuspectMark next = MarkOf(suspectName) == SuspectMark.NotSure ? SuspectMark.NotThem
+            : MarkOf(suspectName) == SuspectMark.NotThem ? SuspectMark.Maybe : SuspectMark.NotSure;
+        suspectMarks[suspectName] = next;
+    }
+
+    // The game knows this suspect is innocent: cross them out, with the reason
+    void ClearSuspect(string suspectName, string reason)
+    {
+        suspectMarks[suspectName] = SuspectMark.NotThem;
+        clearedBecause[suspectName] = reason;
+    }
+
+    // Why a suspect didn't do it, in the puzzle's own words (or a plain sentence if the puzzle has none)
+    string InnocentReason(string suspectName)
+    {
+        string reason = CurrentPuzzle.WrongTextForChoice(new[] { suspectName });
+        return string.IsNullOrEmpty(reason) || reason == CurrentPuzzle.WrongText ? "Not " + suspectName + "!" : reason;
+    }
+
+    // ---------- Detective tips (in the notebook, for medium and hard mysteries) ----------
+    // Three tips, each one stronger: 1 = how to think about this puzzle (free), 2 and 3 = each clears one more innocent
+    // suspect (1 star each). They never name the culprit, so the player still makes the final choice.
+    public const int MaxTips = 3;
+    const int FreeTips = 1;
+    public int TipsUsed { get; private set; }
+    readonly List<string> tipsGiven = new List<string>();
+    public IReadOnlyList<string> TipsGiven => tipsGiven;
+
+    // True if this puzzle offers detective tips (a medium or hard mystery)
+    public bool HasTips => CurrentPuzzle != null && !IsTask && CurrentPuzzle.Difficulty != PuzzleDifficulty.Easy;
+
+    // True if the next tip is still free
+    public bool NextTipIsFree => TipsUsed < FreeTips;
+
+    // Give the next tip (and remember it, so the notebook can show it again)
+    public void UseNextTip()
+    {
+        if (!HasTips || TipsUsed >= MaxTips) return;
+        TipsUsed++;
+        tipsGiven.Add(TipsUsed == 1 ? ThinkingTip() : ClearOneInnocent());
+    }
+
+    // Tip 1: how to think about THIS puzzle (what kind of clues to compare)
+    string ThinkingTip()
+    {
+        string tip = "Read every clue in your notebook again. For each person ask: COULD they have done it? Cross out anyone who couldn't.";
+        if (System.Text.RegularExpressions.Regex.IsMatch(CurrentPuzzle.Story, @"\d:\d\d"))
+            tip += " Look closely at the TIMES: does anyone say they were somewhere, when a clue shows they weren't?";
+        foreach (SuspectNPC suspect in Suspects)
+            if (suspect.secondLineAfter != null) { tip += " Someone will have MORE to say after you find the right clue - watch for the orange ! above their head."; break; }
+        tip += " Careful: one clue may try to trick you. If a clue points at someone, ask: is there a simple, innocent reason for it?";
+        if (CurrentPuzzle.AskForSeveralCulprits)
+            tip += " And remember: " + CurrentPuzzle.Culprits.Length + " people did this together!";
+        return tip;
+    }
+
+    // Tips 2 and 3: cross out one more innocent suspect, with the reason they didn't do it
+    string ClearOneInnocent()
+    {
+        foreach (SuspectNPC suspect in Suspects)
+        {
+            string name = suspect.suspectName;
+            if (System.Array.IndexOf(CurrentPuzzle.Culprits, name) >= 0 || ClearedBecause(name) != "") continue;
+            string reason = InnocentReason(name);
+            ClearSuspect(name, reason);
+            return name + " is cleared: " + reason;
+        }
+        return "Everyone who is still on your checklist did it! Choose them all.";
+    }
 
     // Current stage of the game
     public GameState State { get; private set; } = GameState.ChooseCategory;
@@ -387,6 +508,9 @@ public class GameManager : MonoBehaviour
         else
         {
             WrongAnswers++; // each wrong guess costs a star
+            // Anyone picked who didn't do it is crossed out on the checklist, with the reason
+            foreach (string name in suspectNames)
+                if (System.Array.IndexOf(CurrentPuzzle.Culprits, name) < 0) ClearSuspect(name, InnocentReason(name));
         }
         return correct;
     }

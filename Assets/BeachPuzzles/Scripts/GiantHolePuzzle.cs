@@ -22,9 +22,7 @@ public class GiantHolePuzzle : BeachPuzzle
     public override PuzzleDifficulty Difficulty => PuzzleDifficulty.Hard;
 
     public override string Story =>
-        "Kiran found a GIANT hole in the middle of the beach - deep enough to sit in! Somebody could trip and hurt their ankle. " +
-        "At 1:00 the beach was smooth, and by 1:45 the hole was there.\n\n" +
-        "Who dug the giant hole? Find all 6 clues, check the times - and be careful: maybe more than one person did it!";
+        "Kiran found a GIANT hole in the middle of the beach! Someone could trip in it. At 1:00 the beach was smooth. At 1:45 the hole was there.\n\nWho dug the hole? Find all 6 clues and check the times. Careful: more than one person may have done it!";
 
     public override string Question => "Who dug the giant hole?";
 

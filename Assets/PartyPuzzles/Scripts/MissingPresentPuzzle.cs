@@ -17,8 +17,7 @@ public class MissingPresentPuzzle : PartyPuzzle
     public override PuzzleDifficulty Difficulty => PuzzleDifficulty.Hard;
 
     public override string Story =>
-        "Dad's big, special present for Meera has vanished from the presents table! Meera is nearly in tears.\n\n" +
-        "Who took it? Find all 5 clues, and look carefully at the times!";
+        "Dad's big present for Meera has vanished from the presents table! Meera is nearly crying.\n\nWho took it? Find all 5 clues and look carefully at the times!";
 
     public override string Question => "Who took the special present?";
 

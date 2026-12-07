@@ -22,9 +22,7 @@ public class LemonadePuzzle : Puzzle
     public override string Title => "Two Suspects, One Truth";
 
     public override string Story =>
-        "Mom made a big jug of fresh lemonade for everyone. Now the jug is empty! " +
-        "Rohan and Meera were the only ones at home - and each of them says the other one drank it.\n\n" +
-        "One of them is telling the truth. Find all 5 clues and decide who to believe!";
+        "Mom's jug of lemonade is empty! Rohan and Meera were the only ones at home. Each says the other one drank it.\n\nOne of them is telling the truth. Find all 5 clues and decide who to believe!";
 
     public override string Question => "Who drank the lemonade?";
 

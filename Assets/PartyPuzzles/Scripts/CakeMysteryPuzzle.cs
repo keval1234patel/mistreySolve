@@ -17,9 +17,7 @@ public class CakeMysteryPuzzle : PartyPuzzle
     public override PuzzleDifficulty Difficulty => PuzzleDifficulty.Hard;
 
     public override string Story =>
-        "It's time to light the candles and sing \"Happy Birthday\"... but one slice of Meera's cake is already missing!\n\n" +
-        "Mom went to fetch the matches at 5:35 and came back at 5:45. Who ate the slice? Find all 5 clues, check the " +
-        "times - and be careful: maybe more than one person did it!";
+        "One slice of Meera's birthday cake is missing! Mom went to get the matches at 5:35. She came back at 5:45.\n\nWho ate the slice? Find all 5 clues and check the times. Careful: more than one person may have done it!";
 
     public override string Question => "Who ate the slice of cake?";
 

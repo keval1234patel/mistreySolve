@@ -21,9 +21,7 @@ public class ClockRanFastPuzzle : RailwayPuzzle
     public override PuzzleDifficulty Difficulty => PuzzleDifficulty.Hard;
 
     public override string Story =>
-        "The big station clock is 20 minutes FAST! Everybody rushed onto the platform much too early for the 11:00 train, " +
-        "and Lata ran out of chai. Mr. Bose checked the clock at 9:00 and it was right - so somebody moved it after that.\n\n" +
-        "Who made the clock run fast? Find all 5 clues, and look carefully at the times!";
+        "The big station clock is 20 minutes FAST! Everyone rushed to the platform much too early. Mr. Bose checked the clock at 9:00, and it was right then.\n\nWho moved the clock? Find all 5 clues and look carefully at the times!";
 
     public override string Question => "Who moved the station clock forward?";
 

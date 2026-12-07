@@ -141,7 +141,7 @@ public class RunawayTrolleyPuzzle : RailwayPuzzle
         PeopleBuilder.BuildCricketBall(clue, Vector3.zero);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Rohan's red CRICKET BALL is lying on the crashed trolley! Was Rohan playing with the trolley...?",
+            "Rohan's red CRICKET BALL is lying on the crashed trolley! Was Rohan playing with the trolley...? (Or did his ball just roll there AFTER the crash?)",
             "Look on top of the luggage trolley.");
     }
 }

@@ -5,15 +5,14 @@ using UnityEngine;
 //   - in "Put It Back!" it is a painted outline (silhouette) on the tool board, for exactly one tool
 //   - in "Pack Away the Shopping!" it is a storage place (the fridge, the fruit bowl...) for several things
 // Clicking it while holding an item tries to put that item here (PutBackTask checks if it belongs).
-// While the player holds something, every place that still has room glows softly, so they know where to go;
-// after the Hints panel has been opened, the right place for the item in their hand flashes orange.
+// While the player holds something, every place that still has room glows softly, so they know where they CAN put it.
+// The glow never picks out the right place (not even after hints), so the player still matches each item themselves.
 // A place can have a door or lid that pops open for a moment when something goes in.
 [RequireComponent(typeof(BoxCollider))]
 public class PutBackOutline : Interactable
 {
     // ---------- Glow ----------
     static readonly Color SoftGlow = new Color(0.25f, 0.23f, 0.18f);      // "you can put something here"
-    static readonly Color HintGlow = new Color(1f, 0.45f, 0.05f);         // "this is the one!" (after using hints)
     const float PulsesPerSecond = 1.2f;
 
     // ---------- The door "pop" ----------
@@ -108,8 +107,7 @@ public class PutBackOutline : Interactable
 
         if (held == null) { SetGlow(Color.black); return; }
         float pulse = 0.5f + 0.5f * Mathf.Sin(Time.time * PulsesPerSecond * Mathf.PI * 2f);
-        bool showRightOne = Accepts(held) && GameManager.Instance != null && GameManager.Instance.HintsUsed;
-        SetGlow(showRightOne ? HintGlow * pulse : SoftGlow * pulse);
+        SetGlow(SoftGlow * pulse); // the same soft glow on every free place: it never gives away the right one
     }
 
     void SetGlow(Color colour)

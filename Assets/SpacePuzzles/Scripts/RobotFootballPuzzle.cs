@@ -134,7 +134,7 @@ public class RobotFootballPuzzle : SpacePuzzle
         CarnivalProps.Toolbox(clue, Vector3.zero, 20f, "DR. OSEI", true);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Dr. Osei's TOOLBOX is lying open near Bolt's dock, with a screwdriver missing! Was he fiddling with Bolt...?",
+            "Dr. Osei's TOOLBOX is lying open near Bolt's dock, with a screwdriver missing! Was he fiddling with Bolt...? (He mends lots of things on the station - like the telescope.)",
             "Look on the floor near Bolt's charging dock.");
     }
 }

@@ -42,7 +42,10 @@ public class UIManager : MonoBehaviour
 
     // ---------- The friendly font and the "CASE CLOSED" stamp ----------
     Font gameFont;                                       // Fredoka (Common/Resources/Fonts), rounded and easy to read
-    GUIStyle messageText;                                // the message text (it can hide the letters not typed yet)
+    GUIStyle messageText;
+    GUIStyle wrapButton;                                 // a button whose long words wrap onto a second line
+    GUIStyle markButton;                                 // the box next to each name on the suspect checklist
+    float markButtonWidth;                               // wide enough for its longest word ("X  NOT THEM")                                // the message text (it can hide the letters not typed yet)
     GUIStyle stampText;                                  // the big red letters of the stamp
     GameState lastState;                                 // so we know the moment a puzzle is solved
     float solvedTime;                                    // when the puzzle was solved (the stamp lands just after)
@@ -862,6 +865,49 @@ public class UIManager : MonoBehaviour
         return "Puzzle " + (game.PuzzleIndex + 1) + " of " + game.CurrentCategory.Count;
     }
 
+    // ---------- The message box at the bottom of the screen (clue texts and what people say) ----------
+    const float MessageBoxBottom = 0.94f;     // its bottom edge, as a fraction of the screen's height
+    const float MessageBoxMinHeight = 0.2f;   // its usual height (a short message)
+    const float MessageBoxMaxHeight = 0.5f;   // it never grows taller than half the screen
+    const float MessagePadding = 12f;         // space between the box's edge and the words
+    const int SmallestMessageFont = 12;       // a very long message may shrink its letters, but never smaller than this
+
+    // The clue text / dialogue box, with the speaker's face photo on the left. A long message makes the box grow
+    // upwards so every line can be read (and, if it is VERY long, the letters get a little smaller to fit).
+    void DrawMessageBox(GameManager game, float w, float h)
+    {
+        Texture photo = messageSpeaker != null && game.Portraits != null ? game.Portraits.PhotoOf(messageSpeaker.suspectName) : null;
+        float photoSize = h * MessageBoxMinHeight - MessagePadding * 2f;  // the photo stays the usual size
+        float boxWidth = w * 0.8f;
+        float textWidth = boxWidth - MessagePadding * 2f - (photo != null ? photoSize + 14f : 0f);
+
+        // How tall the words need to be, at the normal size; if even the tallest box is too short, shrink the letters
+        GUIStyle style = messageText;
+        GUIContent content = new GUIContent(message);
+        float maxTextHeight = h * MessageBoxMaxHeight - MessagePadding * 2f;
+        float textHeight = style.CalcHeight(content, textWidth);
+        if (textHeight > maxTextHeight)
+        {
+            style = new GUIStyle(messageText);
+            while (style.fontSize > SmallestMessageFont && style.CalcHeight(content, textWidth) > maxTextHeight)
+                style.fontSize--;
+            textHeight = style.CalcHeight(content, textWidth);
+        }
+
+        float boxHeight = Mathf.Clamp(textHeight + MessagePadding * 2f, h * MessageBoxMinHeight, h * MessageBoxMaxHeight);
+        Rect box = new Rect(w * 0.1f, h * MessageBoxBottom - boxHeight, boxWidth, boxHeight);
+        DrawPanel(box);
+        Rect textArea = Shrink(box, MessagePadding);
+        if (photo != null)
+        {
+            Rect photoRect = new Rect(textArea.x, textArea.y, photoSize, photoSize);
+            DrawSolidRect(Shrink(photoRect, -PanelBorder), PanelBorderColor); // a gold frame round the photo
+            GUI.DrawTexture(photoRect, photo, ScaleMode.ScaleAndCrop);
+            textArea.xMin += photoSize + 14f;
+        }
+        GUI.Label(textArea, message, style); // the whole message at once
+    }
+
     // Everything shown while exploring: counter, crosshair, prompt, message, accuse button
     void DrawHud(GameManager game)
     {
@@ -885,6 +931,20 @@ public class UIManager : MonoBehaviour
             float textHeight = centerText.CalcHeight(new GUIContent(game.TaskNote), counter.width) + oneLine * 0.3f; // a little space above and below
             LabelOnPanel(new Rect(counter.x, counter.yMax + TopBarGap, counter.width, Mathf.Max(oneLine, textHeight)), game.TaskNote);
         }
+
+        // In a mystery: while someone has something new to say ("ask again"), an orange reminder stays on screen
+        // under the counter, so the player doesn't forget (even when that person is out of sight)
+        if (!game.IsTask && game.Suspects != null)
+            foreach (SuspectNPC suspect in game.Suspects)
+            {
+                if (!suspect.HasNewLineWaiting) continue;
+                string words = "! " + suspect.suspectName + " has something NEW to say - go and ask again!";
+                float width = counter.width * 1.5f;
+                float height = Mathf.Max(counter.height * 0.85f, centerText.CalcHeight(new GUIContent(words), width) + counter.height * 0.3f); // room for 2 lines
+                Rect reminder = new Rect(counter.x - counter.width * 0.25f, counter.yMax + TopBarGap, width, height);
+                LabelOnPanel(reminder, words, HintBlinkColor);
+                break;
+            }
 
         // Is the player looking at something they can inspect or talk to?
         PlayerController player = game.Player;
@@ -918,27 +978,13 @@ public class UIManager : MonoBehaviour
 
         // Clue text / dialogue box at the bottom, with the speaker's face photo on the left
         if (Time.time < messageHideTime)
-        {
-            Rect box = new Rect(w * 0.1f, h * 0.74f, w * 0.8f, h * 0.2f);
-            DrawPanel(box);
-            Rect textArea = Shrink(box, 12);
-            Texture photo = messageSpeaker != null && game.Portraits != null ? game.Portraits.PhotoOf(messageSpeaker.suspectName) : null;
-            if (photo != null)
-            {
-                float size = textArea.height;
-                Rect photoRect = new Rect(textArea.x, textArea.y, size, size);
-                DrawSolidRect(Shrink(photoRect, -PanelBorder), PanelBorderColor); // a gold frame round the photo
-                GUI.DrawTexture(photoRect, photo, ScaleMode.ScaleAndCrop);
-                textArea.xMin += size + 14f;
-            }
-            GUI.Label(textArea, message, messageText); // the whole message at once
-        }
+            DrawMessageBox(game, w, h);
 
         // Accuse button once every clue is found
         if (game.AllCluesFound)
         {
             Rect button = new Rect(w - w * 0.27f, h * 0.02f, w * 0.25f, h * 0.08f);
-            if (GUI.Button(button, game.CurrentPuzzle.Question)) OpenAccusePanel(game);
+            if (GUI.Button(button, game.CurrentPuzzle.QuestionForPlayer)) OpenAccusePanel(game);
 
             // Blinking hint so the player notices they must press Tab to give their answer
             if (!game.MouseFree)
@@ -966,15 +1012,30 @@ public class UIManager : MonoBehaviour
         GUILayout.BeginArea(Shrink(box, 15));
         GUILayout.Label("Detective notebook", centerText);
         notebookScroll = GUILayout.BeginScrollView(notebookScroll, false, false, GUIStyle.none, GUI.skin.verticalScrollbar);
+        // Everything inside is kept to the panel's width (minus room for the scrollbar), so long lines wrap
+        // onto the next line instead of being cut off on the right
+        GUILayout.BeginVertical(GUILayout.Width(box.width - 30f - NotebookScrollbarRoom));
 
         if (game.IsTask) DrawTaskInNotebook(game);
-        else DrawCluesInNotebook(game);
+        else
+        {
+            DrawChecklistInNotebook(game);
+            GUILayout.Space(10);
+            DrawCluesInNotebook(game);
+            DrawShowMeAClue(game);
+            if (game.HasTips)
+            {
+                GUILayout.Space(10);
+                DrawTipsInNotebook(game);
+            }
+        }
 
         GUILayout.Space(10);
         GUILayout.Label("What people said:", cardProgressText);
         foreach (string said in game.Statements) GUILayout.Label("- " + said, normalText);
         if (game.Statements.Count == 0) GUILayout.Label("(talk to the suspects)", hintFoundText);
 
+        GUILayout.EndVertical();
         GUILayout.EndScrollView();
         GUILayout.Label("Press N or click outside to close.", hintFoundText);
         GUILayout.EndArea();
@@ -992,6 +1053,64 @@ public class UIManager : MonoBehaviour
             anyClue = true;
         }
         if (!anyClue) GUILayout.Label("(none yet)", hintFoundText);
+    }
+
+    // ---------- Suspect checklist and detective tips (in the notebook) ----------
+    const string MarkNotThem = "X  NOT THEM", MarkMaybe = "!  MAYBE!", MarkNotSure = "?";   // what the box next to a name says
+    const float NotebookScrollbarRoom = 22f; // space kept free on the right of the notebook for its scrollbar (pixels)
+
+    // The suspect checklist: one row per suspect, with a box to click (not sure -> NOT THEM -> MAYBE!).
+    // Someone the game has cleared (after a wrong answer or a detective tip) is crossed out, with the reason.
+    void DrawChecklistInNotebook(GameManager game)
+    {
+        GUILayout.Label("Suspect checklist:", cardProgressText);
+        GUILayout.Label("Click a box to mark each person: NOT THEM, MAYBE!, or not sure (?).", hintFoundText);
+        if (game.Suspects == null) return;
+        foreach (SuspectNPC suspect in game.Suspects)
+        {
+            string name = suspect.suspectName;
+            string cleared = game.ClearedBecause(name);
+            GameManager.SuspectMark mark = game.MarkOf(name);
+            GUILayout.BeginHorizontal();
+            string box = mark == GameManager.SuspectMark.NotThem ? MarkNotThem : mark == GameManager.SuspectMark.Maybe ? MarkMaybe : MarkNotSure;
+            GUI.enabled = cleared == "";
+            if (GUILayout.Button(box, markButton, GUILayout.Width(markButtonWidth))) game.ChangeMark(name);
+            GUI.enabled = true;
+            GUILayout.Label(name, mark == GameManager.SuspectMark.NotThem ? hintFoundText : normalText);
+            GUILayout.EndHorizontal();
+            if (cleared != "") GUILayout.Label("     " + cleared, hintFoundText);
+        }
+    }
+
+    // "Can't find a clue?": a button that finds the next missing clue for the player (costs 1 star).
+    // It only shows while there is still a clue left to find.
+    void DrawShowMeAClue(GameManager game)
+    {
+        if (game.NextMissingClue == null) return;
+        GUILayout.Space(6);
+        if (GUILayout.Button("Can't find a clue, even with its hint? Show me the next one (costs 1 star)", wrapButton))
+            game.RevealNextClue();
+        GUILayout.Label("You can earn up to " + game.StarsStillPossible + " stars right now.", hintFoundText);
+    }
+
+    // Detective tips (medium and hard mysteries): the tips given so far, and a button for the next one.
+    // The first tip is free; each tip after it costs a star.
+    void DrawTipsInNotebook(GameManager game)
+    {
+        GUILayout.Label("Detective tips:", cardProgressText);
+        for (int i = 0; i < game.TipsGiven.Count; i++)
+            GUILayout.Label("Tip " + (i + 1) + ": " + game.TipsGiven[i], normalText);
+        if (game.TipsUsed >= GameManager.MaxTips)
+        {
+            GUILayout.Label("(no more tips - you can do it, detective!)", hintFoundText);
+            return;
+        }
+        string label = game.NextTipIsFree
+            ? "Stuck? Get a detective tip (free)"
+            : "Still stuck? Get a stronger tip (costs 1 star)";
+        if (GUILayout.Button(label, wrapButton)) game.UseNextTip();
+        if (!game.NextTipIsFree)
+            GUILayout.Label("You can earn up to " + game.StarsStillPossible + " stars right now.", hintFoundText);
     }
 
     // The notebook's list of task steps done so far (for example the tools already put back)
@@ -1151,14 +1270,14 @@ public class UIManager : MonoBehaviour
         DrawPanel(box);
         GUILayout.BeginArea(Shrink(box, 25));
         BeginPopupScroll(); // a long "Not quite!" message scrolls instead of being cut off
-        GUILayout.Label(game.CurrentPuzzle.Question, bigText);
+        GUILayout.Label(game.CurrentPuzzle.QuestionForPlayer, bigText);
         GUILayout.Space(10);
 
         float buttonHeight = Screen.height * 0.07f;
         if (game.CurrentPuzzle.AskForSeveralCulprits)
         {
             // Several people may have done it: tick everyone, then confirm
-            GUILayout.Label("Pick everyone who did it, then press \"This is my answer\".", centerText);
+            GUILayout.Label(Puzzle.NumberWord(game.CurrentPuzzle.Culprits.Length) + " people did this! Tick them ALL, then press \"This is my answer\".", centerText);
             foreach (SuspectNPC suspect in game.Suspects)
             {
                 string name = suspect.suspectName;
@@ -1282,7 +1401,7 @@ public class UIManager : MonoBehaviour
             DrawSolidRect(backing, PanelColor);
             GUI.Label(rect, suspect.suspectName, nameTagText);
 
-            // A bouncing "?" above the name when this suspect has something new to say ("ask again")
+            // A bouncing "!" above the name when this suspect has something new to say ("ask again")
             if (suspect.HasNewLineWaiting) DrawAskAgainMarker(screenPos.x, backing.y);
         }
     }
@@ -1291,13 +1410,13 @@ public class UIManager : MonoBehaviour
     const float NameTagPadding = 8f;
 
     // ---------- "Ask again" marker ----------
-    const string AskAgainMarkerText = "?";
-    const float AskAgainMarkerSize = 42f;      // width and height of the marker (pixels)
+    const string AskAgainMarkerText = "!";
+    const float AskAgainMarkerSize = 52f;      // width and height of the marker (pixels)
     const float AskAgainMarkerGap = 6f;          // space between the marker and the name label (pixels)
     const float AskAgainBounceHeight = 6f;       // how far it bobs up and down (pixels)
     const float AskAgainBouncesPerSecond = 1.5f; // how fast it bobs
 
-    // Draw the orange "?" badge, centred at centreX, just above the name label's top edge (labelTop)
+    // Draw the orange "!" badge, centred at centreX, just above the name label's top edge (labelTop)
     void DrawAskAgainMarker(float centreX, float labelTop)
     {
         // Gently bob up and down so it catches the player's eye
@@ -1306,7 +1425,7 @@ public class UIManager : MonoBehaviour
             AskAgainMarkerSize, AskAgainMarkerSize);
 
         DrawSolidRect(badge, HintBlinkColor);              // bright orange square
-        GUI.Label(badge, AskAgainMarkerText, markerText); // big white "?"
+        GUI.Label(badge, AskAgainMarkerText, markerText); // big white "!"
     }
 
     // Build text styles; rebuilt if the window size changes so text scales with the screen
@@ -1361,6 +1480,9 @@ public class UIManager : MonoBehaviour
         stampText.normal.textColor = StampRed;
 
         // Grey text for finished hints
+        wrapButton = new GUIStyle(GUI.skin.button) { fontSize = baseSize, wordWrap = true, padding = new RectOffset(10, 10, 8, 8) }; // a button whose words wrap
+        markButton = new GUIStyle(GUI.skin.button) { fontSize = baseSize, wordWrap = false, padding = new RectOffset(8, 8, 6, 6) };
+        markButtonWidth = markButton.CalcSize(new GUIContent(MarkNotThem)).x + 6f; // the longest mark always fits
         hintFoundText = new GUIStyle(normalText);
         hintFoundText.normal.textColor = new Color(0.65f, 0.68f, 0.75f);
 

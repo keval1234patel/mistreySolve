@@ -137,7 +137,7 @@ public class RingTossPuzzle : CarnivalPuzzle
         }
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Rohan has a big pile of FIVE prizes at his feet! Did he cheat? He says he's a cricket bowler who never misses...",
+            "Rohan has a big pile of FIVE prizes at his feet! Did he cheat? He says he's a cricket bowler who never misses... (A good bowler CAN win lots of prizes. Who was near the bottles with tools?)",
             "Look at everyone's prizes. Who has won the most?");
     }
 }

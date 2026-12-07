@@ -26,9 +26,7 @@ public class EarlyBellPuzzle : SchoolPuzzle
     public override PuzzleDifficulty Difficulty => PuzzleDifficulty.Hard;
 
     public override string Story =>
-        "Ding! Ding! Ding! Today the lunch bell rang at 12:40 - 20 minutes early! Everyone ran out to eat, " +
-        "and Mrs. Sharma's maths test was spoiled.\n\n" +
-        "Gopal always rings the bell. But did he really get it wrong? Find all 5 clues, and think about the times!";
+        "The lunch bell rang at 12:40 today - 20 minutes early! Mrs. Sharma's maths test was spoiled.\n\nGopal always rings the bell. Did he really get it wrong? Find all 5 clues and think about the times!";
 
     public override string Question => "Who made the bell ring early?";
 

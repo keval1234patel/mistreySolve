@@ -23,8 +23,7 @@ public class KitchenMixUpPuzzle : Puzzle
     public override string Title => "The Great Kitchen Mix-Up";
 
     public override string Story =>
-        "Dad put two big spoons of sugar in his coffee... and it tasted SALTY! Someone swapped the sugar and the salt.\n\n" +
-        "Find all 5 clues. Careful: this time, more than one person might be involved! You can pick more than one suspect.";
+        "Dad put two spoons of sugar in his coffee... and it tasted SALTY! Someone swapped the sugar and the salt.\n\nFind all 5 clues. Careful: more than one person may have done it! You can pick more than one.";
 
     public override string Question => "Who played the prank?";
 

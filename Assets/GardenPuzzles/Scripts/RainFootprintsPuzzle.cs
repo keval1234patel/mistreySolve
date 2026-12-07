@@ -29,8 +29,7 @@ public class RainFootprintsPuzzle : GardenPuzzle
     public override string Title => "Footprints After the Rain";
 
     public override string Story =>
-        "It rained all afternoon, and the rain stopped at 4:00. Now big muddy boot prints go right across Dad's new lawn!\n\n" +
-        "They look like a gardener's boots... but are they? Find all 5 clues. Some of them only make sense when you think about the times.";
+        "It rained all afternoon. The rain stopped at 4:00. Now big muddy boot prints go across Dad's new lawn!\n\nThey look like the gardener's boots... but are they? Find all 5 clues and think about the times.";
 
     public override string Question => "Who made the boot prints?";
 

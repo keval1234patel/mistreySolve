@@ -74,6 +74,16 @@ public abstract class Puzzle
     // (Set it on puzzles with several culprits; the panel then does not give away how many there are.)
     public virtual bool AskForSeveralCulprits => false;
 
+    // The question as the player sees it: when several people did it, it says how many, so nobody stops at one
+    public string QuestionForPlayer => AskForSeveralCulprits ? Question + " (" + NumberWord(Culprits.Length) + " people did it!)" : Question;
+
+    // 2 -> "TWO" (small numbers as words, for messages)
+    public static string NumberWord(int n)
+    {
+        string[] words = { "NO", "ONE", "TWO", "THREE", "FOUR", "FIVE" };
+        return n >= 0 && n < words.Length ? words[n] : n.ToString();
+    }
+
     // Message shown when the player picks the right suspect
     public abstract string SolvedText { get; }
 

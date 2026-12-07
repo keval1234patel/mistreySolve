@@ -140,7 +140,7 @@ public class StarMapPuzzle : SpacePuzzle
         SchoolProps.Note(clue, new Vector3(0f, 0.006f, 0f), 0f, new Vector2(0.24f, 0.28f), "TELESCOPE NOTES\nStar 1... Star 2...\nMust compare these\nstars with the\nSTAR MAP! - Dr. O", 0.017f, SpacePeople.ScienceOrange * 0.8f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Dr. Osei's notebook, by the telescope: \"TELESCOPE NOTES... Must compare these stars with the STAR MAP!\" Did he take it...?",
+            "Dr. Osei's notebook, by the telescope: \"TELESCOPE NOTES... Must compare these stars with the STAR MAP!\" Did he take it...? (Wanting to see the map isn't the same as taking it. Where is the map NOW?)",
             "Look on the floor by the telescope.");
     }
 }

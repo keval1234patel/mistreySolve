@@ -20,9 +20,7 @@ public class GoldenSpadePuzzle : BeachPuzzle
     public override PuzzleDifficulty Difficulty => PuzzleDifficulty.Hard;
 
     public override string Story =>
-        "The GOLDEN SPADE - the trophy for the best sandcastle - has vanished from the judges' table! It was there at 2:00, " +
-        "and gone by 2:30. Captain Pinto says he was out at sea in his boat the whole time.\n\n" +
-        "Who took the golden spade? Find all 5 clues, and look carefully at the times - and the tide!";
+        "The GOLDEN SPADE trophy has vanished from the judges' table! It was there at 2:00. At 2:30 it was gone. Captain Pinto says he was out at sea in his boat all that time.\n\nWho took the golden spade? Find all 5 clues. Look at the times - and the tide!";
 
     public override string Question => "Who took the golden spade?";
 
@@ -97,7 +95,7 @@ public class GoldenSpadePuzzle : BeachPuzzle
         SchoolProps.Write(clue, "High tide  8:45 am\nLOW TIDE  2:15 pm\n(boats stay on the sand!)\nHigh tide  9:00 pm", new Vector2(0f, -0.08f), 0.058f, Color.white);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "The tide board says: \"LOW TIDE 2:15 pm - boats stay on the sand!\" At low tide the sea is far out, so a rowing boat on the beach can't sail anywhere.",
+            "The tide board says: \"LOW TIDE 2:15 pm - boats stay on the sand!\" At low tide, the sea is far away - boats on the beach can't sail anywhere.",
             "Read the tide board next to the lifeguard tower.");
     }
 
@@ -110,7 +108,7 @@ public class GoldenSpadePuzzle : BeachPuzzle
             Shapes.Part(PrimitiveType.Cylinder, "Rope Knot", new Vector3(0f, 0.32f + i * 0.04f, 0f), new Vector3(0.1f, 0.012f, 0.1f), new Color(0.85f, 0.75f, 0.5f), new Vector3(i * 8f, 0f, 0f), clue, false, 0.1f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Captain Pinto's boat is still tied to its stake - the knot hasn't been untied all day - and the sand round the boat is smooth. There are NO marks of a boat being pulled down to the sea!",
+            "Captain Pinto's boat is still tied to its stake, and the sand round it is smooth. Nobody has pulled this boat down to the sea today!",
             "Look at the rope that ties Captain Pinto's boat to its stake.");
     }
 

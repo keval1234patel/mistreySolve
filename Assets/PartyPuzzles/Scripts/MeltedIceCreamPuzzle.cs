@@ -171,7 +171,7 @@ public class MeltedIceCreamPuzzle : PartyPuzzle
             Shapes.Part(PrimitiveType.Sphere, "Ice Cream Smear", new Vector3(side * 0.025f, 0.012f, -0.01f), new Vector3(0.05f, 0.018f, 0.015f), Chocolate, new Vector3(0f, 0f, side * -10f), clue, false, 0.8f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Aarav has a big chocolate ice-cream moustache! He has definitely eaten some ice cream today...",
+            "Aarav has a big chocolate ice-cream moustache! He has definitely eaten some ice cream today... (But eating ONE ice cream isn't the same as taking the ice packs!)",
             "Has anybody been eating ice cream? Look at their faces.");
     }
 }

@@ -21,9 +21,7 @@ public class EarlyAlarmPuzzle : SpacePuzzle
     public override PuzzleDifficulty Difficulty => PuzzleDifficulty.Hard;
 
     public override string Story =>
-        "BRRRING! This morning the station's wake-up alarm rang at 5:00 instead of 7:00, and now everybody on Star Base Seven is " +
-        "yawning. Somebody changed the alarm late last night.\n\n" +
-        "Who changed the wake-up alarm? Find all 5 clues, and look carefully at the times!";
+        "The station's wake-up alarm rang at 5:00 instead of 7:00! Now everyone is yawning. Somebody changed the alarm last night.\n\nWho changed it? Find all 5 clues and look carefully at the times!";
 
     public override string Question => "Who changed the wake-up alarm?";
 
@@ -98,7 +96,7 @@ public class EarlyAlarmPuzzle : SpacePuzzle
         SchoolProps.Note(clue, new Vector3(0f, 0.006f, 0f), 0f, new Vector2(0.24f, 0.28f), "SKY NOTES 11:30 pm\nSunrise over the\nEarth at 5:15\ntomorrow!! EVERYONE\nmust see it! - Dr. O", 0.017f, SpacePeople.ScienceOrange * 0.8f);
 
         return ClueBuilder.AddClue(clue.gameObject,
-            "Dr. Osei's notebook by the telescope: \"SKY NOTES 11:30 pm - Sunrise over the Earth at 5:15 tomorrow!! EVERYONE must see it!\" (But he said he was asleep by 10:00...)",
+            "Dr. Osei's notebook, written at 11:30 pm: \"Sunrise over the Earth at 5:15 tomorrow!! EVERYONE must see it!\" But he said he was asleep by 10:00...",
             "Look on the floor by the telescope.");
     }
 

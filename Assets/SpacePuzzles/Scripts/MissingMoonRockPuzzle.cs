@@ -97,10 +97,27 @@ public class MissingMoonRockPuzzle : SpacePuzzle
             }
         }
 
+        // Then the same small feet walk out of the pods again, towards the middle of the hall (where Meera is now) -
+        // but the moon dust is rubbing off the shoes, so each pair of prints is fainter, until they fade away completely
+        Vector3 fadeEnd = new Vector3(3.4f, 0f, -2.2f);
+        Color floor = new Color(0.62f, 0.64f, 0.68f);
+        for (int pair = 0; pair < FadingPairs; pair++)
+        {
+            Vector3 a = Vector3.Lerp(path[2], fadeEnd, pair / (float)FadingPairs);
+            Vector3 b = Vector3.Lerp(path[2], fadeEnd, (pair + 1) / (float)FadingPairs);
+            Color faded = Color.Lerp(DarkDust, floor, (pair + 1) / (FadingPairs + 1f));
+            CarnivalProps.FootPrints(null, a, b, 2, DustPrintLength, DustPrintWidth, faded);
+        }
+        ClueBuilder.CoverTrail(clue, new[] { path[2], fadeEnd }, 0.8f);
+
         ClueBuilder.AddClue(clue.gameObject,
-            "SMALL DUSTY FOOTPRINTS of dark grey MOON DUST on the floor! They start at the science lab and walk all the way across the hall... to the sleeping pods.",
+            "SMALL DUSTY FOOTPRINTS of dark grey MOON DUST! They start at the science lab and walk all the way across the hall to the " +
+            "sleeping pods. Then they come back OUT of the pods and walk towards the middle of the hall - getting fainter and fainter, " +
+            "as the dust rubs off the shoes.",
             "Look at the floor between the science lab and the sleeping pods - you'll see little dusty footprints.");
     }
+
+    const int FadingPairs = 5;   // pairs of prints walking away from the pods, each pair fainter than the last
 
     // Clue 3: in Pod 2 (Meera's pod): the moon rock, a magnifying glass and a notebook "MY MOON ROCK STUDY by Meera"
     static void BuildPodClue()

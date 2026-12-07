@@ -18,9 +18,7 @@ public class TicketBoxPuzzle : CarnivalPuzzle
     public override PuzzleDifficulty Difficulty => PuzzleDifficulty.Hard;
 
     public override string Story =>
-        "Oh no! The blue ticket box has vanished from the ticket booth! Mr. Singh went for his tea break at 6:10, " +
-        "and when he came back at 6:30, the box was gone.\n\n" +
-        "Who took the ticket box? Find all 5 clues, and look carefully at the times!";
+        "The blue ticket box has vanished from the ticket booth! Mr. Singh went for tea at 6:10. When he came back at 6:30, the box was gone.\n\nWho took the ticket box? Find all 5 clues and look carefully at the times!";
 
     public override string Question => "Who took the ticket box?";
 
@@ -105,7 +103,7 @@ public class TicketBoxPuzzle : CarnivalPuzzle
         SchoolProps.OpenBook(clue, Vector3.zero, 180f, new Color(0.2f, 0.35f, 0.7f), lines, 0.014f, SchoolProps.Ink, 0.2f, 0.26f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "The lost-and-found book says: \"6:15 - blue box, found OPEN! Locked in the cupboard to keep it safe. - D.\" Somebody whose name begins with D put the ticket box away - in the middle of the tea break!",
+            "The lost-and-found book says: \"6:15 - blue box, found OPEN! Locked in the cupboard to keep it safe. - D.\" Someone whose name starts with D put the box away - during the tea break!",
             "Read the book on the counter of the lost-and-found tent.");
     }
 

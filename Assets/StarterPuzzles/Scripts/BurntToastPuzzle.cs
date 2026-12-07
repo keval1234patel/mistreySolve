@@ -25,9 +25,7 @@ public class BurntToastPuzzle : Puzzle
     public override string Title => "The Burnt Toast";
 
     public override string Story =>
-        "BEEP! BEEP! BEEP! The smoke alarm went off and the kitchen is full of smoke. " +
-        "Someone put toast in the toaster and forgot all about it - now it's burnt black!\n\n" +
-        "Find all 5 clues. Listen carefully to what everyone heard, and in what order. Use your notebook (N) to compare!";
+        "BEEP! BEEP! The smoke alarm went off! Someone forgot their toast, and now it's burnt black.\n\nWho forgot the toast? Find all 5 clues. Use your notebook (N) to compare them!";
 
     public override string Question => "Who burnt the toast?";
 

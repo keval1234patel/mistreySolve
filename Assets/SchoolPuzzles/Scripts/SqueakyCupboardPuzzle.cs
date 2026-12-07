@@ -146,7 +146,7 @@ public class SqueakyCupboardPuzzle : SchoolPuzzle
         SchoolProps.Torch(clue, Vector3.zero, -120f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Gopal's big torch is lying on the floor in front of the cupboard. Was Gopal here?",
+            "Gopal's big torch is lying on the floor in front of the cupboard. Was Gopal here? (Maybe he came with his torch to find out what was squeaking!)",
             "Something by the cupboard belongs to a grown-up. Whose is it - and why is it there?");
     }
 }

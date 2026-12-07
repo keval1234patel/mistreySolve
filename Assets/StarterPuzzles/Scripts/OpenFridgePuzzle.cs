@@ -35,8 +35,7 @@ public class OpenFridgePuzzle : Puzzle
     public override string Title => "The Open Fridge";
 
     public override string Story =>
-        "Someone left the fridge door wide open, and Mom's new tub of ice cream has melted all over the floor!\n\n" +
-        "Find all 4 clues and work out WHEN it happened - then you'll know WHO did it. Use your notebook (N) to compare the times!";
+        "Someone left the fridge door open, and Mom's ice cream melted all over the floor!\n\nFind all 4 clues and work out WHEN it happened. Then you'll know WHO did it!";
 
     public override string Question => "Who left the fridge open?";
 

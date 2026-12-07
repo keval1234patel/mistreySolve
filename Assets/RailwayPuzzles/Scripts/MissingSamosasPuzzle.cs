@@ -24,9 +24,7 @@ public class MissingSamosasPuzzle : RailwayPuzzle
     public override PuzzleDifficulty Difficulty => PuzzleDifficulty.Hard;
 
     public override string Story =>
-        "Lata made 20 hot samosas for the passengers' breakfast. She went to fetch some milk at 9:45 - and when she came back at " +
-        "10:00, only 4 were left! Sixteen samosas, gone in fifteen minutes.\n\n" +
-        "Who ate the samosas? Find all 6 clues, check the times - and be careful: maybe more than one person did it!";
+        "Lata made 20 samosas. She went to get milk at 9:45. When she came back at 10:00, only 4 were left!\n\nWho ate the samosas? Find all 6 clues and check the times. Careful: more than one person may have done it!";
 
     public override string Question => "Who ate Lata's samosas?";
 
