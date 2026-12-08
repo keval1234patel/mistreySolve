@@ -35,7 +35,8 @@ public class PutBackItem : Interactable
 
     // Something extra to do when it lands in its place (for example a planted seedling grows), or null
     public System.Action landed;
-    public TaskStep step;                        // the task step "put this back"
+    // Set from code only (never saved in the scene), so Unity doesn't try to serialize it
+    [System.NonSerialized] public TaskStep step; // the task step "put this back"
     public PutBackTask task;                     // the puzzle's task controller
 
     // ---------- What is happening to it now ----------

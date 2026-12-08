@@ -17,7 +17,8 @@ public class CodeLock : MonoBehaviour
     // ---------- Set by the game ----------
     public Transform lid;               // the lid that opens when the code is right (optional)
     public Renderer buttonPaint;        // the OPEN button (it flashes red for wrong, green for right)
-    public TaskStep openStep;           // the task step "open it"
+    // Set from code only (never saved in the scene), so Unity doesn't try to serialize it
+    [System.NonSerialized] public TaskStep openStep; // the task step "open it"
     public System.Action opened;        // something extra to do when it opens (or null)
 
     readonly List<CodeWheel> wheels = new List<CodeWheel>();

@@ -14,7 +14,8 @@ public class TrailStop : Interactable
     // ---------- Set by the hunt ----------
     public TreasureTrail trail;
     [TextArea] public string riddle = "";       // what this note says: the riddle that leads to the next stop
-    public TaskStep step;                        // the task step "find this stop"
+    // Set from code only (never saved in the scene), so Unity doesn't try to serialize it
+    [System.NonSerialized] public TaskStep step; // the task step "find this stop"
     public bool isTreasure;                      // the last stop: the treasure chest
     public Transform lid;                        // the chest's lid (it opens when the treasure is found)
     public Renderer[] glowParts;                 // the parts that glow softly while it is the stop being looked for

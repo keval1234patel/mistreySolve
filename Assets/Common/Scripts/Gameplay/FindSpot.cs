@@ -10,7 +10,8 @@ using UnityEngine;
 public class FindSpot : Interactable
 {
     // ---------- Set by the game ----------
-    public TaskStep step;                      // the task step "find this"
+    // Set from code only (never saved in the scene), so Unity doesn't try to serialize it
+    [System.NonSerialized] public TaskStep step; // the task step "find this"
     [TextArea] public string foundText = "";   // what the message says when it is found
     public System.Action found;                // something extra to do when it is found (or null)
 

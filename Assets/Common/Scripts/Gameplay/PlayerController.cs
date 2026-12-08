@@ -66,6 +66,9 @@ public class PlayerController : MonoBehaviour
     {
         GameManager game = GameManager.Instance;
 
+        // No GameManager in this scene (or it's not set up yet): do nothing this frame instead of crashing
+        if (game == null) return;
+
         // Tab key:
         //   - all clues found: opens the "Who ate the cake?" answer panel (Tab again goes back)
         //   - otherwise: frees / locks the mouse while exploring
