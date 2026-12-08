@@ -151,6 +151,17 @@ public class UIManager : MonoBehaviour
     GUIStyle rowTitleText, rowLockedText, rowLockedCenterText;      // text on the puzzle list rows
     GUIStyle inlineText;    // one-line bold text used inside rows of icons (never wraps)
     GUIStyle topBarButton;  // the Back / Hints / Story buttons in the top-left corner
+    GUIStyle nicknameField; // the box where the detective nickname is typed
+    GUIStyle nicknameInfoText; // the centred explanation above it
+
+    // ---------- Detective nickname (asked once, on the first screen) ----------
+    bool changingNickname;           // true after "Change name" is clicked on the first screen
+    string nicknameDraft = "";        // what is typed in the box so far
+    bool nicknameBoxNeedsFocus = true; // put the typing cursor in the box when it appears (ready to type)
+    const string NicknameFieldName = "NicknameField";
+
+    // True while the nickname box is on screen, so typed letters are not taken as shortcuts (like M for music)
+    public static bool TypingName { get; private set; }
 
     // Extra width given to one-line labels, so rounding never cuts off the last letter (pixels)
     const float InlineTextPadding = 6f;
@@ -340,10 +351,14 @@ public class UIManager : MonoBehaviour
             popupScrollLeaveBox = confirmLeave;
         }
 
+        // The first screen asks for the detective nickname once (and again after "Change name")
+        TypingName = game.State == GameState.ChooseCategory && (!PlayerProfile.WasAsked || changingNickname);
+
         switch (game.State)
         {
             case GameState.ChooseCategory:
-                DrawCategoryPanel(game);
+                if (TypingName) DrawNicknamePanel();
+                else DrawCategoryPanel(game);
                 break;
             case GameState.ChoosePuzzle:
                 DrawPuzzleListPanel(game);
@@ -379,8 +394,10 @@ public class UIManager : MonoBehaviour
         Rect area = Shrink(box, 25);
         GUILayout.BeginArea(area);
         GUILayout.Label("Choose your mystery", bigText);
-        GUILayout.Label("Where do you want to investigate today?", centerText);
-        GUILayout.Space(20);
+        string welcome = PlayerProfile.HasNickname ? "Welcome, " + PlayerProfile.DetectiveName + "! " : "";
+        GUILayout.Label(welcome + "Where do you want to investigate today?", centerText);
+        DrawChangeNameButton();
+        GUILayout.Space(12);
 
         // The cards scroll when there are too many to fit (leave room on the right for the scrollbar)
         BeginPopupScroll();
@@ -393,6 +410,113 @@ public class UIManager : MonoBehaviour
 
         GUILayout.FlexibleSpace();
         GUILayout.Label("More places to investigate are coming soon!", hintFoundText);
+        GUILayout.EndArea();
+    }
+
+    // ---------- Detective nickname ----------
+    const string NicknameTitle = "What's your detective name?";
+    const string NicknameInfo = "Type a nickname and we will call you Detective (your name). Use a nickname, not your full name. "
+                              + "It stays on this device only. You can skip this and change it later.";
+
+    // The small "Change name" / "Add a detective name" button under the welcome line of the first screen
+    void DrawChangeNameButton()
+    {
+        string label = PlayerProfile.HasNickname ? "Change name" : "Add a detective name";
+        GUILayout.BeginHorizontal();
+        GUILayout.FlexibleSpace();
+        if (GUILayout.Button(label, topBarButton, GUILayout.Height(Screen.height * 0.05f))) StartChangingNickname();
+        GUILayout.FlexibleSpace();
+        GUILayout.EndHorizontal();
+    }
+
+    void StartChangingNickname()
+    {
+        changingNickname = true;
+        nicknameDraft = PlayerProfile.Nickname;
+        nicknameBoxNeedsFocus = true;
+    }
+
+    // Save what was typed (an empty name counts as skipping) and go on to the mysteries
+    void SubmitNickname()
+    {
+        PlayerProfile.Save(nicknameDraft);
+        FinishNickname();
+    }
+
+    void FinishNickname()
+    {
+        changingNickname = false;
+        nicknameDraft = "";
+        GUI.FocusControl(null);
+    }
+
+    // The popup that asks for the nickname. It is sized to fit its text, so nothing is ever cut off.
+    void DrawNicknamePanel()
+    {
+        // Enter saves the name (checked before the box handles the key)
+        Event e = Event.current;
+        bool canSave = PlayerProfile.Clean(nicknameDraft) != "";
+        if (e.type == EventType.KeyDown && (e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter) && canSave)
+        {
+            SubmitNickname();
+            e.Use();
+            return;
+        }
+
+        // Measure every line at the popup's width, then make the popup just tall enough
+        const float padding = 25f, gap = 12f;
+        float width = Mathf.Min(Screen.width * 0.6f, Screen.height * 1.1f);
+        float inner = width - padding * 2f;
+        string preview = canSave ? "You will be: Detective " + PlayerProfile.Clean(nicknameDraft) : " ";
+        float buttonHeight = Screen.height * 0.07f;
+        float fieldHeight = nicknameField.CalcHeight(new GUIContent("Ag"), inner);
+        bool showRemove = changingNickname && PlayerProfile.HasNickname;
+        int buttonRows = showRemove ? 3 : 2;
+        float height = padding * 2f
+                     + bigText.CalcHeight(new GUIContent(NicknameTitle), inner) + gap
+                     + nicknameInfoText.CalcHeight(new GUIContent(NicknameInfo), inner) + gap
+                     + fieldHeight + gap
+                     + centerText.CalcHeight(new GUIContent(preview), inner) + gap
+                     + buttonRows * (buttonHeight + 8f) + 20f; // a little room under the last button
+        height = Mathf.Min(height, Screen.height * 0.95f);
+
+        Rect box = new Rect((Screen.width - width) / 2f, (Screen.height - height) / 2f, width, height);
+        DrawPanel(box);
+        GUILayout.BeginArea(Shrink(box, padding));
+        GUILayout.Label(NicknameTitle, bigText);
+        GUILayout.Space(gap);
+        GUILayout.Label(NicknameInfo, nicknameInfoText);
+        GUILayout.Space(gap);
+
+        GUI.SetNextControlName(NicknameFieldName);
+        nicknameDraft = GUILayout.TextField(nicknameDraft, PlayerProfile.MaxLength, nicknameField, GUILayout.Height(fieldHeight));
+        if (nicknameBoxNeedsFocus && e.type == EventType.Repaint)
+        {
+            GUI.FocusControl(NicknameFieldName);
+            nicknameBoxNeedsFocus = false;
+        }
+        GUILayout.Space(gap);
+        GUILayout.Label(preview, labelText);
+        GUILayout.Space(gap);
+
+        GUI.enabled = canSave;
+        if (GUILayout.Button("Save my name", GUILayout.Height(buttonHeight))) SubmitNickname();
+        GUI.enabled = true;
+        GUILayout.Space(8);
+        if (changingNickname)
+        {
+            if (GUILayout.Button("Cancel", GUILayout.Height(buttonHeight))) FinishNickname();
+            if (showRemove)
+            {
+                GUILayout.Space(8);
+                if (GUILayout.Button("Remove my name", GUILayout.Height(buttonHeight))) { PlayerProfile.Skip(); FinishNickname(); }
+            }
+        }
+        else if (GUILayout.Button("Skip", GUILayout.Height(buttonHeight)))
+        {
+            PlayerProfile.Skip();
+            FinishNickname();
+        }
         GUILayout.EndArea();
     }
 
@@ -1325,6 +1449,7 @@ public class UIManager : MonoBehaviour
         BeginPopupScroll(); // a long ending scrolls instead of being cut off
         GUILayout.Label(game.CurrentPuzzle.SolvedTitle, bigText);
         DrawStarRow(game.StarsEarned, Screen.height * 0.07f); // big stars: what the player earned
+        if (PlayerProfile.HasNickname) GUILayout.Label("Well done, " + PlayerProfile.DetectiveName + "!", labelText);
         GUILayout.Label(StarsMessage(game), centerText);
         GUILayout.Space(10);
         GUILayout.Label(game.CurrentPuzzle.SolvedText, popupText);
@@ -1490,6 +1615,16 @@ public class UIManager : MonoBehaviour
 
         // One-line text for rows of icons, centred up and down so it lines up with the icons
         inlineText = new GUIStyle(centerText) { wordWrap = false, clipping = TextClipping.Overflow };
+
+        // The box where the detective nickname is typed: big centred letters, one line
+        nicknameField = new GUIStyle(GUI.skin.textField)
+        {
+            fontSize = popupSize,
+            alignment = TextAnchor.MiddleCenter,
+            wordWrap = false,
+            padding = new RectOffset(10, 10, 8, 8),
+        };
+        nicknameInfoText = new GUIStyle(normalText) { alignment = TextAnchor.MiddleCenter };
 
         // Top-left buttons: slightly smaller text, never wrapped
         topBarButton = new GUIStyle(GUI.skin.button)

@@ -81,7 +81,7 @@ public class AmbientSound : MonoBehaviour
     // Update runs every frame: the M key, and the gentle fade-in
     void Update()
     {
-        if (Input.GetKeyDown(MusicKey)) ToggleMusic();
+        if (Input.GetKeyDown(MusicKey) && !UIManager.TypingName) ToggleMusic(); // M is a letter while typing a nickname
 
         float fade = Mathf.Clamp01((Time.time - startTime) / FadeInSeconds);
         ambience.volume = AmbienceVolume * fade;
