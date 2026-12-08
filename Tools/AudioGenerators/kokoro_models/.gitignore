@@ -1,0 +1,4 @@
+# The Kokoro voice model files are big (about 350 MB), so they are not saved in git.
+# generate_kokoro_voices.py downloads them again when they are missing.
+*
+!.gitignore
