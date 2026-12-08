@@ -10,6 +10,11 @@ using UnityEngine;
 // Things it does not recognise, small details, glowing things, glass and writing stay as they are.
 public static class SurfaceDresser
 {
+    // Textures are switched OFF: every place keeps its plain colours (the texture pictures were removed
+    // to keep the game small). To use textures again, put the pictures back in Common/Resources/Textures
+    // (as 2D textures) and set this to true.
+    static readonly bool TexturesEnabled = false;
+
     // Parts smaller than this (their biggest side, in metres) stay plain: a texture would be too small to see
     const float SmallestPart = 0.06f;
 
@@ -135,6 +140,7 @@ public static class SurfaceDresser
     // Dress every shape in the place. Called by the GameManager right after a place and its puzzle are built.
     public static void DressScene()
     {
+        if (!TexturesEnabled) return;
         if (!FindShader()) return;
         foreach (MeshRenderer renderer in Object.FindObjectsByType<MeshRenderer>()) Dress(renderer);
     }
@@ -142,6 +148,7 @@ public static class SurfaceDresser
     // Dress just one object and everything in it (used for things made after the place, like the photo copies of people)
     public static void DressObject(GameObject root)
     {
+        if (!TexturesEnabled) return;
         if (!FindShader()) return;
         foreach (MeshRenderer renderer in root.GetComponentsInChildren<MeshRenderer>()) Dress(renderer);
     }
