@@ -79,10 +79,31 @@ public class GameManager : MonoBehaviour
     // Detective tips: the first is free, and each one after it costs a star.
     public int StarsStillPossible => Mathf.Max(LeastStars, MaxStars - (HintsUsed ? 1 : 0) - WrongAnswers - Mathf.Max(0, TipsUsed - FreeTips) - CluesRevealed);
 
-    // ---------- "Show me a clue" (in the notebook, for mysteries) ----------
-    // If a clue is too hard to find even with its hint, the player can ask the game to find it for them.
-    // Each clue found this way costs 1 star (a solved puzzle still always earns at least 1 star).
-    public int CluesRevealed { get; private set; }
+    // ---------- Help with one clue: "make it sparkle" (Hints panel) and "show me" (notebook), for mysteries ----------
+    // The hints come in steps: 1 = read the hint (Hints panel), 2 = make the next clue sparkle, so the player sees
+    // where it is but still finds it, 3 = let the game find it for them (notebook).
+    // Each clue the game helps with costs 1 star, once: a clue that sparkled costs nothing more to show.
+    // (A solved puzzle still always earns at least 1 star.)
+    readonly HashSet<ClueObject> helpedClues = new HashSet<ClueObject>();
+    public int CluesRevealed => helpedClues.Count;
+
+    // The clue that is sparkling right now (null if none)
+    public ClueObject SparklingClue { get; private set; }
+
+    // True if the next missing clue already cost its star (it sparkled), so showing it is free
+    public bool NextClueAlreadyHelped => NextMissingClue != null && helpedClues.Contains(NextMissingClue);
+
+    // True if the Hints panel can offer to make a clue sparkle (a mystery with a clue left, and none sparkling now)
+    public bool CanSparkleNextClue => !IsTask && NextMissingClue != null && (SparklingClue == null || SparklingClue.IsFound);
+
+    // Make the next missing clue sparkle (step 2 of the hints)
+    public void SparkleNextClue()
+    {
+        if (!CanSparkleNextClue) return;
+        SparklingClue = NextMissingClue;
+        helpedClues.Add(SparklingClue);
+        ClueSparkle.Begin(SparklingClue);
+    }
 
     // The next clue the player hasn't found yet (null when every clue is found)
     public ClueObject NextMissingClue
@@ -100,7 +121,7 @@ public class GameManager : MonoBehaviour
     {
         ClueObject clue = NextMissingClue;
         if (clue == null || IsTask) return;
-        CluesRevealed++;
+        helpedClues.Add(clue); // costs a star, unless it already sparkled
         clue.Interact(); // exactly as if the player had clicked it: it counts, and its words are shown
         string message = clue.clueText + "\n(Found for you! Where it was: " + clue.hintText + ")";
         if (clue.askAgainSuspect != null && clue.askAgainSuspect.HasNewLineWaiting) // this clue unlocks someone's new line

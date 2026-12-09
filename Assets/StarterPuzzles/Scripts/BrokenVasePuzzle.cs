@@ -33,6 +33,20 @@ public class BrokenVasePuzzle : Puzzle
     public override string SolvedText =>
         "Correct! Rohan broke the vase. His wet cricket ball was next to the broken vase, and his T-shirt was wet with a flower petal stuck on it. He was playing cricket inside!";
 
+    // Why the others didn't do it (shown after a wrong answer, so the player learns to look at the clues)
+    public override string WrongTextFor(string suspectName)
+    {
+        switch (suspectName)
+        {
+            case "Meera":
+                return "Not Meera! She was on the sofa with her book, and she heard something BOUNCING. What bounces? Whose ball is by the vase?";
+            case "Dad":
+                return "Not Dad! He was making coffee with his back turned. Look at the ball next to the vase, and at who is wet!";
+            default:
+                return WrongText;
+        }
+    }
+
     // Set up the kitchen for this puzzle
     public override void Build(PuzzleScene scene)
     {

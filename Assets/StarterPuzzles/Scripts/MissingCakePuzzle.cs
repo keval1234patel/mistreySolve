@@ -23,6 +23,20 @@ public class MissingCakePuzzle : Puzzle
     public override string SolvedText =>
         "Correct! Meera ate the cake. The cake on her hoodie, the crumbs around her mouth and the frosting on her fingers all point to her.";
 
+    // Why the others didn't do it (shown after a wrong answer, so the player learns to look at the clues)
+    public override string WrongTextFor(string suspectName)
+    {
+        switch (suspectName)
+        {
+            case "Rohan":
+                return "Not Rohan! His shirt is clean and his hands are clean - he was outside playing cricket. Who has cake on them?";
+            case "Dad":
+                return "Not Dad! He only made coffee, and he doesn't even like chocolate. Look at everyone's hands, face and clothes again!";
+            default:
+                return WrongText;
+        }
+    }
+
     // Set up the kitchen for this puzzle
     public override void Build(PuzzleScene scene)
     {

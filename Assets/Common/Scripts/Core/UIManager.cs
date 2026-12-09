@@ -232,6 +232,7 @@ public class UIManager : MonoBehaviour
     {
         showHints = false;
         showNotebook = true;
+        StartReadingNotebook(game);
         game.SetMouseFree(true);
     }
 
@@ -240,6 +241,57 @@ public class UIManager : MonoBehaviour
     {
         showNotebook = false;
         game.SetMouseFree(false);
+    }
+
+    // ---------- "NEW" in the notebook ----------
+    // Clues and words written in the notebook since the player last opened it are marked NEW (and the Notebook
+    // button shows a small NEW sign), so they can see at once what changed.
+    const string NewTag = "NEW!  ";
+    float NewSignRoom => inlineText.CalcSize(new GUIContent("NEW")).x + 20f; // width the NEW sign needs beside the button
+    readonly HashSet<ClueObject> seenClues = new HashSet<ClueObject>(); // clues already shown in the notebook
+    int seenStatements;                                                    // how many sayings were already shown
+
+    // What was already read before the notebook was opened this time (the rest is marked NEW while it stays open)
+    readonly HashSet<ClueObject> readBeforeOpening = new HashSet<ClueObject>();
+    int statementsReadBeforeOpening;
+
+    // The notebook is opening: remember what is new this time, then count everything as read
+    void StartReadingNotebook(GameManager game)
+    {
+        readBeforeOpening.Clear();
+        readBeforeOpening.UnionWith(seenClues);
+        statementsReadBeforeOpening = seenStatements;
+        MarkNotebookRead(game);
+    }
+
+    // True if something was written in the notebook that the player hasn't read yet
+    bool NotebookHasNews(GameManager game)
+    {
+        if (game.Statements.Count > seenStatements) return true;
+        foreach (ClueObject clue in game.Clues)
+            if (clue.IsFound && !seenClues.Contains(clue)) return true;
+        return false;
+    }
+
+    // The player has read the notebook: nothing in it is new any more
+    void MarkNotebookRead(GameManager game)
+    {
+        seenStatements = game.Statements.Count;
+        foreach (ClueObject clue in game.Clues)
+            if (clue.IsFound) seenClues.Add(clue);
+    }
+
+    // The small orange NEW sign just right of the Notebook button
+    void DrawNotebookNewSign(GameManager game)
+    {
+        if (showNotebook || !NotebookHasNews(game)) return;
+        Rect button = NotebookButtonRect();
+        GUIContent words = new GUIContent("NEW");
+        Vector2 size = inlineText.CalcSize(words);
+        float height = Mathf.Max(size.y + 4f, button.height * 0.75f); // tall enough for the letters
+        Rect sign = new Rect(button.xMax + 4f, button.center.y - height / 2f, size.x + 16f, height);
+        DrawSolidRect(sign, IsBlinkOn(HintBlinksPerSecond) ? HintBlinkColor : new Color(0.8f, 0.3f, 0.05f, 1f));
+        GUI.Label(sign, words, inlineText); // inlineText is centred and never wraps
     }
 
     // Show the story screen again (and close the Hints panel so it is not in the way afterwards)
@@ -1041,7 +1093,8 @@ public class UIManager : MonoBehaviour
         // On a narrow window the top-left buttons may reach the middle: then the counter moves just below them.
         Rect counter = new Rect(w * 0.37f, h * 0.02f, w * 0.26f, h * 0.06f);
         Rect lastTopButton = NotebookButtonRect();
-        if (lastTopButton.xMax + TopBarGap > counter.x) counter.y = lastTopButton.yMax + TopBarGap;
+        float topBarEnd = lastTopButton.xMax + (NotebookHasNews(game) ? NewSignRoom : 0f); // the NEW sign sits after the button
+        if (topBarEnd + TopBarGap > counter.x) counter.y = lastTopButton.yMax + TopBarGap;
         string counterText = game.IsTask
             ? game.CurrentPuzzle.TaskCounterText + ": " + game.TaskStepsDone + "/" + game.TotalTaskSteps
             : "Clues found: " + game.CluesFound + "/" + game.TotalClues;
@@ -1079,6 +1132,9 @@ public class UIManager : MonoBehaviour
         // colour when aiming at a clue, so it cannot give clues away.
         DrawCrosshair(w / 2f, h / 2f, IsBlinkOn(CrosshairBlinksPerSecond) ? CrosshairColor : BlinkColor);
 
+        // A sparkling clue that is out of view: a sign shows which way to turn
+        if (!game.MouseFree) DrawSparkleArrow(game);
+
         // "Press E to talk" prompt when looking at a suspect (clues have no prompt of their own)
         string prompt = hasTarget ? PromptFor(player.CurrentTarget) : "";
         if (prompt != "")
@@ -1094,6 +1150,7 @@ public class UIManager : MonoBehaviour
 
         // Notebook button next to the Story button, and the notebook itself when it is open
         if (GUI.Button(NotebookButtonRect(), NotebookButtonText, topBarButton)) ToggleNotebook(game);
+        DrawNotebookNewSign(game); // something new written in it since it was last opened
         if (showNotebook) DrawNotebook(game);
 
         // Back button in the top-left corner: leave the puzzle and go back to the category screen
@@ -1156,7 +1213,8 @@ public class UIManager : MonoBehaviour
 
         GUILayout.Space(10);
         GUILayout.Label("What people said:", cardProgressText);
-        foreach (string said in game.Statements) GUILayout.Label("- " + said, normalText);
+        for (int i = 0; i < game.Statements.Count; i++)
+            GUILayout.Label((i < statementsReadBeforeOpening ? "- " : NewTag) + game.Statements[i], normalText);
         if (game.Statements.Count == 0) GUILayout.Label("(talk to the suspects)", hintFoundText);
 
         GUILayout.EndVertical();
@@ -1168,12 +1226,12 @@ public class UIManager : MonoBehaviour
     // The notebook's list of clues found so far
     void DrawCluesInNotebook(GameManager game)
     {
-        GUILayout.Label("Clues found:", cardProgressText);
+        GUILayout.Label("Clues found (" + game.CluesFound + " of " + game.TotalClues + "):", cardProgressText);
         bool anyClue = false;
         foreach (ClueObject clue in game.Clues)
         {
             if (!clue.IsFound) continue;
-            GUILayout.Label("- " + clue.clueText, normalText);
+            GUILayout.Label((readBeforeOpening.Contains(clue) ? "- " : NewTag) + clue.clueText, normalText);
             anyClue = true;
         }
         if (!anyClue) GUILayout.Label("(none yet)", hintFoundText);
@@ -1212,7 +1270,10 @@ public class UIManager : MonoBehaviour
     {
         if (game.NextMissingClue == null) return;
         GUILayout.Space(6);
-        if (GUILayout.Button("Can't find a clue, even with its hint? Show me the next one (costs 1 star)", wrapButton))
+        string label = game.NextClueAlreadyHelped
+            ? "Still can't find the sparkling clue? Show me it (free - its star is already spent)"
+            : "Can't find a clue, even with its hint? Show me the next one (costs 1 star)";
+        if (GUILayout.Button(label, wrapButton))
             game.RevealNextClue();
         GUILayout.Label("You can earn up to " + game.StarsStillPossible + " stars right now.", hintFoundText);
     }
@@ -1343,6 +1404,7 @@ public class UIManager : MonoBehaviour
                 GUILayout.Label((i + 1) + ". " + clue.hintText + status, style);
                 GUILayout.Space(6);
             }
+            DrawSparkleStep(game);
         }
 
         GUILayout.EndScrollView();
@@ -1350,6 +1412,66 @@ public class UIManager : MonoBehaviour
             ? "Read a hint, then press H or click outside to close it and carry on!"
             : "Read a hint, then press H or click outside to close it and go find the clue!", hintFoundText);
         GUILayout.EndArea();
+    }
+
+    // Step 2 of the hints (mysteries): make the next missing clue sparkle, so the player sees where it is but
+    // still walks there and finds it. Costs 1 star; the panel closes so they can go and look straight away.
+    void DrawSparkleStep(GameManager game)
+    {
+        if (game.NextMissingClue == null) return;
+        GUILayout.Space(6);
+        if (!game.CanSparkleNextClue)
+        {
+            GUILayout.Label("A clue is sparkling right now - go and find it!", normalText);
+            return;
+        }
+        if (GUILayout.Button("Still can't find it? Make the next clue SPARKLE (costs 1 star)", wrapButton))
+        {
+            game.SparkleNextClue();
+            CloseHints(game);
+        }
+    }
+
+    // While a clue sparkles and it is not on screen, a sign at the edge of the screen shows which way to turn
+    void DrawSparkleArrow(GameManager game)
+    {
+        ClueObject clue = game.SparklingClue;
+        if (clue == null || clue.IsFound || game.Player == null) return;
+        Camera cam = game.Player.GetComponentInChildren<Camera>();
+        if (cam == null) return;
+
+        Vector3 view = cam.WorldToViewportPoint(ClueSparkle.CentreOf(clue));
+        bool onScreen = view.z > 0f && view.x > 0.05f && view.x < 0.95f && view.y > 0.05f && view.y < 0.95f;
+        if (onScreen) return; // the sparkles are in view: no sign needed
+
+        float w = Screen.width, h = Screen.height;
+        bool behind = view.z < 0f;
+        string words;
+        Rect sign;
+        if (behind && view.x > 0.3f && view.x < 0.7f)
+        {
+            // Straight behind the player
+            words = "Turn around - the sparkles are behind you!";
+            sign = new Rect(w * 0.3f, h * 0.68f, w * 0.4f, h * 0.06f);
+        }
+        else if (!behind && view.x >= 0.05f && view.x <= 0.95f)
+        {
+            // In front, only too high or too low
+            bool up = view.y > 0.5f;
+            words = up ? "Look UP for the sparkles!" : "Look DOWN for the sparkles!";
+            sign = new Rect(w * 0.35f, up ? h * 0.2f : h * 0.68f, w * 0.3f, h * 0.06f);
+        }
+        else
+        {
+            // Off to one side (behind the player the sides are swapped)
+            bool right = behind ? view.x < 0.5f : view.x > 0.5f;
+            words = right ? "Sparkles this way  >>" : "<<  Sparkles this way";
+            float width = w * 0.24f;
+            sign = new Rect(right ? w - width - w * 0.02f : w * 0.02f, h * 0.45f, width, h * 0.06f);
+        }
+        float textHeight = centerText.CalcHeight(new GUIContent(words), sign.width) + sign.height * 0.3f;
+        sign.height = Mathf.Max(sign.height, textHeight); // a narrow window wraps it onto 2 lines: keep it all inside
+        LabelOnPanel(sign, words, IsBlinkOn(HintBlinksPerSecond) ? HintBlinkColor : PanelColor);
     }
 
     // Open or close the Hints panel (H key or the Hints button)
@@ -1381,6 +1503,7 @@ public class UIManager : MonoBehaviour
     public void OpenAccusePanel(GameManager game)
     {
         accuseResult = "";
+        accuseProtester = null;
         showHints = false;
         showNotebook = false;
         pickedSuspects.Clear();
@@ -1390,7 +1513,7 @@ public class UIManager : MonoBehaviour
     // Panel with one button per suspect
     void DrawAccusePanel(GameManager game)
     {
-        Rect box = CenteredRect(0.55f, 0.8f);
+        Rect box = CenteredRect(AccusePanelWidth, 0.8f);
         DrawPanel(box);
         GUILayout.BeginArea(Shrink(box, 25));
         BeginPopupScroll(); // a long "Not quite!" message scrolls instead of being cut off
@@ -1426,6 +1549,7 @@ public class UIManager : MonoBehaviour
         }
 
         GUILayout.Space(10);
+        DrawProtest(game);
         GUILayout.Label(accuseResult, popupCenterText);
         EndPopupScroll();
         GUILayout.Space(10);
@@ -1438,6 +1562,64 @@ public class UIManager : MonoBehaviour
     {
         bool correct = game.Accuse(chosen);
         accuseResult = correct ? "" : game.CurrentPuzzle.WrongTextForChoice(chosen);
+        accuseProtester = null;
+        if (correct) return;
+
+        // Someone picked who didn't do it speaks up (with their face photo), and is crossed out in the notebook
+        List<string> innocent = new List<string>();
+        foreach (string name in chosen)
+            if (System.Array.IndexOf(game.CurrentPuzzle.Culprits, name) < 0) innocent.Add(name);
+        if (innocent.Count == 0) return; // only right people picked, but not all of them: the puzzle's text explains
+        foreach (SuspectNPC suspect in game.Suspects)
+            if (suspect.suspectName == innocent[0]) accuseProtester = suspect;
+        accuseResult += "\n(" + string.Join(" and ", innocent.ToArray()) + (innocent.Count == 1 ? " is" : " are") + " now crossed out in your notebook.)";
+    }
+
+    // ---------- A wrong answer: the person accused speaks up ----------
+    SuspectNPC accuseProtester; // who was wrongly picked (null after a right answer, or before any answer)
+    const float AccusePanelWidth = 0.55f; // the answer panel's width, as a fraction of the screen
+    GUIStyle protestText;                 // the protest's words, centred beside the photo
+
+    // Short, friendly protests; each person always uses the same one, so it feels like their own words
+    static readonly string[] Protests =
+    {
+        "Hey! It wasn't me!",
+        "Me? No way, detective!",
+        "I didn't do it - honest!",
+        "Oh no, you've got the wrong person!",
+    };
+
+    static string ProtestOf(string name)
+    {
+        int sum = 0;
+        foreach (char c in name) sum += c;
+        return Protests[sum % Protests.Length];
+    }
+
+    // The wrongly accused person's face photo and protest, above the reason they didn't do it
+    void DrawProtest(GameManager game)
+    {
+        if (accuseProtester == null || accuseResult == "") return;
+        Texture photo = game.Portraits != null ? game.Portraits.PhotoOf(accuseProtester.suspectName) : null;
+        float photoSize = Screen.height * 0.1f;
+        GUILayout.BeginHorizontal();
+        GUILayout.FlexibleSpace();
+        if (photo != null)
+        {
+            Rect photoRect = GUILayoutUtility.GetRect(photoSize, photoSize, GUILayout.Width(photoSize), GUILayout.Height(photoSize));
+            DrawSolidRect(Shrink(photoRect, -PanelBorder), PanelBorderColor); // a gold frame round the photo
+            GUI.DrawTexture(photoRect, photo, ScaleMode.ScaleAndCrop);
+            GUILayout.Space(12);
+        }
+        string words = accuseProtester.suspectName + ": \"" + ProtestOf(accuseProtester.suspectName) + "\"";
+        // As wide as the words, but never wider than the panel (then the words wrap and the row grows taller)
+        float room = Screen.width * AccusePanelWidth - 90f - photoSize;
+        float width = Mathf.Min(popupText.CalcSize(new GUIContent(words)).x + InlineTextPadding, room);
+        float height = Mathf.Max(photoSize, popupText.CalcHeight(new GUIContent(words), width));
+        if (protestText == null || protestText.fontSize != popupText.fontSize) protestText = new GUIStyle(popupText) { alignment = TextAnchor.MiddleLeft }; // level with the photo
+        GUILayout.Label(words, protestText, GUILayout.Width(width), GUILayout.Height(height));
+        GUILayout.FlexibleSpace();
+        GUILayout.EndHorizontal();
     }
 
     // "You solved it" panel, with a button to the next puzzle (or to play everything again)

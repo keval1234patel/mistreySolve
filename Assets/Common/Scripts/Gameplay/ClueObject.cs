@@ -26,6 +26,9 @@ public class ClueObject : Interactable
     // The tip added under the clue text while the other clue in the same place is still not found
     const string LookAgainText = "Hmm... look again. Is there something else strange here?";
 
+    // Added under the first clue found in a puzzle
+    const string SavedInNotebookText = "(Written in your detective notebook - press N to read it again.)";
+
     // Awake runs as soon as the clue is created: tell the GameManager about it,
     // so it can count the clues and list their hints in the same order they were added
     void Awake()
@@ -38,6 +41,7 @@ public class ClueObject : Interactable
     public override void Interact()
     {
         // Only the first inspection counts toward the clue counter
+        bool firstClueOfPuzzle = !IsFound && GameManager.Instance.CluesFound == 0;
         if (!IsFound)
         {
             IsFound = true;
@@ -56,6 +60,9 @@ public class ClueObject : Interactable
         // If another clue is hidden in the same place and not found yet, tell the player to look again
         if (moreToFindHere != null && !moreToFindHere.IsFound)
             message += "\n" + LookAgainText;
+        // The very first clue: tell the player it is kept in their notebook, so they know where to read it again
+        if (firstClueOfPuzzle)
+            message += "\n" + SavedInNotebookText;
         UIManager.Instance.ShowMessage(message);
     }
 
