@@ -106,6 +106,10 @@ public static class CharacterBuilder
         npc.eyes = eyes;
         npc.mouth = mouth;
         npc.chest = chest;
+
+        // Arms that sway and gesture while talking. It sets itself up on the first frame, after the puzzle
+        // has put its clues and held things on the person, so an arm with a clue or a held thing stays still.
+        root.AddComponent<ArmGestures>();
         return npc;
     }
 
