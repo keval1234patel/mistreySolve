@@ -789,10 +789,14 @@ public class GameManager : MonoBehaviour
         SaveCaseForLater();
     }
 
-    // Load the scene again (Awake then shows the category screen, the puzzle list or the chosen puzzle)
+    // Load the scene again (Awake then shows the category screen, the puzzle list or the chosen puzzle).
+    // The loading screen covers it while the place is built: "Getting the kitchen ready..."
     void ReloadScene()
     {
-        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        bool puzzleChosen = chosenCategoryIndex != NoChoice && chosenPuzzleIndex != NoChoice
+                            && chosenCategoryIndex < PuzzleLibrary.Categories.Length;
+        string place = puzzleChosen ? PuzzleLibrary.Categories[chosenCategoryIndex].PlaceName : null;
+        LoadingScreen.Load(SceneManager.GetActiveScene().buildIndex, place);
     }
 
     // Show/hide and lock/unlock the mouse cursor

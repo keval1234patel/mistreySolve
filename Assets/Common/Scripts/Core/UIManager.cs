@@ -608,6 +608,57 @@ public class UIManager : MonoBehaviour
         }
     }
 
+    // ---------- Hidden frame-rate counter (for testing on phones) ----------
+    // Tap the top middle of the screen (where "Clues found" is) 3 times quickly to show or hide it.
+    // Green = smooth (50+ frames a second), yellow = OK (30-49), red = slow (under 30). Only the developer knows it's there.
+    const int FpsTapsNeeded = 3;
+    const float FpsTapWindow = 1.2f;         // seconds for the 3 taps
+    const float FpsMeasureSeconds = 0.5f;    // the number is updated twice a second
+    static bool showFps;                     // static: stays on from one puzzle to the next
+    int fpsTaps;
+    float fpsFirstTap;
+    int fpsFrames;
+    float fpsTimer, fpsShown;
+
+    Rect FpsTapZone() => new Rect(Screen.width * 0.4f, 0f, Screen.width * 0.2f, Screen.height * 0.09f);
+
+    void UpdateFpsCounter()
+    {
+        // Count the frames
+        fpsFrames++;
+        fpsTimer += Time.unscaledDeltaTime;
+        if (fpsTimer >= FpsMeasureSeconds)
+        {
+            fpsShown = fpsFrames / fpsTimer;
+            fpsFrames = 0;
+            fpsTimer = 0f;
+        }
+
+        // 3 quick taps in the zone switch it on or off (a finger on a phone also counts as the mouse)
+        if (!Input.GetMouseButtonDown(0)) return;
+        if (!FpsTapZone().Contains(ScreenToGui(Input.mousePosition))) { fpsTaps = 0; return; }
+        if (fpsTaps == 0 || Time.unscaledTime - fpsFirstTap > FpsTapWindow) { fpsTaps = 0; fpsFirstTap = Time.unscaledTime; }
+        if (++fpsTaps >= FpsTapsNeeded)
+        {
+            showFps = !showFps;
+            fpsTaps = 0;
+        }
+    }
+
+    void DrawFpsCounter()
+    {
+        if (!showFps) return;
+        Color colour = fpsShown >= 50f ? new Color(0.3f, 1f, 0.4f) : fpsShown >= 30f ? new Color(1f, 0.85f, 0.2f) : new Color(1f, 0.3f, 0.3f);
+        string text = Mathf.RoundToInt(fpsShown) + " fps";
+        Vector2 size = inlineText.CalcSize(new GUIContent(text));
+        Rect box = new Rect((Screen.width - size.x) / 2f - 10f, Screen.height * 0.095f, size.x + 20f, size.y + 6f);
+        DrawSolidRect(box, new Color(0f, 0f, 0f, 0.6f));
+        Color before = inlineText.normal.textColor;
+        inlineText.normal.textColor = colour;
+        GUI.Label(box, text, inlineText);
+        inlineText.normal.textColor = before;
+    }
+
     // ---------- Frame rate (real phones only) ----------
     // Android runs games at 30 frames a second unless told otherwise, which makes walking and looking feel jumpy.
     // While exploring: 60. On menus and popups nothing moves, so 30 saves battery. A phone with little memory
@@ -650,6 +701,7 @@ public class UIManager : MonoBehaviour
         WatchForNewClue(game);      // a clue found: the Notebook button flashes once
         UpdateTutorial(game);       // phones: the first-time tutorial moves on when each step is done
         UpdateFrameRate(game);      // phones: smooth while exploring, battery-friendly on menus
+        UpdateFpsCounter();         // the hidden frame-rate counter (3 taps at the top middle)
 
         // P opens the story again while playing, and P on the story screen goes back to the game
         if (Input.GetKeyDown(StoryKey))
@@ -897,6 +949,7 @@ public class UIManager : MonoBehaviour
         if (Event.current.type == EventType.Repaint) buttonAreasNext.Clear();
 
         DrawScreens(game);
+        DrawFpsCounter(); // hidden unless switched on (3 taps at the top middle)
 
         // On a phone the menu screens get a Music button and short notes (like "Press Back again to close the game")
         if (game.State == GameState.ChooseCategory || game.State == GameState.ChoosePuzzle)
@@ -1550,10 +1603,14 @@ public class UIManager : MonoBehaviour
 
     // Draw a white magnifying glass (round frame, see-through glass, handle) into a small texture.
     // It is white so GUI.color can tint it gold or grey.
-    Texture2D MakeMagnifierTexture()
+    public static Texture2D MakeMagnifierTexture() => MakeMagnifierTexture(MagnifierTextureSize);
+
+    // size = pixels (the loading screen draws it big, so it asks for a bigger picture)
+    public static Texture2D MakeMagnifierTexture(int size)
     {
-        int size = MagnifierTextureSize;
         Texture2D texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
+        texture.wrapMode = TextureWrapMode.Clamp; // no specks from the opposite edge when drawn turned
+        texture.filterMode = FilterMode.Bilinear;
 
         // Shape measurements as fractions of the picture size (texture y goes up from the bottom)
         Vector2 lensCentre = new Vector2(size * 0.4f, size * 0.6f);
@@ -1569,11 +1626,11 @@ public class UIManager : MonoBehaviour
             {
                 Vector2 p = new Vector2(x + 0.5f, y + 0.5f);
                 float fromCentre = Vector2.Distance(p, lensCentre);
-                float alpha = 0f; // fully see-through unless part of the magnifier
-
-                if (fromCentre <= frameOuter && fromCentre >= frameInner) alpha = 1f;  // the frame
-                else if (fromCentre < frameInner) alpha = 0.25f;                      // the glass, lightly visible
-                if (DistanceToSegment(p, handleStart, handleEnd) <= handleWidth) alpha = 1f; // the handle
+                // Each part fades out over one pixel at its edge, so the edges are smooth (not jagged)
+                float frame = Mathf.Clamp01(frameOuter - fromCentre + 0.5f) * Mathf.Clamp01(fromCentre - frameInner + 0.5f);
+                float glass = 0.25f * Mathf.Clamp01(frameInner - fromCentre + 0.5f);   // the glass, lightly visible
+                float handle = Mathf.Clamp01(handleWidth - DistanceToSegment(p, handleStart, handleEnd) + 0.5f);
+                float alpha = Mathf.Max(frame, Mathf.Max(glass, handle)); // see-through everywhere else
 
                 texture.SetPixel(x, y, new Color(1f, 1f, 1f, alpha));
             }
@@ -1715,6 +1772,7 @@ public class UIManager : MonoBehaviour
         IsAButton(HintsButtonRect());
         IsAButton(StoryButtonRect());
         IsAButton(NotebookButtonRect());
+        if (Touch) IsAButton(FpsTapZone()); // taps on "Clues found" (the hidden counter's switch) don't walk
 
         // Hints button in the top-left corner (click it with the mouse free, or press H)
         DrawHintsButtonAndPanel(game);
