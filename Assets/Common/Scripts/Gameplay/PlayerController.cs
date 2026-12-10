@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 // First-person player: WASD to walk, mouse to look, E / left click to interact,
 // Tab to free the mouse cursor (to click on-screen buttons), or to open the answer panel
@@ -83,6 +83,7 @@ public class PlayerController : MonoBehaviour
         if (!game.CanPlayerAct)
         {
             CurrentTarget = null;
+            if (walking) { walking = false; walkFor = null; WalkMarker.Hide(); } // a panel opened: stop walking
             return;
         }
 
@@ -96,6 +97,15 @@ public class PlayerController : MonoBehaviour
         LookAround();
         Move();
         FindTarget();
+        UpdateZoom();
+
+        // On a phone: a tap walks to the floor, or walks up to a person or thing and talks to / inspects it
+        TouchControls touch = TouchInput.Active ? TouchControls.Instance : null;
+        if (touch != null)
+        {
+            if (touch.Tapped) TapAt(game, touch.TapPoint);
+            return;
+        }
 
         // E key or left mouse click interacts with the target
         if (Input.GetKeyDown(KeyCode.E) || Input.GetMouseButtonDown(0))
@@ -110,9 +120,173 @@ public class PlayerController : MonoBehaviour
         }
     }
 
-    // Start the close-up: remember where we are looking now, and work out how to look at the clue
-    void StartCloseUp(Vector3 point)
+    // ==================== Phones: tap to walk, tap to talk ====================
+    // Tap the floor: the player walks there by themselves. Tap a person or thing that is far away: the player walks up
+    // to it and then talks to them / inspects it. A close one is inspected at once. Moving the joystick stops the walk.
+    const float WalkTurnSpeed = 220f;         // degrees per second while turning towards where they are walking
+    const float StopNearPerson = 1.5f;        // metres from a person where the walk ends
+    const float StopNearThing = 1.2f;         // metres from a thing where the walk ends
+    const float StopOnFloor = 0.12f;          // metres from a tapped spot on the floor
+    const float StuckSeconds = 0.4f;          // a walk blocked (by furniture) this long stops
+    const float FloorNormal = 0.6f;           // a surface this flat counts as floor
+    const float InFrontOfWall = 0.45f;        // a tapped wall: walk to just in front of it
+
+    bool walking;
+    Vector3 walkTarget;
+    float walkStopDistance;
+    Interactable walkFor;     // what to talk to / inspect when the walk ends (null = just walk)
+    Vector3 walkForPoint;     // the spot on it that was tapped
+    Vector3 stuckCheckPosition;
+    float stuckCheckTime;
+    int stuckCheckFrame;
+    const int StuckFrames = 8;                // ...and at least this many frames
+
+    // True while walking by themselves to a tapped spot
+    public bool IsWalkingToTap => walking;
+
+    // A tap on the screen (phone)
+    void TapAt(GameManager game, Vector2 screenPoint)
     {
+        Ray ray = playerCamera.ScreenPointToRay(screenPoint);
+        if (!Physics.Raycast(ray, out RaycastHit hit, TooFarCheckDistance, ~0, QueryTriggerInteraction.Ignore)) return;
+
+        Interactable tapped = hit.collider.GetComponentInParent<Interactable>();
+        if (tapped != null && hit.distance <= interactDistance)
+        {
+            // Close enough: inspect it / talk to them now
+            walking = false;
+            UseThing(game, tapped, hit.collider.bounds.center);
+            return;
+        }
+
+        if (tapped != null)
+        {
+            // Far away: walk up to them first
+            SuspectNPC person = tapped as SuspectNPC;
+            SuspectNPC wearer = person == null ? hit.collider.GetComponentInParent<SuspectNPC>() : null;
+            if (person != null) StartWalk(person.transform.position, StopNearPerson, person, hit.collider.bounds.center);
+            else if (wearer != null) StartWalk(wearer.transform.position, StopNearPerson, tapped, hit.collider.bounds.center); // a clue on someone (cake on a hoodie): walk up to them, then inspect it
+            else StartWalk(hit.point, StopNearThing, tapped, hit.collider.bounds.center);
+            return;
+        }
+
+        // The floor (or a wall or a piece of furniture): walk there
+        Vector3 spot = hit.point;
+        if (hit.normal.y < FloorNormal) spot += new Vector3(hit.normal.x, 0f, hit.normal.z).normalized * InFrontOfWall;
+        StartWalk(spot, StopOnFloor, null, spot);
+    }
+
+    void StartWalk(Vector3 target, float stopDistance, Interactable thing, Vector3 thingPoint)
+    {
+        walking = true;
+        walkTarget = target;
+        walkStopDistance = stopDistance;
+        walkFor = thing;
+        walkForPoint = thingPoint;
+        stuckCheckPosition = transform.position;
+        stuckCheckTime = Time.time;
+        stuckCheckFrame = Time.frameCount;
+
+        // A small gold ring on the floor shows where they are going
+        Vector3 feet = transform.position + controller.center + Vector3.down * (controller.height / 2f);
+        WalkMarker.Show(new Vector3(target.x, thing == null ? Mathf.Max(feet.y, target.y) : feet.y, target.z));
+    }
+
+    // One step of the walk to a tapped spot: the direction to walk in (world space, length 0 to 1)
+    Vector3 WalkStep()
+    {
+        Vector3 to = walkTarget - transform.position;
+        to.y = 0f;
+        float distance = to.magnitude;
+        if (distance <= walkStopDistance) { EndWalk(); return Vector3.zero; }
+
+        // Blocked by something (a table, a wall)? Stop instead of pushing against it
+        // (also a few frames must pass, so one slow frame on a busy phone doesn't count as being stuck)
+        if (Time.time - stuckCheckTime > StuckSeconds && Time.frameCount - stuckCheckFrame >= StuckFrames)
+        {
+            if ((transform.position - stuckCheckPosition).sqrMagnitude < 0.03f * 0.03f) { EndWalk(); return Vector3.zero; }
+            stuckCheckPosition = transform.position;
+            stuckCheckTime = Time.time;
+            stuckCheckFrame = Time.frameCount;
+        }
+
+        // Turn towards where we are going (the camera follows), and slow down a little at the end
+        Quaternion facing = Quaternion.LookRotation(to);
+        transform.rotation = Quaternion.RotateTowards(transform.rotation, facing, WalkTurnSpeed * Time.deltaTime);
+        return to.normalized * Mathf.Clamp(distance - walkStopDistance + 0.3f, 0.35f, 1f);
+    }
+
+    // The walk is over: talk to the person / inspect the thing that was tapped (if it was a person or thing)
+    void EndWalk()
+    {
+        walking = false;
+        WalkMarker.Hide();
+        Interactable thing = walkFor;
+        walkFor = null;
+        if (thing == null || GameManager.Instance == null) return;
+
+        // A person: talk to them when near enough (they don't have to be exactly in the middle of the screen)
+        Vector3 toThing = walkForPoint - playerCamera.transform.position;
+        if (thing is SuspectNPC person)
+        {
+            Vector3 flat = person.transform.position - transform.position;
+            flat.y = 0f;
+            if (flat.magnitude <= interactDistance) UseThing(GameManager.Instance, person, walkForPoint);
+            return;
+        }
+
+        // A clue on a person: they stand right in front of us, so inspect it if it is within reach
+        if (thing.GetComponentInParent<SuspectNPC>() != null)
+        {
+            if (toThing.magnitude <= interactDistance) UseThing(GameManager.Instance, thing, walkForPoint);
+            else StartCloseUp(walkForPoint, false);
+            return;
+        }
+
+        // A thing: only if nothing is in the way and it is within reach
+        if (Physics.Raycast(playerCamera.transform.position, toThing.normalized, out RaycastHit hit, interactDistance, ~0, QueryTriggerInteraction.Ignore)
+            && hit.collider.GetComponentInParent<Interactable>() == thing)
+            UseThing(GameManager.Instance, thing, hit.collider.bounds.center);
+        else StartCloseUp(walkForPoint, false); // at least turn to look at it
+    }
+
+    // Talk to a person / inspect a thing, then turn to it (and zoom in on a new clue)
+    void UseThing(GameManager game, Interactable thing, Vector3 point)
+    {
+        int cluesBefore = game.CluesFound;
+        thing.Interact();
+        if (game.CluesFound > cluesBefore) StartCloseUp(point); // a new clue: take a closer look! (GameManager buzzes)
+        else if (thing is SuspectNPC) StartCloseUp(point, false); // face the person who is talking
+    }
+
+    // "Continue my case": stand where the player stood last time
+    public void PlaceAt(Vector3 position, float yaw)
+    {
+        if (controller == null) controller = GetComponent<CharacterController>();
+        controller.enabled = false; // a CharacterController must be off to be moved straight to a spot
+        transform.position = position;
+        transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+        controller.enabled = true;
+    }
+
+    // ==================== Zoom (phones: the magnifier button) ====================
+    // The view zooms in, so small clues (a stain, a crumb) are easy to see and tap on a small screen.
+    public bool Zoomed { get; set; }
+    const float ZoomFov = 28f;          // field of view while zoomed in (normal is about 60)
+    const float ZoomSpeed = 120f;       // degrees of field of view per second
+    float RestingFov => Zoomed ? ZoomFov : normalFov;
+
+    void UpdateZoom()
+    {
+        playerCamera.fieldOfView = Mathf.MoveTowards(playerCamera.fieldOfView, RestingFov, ZoomSpeed * Time.deltaTime);
+    }
+
+    // Start the close-up: remember where we are looking now, and work out how to look at the clue.
+    // zoom = false only turns to look at the point (used to face a person who is talking).
+    bool closeUpZooms = true;
+    void StartCloseUp(Vector3 point, bool zoom = true)
+    {
+        closeUpZooms = zoom;
         Vector3 toClue = point - playerCamera.transform.position;
         if (toClue.sqrMagnitude < 0.0001f) return;
         fromYaw = transform.eulerAngles.y;
@@ -133,13 +307,21 @@ public class PlayerController : MonoBehaviour
         pitch = Mathf.Lerp(fromPitch, toPitch, turn);
         playerCamera.transform.localRotation = Quaternion.Euler(pitch, 0f, 0f);
 
+        // Only turning (to face a person): done as soon as the turn is finished
+        if (!closeUpZooms)
+        {
+            if (t >= CloseUpTurnSeconds) closeUp = false;
+            return;
+        }
+
         float zoomIn = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t / CloseUpTurnSeconds));
         float zoomOut = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((t - CloseUpTurnSeconds - CloseUpHoldSeconds) / CloseUpBackSeconds));
-        playerCamera.fieldOfView = Mathf.Lerp(normalFov, CloseUpZoomFov, zoomIn * (1f - zoomOut));
+        float closest = Mathf.Min(CloseUpZoomFov, RestingFov * 0.75f); // already zoomed in: lean in a little more
+        playerCamera.fieldOfView = Mathf.Lerp(RestingFov, closest, zoomIn * (1f - zoomOut));
 
         if (t >= CloseUpTurnSeconds + CloseUpHoldSeconds + CloseUpBackSeconds)
         {
-            playerCamera.fieldOfView = normalFov;
+            playerCamera.fieldOfView = RestingFov;
             closeUp = false;
         }
     }
@@ -147,8 +329,20 @@ public class PlayerController : MonoBehaviour
     // Turn the body left/right and the camera up/down using the mouse
     void LookAround()
     {
-        float mouseX = Input.GetAxis("Mouse X") * mouseSensitivity;
-        float mouseY = Input.GetAxis("Mouse Y") * mouseSensitivity;
+        float mouseX, mouseY;
+        if (TouchInput.Active && TouchControls.Instance != null)
+        {
+            // Phone: dragging a finger turns (already in degrees)
+            // (zoomed in, it turns slower, so the view doesn't jump about)
+            float zoomSlow = playerCamera.fieldOfView / normalFov;
+            mouseX = TouchControls.Instance.Look.x * zoomSlow;
+            mouseY = TouchControls.Instance.Look.y * zoomSlow;
+        }
+        else
+        {
+            mouseX = Input.GetAxis("Mouse X") * mouseSensitivity;
+            mouseY = Input.GetAxis("Mouse Y") * mouseSensitivity;
+        }
 
         transform.Rotate(0f, mouseX, 0f); // turn the whole body sideways
 
@@ -160,7 +354,16 @@ public class PlayerController : MonoBehaviour
     void Move()
     {
         Vector3 input = new Vector3(Input.GetAxis("Horizontal"), 0f, Input.GetAxis("Vertical"));
-        Vector3 move = transform.TransformDirection(Vector3.ClampMagnitude(input, 1f)) * moveSpeed;
+        if (TouchInput.Active && TouchControls.Instance != null)
+        {
+            Vector2 stick = TouchControls.Instance.Move; // phone: the joystick under the left thumb
+            input += new Vector3(stick.x, 0f, stick.y);
+        }
+
+        Vector3 move;
+        if (input.sqrMagnitude > 0.01f && walking) { walking = false; walkFor = null; WalkMarker.Hide(); } // the player takes over
+        if (walking) move = WalkStep() * moveSpeed; // phone: walking by themselves to a tapped spot
+        else move = transform.TransformDirection(Vector3.ClampMagnitude(input, 1f)) * moveSpeed;
 
         // Simple gravity: keep a small downward push while grounded, fall otherwise
         verticalVelocity = controller.isGrounded ? -1f : verticalVelocity + Gravity * Time.deltaTime;

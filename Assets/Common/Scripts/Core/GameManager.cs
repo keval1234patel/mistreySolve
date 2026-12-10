@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -284,6 +284,10 @@ public class GameManager : MonoBehaviour
         gameObject.AddComponent<UIManager>();   // on-screen text and buttons
         gameObject.AddComponent<AmbientSound>(); // background sounds and music
 
+        // On a phone: always sideways, and finger controls (joystick, drag to look, tap to inspect)
+        TouchInput.SetUpScreen();
+        if (TouchInput.Active) gameObject.AddComponent<TouchControls>();
+
         ApplyCursor(free: true); // cursor visible so on-screen buttons can be clicked
 
         // No category picked yet: show the category screen in front of a plain background
@@ -317,6 +321,9 @@ public class GameManager : MonoBehaviour
 
         // How everyone feels at the start (happy, upset, or a cheeky "who, me?" for the culprit)
         MoodDirector.Begin(this);
+
+        // A case kept from last time for this mystery? (the story screen then offers "Continue my case")
+        FindSavedCase();
 
         // Take a photo of every suspect's face for the "Meet the suspects" cards on the story screen
         Portraits = gameObject.AddComponent<PortraitStudio>();
@@ -379,6 +386,7 @@ public class GameManager : MonoBehaviour
     // Leave the puzzle and go back to the category's puzzle list (progress and stars stay saved)
     public void BackToPuzzleList()
     {
+        SaveCaseForLater(); // the clues found so far are kept, to carry on later
         chosenPuzzleIndex = NoChoice;
         ReloadScene();
     }
@@ -392,7 +400,7 @@ public class GameManager : MonoBehaviour
 
         // From the puzzle list we only need to change screens; from inside a puzzle the room must go too
         if (State == GameState.ChoosePuzzle) State = GameState.ChooseCategory;
-        else ReloadScene();
+        else { SaveCaseForLater(); ReloadScene(); }
     }
 
     // True once the player has pressed Start (so re-opening the story shows "Continue", not "Start")
@@ -454,6 +462,7 @@ public class GameManager : MonoBehaviour
         if (step.IsDone || State == GameState.Solved) return;
         step.MarkDone();
         if (clueFoundClip != null) sfxSource.PlayOneShot(clueFoundClip);
+        Haptics.Pulse(Haptics.StepDone);
         if (TaskStepsDone >= TotalTaskSteps) CompleteTask();
     }
 
@@ -461,6 +470,7 @@ public class GameManager : MonoBehaviour
     public void OnTaskMistake()
     {
         WrongAnswers++;
+        Haptics.Pulse(Haptics.Wrong);
     }
 
     // Every step is done: the puzzle is solved (saved with its stars, like a mystery)
@@ -480,7 +490,8 @@ public class GameManager : MonoBehaviour
     public void OnClueFound()
     {
         CluesFound = Mathf.Min(CluesFound + 1, TotalClues);
-        if (clueFoundClip != null) sfxSource.PlayOneShot(clueFoundClip);
+        if (clueFoundClip != null && !Restoring) sfxSource.PlayOneShot(clueFoundClip);
+        if (!Restoring) Haptics.Pulse(Haptics.ClueFound); // phones: a short buzz
         MoodDirector.CluesChanged(this); // the culprit gets more and more nervous
     }
 
@@ -523,12 +534,14 @@ public class GameManager : MonoBehaviour
             State = GameState.Solved;
             StarsEarned = StarsStillPossible;
             SaveSystem.MarkSolved(CurrentCategory.Id, PuzzleIndex); // saved now, so closing the game keeps it
+            ForgetSavedCaseIfThisOne(); // solved: nothing to carry on
             SaveSystem.SaveStars(CurrentCategory.Id, PuzzleIndex, StarsEarned);
             PlayCelebration();
         }
         else
         {
             WrongAnswers++; // each wrong guess costs a star
+            Haptics.Pulse(Haptics.Wrong);
             // Anyone picked who didn't do it is crossed out on the checklist, with the reason
             foreach (string name in suspectNames)
                 if (System.Array.IndexOf(CurrentPuzzle.Culprits, name) < 0) ClearSuspect(name, InnocentReason(name));
@@ -541,12 +554,206 @@ public class GameManager : MonoBehaviour
     {
         if (currentVoice != null && currentVoice.isPlaying) currentVoice.Stop();
         if (puzzleSolvedClip != null) sfxSource.PlayOneShot(puzzleSolvedClip);
+        Haptics.Pulse(Haptics.Solved);
     }
 
     // Go to the next puzzle in this category (it is unlocked now that this one is solved)
     public void GoToNextPuzzle()
     {
         PlayPuzzle(PuzzleIndex + 1);
+    }
+
+    // ==================== Carry on later (mysteries) ====================
+    // A phone game is often stopped half way: a call, the battery, going back to the list. So the progress of the
+    // mystery being played is kept: the clues found, what people said, the checklist, tips, hints and wrong answers
+    // (so the stars stay fair), and where the player stood. Next time that puzzle is opened, the story screen offers
+    // "Continue my case" or "Start again". Only the last mystery is kept. (Task puzzles start fresh: their items
+    // would have to be put back where they were.)
+    const string ResumeKey = "ResumeCase";
+
+    [System.Serializable]
+    class SavedCase
+    {
+        public string categoryId;
+        public int puzzleIndex;
+        public string puzzleTitle;
+        public List<string> clueNames = new List<string>();   // every clue, in order (to check it is the same puzzle)
+        public List<int> foundClues = new List<int>();
+        public List<int> helpedClues = new List<int>();
+        public List<string> statements = new List<string>();
+        public bool hintsUsed;
+        public int wrongAnswers;
+        public int tipsUsed;
+        public List<string> tips = new List<string>();
+        public List<string> markNames = new List<string>();
+        public List<int> markValues = new List<int>();
+        public List<string> clearedNames = new List<string>();
+        public List<string> clearedReasons = new List<string>();
+        public Vector3 playerPosition;
+        public float playerYaw;
+        public bool hasPlayerPlace;
+    }
+
+    // True while a saved case is being put back (no sounds, buzzes or "Oh no!" reactions then)
+    public bool Restoring { get; private set; }
+
+    // The saved case for the puzzle on screen (null if there is none)
+    SavedCase savedCase;
+
+    // True when the story screen can offer "Continue my case", and how many clues were found then
+    public bool CanResume => savedCase != null && !HasStarted;
+    public int ResumeCluesFound => savedCase != null ? savedCase.foundClues.Count : 0;
+
+    // The case kept for later, if any: its title and where it is (for the "Continue your case" button on the first screen)
+    public static bool TryGetSavedCase(out string title, out int categoryIndex, out int puzzleIndex)
+    {
+        title = ""; categoryIndex = -1; puzzleIndex = -1;
+        SavedCase saved = LoadSavedCase();
+        if (saved == null) return false;
+        for (int i = 0; i < PuzzleLibrary.Categories.Length; i++)
+            if (PuzzleLibrary.Categories[i].Id == saved.categoryId && saved.puzzleIndex < PuzzleLibrary.Categories[i].Count)
+            {
+                title = saved.puzzleTitle;
+                categoryIndex = i;
+                puzzleIndex = saved.puzzleIndex;
+                return PuzzleLibrary.Categories[i].IsUnlocked(saved.puzzleIndex);
+            }
+        return false;
+    }
+
+    // Open the kept case (from the first screen)
+    public void OpenSavedCase(int categoryIndex, int puzzleIndex)
+    {
+        chosenCategoryIndex = categoryIndex;
+        CurrentCategory = PuzzleLibrary.Categories[categoryIndex];
+        PlayPuzzle(puzzleIndex);
+    }
+
+    static SavedCase LoadSavedCase()
+    {
+        string json = PlayerPrefs.GetString(ResumeKey, "");
+        if (json == "") return null;
+        try { return JsonUtility.FromJson<SavedCase>(json); }
+        catch (System.Exception) { return null; }
+    }
+
+    void ForgetSavedCaseIfThisOne()
+    {
+        SavedCase saved = LoadSavedCase();
+        if (saved != null && saved.categoryId == CurrentCategory.Id && saved.puzzleIndex == PuzzleIndex) ForgetSavedCase();
+    }
+
+    static void ForgetSavedCase()
+    {
+        PlayerPrefs.DeleteKey(ResumeKey);
+        PlayerPrefs.Save();
+    }
+
+    // After building a puzzle: is there a saved case for exactly this puzzle?
+    void FindSavedCase()
+    {
+        savedCase = null;
+        if (IsTask) return;
+        SavedCase saved = LoadSavedCase();
+        if (saved == null || saved.categoryId != CurrentCategory.Id || saved.puzzleIndex != PuzzleIndex) return;
+        if (saved.clueNames.Count != clues.Count) return;
+        for (int i = 0; i < clues.Count; i++)
+            if (saved.clueNames[i] != clues[i].name) return; // the puzzle has changed since: start fresh
+        savedCase = saved;
+    }
+
+    // Keep this mystery's progress for later (only once something has happened in it)
+    void SaveCaseForLater()
+    {
+        if (CurrentPuzzle == null || IsTask || !HasStarted || State == GameState.Solved) return;
+        bool somethingDone = CluesFound > 0 || statements.Count > 0 || HintsUsed || WrongAnswers > 0 || TipsUsed > 0;
+        if (!somethingDone) return;
+
+        SavedCase saved = new SavedCase
+        {
+            categoryId = CurrentCategory.Id,
+            puzzleIndex = PuzzleIndex,
+            puzzleTitle = CurrentPuzzle.Title,
+            hintsUsed = HintsUsed,
+            wrongAnswers = WrongAnswers,
+            tipsUsed = TipsUsed,
+        };
+        for (int i = 0; i < clues.Count; i++)
+        {
+            saved.clueNames.Add(clues[i].name);
+            if (clues[i].IsFound) saved.foundClues.Add(i);
+            if (helpedClues.Contains(clues[i])) saved.helpedClues.Add(i);
+        }
+        saved.statements.AddRange(statements);
+        saved.tips.AddRange(tipsGiven);
+        foreach (KeyValuePair<string, SuspectMark> mark in suspectMarks) { saved.markNames.Add(mark.Key); saved.markValues.Add((int)mark.Value); }
+        foreach (KeyValuePair<string, string> cleared in clearedBecause) { saved.clearedNames.Add(cleared.Key); saved.clearedReasons.Add(cleared.Value); }
+        if (Player != null)
+        {
+            saved.hasPlayerPlace = true;
+            saved.playerPosition = Player.transform.position;
+            saved.playerYaw = Player.transform.eulerAngles.y;
+        }
+        PlayerPrefs.SetString(ResumeKey, JsonUtility.ToJson(saved));
+        PlayerPrefs.Save();
+    }
+
+    // "Continue my case": put everything back as it was, then carry on playing
+    public void ContinueSavedCase()
+    {
+        if (savedCase != null)
+        {
+            Restoring = true;
+            // Each clue is found again in the same order (so anything it changes, like "ask again", happens again)
+            foreach (int i in savedCase.foundClues)
+                if (i >= 0 && i < clues.Count && !clues[i].IsFound) clues[i].Interact();
+            foreach (int i in savedCase.helpedClues)
+                if (i >= 0 && i < clues.Count) helpedClues.Add(clues[i]);
+            foreach (string said in savedCase.statements)
+                if (!statements.Contains(said)) statements.Add(said);
+            HintsUsed = savedCase.hintsUsed;
+            WrongAnswers = savedCase.wrongAnswers;
+            TipsUsed = savedCase.tipsUsed;
+            tipsGiven.AddRange(savedCase.tips);
+            for (int i = 0; i < savedCase.markNames.Count && i < savedCase.markValues.Count; i++)
+                suspectMarks[savedCase.markNames[i]] = (SuspectMark)savedCase.markValues[i];
+            for (int i = 0; i < savedCase.clearedNames.Count && i < savedCase.clearedReasons.Count; i++)
+                clearedBecause[savedCase.clearedNames[i]] = savedCase.clearedReasons[i];
+
+            // Who has already been heard (so "ask again" works the same as before)
+            if (Suspects != null)
+                foreach (SuspectNPC suspect in Suspects)
+                {
+                    bool first = statements.Contains(suspect.suspectName + ": \"" + suspect.dialogue + "\"");
+                    bool second = suspect.secondLine != "" && statements.Contains(suspect.suspectName + ": \"" + suspect.secondLine + "\"");
+                    suspect.RestoreHeard(first, second);
+                }
+            if (savedCase.hasPlayerPlace && Player != null) Player.PlaceAt(savedCase.playerPosition, savedCase.playerYaw);
+            MoodDirector.CluesChanged(this);
+            Restoring = false;
+            UIManager.Instance.ShowMessage("Welcome back, detective! Your clues and notes are just as you left them.");
+        }
+        savedCase = null;
+        StartGame();
+    }
+
+    // "Start again": forget the saved case and play from the beginning
+    public void StartCaseAgain()
+    {
+        savedCase = null;
+        ForgetSavedCase();
+        StartGame();
+    }
+
+    // The phone app goes into the background (a call, the home button) or is closed: keep the case
+    void OnApplicationPause(bool paused)
+    {
+        if (paused) SaveCaseForLater();
+    }
+
+    void OnApplicationQuit()
+    {
+        SaveCaseForLater();
     }
 
     // Load the scene again (Awake then shows the category screen, the puzzle list or the chosen puzzle)
@@ -558,6 +765,7 @@ public class GameManager : MonoBehaviour
     // Show/hide and lock/unlock the mouse cursor
     void ApplyCursor(bool free)
     {
+        if (TouchInput.Active) free = true; // a phone has no cursor to lock (and in the Editor the mouse plays the finger)
         Cursor.lockState = free ? CursorLockMode.None : CursorLockMode.Locked;
         Cursor.visible = free;
     }

@@ -96,11 +96,24 @@ public class PutBackTask : MonoBehaviour
         UIManager.Instance.ShowMessage(tip);
     }
 
+    // The task being played now (a phone shows a "Take apart" button for it)
+    public static PutBackTask Current { get; private set; }
+    void Awake() => Current = this;
+
+    // True while the thing in the player's hand can be taken apart (a jar and its lid)
+    public bool CanTakeApart => Held != null && Held.splitsInto != null && Held.splitsInto.Length > 0
+                                && GameManager.Instance != null && GameManager.Instance.CanPlayerAct;
+
+    // The phone's "Take apart" button (the same as pressing R)
+    public void TakeApartFromButton()
+    {
+        if (CanTakeApart) TakeApart();
+    }
+
     // Every frame: R takes apart the thing in the player's hand (if it is made of parts)
     void Update()
     {
-        if (Held == null || Held.splitsInto == null || Held.splitsInto.Length == 0) return;
-        if (GameManager.Instance == null || !GameManager.Instance.CanPlayerAct) return;
+        if (!CanTakeApart) return;
         if (Input.GetKeyDown(SplitKey)) TakeApart();
     }
 

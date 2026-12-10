@@ -166,6 +166,14 @@ public class SuspectNPC : Interactable
         GameManager.Instance.RecordStatement(suspectName, line);
     }
 
+    // "Continue my case": put back whether the player had already heard this person's lines
+    public void RestoreHeard(bool heardFirst, bool heardSecond)
+    {
+        heardFirstLine = heardFirst || heardSecond;
+        heardSecondLine = heardSecond;
+        if (heardSecond) MoodDirector.OwnedUp(this); // they had owned up: still embarrassed
+    }
+
     // Give this suspect a second line, said after the player finds a clue ("ask again").
     // Call it after the normal line and voice are set up. voice can be null (text only).
     public void AddSecondLine(ClueObject afterClue, string line, AudioClip voice)

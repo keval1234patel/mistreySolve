@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 
 // Draws all on-screen UI using Unity's built-in immediate-mode GUI (OnGUI).
@@ -9,7 +9,9 @@ public class UIManager : MonoBehaviour
     public static UIManager Instance { get; private set; }
 
     // The controls, shown under every puzzle's story
-    const string ControlsText = "WASD = walk    Mouse = look    E / Click = inspect or talk    H = hints    N = notebook    P = read the story again    Tab = free the mouse    M = music on/off    Esc = back";
+    static string ControlsText => Touch
+        ? "Left thumb = walk (a joystick appears under it)    Drag = look around    Tap = inspect or talk    Buttons at the top = hints, story and notebook"
+        : "WASD = walk    Mouse = look    E / Click = inspect or talk    H = hints    N = notebook    P = read the story again    Tab = free the mouse    M = music on/off    Esc = back";
 
     // Clues do not glow, so the player looks for them. Stuck? H (or the Hints button) shows where to look.
     const KeyCode HintKey = KeyCode.H;
@@ -173,11 +175,463 @@ public class UIManager : MonoBehaviour
         Instance = this;
     }
 
+    // Start: the finger controls ask us which parts of the screen are buttons (a finger there is not for walking)
+    void Start()
+    {
+        if (TouchControls.Instance != null) TouchControls.Instance.IsOnButton = IsOnButton;
+    }
+
+    // ==================== Phones and tablets ====================
+    // True when the game is played with fingers (see TouchInput)
+    static bool Touch => TouchInput.Active;
+
+    // The smallest height of anything a finger must hit: about 9 mm on the real screen, so a child's finger
+    // can tap it easily (but never more than 13% of the screen's height, on very small phones)
+    float TapHeight
+    {
+        get
+        {
+            float nineMillimetres = Screen.dpi > 0f ? Screen.dpi * 0.36f : Screen.height * 0.1f;
+            return Mathf.Clamp(nineMillimetres, Screen.height * 0.09f, Screen.height * 0.13f);
+        }
+    }
+
+    // A button's height: the usual part of the screen, but on a phone never smaller than TapHeight
+    float ButtonHeight(float screenFraction)
+    {
+        float usual = Screen.height * screenFraction;
+        return Touch ? Mathf.Max(usual, TapHeight) : usual;
+    }
+
+    // Extra height for buttons laid out by GUILayout (wrapping buttons in the notebook and the Hints panel)
+    GUILayoutOption[] TapSize() => Touch ? new[] { GUILayout.MinHeight(TapHeight) } : new GUILayoutOption[0];
+
+    // ---------- Safe area: keep everything away from the notch and the rounded corners ----------
+    // The whole UI is drawn a little smaller and moved inside Screen.safeArea (on a computer nothing changes).
+    float guiScale = 1f;
+    Vector2 guiOffset; // where the UI's top-left corner is on the screen (pixels, from the top-left)
+
+    void UpdateSafeArea()
+    {
+        guiScale = 1f;
+        guiOffset = Vector2.zero;
+        if (!Touch) return;
+        Rect safe = Screen.safeArea;
+        if (safe.width <= 0f || safe.height <= 0f) return;
+        guiScale = Mathf.Min(1f, safe.width / Screen.width, safe.height / Screen.height);
+        guiOffset = new Vector2(safe.xMin + (safe.width - Screen.width * guiScale) / 2f,
+                                (Screen.height - safe.yMax) + (safe.height - Screen.height * guiScale) / 2f);
+    }
+
+    // A point on the screen (pixels, from the bottom-left, like Input.mousePosition) in the UI's own coordinates
+    Vector2 ScreenToGui(Vector2 screenPoint)
+    {
+        Vector2 fromTop = new Vector2(screenPoint.x, Screen.height - screenPoint.y);
+        return (fromTop - guiOffset) / guiScale;
+    }
+
+    // ---------- Which parts of the screen are buttons (fingers there do not walk or look) ----------
+    readonly List<Rect> buttonAreas = new List<Rect>();      // last frame's buttons (UI coordinates)
+    readonly List<Rect> buttonAreasNext = new List<Rect>();  // being collected while this frame is drawn
+
+    // Remember that a button is drawn here (call it while drawing, with the button's rectangle)
+    void IsAButton(Rect r)
+    {
+        if (Touch && Event.current.type == EventType.Repaint) buttonAreasNext.Add(r);
+    }
+
+    // True if a point on the screen (pixels, from the bottom-left) is on one of the buttons
+    bool IsOnButton(Vector2 screenPoint)
+    {
+        Vector2 p = ScreenToGui(screenPoint);
+        foreach (Rect r in buttonAreas)
+            if (r.Contains(p)) return true;
+        return false;
+    }
+
+    // ---------- Scrolling lists with a finger ----------
+    // A finger dragged up or down inside a list scrolls it (the thin scrollbar is hard to grab on a phone).
+    // A drag is never taken as a tap, so a button under the finger is not pressed by mistake.
+    Vector2 fingerDownAt;        // where the finger touched the screen (UI coordinates)
+    Vector2 fingerLastAt;        // where it was in the last frame
+    Vector2 fingerDragThisFrame; // how far it moved this frame (UI coordinates)
+    bool fingerIsDragging;       // it moved too far to be a tap
+    readonly Dictionary<int, Rect> listAreas = new Dictionary<int, Rect>();     // where each list was drawn (screen, from the top-left)
+    readonly Dictionary<int, int> listScrolledInFrame = new Dictionary<int, int>();
+    const int ListPopup = 1, ListPuzzles = 2, ListNotebook = 3, ListHints = 4;
+
+    // Every frame: follow the first finger (or the mouse in the Editor) to see if it is dragging
+    void FollowFingerForScrolling()
+    {
+        fingerDragThisFrame = Vector2.zero;
+        if (!Touch) return;
+        bool down = Input.GetMouseButton(0); // fingers also count as the mouse button
+        Vector2 at = ScreenToGui(Input.mousePosition);
+        if (Input.GetMouseButtonDown(0))
+        {
+            fingerDownAt = fingerLastAt = at;
+            fingerIsDragging = false;
+            return;
+        }
+        if (!down)
+        {
+            if (!Input.GetMouseButtonUp(0)) fingerIsDragging = false;
+            return;
+        }
+        fingerDragThisFrame = at - fingerLastAt;
+        fingerLastAt = at;
+        if ((at - fingerDownAt).magnitude > Mathf.Max(12f, Screen.height * 0.03f)) fingerIsDragging = true;
+    }
+
+    // Call just before GUILayout.BeginScrollView: moves the list with the finger dragging inside it
+    Vector2 ScrollWithFinger(int list, Vector2 scroll)
+    {
+        if (!Touch || !fingerIsDragging || Event.current.type != EventType.Layout) return scroll;
+        if (listScrolledInFrame.TryGetValue(list, out int frame) && frame == Time.frameCount) return scroll; // once a frame
+        if (!listAreas.TryGetValue(list, out Rect area)) return scroll;
+        Vector2 fingerOnScreen = fingerLastAt * guiScale + guiOffset;
+        if (!area.Contains(fingerOnScreen)) return scroll;
+        listScrolledInFrame[list] = Time.frameCount;
+        scroll.y = Mathf.Max(0f, scroll.y - fingerDragThisFrame.y); // finger goes up -> the list moves up
+        return scroll;
+    }
+
+    // Call just after GUILayout.EndScrollView: remember where the list is on the screen
+    void RememberListArea(int list)
+    {
+        if (!Touch || Event.current.type != EventType.Repaint) return;
+        Rect r = GUILayoutUtility.GetLastRect();
+        Vector2 topLeft = GUIUtility.GUIToScreenPoint(r.position);
+        Vector2 bottomRight = GUIUtility.GUIToScreenPoint(r.position + r.size);
+        listAreas[list] = Rect.MinMaxRect(topLeft.x, topLeft.y, bottomRight.x, bottomRight.y);
+    }
+
+    // ---------- The phone's Back button (the same key as Esc) ----------
+    // It always goes one step back: closes a panel, leaves the answer panel, returns to the list...
+    // On the very first screen it asks to be pressed again to close the game, so a child does not quit by mistake.
+    float quitAskedTime = -10f;
+    const float QuitAgainSeconds = 2.5f;
+    string toastText = "";   // a short note at the bottom of the menu screens
+    float toastHideTime;
+
+    // Handles Back on every screen except while exploring (that is done in Update). Returns true if it did something.
+    bool PhoneBackOnMenus(GameManager game)
+    {
+        switch (game.State)
+        {
+            case GameState.ChooseCategory:
+                if (TypingName)
+                {
+                    if (changingNickname) FinishNickname();
+                    else { PlayerProfile.Skip(); FinishNickname(); }
+                }
+                else if (Time.time - quitAskedTime < QuitAgainSeconds) Application.Quit();
+                else
+                {
+                    quitAskedTime = Time.time;
+                    ShowToast("Press Back again to close the game");
+                }
+                return true;
+            case GameState.ChoosePuzzle: game.BackToCategories(); return true;
+            case GameState.Story:
+                if (game.HasStarted) game.StartGame(); // back to the place (nothing found is lost)
+                else game.BackToPuzzleList();
+                return true;
+            case GameState.Accusing: game.CloseAccusation(); return true;
+            case GameState.Solved: game.BackToPuzzleList(); return true;
+        }
+        return false;
+    }
+
+    void ShowToast(string text)
+    {
+        toastText = text;
+        toastHideTime = Time.time + QuitAgainSeconds;
+    }
+
+    void DrawToast()
+    {
+        if (Time.time >= toastHideTime || toastText == "") return;
+        float h = Screen.height, w = Screen.width;
+        float width = Mathf.Min(w * 0.6f, centerText.CalcSize(new GUIContent(toastText)).x + 40f);
+        LabelOnPanel(new Rect((w - width) / 2f, h * 0.91f, width, h * 0.07f), toastText); // below the menu panels
+    }
+
+    // ---------- Music button (phones have no M key) ----------
+    void DrawMusicButton()
+    {
+        if (!Touch || AmbientSound.Instance == null) return;
+        string label = AmbientSound.MusicOn ? "Music: On" : "Music: Off";
+        float width = topBarButton.CalcSize(new GUIContent("Music: Off")).x + TopBarTextPadding;
+        Rect r = new Rect(Screen.width - width - Screen.width * 0.02f, Screen.height * 0.02f, width, TapHeight);
+        if (GUI.Button(r, label, topBarButton)) AmbientSound.Instance.ToggleMusic();
+    }
+
+    // ---------- The joystick and the "Take apart" button while exploring on a phone ----------
+    static readonly Color JoystickRing = new Color(0.1f, 0.12f, 0.2f, 0.35f);     // see-through navy: shows on light and dark floors
+    static readonly Color JoystickRingHeld = new Color(0.1f, 0.12f, 0.2f, 0.5f);
+    static readonly Color JoystickKnob = new Color(1f, 0.85f, 0.4f, 0.85f);
+    Texture2D circleTexture;
+
+    void DrawJoystick()
+    {
+        TouchControls touch = TouchControls.Instance;
+        if (touch == null) return;
+        if (circleTexture == null) circleTexture = MakeCircleTexture();
+        float r = touch.JoystickRadius / guiScale;
+        Vector2 centre = ScreenToGui(touch.JoystickHeld ? touch.JoystickCentre : touch.JoystickHome);
+        Vector2 knob = touch.JoystickHeld ? ScreenToGui(touch.JoystickKnob) : centre;
+        DrawCircle(centre, r, touch.JoystickHeld ? JoystickRingHeld : JoystickRing);
+        DrawCircle(knob, r * 0.45f, JoystickKnob);
+        if (!touch.JoystickHeld)
+        {
+            GUIContent words = new GUIContent("Walk");
+            Vector2 size = inlineText.CalcSize(words);
+            GUI.Label(new Rect(centre.x - size.x / 2f, centre.y - size.y / 2f, size.x, size.y), words, inlineText);
+        }
+    }
+
+    void DrawCircle(Vector2 centre, float radius, Color color)
+    {
+        Color previous = GUI.color;
+        GUI.color = color;
+        GUI.DrawTexture(new Rect(centre.x - radius, centre.y - radius, radius * 2f, radius * 2f), circleTexture);
+        GUI.color = previous;
+    }
+
+    // A soft white disc (white so GUI.color can tint it)
+    static Texture2D MakeCircleTexture()
+    {
+        const int size = 128;
+        Texture2D texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
+        float centre = size / 2f - 0.5f, radius = size / 2f - 1f;
+        for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                float d = Mathf.Sqrt((x - centre) * (x - centre) + (y - centre) * (y - centre));
+                texture.SetPixel(x, y, new Color(1f, 1f, 1f, Mathf.Clamp01(radius - d))); // a smooth edge
+            }
+        texture.Apply();
+        return texture;
+    }
+
+    // While the player holds something made of parts (a jar with its lid), a big "Take apart" button
+    void DrawTakeApartButton()
+    {
+        PutBackTask task = PutBackTask.Current;
+        if (task == null || !task.CanTakeApart) return;
+        float w = Screen.width, h = Screen.height;
+        Rect r = new Rect(w * 0.76f, h * 0.45f, w * 0.22f, TapHeight);
+        IsAButton(r);
+        if (GUI.Button(r, "Take apart", topBarButton)) task.TakeApartFromButton();
+    }
+
+    // A round magnifier button on the right: tap to look closer, tap again to look normally
+    Rect ZoomButtonRect()
+    {
+        float size = TapHeight * 1.1f;
+        return new Rect(Screen.width * 0.98f - size, Screen.height * 0.28f, size, size);
+    }
+
+    void DrawZoomButton(GameManager game)
+    {
+        PlayerController player = game.Player;
+        if (player == null) return;
+        Rect r = ZoomButtonRect();
+        IsAButton(r);
+        if (circleTexture == null) circleTexture = MakeCircleTexture();
+        if (magnifierTexture == null) magnifierTexture = MakeMagnifierTexture();
+        Vector2 centre = r.center;
+        DrawCircle(centre, r.width / 2f, player.Zoomed ? JoystickRingHeld : JoystickRing);
+        Color previous = GUI.color;
+        GUI.color = player.Zoomed ? MagnifierOnColor : Color.white;
+        float pad = r.width * 0.2f;
+        GUI.DrawTexture(new Rect(r.x + pad, r.y + pad, r.width - pad * 2f, r.height - pad * 2f), magnifierTexture);
+        GUI.color = previous;
+        if (GUI.Button(r, GUIContent.none, GUIStyle.none)) player.Zoomed = !player.Zoomed;
+    }
+
+    // ---------- First-time tutorial (phones only, text only: no voice, so no extra app size) ----------
+    // Shown once, in the first mystery played. Each step ends by itself when the player does it.
+    const string TutorialDoneKey = "TutorialDone";
+    enum CoachStep { Walk, Look, Zoom, Talk, Clue, Notebook, Hints, Done }
+    CoachStep coachStep = CoachStep.Done;
+    bool coachRunning;
+    Vector3 coachStartPos;    // where the player stood when the Walk step began
+    float coachStartYaw;      // which way they faced when the Look step began
+    float coachTurned;        // how far they have turned since then (degrees)
+    float coachLastYaw;
+
+    static readonly Color CoachRingColor = new Color(1f, 0.85f, 0.4f, 1f); // gold, like the knob
+
+    // Begin the tutorial if it has never been finished (called when a mystery starts on a phone)
+    void MaybeStartTutorial(GameManager game)
+    {
+        if (coachRunning || !Touch || game.IsTask || game.Player == null) return;
+        if (PlayerPrefs.GetInt(TutorialDoneKey, 0) == 1) return;
+        coachRunning = true;
+        BeginCoachStep(game, CoachStep.Walk);
+    }
+
+    void BeginCoachStep(GameManager game, CoachStep step)
+    {
+        // Skip steps the player has already done (for example a case continued from a save)
+        if (step == CoachStep.Talk && game.Statements.Count > 0) step = CoachStep.Clue;
+        if (step == CoachStep.Clue && game.CluesFound > 0) step = CoachStep.Notebook;
+        coachStep = step;
+        Transform body = game.Player.transform;
+        coachStartPos = body.position;
+        coachStartYaw = coachLastYaw = body.eulerAngles.y;
+        coachTurned = 0f;
+        if (step == CoachStep.Done) EndTutorial();
+    }
+
+    void EndTutorial()
+    {
+        coachRunning = false;
+        coachStep = CoachStep.Done;
+        PlayerPrefs.SetInt(TutorialDoneKey, 1);
+        PlayerPrefs.Save();
+    }
+
+    // "How to play" on the story screen: show the tutorial again in this case
+    void ReplayTutorial()
+    {
+        PlayerPrefs.SetInt(TutorialDoneKey, 0);
+        coachRunning = false;
+    }
+
+    // Each frame: has the player done what the current step asks?
+    void UpdateTutorial(GameManager game)
+    {
+        if (!Touch) return;
+        if (game.State != GameState.Playing || game.Player == null)
+        {
+            return; // wait on menus and the story screen
+        }
+        if (!coachRunning) { MaybeStartTutorial(game); return; }
+
+        Transform body = game.Player.transform;
+        float yaw = body.eulerAngles.y;
+        coachTurned += Mathf.Abs(Mathf.DeltaAngle(coachLastYaw, yaw));
+        coachLastYaw = yaw;
+
+        bool done = false;
+        switch (coachStep)
+        {
+            case CoachStep.Walk:
+                Vector3 moved = body.position - coachStartPos; moved.y = 0f;
+                done = moved.magnitude > 1.5f;
+                break;
+            case CoachStep.Look: done = coachTurned > 45f; break;
+            case CoachStep.Zoom: done = game.Player.Zoomed; break;
+            case CoachStep.Talk: done = game.Statements.Count > 0; break;
+            case CoachStep.Clue: done = game.CluesFound > 0; break;
+            case CoachStep.Notebook: done = showNotebook; break;
+            case CoachStep.Hints: break; // ends with its "Got it!" button
+        }
+        if (done) BeginCoachStep(game, coachStep + 1);
+    }
+
+    string CoachText(CoachStep step)
+    {
+        switch (step)
+        {
+            case CoachStep.Walk: return "Put your left thumb on the Walk circle and slide it to walk.\nOr tap the floor to walk there.";
+            case CoachStep.Look: return "Slide a finger on the right side of the screen to look around.";
+            case CoachStep.Zoom: return "Tap the magnifier on the right to look closer. Tap it again to look normally.";
+            case CoachStep.Talk: return "Tap a person to walk up to them and talk.\nListen carefully: someone may not tell the truth!";
+            case CoachStep.Clue: return "Look for things that seem out of place.\nTap one to walk over and inspect it.";
+            case CoachStep.Notebook: return "Great find! Tap Notebook to read your clues and what people said.";
+            case CoachStep.Hints: return "Stuck? Tap Hints for help. Each hint costs a star, so try on your own first.\nYour case is saved if you leave, so you can continue later.";
+        }
+        return "";
+    }
+
+    // Where the gold ring points for this step (an empty rect means no ring)
+    Rect CoachTarget(CoachStep step)
+    {
+        TouchControls touch = TouchControls.Instance;
+        switch (step)
+        {
+            case CoachStep.Walk:
+                if (touch == null) return Rect.zero;
+                Vector2 home = ScreenToGui(touch.JoystickHome);
+                float r = touch.JoystickRadius / guiScale + 8f;
+                return new Rect(home.x - r, home.y - r, r * 2f, r * 2f);
+            case CoachStep.Zoom: return ZoomButtonRect();
+            case CoachStep.Notebook: return NotebookButtonRect();
+            case CoachStep.Hints: return HintsButtonRect();
+        }
+        return Rect.zero;
+    }
+
+    void DrawTutorial(GameManager game)
+    {
+        if (!coachRunning || coachStep == CoachStep.Done || game.MouseFree) return;
+        float w = Screen.width, h = Screen.height;
+
+        // A pulsing gold frame around the button or circle to use
+        Rect target = CoachTarget(coachStep);
+        if (target.width > 0f)
+        {
+            float grow = 4f + Mathf.PingPong(Time.unscaledTime * 16f, 8f);
+            Rect ring = new Rect(target.x - grow, target.y - grow, target.width + grow * 2f, target.height + grow * 2f);
+            float t = Mathf.Max(3f, h * 0.006f);
+            DrawSolidRect(new Rect(ring.x, ring.y, ring.width, t), CoachRingColor);
+            DrawSolidRect(new Rect(ring.x, ring.yMax - t, ring.width, t), CoachRingColor);
+            DrawSolidRect(new Rect(ring.x, ring.y, t, ring.height), CoachRingColor);
+            DrawSolidRect(new Rect(ring.xMax - t, ring.y, t, ring.height), CoachRingColor);
+        }
+
+        // The coach box, below the top buttons and between the left and right controls
+        string text = CoachText(coachStep);
+        float boxWidth = w * 0.48f;
+        float pad = 12f;
+        float textHeight = centerText.CalcHeight(new GUIContent(text), boxWidth - pad * 2f); // grow to fit the words
+        float buttonHeight = TapHeight * 0.8f;
+        float boxHeight = pad + textHeight + pad + buttonHeight + pad;
+        Rect box = new Rect(w * 0.25f, h * 0.17f, boxWidth, boxHeight);
+        IsAButton(box); // fingers on the box don't walk or look
+        DrawPanel(box);
+        GUI.Label(new Rect(box.x + pad, box.y + pad, box.width - pad * 2f, textHeight), text, centerText);
+
+        float buttonY = box.yMax - pad - buttonHeight;
+        float half = (box.width - pad * 3f) / 2f;
+        if (GUI.Button(new Rect(box.x + pad, buttonY, half, buttonHeight), "Skip tutorial", topBarButton)) EndTutorial();
+        if (coachStep == CoachStep.Hints || coachStep == CoachStep.Look || coachStep == CoachStep.Zoom)
+        {
+            // Steps the player might not manage at once can also be passed with a button
+            string next = coachStep == CoachStep.Hints ? "Got it!" : "Next";
+            if (GUI.Button(new Rect(box.x + pad * 2f + half, buttonY, half, buttonHeight), next, topBarButton))
+                BeginCoachStep(game, coachStep + 1);
+        }
+    }
+
+    // ---------- Vibration switch (phones only, next to Music on the menus) ----------
+    void DrawVibrationButton()
+    {
+        if (!Touch) return;
+        string label = Haptics.On ? "Vibration: On" : "Vibration: Off";
+        // Under the Music button, in the margin to the right of the menu panel
+        float width = topBarButton.CalcSize(new GUIContent("Vibration: Off")).x + TopBarTextPadding;
+        float top = Screen.height * 0.02f + (AmbientSound.Instance != null ? TapHeight + Screen.height * 0.015f : 0f);
+        Rect r = new Rect(Screen.width - width - Screen.width * 0.02f, top, width, TapHeight);
+        if (GUI.Button(r, label, topBarButton))
+        {
+            Haptics.Toggle();
+            Haptics.Pulse(Haptics.StepDone); // a little buzz so the player feels it is on
+        }
+    }
+
     // Update runs every frame: keyboard shortcuts for the story and the Hints panel
     void Update()
     {
         GameManager game = GameManager.Instance;
         if (game == null) return;
+
+        FollowFingerForScrolling(); // phones: a finger dragging inside a list scrolls it
+        UpdateTutorial(game);       // phones: the first-time tutorial moves on when each step is done
 
         // P opens the story again while playing, and P on the story screen goes back to the game
         if (Input.GetKeyDown(StoryKey))
@@ -186,12 +640,18 @@ public class UIManager : MonoBehaviour
             if (game.State == GameState.Story && game.HasStarted) { game.StartGame(); return; }
         }
 
+        // The phone's Back button on the menu screens and popups
+        if (Touch && Input.GetKeyDown(BackKey) && game.State != GameState.Playing && PhoneBackOnMenus(game)) return;
+
         if (game.State != GameState.Playing) return;
 
-        // Esc asks "Leave this puzzle?", and Esc again answers "No, keep playing"
+        // Esc asks "Leave this puzzle?", and Esc again answers "No, keep playing".
+        // On a phone, Back first closes an open Hints panel or notebook.
         if (Input.GetKeyDown(BackKey))
         {
-            if (confirmLeave) KeepPlaying(game);
+            if (Touch && showHints) CloseHints(game);
+            else if (Touch && showNotebook) CloseNotebook(game);
+            else if (confirmLeave) KeepPlaying(game);
             else AskToLeave(game);
             return;
         }
@@ -309,17 +769,19 @@ public class UIManager : MonoBehaviour
         if (!game.MouseFree) return false;
 
         // Input counts Y from the bottom of the screen, GUI counts it from the top, so flip it
-        Vector2 mouse = new Vector2(Input.mousePosition.x, Screen.height - Input.mousePosition.y);
+        // (and on a phone, the UI sits inside the safe area)
+        Vector2 mouse = ScreenToGui(Input.mousePosition);
         return panel.Contains(mouse) || button.Contains(mouse);
     }
 
     // The three buttons in the top-left corner, left to right: Back, Hints, Story.
     // Each is as wide as its text (plus padding), so the text never gets cut off.
-    const string BackButtonText = "< Back (Esc)";
-    const string HintsButtonText = "Hints (H)";
-    const string HideHintsButtonText = "Hide hints (H)";
-    const string StoryButtonText = "Story (P)";
-    const string NotebookButtonText = "Notebook (N)";
+    // (A phone has no keys, so there the key letters are left off)
+    static string BackButtonText => Touch ? "< Back" : "< Back (Esc)";
+    static string HintsButtonText => Touch ? "Hints" : "Hints (H)";
+    static string HideHintsButtonText => Touch ? "Hide hints" : "Hide hints (H)";
+    static string StoryButtonText => Touch ? "Story" : "Story (P)";
+    static string NotebookButtonText => Touch ? "Notebook" : "Notebook (N)";
     const float TopBarGap = 8f;              // space between the buttons (pixels)
     const float TopBarTextPadding = 24f;     // extra width around each button's text (pixels)
     const float TopBarButtonTextScale = 0.85f; // their text is a little smaller than normal text
@@ -358,7 +820,7 @@ public class UIManager : MonoBehaviour
     // A top-bar button starting at x, wide enough for its text
     Rect TopBarButtonRect(float x, string text)
     {
-        float height = Screen.height * 0.06f;
+        float height = ButtonHeight(0.06f); // finger-sized on a phone
         // The style is made in OnGUI; before the first OnGUI a rough width is good enough
         float width = topBarButton != null
             ? topBarButton.CalcSize(new GUIContent(text)).x + TopBarTextPadding
@@ -381,6 +843,7 @@ public class UIManager : MonoBehaviour
     // Show what someone says, with their face photo next to it (speaker can be null)
     public void ShowSpeech(SuspectNPC speaker, string text)
     {
+        text = TouchInput.Words(text); // on a phone: "tap" instead of "click", no key names
         message = text;
         messageSpeaker = speaker;
         float readingTime = speaker != null ? text.Length / ReadingLettersPerSecond : 0f; // long speeches stay longer
@@ -395,6 +858,40 @@ public class UIManager : MonoBehaviour
 
         CreateStylesIfNeeded();
 
+        // Phones: draw everything inside the safe area (away from the notch and rounded corners)
+        UpdateSafeArea();
+        Matrix4x4 matrixBefore = GUI.matrix;
+        if (Touch) GUI.matrix = Matrix4x4.TRS(new Vector3(guiOffset.x, guiOffset.y, 0f), Quaternion.identity, new Vector3(guiScale, guiScale, 1f));
+
+        // Phones: a finger that dragged (to scroll a list, walk or look) is not a tap, so no button is pressed when it lifts
+        if (Touch && fingerIsDragging && Event.current.type == EventType.MouseUp)
+        {
+            GUIUtility.hotControl = 0;
+            Event.current.Use();
+        }
+        if (Event.current.type == EventType.Repaint) buttonAreasNext.Clear();
+
+        DrawScreens(game);
+
+        // On a phone the menu screens get a Music button and short notes (like "Press Back again to close the game")
+        if (game.State == GameState.ChooseCategory || game.State == GameState.ChoosePuzzle)
+        {
+            if (!TypingName) { DrawMusicButton(); DrawVibrationButton(); }
+            DrawToast();
+        }
+
+        // This frame's buttons are now known (the finger controls leave them alone)
+        if (Event.current.type == EventType.Repaint)
+        {
+            buttonAreas.Clear();
+            buttonAreas.AddRange(buttonAreasNext);
+        }
+        GUI.matrix = matrixBefore;
+    }
+
+    // Draw the screen that belongs to the game's current stage
+    void DrawScreens(GameManager game)
+    {
         // A different popup starts scrolled back to the top
         if (game.State != popupScrollState || confirmLeave != popupScrollLeaveBox)
         {
@@ -451,6 +948,14 @@ public class UIManager : MonoBehaviour
         DrawChangeNameButton();
         GUILayout.Space(12);
 
+        // A case left half way last time: one big button to carry straight on
+        if (GameManager.TryGetSavedCase(out string savedTitle, out int savedCategory, out int savedPuzzle))
+        {
+            if (GUILayout.Button("Continue your case: " + savedTitle, GUILayout.Height(ButtonHeight(0.07f))))
+                game.OpenSavedCase(savedCategory, savedPuzzle);
+            GUILayout.Space(12);
+        }
+
         // The cards scroll when there are too many to fit (leave room on the right for the scrollbar)
         BeginPopupScroll();
         for (int i = 0; i < PuzzleLibrary.Categories.Length; i++)
@@ -476,7 +981,7 @@ public class UIManager : MonoBehaviour
         string label = PlayerProfile.HasNickname ? "Change name" : "Add a detective name";
         GUILayout.BeginHorizontal();
         GUILayout.FlexibleSpace();
-        if (GUILayout.Button(label, topBarButton, GUILayout.Height(Screen.height * 0.05f))) StartChangingNickname();
+        if (GUILayout.Button(label, topBarButton, GUILayout.Height(ButtonHeight(0.05f)))) StartChangingNickname();
         GUILayout.FlexibleSpace();
         GUILayout.EndHorizontal();
     }
@@ -520,7 +1025,7 @@ public class UIManager : MonoBehaviour
         float width = Mathf.Min(Screen.width * 0.6f, Screen.height * 1.1f);
         float inner = width - padding * 2f;
         string preview = canSave ? "You will be: Detective " + PlayerProfile.Clean(nicknameDraft) : " ";
-        float buttonHeight = Screen.height * 0.07f;
+        float buttonHeight = ButtonHeight(0.07f);
         float fieldHeight = nicknameField.CalcHeight(new GUIContent("Ag"), inner);
         bool showRemove = changingNickname && PlayerProfile.HasNickname;
         int buttonRows = showRemove ? 3 : 2;
@@ -610,7 +1115,7 @@ public class UIManager : MonoBehaviour
     // "Solved 1 of 2 - Next: The Broken Vase" or "All 2 puzzles solved!"
     string CategoryProgressText(PuzzleCategory category)
     {
-        if (category.AllSolved) return "All " + category.Count + " puzzles solved!  Click to replay any of them.";
+        if (category.AllSolved) return "All " + category.Count + " puzzles solved!  " + (Touch ? "Tap" : "Click") + " to replay any of them.";
         string next = category.Puzzles[category.SolvedCount].Title;
         return "Solved " + category.SolvedCount + " of " + category.Count + "   -   Next: " + next;
     }
@@ -629,16 +1134,17 @@ public class UIManager : MonoBehaviour
         GUILayout.Space(12);
 
         // The rows scroll if there are more puzzles than fit on the screen
-        puzzleListScroll = GUILayout.BeginScrollView(puzzleListScroll);
+        puzzleListScroll = GUILayout.BeginScrollView(ScrollWithFinger(ListPuzzles, puzzleListScroll));
         for (int i = 0; i < category.Count; i++)
         {
             DrawPuzzleRow(game, category, i, area.width - ScrollBarRoom);
             GUILayout.Space(8);
         }
         GUILayout.EndScrollView();
+        RememberListArea(ListPuzzles);
 
         GUILayout.Space(10);
-        float buttonHeight = Screen.height * 0.07f;
+        float buttonHeight = ButtonHeight(0.07f);
         if (!category.AllSolved)
         {
             // Quick way to carry on with the next new puzzle
@@ -652,7 +1158,7 @@ public class UIManager : MonoBehaviour
     // One puzzle row:  "1. The Missing Cake   [glasses]   [stars]   [Play again]"
     void DrawPuzzleRow(GameManager game, PuzzleCategory category, int index, float width)
     {
-        float rowHeight = Screen.height * PuzzleRowHeight;
+        float rowHeight = ButtonHeight(PuzzleRowHeight) + (Touch ? 20f : 0f); // its Play button is finger-sized on a phone
         Rect row = GUILayoutUtility.GetRect(width, rowHeight, GUILayout.Width(width), GUILayout.Height(rowHeight));
 
         bool unlocked = category.IsUnlocked(index);
@@ -689,14 +1195,14 @@ public class UIManager : MonoBehaviour
     void BackToPuzzleListButton(GameManager game, float height)
     {
         GUILayout.Space(8);
-        if (GUILayout.Button("Back to puzzle list", GUILayout.Height(height))) game.BackToPuzzleList();
+        if (GUILayout.Button("Back to puzzle list", GUILayout.Height(Touch ? Mathf.Max(height, TapHeight) : height))) game.BackToPuzzleList();
     }
 
     // Button that goes back to the category screen (used at the bottom of the puzzle list)
     void BackToCategoriesButton(GameManager game, float height)
     {
         GUILayout.Space(8);
-        if (GUILayout.Button("Back to mysteries", GUILayout.Height(height))) game.BackToCategories();
+        if (GUILayout.Button("Back to mysteries", GUILayout.Height(Touch ? Mathf.Max(height, TapHeight) : height))) game.BackToCategories();
     }
 
     // Intro story of the current puzzle with a Start button
@@ -711,7 +1217,7 @@ public class UIManager : MonoBehaviour
         DrawDifficulty(game.CurrentPuzzle.Difficulty);
         DrawBestStars(game);
         GUILayout.Space(15);
-        GUILayout.Label(game.CurrentPuzzle.Story, popupText);
+        GUILayout.Label(TouchInput.Words(game.CurrentPuzzle.Story), popupText);
         DrawMeetTheSuspects(game, Shrink(box, 25).width - CategoryScrollbarRoom);
         GUILayout.Space(12);
         GUILayout.Label(ControlsText, popupText);
@@ -719,9 +1225,31 @@ public class UIManager : MonoBehaviour
         GUILayout.Space(10);
         // First time: "Start". Opened again later with P or the Story button: "Continue" (clues found are kept)
         if (greetingText != "") GUILayout.Label(greetingText, centerText); // the words of the last "Say hello"
-        string startLabel = game.HasStarted ? "Continue (P)" : "Start";
-        if (GUILayout.Button(startLabel, GUILayout.Height(Screen.height * 0.07f))) game.StartGame();
-        BackToPuzzleListButton(game, Screen.height * 0.05f);
+        if (game.CanResume)
+        {
+            // This case was started before: carry on, or begin again
+            int found = game.ResumeCluesFound;
+            string carryOn = "Continue my case" + (found > 0 ? " (" + found + (found == 1 ? " clue" : " clues") + " found)" : "");
+            if (GUILayout.Button(carryOn, GUILayout.Height(ButtonHeight(0.07f)))) game.ContinueSavedCase();
+            if (GUILayout.Button("Start again", GUILayout.Height(ButtonHeight(0.05f)))) game.StartCaseAgain();
+        }
+        else
+        {
+            string startLabel = game.HasStarted ? (Touch ? "Continue" : "Continue (P)") : "Start";
+            if (GUILayout.Button(startLabel, GUILayout.Height(ButtonHeight(0.07f)))) game.StartGame();
+        }
+
+        // Phones: once the tutorial has been seen, it can be played again from here
+        if (Touch && !game.IsTask && !coachRunning && PlayerPrefs.GetInt(TutorialDoneKey, 0) == 1)
+        {
+            if (GUILayout.Button("How to play", GUILayout.Height(ButtonHeight(0.05f))))
+            {
+                ReplayTutorial();
+                if (game.CanResume) game.ContinueSavedCase(); // keep the clues already found
+                else game.StartGame();
+            }
+        }
+        BackToPuzzleListButton(game, ButtonHeight(0.05f));
         GUILayout.EndArea();
     }
 
@@ -741,7 +1269,7 @@ public class UIManager : MonoBehaviour
 
         GUILayout.Space(16);
         GUILayout.Label(game.CurrentPuzzle.PeopleHeading, popupCenterText);
-        GUILayout.Label("Get to know everyone before you start. Click \"Say hello\" to hear them!", hintFoundText);
+        GUILayout.Label(TouchInput.Words("Get to know everyone before you start. Click \"Say hello\" to hear them!"), hintFoundText);
         GUILayout.Space(6);
 
         int perRow = Mathf.Min(SuspectCardsPerRow, game.Suspects.Length);
@@ -781,7 +1309,7 @@ public class UIManager : MonoBehaviour
     }
 
     // Height of the "Say hello" button
-    float GreetingButtonHeight => Screen.height * 0.045f;
+    float GreetingButtonHeight => ButtonHeight(0.045f);
 
     // How tall one card must be to fit its photo, texts and button
     float SuspectCardHeight(SuspectNPC suspect, float cardWidth)
@@ -849,13 +1377,14 @@ public class UIManager : MonoBehaviour
     // wheel (or the scroll bar) when it is taller than the popup. Only an up/down bar is shown.
     void BeginPopupScroll()
     {
-        popupScroll = GUILayout.BeginScrollView(popupScroll, false, false, GUIStyle.none, GUI.skin.verticalScrollbar);
+        popupScroll = GUILayout.BeginScrollView(ScrollWithFinger(ListPopup, popupScroll), false, false, GUIStyle.none, GUI.skin.verticalScrollbar);
     }
 
     // End the scrolling part of a popup (the buttons drawn after it always stay visible)
     void EndPopupScroll()
     {
         GUILayout.EndScrollView();
+        RememberListArea(ListPopup);
     }
 
     // A centred row like "Difficulty: [glass][faint][faint] Easy"
@@ -1054,7 +1583,9 @@ public class UIManager : MonoBehaviour
     {
         Texture photo = messageSpeaker != null && game.Portraits != null ? game.Portraits.PhotoOf(messageSpeaker.suspectName) : null;
         float photoSize = h * MessageBoxMinHeight - MessagePadding * 2f;  // the photo stays the usual size
-        float boxWidth = w * 0.8f;
+        // On a phone the box moves right, so the joystick on the lower left stays free
+        float boxLeft = Touch ? w * 0.27f : w * 0.1f;
+        float boxWidth = Touch ? w * 0.71f : w * 0.8f;
         float textWidth = boxWidth - MessagePadding * 2f - (photo != null ? photoSize + 14f : 0f);
 
         // How tall the words need to be, at the normal size; if even the tallest box is too short, shrink the letters
@@ -1071,7 +1602,7 @@ public class UIManager : MonoBehaviour
         }
 
         float boxHeight = Mathf.Clamp(textHeight + MessagePadding * 2f, h * MessageBoxMinHeight, h * MessageBoxMaxHeight);
-        Rect box = new Rect(w * 0.1f, h * MessageBoxBottom - boxHeight, boxWidth, boxHeight);
+        Rect box = new Rect(boxLeft, h * MessageBoxBottom - boxHeight, boxWidth, boxHeight);
         DrawPanel(box);
         Rect textArea = Shrink(box, MessagePadding);
         if (photo != null)
@@ -1104,9 +1635,10 @@ public class UIManager : MonoBehaviour
         // The panel grows taller when a long note wraps onto two lines, so no words get cut off
         if (game.IsTask && game.TaskNote != "")
         {
+            string note = TouchInput.Words(game.TaskNote);
             float oneLine = counter.height * 0.85f;
-            float textHeight = centerText.CalcHeight(new GUIContent(game.TaskNote), counter.width) + oneLine * 0.3f; // a little space above and below
-            LabelOnPanel(new Rect(counter.x, counter.yMax + TopBarGap, counter.width, Mathf.Max(oneLine, textHeight)), game.TaskNote);
+            float textHeight = centerText.CalcHeight(new GUIContent(note), counter.width) + oneLine * 0.3f; // a little space above and below
+            LabelOnPanel(new Rect(counter.x, counter.yMax + TopBarGap, counter.width, Mathf.Max(oneLine, textHeight)), note);
         }
 
         // In a mystery: while someone has something new to say ("ask again"), an orange reminder stays on screen
@@ -1130,17 +1662,33 @@ public class UIManager : MonoBehaviour
         // Big, bold crosshair in the middle so the player knows where they are aiming.
         // Its fill blinks between bright red and bright yellow so it is always easy to spot. It never changes
         // colour when aiming at a clue, so it cannot give clues away.
-        DrawCrosshair(w / 2f, h / 2f, IsBlinkOn(CrosshairBlinksPerSecond) ? CrosshairColor : BlinkColor);
+        // (On a phone there is nothing to aim: the player taps what they want to inspect, so no crosshair.)
+        if (!Touch) DrawCrosshair(w / 2f, h / 2f, IsBlinkOn(CrosshairBlinksPerSecond) ? CrosshairColor : BlinkColor);
 
         // A sparkling clue that is out of view: a sign shows which way to turn
         if (!game.MouseFree) DrawSparkleArrow(game);
 
         // "Press E to talk" prompt when looking at a suspect (clues have no prompt of their own)
-        string prompt = hasTarget ? PromptFor(player.CurrentTarget) : "";
+        string prompt = hasTarget ? TouchInput.Words(PromptFor(player.CurrentTarget)) : "";
         if (prompt != "")
         {
             LabelOnPanel(new Rect(w * 0.3f, h * 0.56f, w * 0.4f, h * 0.06f), prompt);
         }
+
+        // On a phone: the joystick under the left thumb, and "Take apart" while holding a jar with its lid
+        if (Touch && !game.MouseFree)
+        {
+            DrawJoystick();
+            DrawTakeApartButton();
+            DrawZoomButton(game);
+            DrawTutorial(game);
+        }
+
+        // The top-left buttons (on a phone, fingers starting on them don't walk or look)
+        IsAButton(BackButtonRect());
+        IsAButton(HintsButtonRect());
+        IsAButton(StoryButtonRect());
+        IsAButton(NotebookButtonRect());
 
         // Hints button in the top-left corner (click it with the mouse free, or press H)
         DrawHintsButtonAndPanel(game);
@@ -1164,18 +1712,19 @@ public class UIManager : MonoBehaviour
         // Accuse button once every clue is found
         if (game.AllCluesFound)
         {
-            Rect button = new Rect(w - w * 0.27f, h * 0.02f, w * 0.25f, h * 0.08f);
+            Rect button = new Rect(w - w * 0.27f, h * 0.02f, w * 0.25f, ButtonHeight(0.08f));
+            IsAButton(button);
             if (GUI.Button(button, game.CurrentPuzzle.QuestionForPlayer)) OpenAccusePanel(game);
 
-            // Blinking hint so the player notices they must press Tab to give their answer
+            // Blinking hint so the player notices how to give their answer (Tab, or the button on a phone)
             if (!game.MouseFree)
             {
-                Rect hint = new Rect(w - w * 0.32f, h * 0.11f, w * 0.3f, h * 0.07f);
+                Rect hint = new Rect(w - w * 0.32f, button.yMax + h * 0.01f, w * 0.3f, h * 0.07f);
                 Color hintColor = IsBlinkOn(HintBlinksPerSecond) ? HintBlinkColor : PanelColor;
-                LabelOnPanel(hint, "Press TAB to give answer", hintColor);
+                LabelOnPanel(hint, Touch ? "Tap the button above to answer!" : "Press TAB to give answer", hintColor);
             }
         }
-        else if (game.MouseFree)
+        else if (game.MouseFree && !Touch) // (a phone has no mouse to free)
         {
             LabelOnPanel(new Rect(w * 0.3f, h * 0.09f, w * 0.4f, h * 0.05f), "Mouse free - press Tab to keep exploring");
         }
@@ -1192,7 +1741,7 @@ public class UIManager : MonoBehaviour
         DrawPanel(box);
         GUILayout.BeginArea(Shrink(box, 15));
         GUILayout.Label("Detective notebook", centerText);
-        notebookScroll = GUILayout.BeginScrollView(notebookScroll, false, false, GUIStyle.none, GUI.skin.verticalScrollbar);
+        notebookScroll = GUILayout.BeginScrollView(ScrollWithFinger(ListNotebook, notebookScroll), false, false, GUIStyle.none, GUI.skin.verticalScrollbar);
         // Everything inside is kept to the panel's width (minus room for the scrollbar), so long lines wrap
         // onto the next line instead of being cut off on the right
         GUILayout.BeginVertical(GUILayout.Width(box.width - 30f - NotebookScrollbarRoom));
@@ -1219,7 +1768,8 @@ public class UIManager : MonoBehaviour
 
         GUILayout.EndVertical();
         GUILayout.EndScrollView();
-        GUILayout.Label("Press N or click outside to close.", hintFoundText);
+        RememberListArea(ListNotebook);
+        GUILayout.Label(TouchInput.Words("Press N or click outside to close."), hintFoundText);
         GUILayout.EndArea();
     }
 
@@ -1231,7 +1781,7 @@ public class UIManager : MonoBehaviour
         foreach (ClueObject clue in game.Clues)
         {
             if (!clue.IsFound) continue;
-            GUILayout.Label((readBeforeOpening.Contains(clue) ? "- " : NewTag) + clue.clueText, normalText);
+            GUILayout.Label((readBeforeOpening.Contains(clue) ? "- " : NewTag) + TouchInput.Words(clue.clueText), normalText);
             anyClue = true;
         }
         if (!anyClue) GUILayout.Label("(none yet)", hintFoundText);
@@ -1246,7 +1796,7 @@ public class UIManager : MonoBehaviour
     void DrawChecklistInNotebook(GameManager game)
     {
         GUILayout.Label("Suspect checklist:", cardProgressText);
-        GUILayout.Label("Click a box to mark each person: NOT THEM, MAYBE!, or not sure (?).", hintFoundText);
+        GUILayout.Label(TouchInput.Words("Click a box to mark each person: NOT THEM, MAYBE!, or not sure (?)."), hintFoundText);
         if (game.Suspects == null) return;
         foreach (SuspectNPC suspect in game.Suspects)
         {
@@ -1256,7 +1806,8 @@ public class UIManager : MonoBehaviour
             GUILayout.BeginHorizontal();
             string box = mark == GameManager.SuspectMark.NotThem ? MarkNotThem : mark == GameManager.SuspectMark.Maybe ? MarkMaybe : MarkNotSure;
             GUI.enabled = cleared == "";
-            if (GUILayout.Button(box, markButton, GUILayout.Width(markButtonWidth))) game.ChangeMark(name);
+            GUILayoutOption[] size = Touch ? new[] { GUILayout.Width(markButtonWidth), GUILayout.Height(TapHeight) } : new[] { GUILayout.Width(markButtonWidth) };
+            if (GUILayout.Button(box, markButton, size)) game.ChangeMark(name);
             GUI.enabled = true;
             GUILayout.Label(name, mark == GameManager.SuspectMark.NotThem ? hintFoundText : normalText);
             GUILayout.EndHorizontal();
@@ -1273,7 +1824,7 @@ public class UIManager : MonoBehaviour
         string label = game.NextClueAlreadyHelped
             ? "Still can't find the sparkling clue? Show me it (free - its star is already spent)"
             : "Can't find a clue, even with its hint? Show me the next one (costs 1 star)";
-        if (GUILayout.Button(label, wrapButton))
+        if (GUILayout.Button(label, wrapButton, TapSize()))
             game.RevealNextClue();
         GUILayout.Label("You can earn up to " + game.StarsStillPossible + " stars right now.", hintFoundText);
     }
@@ -1284,7 +1835,7 @@ public class UIManager : MonoBehaviour
     {
         GUILayout.Label("Detective tips:", cardProgressText);
         for (int i = 0; i < game.TipsGiven.Count; i++)
-            GUILayout.Label("Tip " + (i + 1) + ": " + game.TipsGiven[i], normalText);
+            GUILayout.Label("Tip " + (i + 1) + ": " + TouchInput.Words(game.TipsGiven[i]), normalText);
         if (game.TipsUsed >= GameManager.MaxTips)
         {
             GUILayout.Label("(no more tips - you can do it, detective!)", hintFoundText);
@@ -1293,7 +1844,7 @@ public class UIManager : MonoBehaviour
         string label = game.NextTipIsFree
             ? "Stuck? Get a detective tip (free)"
             : "Still stuck? Get a stronger tip (costs 1 star)";
-        if (GUILayout.Button(label, wrapButton)) game.UseNextTip();
+        if (GUILayout.Button(label, wrapButton, TapSize())) game.UseNextTip();
         if (!game.NextTipIsFree)
             GUILayout.Label("You can earn up to " + game.StarsStillPossible + " stars right now.", hintFoundText);
     }
@@ -1340,15 +1891,17 @@ public class UIManager : MonoBehaviour
         GUILayout.BeginArea(Shrink(box, 20));
         BeginPopupScroll(); // on a small window the message scrolls instead of being cut off
         GUILayout.Label("Leave this puzzle?", popupCenterText);
-        GUILayout.Label("You will go back to the puzzle list. Clues found in this puzzle will be lost; solved puzzles and stars stay saved.", centerText);
+        GUILayout.Label(game.IsTask
+            ? "You will go back to the puzzle list. What you did in this puzzle will be lost; solved puzzles and stars stay saved."
+            : "You will go back to the puzzle list. Your clues and notes are kept, so you can continue this case later.", centerText);
         EndPopupScroll();
         GUILayout.Space(10);
 
-        float buttonHeight = Screen.height * 0.06f;
+        float buttonHeight = ButtonHeight(0.06f);
         GUILayout.BeginHorizontal();
         if (GUILayout.Button("Yes, leave", GUILayout.Height(buttonHeight))) game.BackToPuzzleList();
         GUILayout.Space(15);
-        if (GUILayout.Button("No, keep playing (Esc)", GUILayout.Height(buttonHeight))) KeepPlaying(game);
+        if (GUILayout.Button(Touch ? "No, keep playing" : "No, keep playing (Esc)", GUILayout.Height(buttonHeight))) KeepPlaying(game);
         GUILayout.EndHorizontal();
         GUILayout.EndArea();
     }
@@ -1381,7 +1934,7 @@ public class UIManager : MonoBehaviour
         GUILayout.Space(8);
 
         // The hints scroll when there are many (drag the scrollbar or use the mouse wheel)
-        hintsScroll = GUILayout.BeginScrollView(hintsScroll, false, false, GUIStyle.none, GUI.skin.verticalScrollbar);
+        hintsScroll = GUILayout.BeginScrollView(ScrollWithFinger(ListHints, hintsScroll), false, false, GUIStyle.none, GUI.skin.verticalScrollbar);
 
         // One hint per clue (or per task step), numbered in the order the puzzle added them.
         // Found clues and done steps are marked and greyed out, so the player knows what is left.
@@ -1390,7 +1943,7 @@ public class UIManager : MonoBehaviour
             for (int i = 0; i < game.TaskSteps.Count; i++)
             {
                 TaskStep step = game.TaskSteps[i];
-                GUILayout.Label((i + 1) + ". " + step.hint + (step.IsDone ? "  (done)" : ""), step.IsDone ? hintFoundText : normalText);
+                GUILayout.Label((i + 1) + ". " + TouchInput.Words(step.hint) + (step.IsDone ? "  (done)" : ""), step.IsDone ? hintFoundText : normalText);
                 GUILayout.Space(6);
             }
         }
@@ -1401,16 +1954,17 @@ public class UIManager : MonoBehaviour
                 ClueObject clue = game.Clues[i];
                 GUIStyle style = clue.IsFound ? hintFoundText : normalText;
                 string status = clue.IsFound ? "  (found)" : "";
-                GUILayout.Label((i + 1) + ". " + clue.hintText + status, style);
+                GUILayout.Label((i + 1) + ". " + TouchInput.Words(clue.hintText) + status, style);
                 GUILayout.Space(6);
             }
             DrawSparkleStep(game);
         }
 
         GUILayout.EndScrollView();
-        GUILayout.Label(game.IsTask
+        RememberListArea(ListHints);
+        GUILayout.Label(TouchInput.Words(game.IsTask
             ? "Read a hint, then press H or click outside to close it and carry on!"
-            : "Read a hint, then press H or click outside to close it and go find the clue!", hintFoundText);
+            : "Read a hint, then press H or click outside to close it and go find the clue!"), hintFoundText);
         GUILayout.EndArea();
     }
 
@@ -1425,7 +1979,7 @@ public class UIManager : MonoBehaviour
             GUILayout.Label("A clue is sparkling right now - go and find it!", normalText);
             return;
         }
-        if (GUILayout.Button("Still can't find it? Make the next clue SPARKLE (costs 1 star)", wrapButton))
+        if (GUILayout.Button("Still can't find it? Make the next clue SPARKLE (costs 1 star)", wrapButton, TapSize()))
         {
             game.SparkleNextClue();
             CloseHints(game);
@@ -1520,7 +2074,7 @@ public class UIManager : MonoBehaviour
         GUILayout.Label(game.CurrentPuzzle.QuestionForPlayer, bigText);
         GUILayout.Space(10);
 
-        float buttonHeight = Screen.height * 0.07f;
+        float buttonHeight = ButtonHeight(0.07f);
         if (game.CurrentPuzzle.AskForSeveralCulprits)
         {
             // Several people may have done it: tick everyone, then confirm
@@ -1553,7 +2107,7 @@ public class UIManager : MonoBehaviour
         GUILayout.Label(accuseResult, popupCenterText);
         EndPopupScroll();
         GUILayout.Space(10);
-        if (GUILayout.Button("Back to the " + game.CurrentCategory.PlaceName, GUILayout.Height(buttonHeight * 0.8f))) game.CloseAccusation();
+        if (GUILayout.Button("Back to the " + game.CurrentCategory.PlaceName, GUILayout.Height(Touch ? buttonHeight : buttonHeight * 0.8f))) game.CloseAccusation();
         GUILayout.EndArea();
     }
 
@@ -1642,7 +2196,7 @@ public class UIManager : MonoBehaviour
         EndPopupScroll();
         GUILayout.Space(10);
 
-        float buttonHeight = Screen.height * 0.07f;
+        float buttonHeight = ButtonHeight(0.07f);
         if (game.HasNextPuzzle)
         {
             if (GUILayout.Button("Next puzzle", GUILayout.Height(buttonHeight))) game.GoToNextPuzzle();
@@ -1701,15 +2255,16 @@ public class UIManager : MonoBehaviour
 
             // The label is exactly as wide as the name, on one line, so long names ("Mrs. Sharma") are never cut off.
             // (GUI's Y axis goes down, the screen's goes up, so it is flipped.)
+            // (On a phone the UI sits inside the safe area, so the point is moved the same way)
             Vector2 textSize = nameTagText.CalcSize(new GUIContent(suspect.suspectName));
-            float centreY = Screen.height - screenPos.y;
-            Rect rect = new Rect(screenPos.x - textSize.x / 2f - NameTagPadding, centreY - textSize.y / 2f, textSize.x + NameTagPadding * 2f, textSize.y);
+            Vector2 onGui = ScreenToGui(screenPos);
+            Rect rect = new Rect(onGui.x - textSize.x / 2f - NameTagPadding, onGui.y - textSize.y / 2f, textSize.x + NameTagPadding * 2f, textSize.y);
             Rect backing = new Rect(rect.x, rect.y - 2f, rect.width, rect.height + 4f); // dark backing behind the name
             DrawSolidRect(backing, PanelColor);
             GUI.Label(rect, suspect.suspectName, nameTagText);
 
             // A bouncing "!" above the name when this suspect has something new to say ("ask again")
-            if (suspect.HasNewLineWaiting) DrawAskAgainMarker(screenPos.x, backing.y);
+            if (suspect.HasNewLineWaiting) DrawAskAgainMarker(onGui.x, backing.y);
         }
     }
 
@@ -1735,13 +2290,20 @@ public class UIManager : MonoBehaviour
         GUI.Label(badge, AskAgainMarkerText, markerText); // big white "!"
     }
 
+    bool stylesForTouch; // the styles were made for a phone (bigger letters)
+
     // Build text styles; rebuilt if the window size changes so text scales with the screen
     void CreateStylesIfNeeded()
     {
-        if (bigText != null && lastScreenHeight == Screen.height) return;
+        if (bigText != null && lastScreenHeight == Screen.height && stylesForTouch == Touch) return;
         lastScreenHeight = Screen.height;
+        stylesForTouch = Touch;
 
         int baseSize = Mathf.Max(14, Screen.height / 32); // text size grows with the window
+        // On a phone the screen is small but sharp: make sure letters are at least about 2.5 mm tall
+        // (never more than a little bigger than usual, so the popups still fit)
+        if (Touch && Screen.dpi > 0f)
+            baseSize = Mathf.Clamp(Mathf.RoundToInt(Screen.dpi * 0.1f), baseSize, Mathf.RoundToInt(Screen.height / 24f));
 
         // The friendly rounded font for every piece of text (Unity's plain font if it is missing)
         if (gameFont == null) gameFont = Resources.Load<Font>("Fonts/Fredoka-Medium");
