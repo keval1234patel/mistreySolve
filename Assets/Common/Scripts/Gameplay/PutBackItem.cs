@@ -116,6 +116,21 @@ public class PutBackItem : Interactable
         flying = true;
     }
 
+    // Continuing a saved task: it is already in its place (no flight, sparkle or message)
+    public System.Action landedQuietly;          // instead of "landed" when continuing (null = do "landed": a lamp lights up...)
+    public void SnapHome()
+    {
+        IsHeld = false;
+        IsPlaced = true;
+        flying = false;
+        promptText = "";
+        transform.SetParent(target, false);
+        transform.localPosition = Vector3.zero;
+        transform.localRotation = Quaternion.identity;
+        (landedQuietly ?? landed)?.Invoke();
+        if (hideOnArrival) gameObject.SetActive(false);
+    }
+
     // Every frame: the wobble while held, or the flight home
     void Update()
     {

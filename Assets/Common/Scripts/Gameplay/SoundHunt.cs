@@ -39,6 +39,7 @@ public class SoundHunt : MonoBehaviour
         source.minDistance = LoudDistance;
         source.maxDistance = QuietDistance;
         spot.Active = false;
+        spot.canBeRedone = false; // a quick listening game: it starts fresh rather than half way
         int index = sounds.Count;
         spot.found += () => SoundFound(index);
         sounds.Add(new Sound { spot = spot, source = source, name = soundName });

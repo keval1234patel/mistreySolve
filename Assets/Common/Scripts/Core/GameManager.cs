@@ -449,6 +449,9 @@ public class GameManager : MonoBehaviour
         clues.Add(clue);
     }
 
+    // The steps done so far, in the order they were done (a saved task does them again in this order)
+    readonly List<TaskStep> stepsDoneInOrder = new List<TaskStep>();
+
     // Called by a task puzzle for each step the player must do
     public void RegisterTaskStep(TaskStep step)
     {
@@ -461,8 +464,9 @@ public class GameManager : MonoBehaviour
     {
         if (step.IsDone || State == GameState.Solved) return;
         step.MarkDone();
-        if (clueFoundClip != null) sfxSource.PlayOneShot(clueFoundClip);
-        Haptics.Pulse(Haptics.StepDone);
+        stepsDoneInOrder.Add(step); // kept so a saved task can be done again in the same order
+        if (clueFoundClip != null && !Restoring) sfxSource.PlayOneShot(clueFoundClip);
+        if (!Restoring) Haptics.Pulse(Haptics.StepDone);
         if (TaskStepsDone >= TotalTaskSteps) CompleteTask();
     }
 
@@ -567,8 +571,8 @@ public class GameManager : MonoBehaviour
     // A phone game is often stopped half way: a call, the battery, going back to the list. So the progress of the
     // mystery being played is kept: the clues found, what people said, the checklist, tips, hints and wrong answers
     // (so the stars stay fair), and where the player stood. Next time that puzzle is opened, the story screen offers
-    // "Continue my case" or "Start again". Only the last mystery is kept. (Task puzzles start fresh: their items
-    // would have to be put back where they were.)
+    // "Continue my case" or "Start again". Only the last case is kept. Task puzzles are kept too: each step done is
+    // done again quietly (see TaskResume), except a few quick timed games that start fresh.
     const string ResumeKey = "ResumeCase";
 
     [System.Serializable]
@@ -579,6 +583,8 @@ public class GameManager : MonoBehaviour
         public string puzzleTitle;
         public List<string> clueNames = new List<string>();   // every clue, in order (to check it is the same puzzle)
         public List<int> foundClues = new List<int>();
+        public List<string> stepNames = new List<string>();   // task puzzles: every step, in order (to check it is the same puzzle)
+        public List<int> doneSteps = new List<int>();         // ...and the steps done, in the order they were done
         public List<int> helpedClues = new List<int>();
         public List<string> statements = new List<string>();
         public bool hintsUsed;
@@ -603,6 +609,19 @@ public class GameManager : MonoBehaviour
     // True when the story screen can offer "Continue my case", and how many clues were found then
     public bool CanResume => savedCase != null && !HasStarted;
     public int ResumeCluesFound => savedCase != null ? savedCase.foundClues.Count : 0;
+    public int ResumeStepsDone => savedCase != null ? savedCase.doneSteps.Count : 0;
+
+    // True when this puzzle's progress can be kept for later (every mystery; a task only if all its steps can be put back)
+    bool? taskCanBeSaved;
+    public bool CanBeSavedForLater
+    {
+        get
+        {
+            if (!IsTask) return true;
+            if (taskCanBeSaved == null) taskCanBeSaved = TaskResume.CanResume(taskSteps);
+            return taskCanBeSaved.Value;
+        }
+    }
 
     // The case kept for later, if any: its title and where it is (for the "Continue your case" button on the first screen)
     public static bool TryGetSavedCase(out string title, out int categoryIndex, out int puzzleIndex)
@@ -653,20 +672,22 @@ public class GameManager : MonoBehaviour
     void FindSavedCase()
     {
         savedCase = null;
-        if (IsTask) return;
+        if (CurrentPuzzle == null || !CanBeSavedForLater) return;
         SavedCase saved = LoadSavedCase();
         if (saved == null || saved.categoryId != CurrentCategory.Id || saved.puzzleIndex != PuzzleIndex) return;
-        if (saved.clueNames.Count != clues.Count) return;
+        if (saved.clueNames.Count != clues.Count || saved.stepNames.Count != taskSteps.Count) return;
         for (int i = 0; i < clues.Count; i++)
             if (saved.clueNames[i] != clues[i].name) return; // the puzzle has changed since: start fresh
+        for (int i = 0; i < taskSteps.Count; i++)
+            if (saved.stepNames[i] != taskSteps[i].name) return;
         savedCase = saved;
     }
 
     // Keep this mystery's progress for later (only once something has happened in it)
     void SaveCaseForLater()
     {
-        if (CurrentPuzzle == null || IsTask || !HasStarted || State == GameState.Solved) return;
-        bool somethingDone = CluesFound > 0 || statements.Count > 0 || HintsUsed || WrongAnswers > 0 || TipsUsed > 0;
+        if (CurrentPuzzle == null || !CanBeSavedForLater || !HasStarted || State == GameState.Solved) return;
+        bool somethingDone = CluesFound > 0 || statements.Count > 0 || HintsUsed || WrongAnswers > 0 || TipsUsed > 0 || stepsDoneInOrder.Count > 0;
         if (!somethingDone) return;
 
         SavedCase saved = new SavedCase
@@ -684,6 +705,8 @@ public class GameManager : MonoBehaviour
             if (clues[i].IsFound) saved.foundClues.Add(i);
             if (helpedClues.Contains(clues[i])) saved.helpedClues.Add(i);
         }
+        foreach (TaskStep step in taskSteps) saved.stepNames.Add(step.name);
+        foreach (TaskStep step in stepsDoneInOrder) saved.doneSteps.Add(taskSteps.IndexOf(step));
         saved.statements.AddRange(statements);
         saved.tips.AddRange(tipsGiven);
         foreach (KeyValuePair<string, SuspectMark> mark in suspectMarks) { saved.markNames.Add(mark.Key); saved.markValues.Add((int)mark.Value); }
@@ -707,6 +730,13 @@ public class GameManager : MonoBehaviour
             // Each clue is found again in the same order (so anything it changes, like "ask again", happens again)
             foreach (int i in savedCase.foundClues)
                 if (i >= 0 && i < clues.Count && !clues[i].IsFound) clues[i].Interact();
+            // Each task step is done again, quietly, in the same order (an item goes straight to its place...)
+            foreach (int i in savedCase.doneSteps)
+            {
+                if (i < 0 || i >= taskSteps.Count || taskSteps[i].IsDone) continue;
+                TaskResume.RedoFor(taskSteps[i])?.Invoke();
+                OnTaskStepDone(taskSteps[i]);
+            }
             foreach (int i in savedCase.helpedClues)
                 if (i >= 0 && i < clues.Count) helpedClues.Add(clues[i]);
             foreach (string said in savedCase.statements)
@@ -730,8 +760,11 @@ public class GameManager : MonoBehaviour
                 }
             if (savedCase.hasPlayerPlace && Player != null) Player.PlaceAt(savedCase.playerPosition, savedCase.playerYaw);
             MoodDirector.CluesChanged(this);
+            UIManager.Instance.NotebookAlreadyRead(this); // no NEW sign for what was already there last time
             Restoring = false;
-            UIManager.Instance.ShowMessage("Welcome back, detective! Your clues and notes are just as you left them.");
+            UIManager.Instance.ShowMessage(IsTask
+                ? "Welcome back, detective! Everything you did is just as you left it."
+                : "Welcome back, detective! Your clues and notes are just as you left them.");
         }
         savedCase = null;
         StartGame();

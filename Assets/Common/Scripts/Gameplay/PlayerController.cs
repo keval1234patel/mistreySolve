@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using System.Collections.Generic;
+using UnityEngine;
 
 // First-person player: WASD to walk, mouse to look, E / left click to interact,
 // Tab to free the mouse cursor (to click on-screen buttons), or to open the answer panel
@@ -59,6 +60,20 @@ public class PlayerController : MonoBehaviour
         controller = GetComponent<CharacterController>();
         playerCamera = GetComponentInChildren<Camera>();
         normalFov = playerCamera.fieldOfView;
+        if (TouchInput.Active) StartCoroutine(BuildWalkPaths());
+    }
+
+    // Phones: once the place is built (wait one frame, so every puzzle object is in its spot), work out the
+    // walkable floor, so tap-to-walk can go around furniture
+    System.Collections.IEnumerator BuildWalkPaths()
+    {
+        yield return null;
+        WalkPaths.Build(controller);
+    }
+
+    void OnDestroy()
+    {
+        WalkPaths.Clear(); // the next puzzle builds its own
     }
 
     // Update runs every frame
@@ -140,6 +155,9 @@ public class PlayerController : MonoBehaviour
     float stuckCheckTime;
     int stuckCheckFrame;
     const int StuckFrames = 8;                // ...and at least this many frames
+    const float CornerReached = 0.25f;        // this close to a corner of the route: go on to the next one
+    readonly List<Vector3> route = new List<Vector3>(); // the way round the furniture (empty = straight there)
+    int routeIndex;                           // the corner being walked to
 
     // True while walking by themselves to a tapped spot
     public bool IsWalkingToTap => walking;
@@ -187,6 +205,10 @@ public class PlayerController : MonoBehaviour
         stuckCheckTime = Time.time;
         stuckCheckFrame = Time.frameCount;
 
+        // The way there, around furniture (no route found: straight there, as before)
+        WalkPaths.TryRoute(transform.position, target, route);
+        routeIndex = 0;
+
         // A small gold ring on the floor shows where they are going
         Vector3 feet = transform.position + controller.center + Vector3.down * (controller.height / 2f);
         WalkMarker.Show(new Vector3(target.x, thing == null ? Mathf.Max(feet.y, target.y) : feet.y, target.z));
@@ -210,10 +232,29 @@ public class PlayerController : MonoBehaviour
             stuckCheckFrame = Time.frameCount;
         }
 
+        // Following a route round the furniture: head for the next corner (the last corner is the end of the way)
+        Vector3 heading = to;
+        float left = distance - walkStopDistance;
+        while (routeIndex < route.Count)
+        {
+            Vector3 toCorner = route[routeIndex] - transform.position;
+            toCorner.y = 0f;
+            bool lastCorner = routeIndex == route.Count - 1;
+            if (toCorner.magnitude > (lastCorner ? StopOnFloor : CornerReached))
+            {
+                heading = toCorner;
+                if (lastCorner) left = Mathf.Min(left, toCorner.magnitude);
+                else left = 1f; // not slowing down yet
+                break;
+            }
+            if (lastCorner) { EndWalk(); return Vector3.zero; } // as close as the floor goes
+            routeIndex++;
+        }
+
         // Turn towards where we are going (the camera follows), and slow down a little at the end
-        Quaternion facing = Quaternion.LookRotation(to);
+        Quaternion facing = Quaternion.LookRotation(heading);
         transform.rotation = Quaternion.RotateTowards(transform.rotation, facing, WalkTurnSpeed * Time.deltaTime);
-        return to.normalized * Mathf.Clamp(distance - walkStopDistance + 0.3f, 0.35f, 1f);
+        return heading.normalized * Mathf.Clamp(left + 0.3f, 0.35f, 1f);
     }
 
     // The walk is over: talk to the person / inspect the thing that was tapped (if it was a person or thing)

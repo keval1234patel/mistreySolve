@@ -33,6 +33,7 @@ public class WhatChanged : MonoBehaviour
     public void AddChange(FindSpot spot, System.Action makeChange)
     {
         spot.Active = false;
+        spot.canBeRedone = false; // a quick memory game: it starts fresh rather than half way
         changes.Add(new Change { spot = spot, makeChange = makeChange });
     }
 

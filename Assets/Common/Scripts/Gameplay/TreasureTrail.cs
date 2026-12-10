@@ -57,6 +57,22 @@ public class TreasureTrail : MonoBehaviour
         GameManager.Instance.OnTaskStepDone(stop.step);
     }
 
+    // Continuing a saved hunt: this note was found last time (no sparkle or message), and the next stop appears
+    public void FindQuietly(TrailStop stop)
+    {
+        if (stop.IsFound) return;
+        stop.gameObject.SetActive(true);
+        stop.MarkFound();
+        if (stop.isTreasure)
+        {
+            if (stop.lid != null) stop.lid.localRotation = Quaternion.Euler(LidOpenDegrees, 0f, 0f);
+            return;
+        }
+        int index = stops.IndexOf(stop);
+        current = Mathf.Max(current, index + 1);
+        if (current < stops.Count) stops[current].gameObject.SetActive(true);
+    }
+
     // Every frame: open the chest's lid when the treasure is found
     void Update()
     {

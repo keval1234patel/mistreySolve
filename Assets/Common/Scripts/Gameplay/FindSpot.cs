@@ -15,7 +15,20 @@ public class FindSpot : Interactable
     [TextArea] public string foundText = "";   // what the message says when it is found
     public System.Action found;                // something extra to do when it is found (or null)
 
+    public System.Action foundQuietly;         // when continuing a saved task: what to do instead of "found" (null = do "found")
+    [System.NonSerialized] public bool canBeRedone = true; // false for quick timed games that can't be continued half way
+
     public bool IsFound { get; private set; }
+
+    // Continuing a saved task: it was found last time (no sparkle, message or "ding")
+    public void FindQuietly()
+    {
+        if (IsFound) return;
+        IsFound = true;
+        if (area != null) area.enabled = false;
+        promptText = "";
+        (foundQuietly ?? found)?.Invoke();
+    }
 
     BoxCollider area;
 

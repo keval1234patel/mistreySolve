@@ -96,6 +96,52 @@ public class PutBackTask : MonoBehaviour
         UIManager.Instance.ShowMessage(tip);
     }
 
+    // Continuing a saved task: put this item straight in its place, quietly (it was put there last time)
+    public void PlaceQuietly(PutBackItem item)
+    {
+        if (item.IsPlaced) return;
+        TakeApartQuietly(item);
+        if (Held == item) { Held = null; GameManager.Instance.TaskNote = ""; }
+
+        // Its own place, or (for things that can go on any of several hooks) the first free place that takes it
+        PutBackOutline outline = item.home != null && !item.home.IsFilled && item.home.Accepts(item) ? item.home : null;
+        if (outline == null)
+            foreach (PutBackOutline place in TaskResume.AllInScene<PutBackOutline>())
+                if (place.task == this && !place.IsFilled && place.Accepts(item)) { outline = place; break; }
+        if (outline == null) return;
+
+        if (outline.hangPoint != null)
+        {
+            item.home = outline;
+            item.target = outline.hangPoint;
+        }
+        outline.TakeItem();
+        item.gameObject.SetActive(true);
+        item.SnapHome();
+    }
+
+    // A part of something taken apart last time (a jar's lid): take the whole thing apart again, with its other
+    // parts lying where the whole thing was
+    void TakeApartQuietly(PutBackItem part)
+    {
+        foreach (PutBackItem whole in TaskResume.AllInScene<PutBackItem>())
+        {
+            if (whole.task != this || whole.splitsInto == null || System.Array.IndexOf(whole.splitsInto, part) < 0) continue;
+            if (!whole.gameObject.activeSelf) return; // already taken apart
+            if (Held == whole) Held = null;
+            Vector3 spot = whole.transform.position;
+            Quaternion turn = whole.transform.rotation;
+            whole.gameObject.SetActive(false);
+            for (int i = 0; i < whole.splitsInto.Length; i++)
+            {
+                PutBackItem each = whole.splitsInto[i];
+                each.gameObject.SetActive(true);
+                if (!each.IsPlaced) each.LieAt(spot + turn * Vector3.right * (i * DropGap), turn);
+            }
+            return;
+        }
+    }
+
     // The task being played now (a phone shows a "Take apart" button for it)
     public static PutBackTask Current { get; private set; }
     void Awake() => Current = this;

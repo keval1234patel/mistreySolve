@@ -608,6 +608,22 @@ public class UIManager : MonoBehaviour
         }
     }
 
+    // ---------- Frame rate (real phones only) ----------
+    // Android runs games at 30 frames a second unless told otherwise, which makes walking and looking feel jumpy.
+    // While exploring: 60. On menus and popups nothing moves, so 30 saves battery. A phone with little memory
+    // (an older or cheap one) stays at 30, so it doesn't get hot.
+    const int ExploringFps = 60;
+    const int MenuFps = 30;
+    const int LowMemoryMB = 3000;
+
+    void UpdateFrameRate(GameManager game)
+    {
+        if (!Application.isMobilePlatform) return; // the Editor and PC keep their own setting
+        bool smooth = game.State == GameState.Playing && SystemInfo.systemMemorySize >= LowMemoryMB;
+        int wanted = smooth ? ExploringFps : MenuFps;
+        if (Application.targetFrameRate != wanted) Application.targetFrameRate = wanted;
+    }
+
     // ---------- Vibration switch (phones only, next to Music on the menus) ----------
     void DrawVibrationButton()
     {
@@ -631,7 +647,9 @@ public class UIManager : MonoBehaviour
         if (game == null) return;
 
         FollowFingerForScrolling(); // phones: a finger dragging inside a list scrolls it
+        WatchForNewClue(game);      // a clue found: the Notebook button flashes once
         UpdateTutorial(game);       // phones: the first-time tutorial moves on when each step is done
+        UpdateFrameRate(game);      // phones: smooth while exploring, battery-friendly on menus
 
         // P opens the story again while playing, and P on the story screen goes back to the game
         if (Input.GetKeyDown(StoryKey))
@@ -704,10 +722,9 @@ public class UIManager : MonoBehaviour
     }
 
     // ---------- "NEW" in the notebook ----------
-    // Clues and words written in the notebook since the player last opened it are marked NEW (and the Notebook
-    // button shows a small NEW sign), so they can see at once what changed.
+    // Inside the notebook, clues and words written since the player last opened it are marked NEW,
+    // so they can see at once what changed.
     const string NewTag = "NEW!  ";
-    float NewSignRoom => inlineText.CalcSize(new GUIContent("NEW")).x + 20f; // width the NEW sign needs beside the button
     readonly HashSet<ClueObject> seenClues = new HashSet<ClueObject>(); // clues already shown in the notebook
     int seenStatements;                                                    // how many sayings were already shown
 
@@ -724,15 +741,6 @@ public class UIManager : MonoBehaviour
         MarkNotebookRead(game);
     }
 
-    // True if something was written in the notebook that the player hasn't read yet
-    bool NotebookHasNews(GameManager game)
-    {
-        if (game.Statements.Count > seenStatements) return true;
-        foreach (ClueObject clue in game.Clues)
-            if (clue.IsFound && !seenClues.Contains(clue)) return true;
-        return false;
-    }
-
     // The player has read the notebook: nothing in it is new any more
     void MarkNotebookRead(GameManager game)
     {
@@ -741,17 +749,34 @@ public class UIManager : MonoBehaviour
             if (clue.IsFound) seenClues.Add(clue);
     }
 
-    // The small orange NEW sign just right of the Notebook button
-    void DrawNotebookNewSign(GameManager game)
+    // A saved case was continued: what was in the notebook last time was read then, so it is not NEW now
+    public void NotebookAlreadyRead(GameManager game)
     {
-        if (showNotebook || !NotebookHasNews(game)) return;
-        Rect button = NotebookButtonRect();
-        GUIContent words = new GUIContent("NEW");
-        Vector2 size = inlineText.CalcSize(words);
-        float height = Mathf.Max(size.y + 4f, button.height * 0.75f); // tall enough for the letters
-        Rect sign = new Rect(button.xMax + 4f, button.center.y - height / 2f, size.x + 16f, height);
-        DrawSolidRect(sign, IsBlinkOn(HintBlinksPerSecond) ? HintBlinkColor : new Color(0.8f, 0.3f, 0.05f, 1f));
-        GUI.Label(sign, words, inlineText); // inlineText is centred and never wraps
+        MarkNotebookRead(game);
+        cluesSeenForFlash = game.CluesFound; // the clues put back don't make the Notebook button flash
+    }
+
+    // ---------- The Notebook button flashes once when a clue is found ----------
+    const float NotebookFlashSeconds = 0.8f;   // one soft flash: fades in, then out
+    int cluesSeenForFlash;
+    float notebookFlashStart = -10f;
+
+    // Each frame: a clue more than before? Flash once
+    void WatchForNewClue(GameManager game)
+    {
+        if (game.CluesFound > cluesSeenForFlash && !game.Restoring) notebookFlashStart = Time.time;
+        cluesSeenForFlash = game.CluesFound;
+    }
+
+    // The orange glow over the Notebook button while it flashes (see-through, so "Notebook" can still be read)
+    const float NotebookFlashStrength = 0.6f;
+    void DrawNotebookFlash()
+    {
+        float t = (Time.time - notebookFlashStart) / NotebookFlashSeconds;
+        if (t < 0f || t >= 1f) return;
+        Color glow = HintBlinkColor;
+        glow.a = Mathf.Sin(t * Mathf.PI) * NotebookFlashStrength; // 0 -> bright -> 0: a single blink
+        DrawSolidRect(NotebookButtonRect(), glow);
     }
 
     // Show the story screen again (and close the Hints panel so it is not in the way afterwards)
@@ -1228,8 +1253,9 @@ public class UIManager : MonoBehaviour
         if (game.CanResume)
         {
             // This case was started before: carry on, or begin again
-            int found = game.ResumeCluesFound;
-            string carryOn = "Continue my case" + (found > 0 ? " (" + found + (found == 1 ? " clue" : " clues") + " found)" : "");
+            int found = game.IsTask ? game.ResumeStepsDone : game.ResumeCluesFound;
+            string done = game.IsTask ? (found == 1 ? " step done" : " steps done") : (found == 1 ? " clue found" : " clues found");
+            string carryOn = "Continue my case" + (found > 0 ? " (" + found + done + ")" : "");
             if (GUILayout.Button(carryOn, GUILayout.Height(ButtonHeight(0.07f)))) game.ContinueSavedCase();
             if (GUILayout.Button("Start again", GUILayout.Height(ButtonHeight(0.05f)))) game.StartCaseAgain();
         }
@@ -1624,7 +1650,7 @@ public class UIManager : MonoBehaviour
         // On a narrow window the top-left buttons may reach the middle: then the counter moves just below them.
         Rect counter = new Rect(w * 0.37f, h * 0.02f, w * 0.26f, h * 0.06f);
         Rect lastTopButton = NotebookButtonRect();
-        float topBarEnd = lastTopButton.xMax + (NotebookHasNews(game) ? NewSignRoom : 0f); // the NEW sign sits after the button
+        float topBarEnd = lastTopButton.xMax;
         if (topBarEnd + TopBarGap > counter.x) counter.y = lastTopButton.yMax + TopBarGap;
         string counterText = game.IsTask
             ? game.CurrentPuzzle.TaskCounterText + ": " + game.TaskStepsDone + "/" + game.TotalTaskSteps
@@ -1698,7 +1724,7 @@ public class UIManager : MonoBehaviour
 
         // Notebook button next to the Story button, and the notebook itself when it is open
         if (GUI.Button(NotebookButtonRect(), NotebookButtonText, topBarButton)) ToggleNotebook(game);
-        DrawNotebookNewSign(game); // something new written in it since it was last opened
+        DrawNotebookFlash(); // one orange flash over it when a clue has just been written in it
         if (showNotebook) DrawNotebook(game);
 
         // Back button in the top-left corner: leave the puzzle and go back to the category screen
@@ -1891,8 +1917,10 @@ public class UIManager : MonoBehaviour
         GUILayout.BeginArea(Shrink(box, 20));
         BeginPopupScroll(); // on a small window the message scrolls instead of being cut off
         GUILayout.Label("Leave this puzzle?", popupCenterText);
-        GUILayout.Label(game.IsTask
+        GUILayout.Label(!game.CanBeSavedForLater
             ? "You will go back to the puzzle list. What you did in this puzzle will be lost; solved puzzles and stars stay saved."
+            : game.IsTask
+            ? "You will go back to the puzzle list. What you have done is kept, so you can continue this puzzle later."
             : "You will go back to the puzzle list. Your clues and notes are kept, so you can continue this case later.", centerText);
         EndPopupScroll();
         GUILayout.Space(10);

@@ -106,6 +106,7 @@ public static class FindGames
             UIManager.Instance.ShowSpeech(who, thanks);
             Smile(who);
         };
+        item.landedQuietly = () => { }; // continuing a saved game: no "thank you" again
         item.Setup(size);
         receiver.accepts.Add(item);
         item.step = Step(game, name + " for " + receiver.placeName, hint);
@@ -126,6 +127,7 @@ public static class FindGames
             person.Interact();
             Smile(person, 4f);
         };
+        spot.foundQuietly = () => person.nameHidden = false; // continuing a saved game: found, but no "You found me!" again
     }
 
     // ================= Crack the Code =================

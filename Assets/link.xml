@@ -1,0 +1,8 @@
+<!--
+  Code stripping (Player Settings > Managed Stripping Level) makes the app smaller by removing code that is never used.
+  The game's own scripts are always kept whole, so nothing the game needs (like the save data read by JsonUtility)
+  can be removed by mistake. Only unused parts of Unity and .NET are stripped.
+-->
+<linker>
+  <assembly fullname="Assembly-CSharp" preserve="all" />
+</linker>
