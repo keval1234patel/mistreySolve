@@ -27,7 +27,7 @@ public class ClueObject : Interactable
     const string LookAgainText = "Hmm... look again. Is there something else strange here?";
 
     // Added under the first clue found in a puzzle
-    const string SavedInNotebookText = "(Written in your detective notebook - press N to read it again.)";
+    const string SavedInNotebookText = "(Saved in your notebook.)";
 
     // Awake runs as soon as the clue is created: tell the GameManager about it,
     // so it can count the clues and list their hints in the same order they were added

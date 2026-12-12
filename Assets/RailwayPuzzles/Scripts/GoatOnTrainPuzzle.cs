@@ -21,26 +21,25 @@ public class GoatOnTrainPuzzle : RailwayPuzzle
     public override PuzzleDifficulty Difficulty => PuzzleDifficulty.Medium;
 
     public override string Story =>
-        "BAAA! There's a GOAT on the Sunnyvale Express - standing in the carriage doorway, happily munching a newspaper! " +
-        "The train can't leave with a goat on board.\n\n" +
-        "Who brought the goat to the station? Find all 5 clues - and be careful, one clue might trick you!";
+        "BAAA! There's a goat on the train, eating a newspaper! The train can't leave with a goat on board.\n\nWho " +
+        "brought the goat? Find all 5 clues. Careful: one is a trick!";
 
     public override string Question => "Who brought the goat to the station?";
 
     public override string Culprit => RailwayPeople.Lata;
 
     public override string SolvedText =>
-        "Correct! The goat is Rani, Lata's goat, who follows her to work every single day. Lata tied her to the chai stall, but Rani " +
-        "chewed right through the rope and hopped onto the train! Lata leads her home, and the Sunnyvale Express can leave. Baaa!";
+        "Correct! The goat is Rani, Lata's goat. She follows Lata to work every day. Rani chewed through her rope and " +
+        "hopped onto the train!";
 
     // A wrong answer explains why that person did not do it
     public override string WrongTextFor(string suspectName)
     {
         switch (suspectName)
         {
-            case RailwayPeople.Dad: return "Not Dad! The goat took a big bite of his newspaper - but he didn't bring her. The rope and the bowl are tied to somebody else's stall.";
-            case RailwayPeople.Bose: return "Not Mr. Bose! He'd never let a goat on his train - not even with a ticket.";
-            case RailwayPeople.Meera: return "Not Meera! She loves animals, but she came to the station with the family - and the goat's bowl and rope are at the chai stall.";
+            case RailwayPeople.Dad: return "Not Dad! The goat bit his newspaper, but he didn't bring her.";
+            case RailwayPeople.Bose: return "Not Mr. Bose! He'd never let a goat on his train.";
+            case RailwayPeople.Meera: return "Not Meera! She came with the family. The goat's bowl and rope are at the chai stall.";
             default: return WrongText;
         }
     }
@@ -84,8 +83,8 @@ public class GoatOnTrainPuzzle : RailwayPuzzle
         RailwayProps.Newspaper(clue, new Vector3(-0.2f, 0.02f, -0.15f), 70f, "");
 
         ClueBuilder.AddClue(clue.gameObject,
-            "A friendly brown goat, munching a newspaper! Her red collar has a little brass BELL and a tag that says \"RANI\". She's somebody's pet!",
-            "Look at the goat in the train's open doorway.");
+            "A friendly goat! Her collar has a bell and a tag that says \"RANI\". She's somebody's pet!",
+            "Look at the goat in the train's doorway.");
     }
 
     // Clue 2: a rope tied to the side of Lata's chai stall, its other end chewed through
@@ -100,7 +99,7 @@ public class GoatOnTrainPuzzle : RailwayPuzzle
             Shapes.Part(PrimitiveType.Cube, "Frayed Rope", new Vector3(-0.38f + i * 0.015f, 0.02f, 0.32f + i * 0.01f), new Vector3(0.004f, 0.004f, 0.06f), Rope, new Vector3(0f, -30f + i * 20f, 0f), clue, false, 0.1f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "A rope is tied to the side of LATA'S CHAI STALL... and the other end has been CHEWED right through! Something was tied up here.",
+            "A rope is tied to Lata's chai stall. The other end has been chewed through!",
             "Look at the sides of Lata's chai stall.");
     }
 
@@ -122,8 +121,8 @@ public class GoatOnTrainPuzzle : RailwayPuzzle
         }
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Little split HOOF PRINTS - a goat's! They start at Lata's chai stall and trot all the way across the platform to the train's open door.",
-            "Look at the platform floor between the chai stall and the train.");
+            "Little goat hoof prints go from Lata's chai stall to the train's door.",
+            "Look at the floor between the chai stall and the train.");
     }
 
     // Clue 4: a tin feeding bowl with hay in it and RANI painted on it, beside the stall
@@ -137,8 +136,8 @@ public class GoatOnTrainPuzzle : RailwayPuzzle
         SchoolProps.Write(words, "RANI", Vector2.zero, 0.04f, new Color(0.8f, 0.15f, 0.15f));
 
         ClueBuilder.AddClue(clue.gameObject,
-            "A tin FEEDING BOWL full of hay, with \"RANI\" painted on it - tucked right next to Lata's chai stall!",
-            "Look on the floor beside Lata's chai stall, against the wall.");
+            "A feeding bowl of hay with \"RANI\" on it is next to Lata's chai stall!",
+            "Look on the floor beside Lata's chai stall.");
     }
 
     // Clue 5 (the trick): Dad's newspaper on the bench, with a big ragged bite out of it
@@ -150,7 +149,7 @@ public class GoatOnTrainPuzzle : RailwayPuzzle
         Shapes.Part(PrimitiveType.Cylinder, "Bite Hole Wood", new Vector3(0.13f, 0.008f, 0.17f), new Vector3(0.16f, 0.004f, 0.14f), new Color(0.55f, 0.36f, 0.2f), clue, false, 0.25f); // the bench shows through the bite
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Dad's newspaper, on the bench, has a big ragged BITE taken out of one corner! Who would bite a newspaper...? (Goats LOVE munching paper!)",
-            "Look at the newspaper on the bench near the big clock.");
+            "Dad's newspaper has a big bite out of it! (Goats love eating paper!)",
+            "Look at the newspaper on the bench near the clock.");
     }
 }

@@ -13,27 +13,25 @@ public class RingTossPuzzle : CarnivalPuzzle
     public override PuzzleDifficulty Difficulty => PuzzleDifficulty.Medium;
 
     public override string Story =>
-        "At the ring toss, EVERY ring is landing on a bottle! Everybody is winning, and the prizes have almost run out. " +
-        "Somebody has changed the game.\n\n" +
-        "Who made the ring toss so easy? Find all 4 clues - and watch out for a trick!";
+        "At the ring toss, every ring is landing on a bottle! The prizes have almost run out.\n\nWho made the game so " +
+        "easy? Find all 4 clues. Careful: one is a trick!";
 
     public override string Question => "Who made the ring toss so easy?";
 
     public override string Culprit => CarnivalPeople.Singh;
 
     public override string SolvedText =>
-        "Correct! Kind Mr. Singh saw that nobody was winning, so he swapped the narrow bottles for wide ones from his crate. " +
-        "\"Every child should win something tonight!\" he said. And Rohan's prizes? He won them fair and square - " +
-        "he really is a good bowler!";
+        "Correct! Kind Mr. Singh saw nobody was winning, so he swapped in wide bottles. Rohan won his prizes fairly. " +
+        "He's a great bowler!";
 
     // A wrong answer explains why that person did not do it
     public override string WrongTextFor(string suspectName)
     {
         switch (suspectName)
         {
-            case CarnivalPeople.Rohan: return "Not Rohan! He won lots of prizes because he's a great bowler - but he didn't change the bottles. Who has a toolbox?";
-            case CarnivalPeople.Rosa: return "Not Auntie Rosa! She was busy at her own stall - and she's sad that nobody is buying candy floss.";
-            case CarnivalPeople.Dad: return "Not Dad! He was just very surprised to win something for once.";
+            case CarnivalPeople.Rohan: return "Not Rohan! He won because he's a great bowler. Who has a toolbox?";
+            case CarnivalPeople.Rosa: return "Not Auntie Rosa! She was busy at her own stall.";
+            case CarnivalPeople.Dad: return "Not Dad! He was just surprised to win something.";
             default: return WrongText;
         }
     }
@@ -96,8 +94,8 @@ public class RingTossPuzzle : CarnivalPuzzle
             CarnivalProps.TossBottle(clue, new Vector3(-0.12f + (i % 2) * 0.2f, 0.12f, -0.22f + (i / 2) * 0.22f), new Color(0.2f, 0.6f, 0.35f), false);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Beside the ring toss is a crate marked \"WIDE NECK BOTTLES\" - but now it's full of the old NARROW bottles. Somebody swapped them for easy ones!",
-            "Look round the side of the ring toss stall. What's in the crate?");
+            "A crate marked \"WIDE NECK BOTTLES\" is full of the old narrow bottles. Somebody swapped them!",
+            "Look at the side of the ring toss stall.");
     }
 
     // Clue 2: an open red toolbox with M. SINGH painted on it, next to the crate
@@ -108,8 +106,8 @@ public class RingTossPuzzle : CarnivalPuzzle
         CarnivalProps.Toolbox(clue, Vector3.zero, -90f, "M. SINGH", true);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "An open red toolbox is next to the crate, with a spanner and a screwdriver inside. Painted on its side: \"M. SINGH\".",
-            "Is anything else lying next to the crate?");
+            "An open red toolbox is next to the crate. On its side it says \"M. SINGH\".",
+            "Is anything else next to the crate?");
     }
 
     // Clue 3: a note on the counter: "Let MORE children win today! - S."
@@ -121,8 +119,8 @@ public class RingTossPuzzle : CarnivalPuzzle
         SchoolProps.Note(clue, Vector3.zero, 180f, new Vector2(0.22f, 0.16f), "Let MORE children\nwin today!\n\n- S.", 0.022f, SchoolProps.Ink);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "A note on the counter says: \"Let MORE children win today! - S.\" Whose name begins with S?",
-            "Is there a note on the ring toss counter?");
+            "A note says: \"Let MORE children win today! - S.\" Whose name begins with S?",
+            "Is there a note on the counter?");
     }
 
     // Clue 4 (the trick): a big pile of prizes at Rohan's feet
@@ -137,7 +135,7 @@ public class RingTossPuzzle : CarnivalPuzzle
         }
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Rohan has a big pile of FIVE prizes at his feet! Did he cheat? He says he's a cricket bowler who never misses... (A good bowler CAN win lots of prizes. Who was near the bottles with tools?)",
-            "Look at everyone's prizes. Who has won the most?");
+            "Rohan has five prizes! Did he cheat? He says he's a bowler who never misses. (A good bowler can win lots!)",
+            "Who has won the most prizes?");
     }
 }

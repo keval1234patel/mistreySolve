@@ -28,7 +28,8 @@ public class PrizePumpkinPuzzle : GardenPuzzle
     public override string Title => "The Missing Prize Pumpkin";
 
     public override string Story =>
-        "Dad's giant pumpkin was going to win first prize at the Vegetable Show today. But this morning it is gone from the pumpkin patch!\n\nWho took it - and WHY? Find all 5 clues.";
+        "Dad's giant pumpkin was going to win a prize today. But it's gone from the pumpkin patch!\n\nWho took it, and " +
+        "why? Find all 5 clues.";
 
     public override string Question => "Who moved the pumpkin?";
 
@@ -38,17 +39,17 @@ public class PrizePumpkinPuzzle : GardenPuzzle
     public override PuzzleDifficulty Difficulty => PuzzleDifficulty.Hard;
 
     public override string SolvedText =>
-        "Correct! Raju read that frost was coming tonight, so he wheeled the pumpkin into the shed and wrapped it in a warm blanket. " +
-        "He wasn't stealing it - he saved Dad's prize pumpkin!";
+        "Correct! Raju read that frost was coming, so he moved the pumpkin into the shed and wrapped it in a blanket. " +
+        "He saved it!";
 
     // A wrong answer explains why that person did not do it
     public override string WrongTextFor(string suspectName)
     {
         switch (suspectName)
         {
-            case "Rohan": return "Not Rohan! He already carved his own little pumpkin. Whose wheelbarrow has pumpkin bits in it?";
-            case "Meera": return "Not Meera! A giant pumpkin is far too heavy for her to carry. What made the squeaky noise she heard?";
-            case "Dad": return "Not Dad! It's his pumpkin, and he is very worried about it. Who reads the weather news to look after the plants?";
+            case "Rohan": return "Not Rohan! He already has his own carved pumpkin. Whose wheelbarrow has pumpkin bits in it?";
+            case "Meera": return "Not Meera! The pumpkin is too heavy for her. What squeaky thing did she hear?";
+            case "Dad": return "Not Dad! It's his pumpkin, and he's very worried. Who reads the weather news for the plants?";
             default: return WrongText;
         }
     }
@@ -107,8 +108,8 @@ public class PrizePumpkinPuzzle : GardenPuzzle
         ClueBuilder.CoverTrail(clue, new[] { TrackStart, TrackBend, pavingEnd }, 0.5f); // every part of the trail can be clicked
 
         ClueBuilder.AddClue(clue.gameObject,
-            "A long, thin wheel track is pressed into the grass. It starts at the pumpkin patch and goes towards the shed.",
-            "Something heavy was rolled away. Look at the grass next to the pumpkin patch.");
+            "A thin wheel track goes from the pumpkin patch towards the shed.",
+            "Look at the grass by the pumpkin patch.");
     }
 
     // Clue 2: Raju's wheelbarrow by the shed, with orange pumpkin bits stuck inside
@@ -124,8 +125,8 @@ public class PrizePumpkinPuzzle : GardenPuzzle
         Shapes.Part(PrimitiveType.Sphere, "Pumpkin Leaf", new Vector3(0.1f, 0.01f, -0.15f), new Vector3(0.22f, 0.02f, 0.18f), new Color(0.15f, 0.4f, 0.15f), tray, false, 0.2f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Raju's wheelbarrow is parked by the shed. Little orange bits of pumpkin are stuck to the inside!",
-            "What could carry a giant pumpkin? Look near the shed.");
+            "Raju's wheelbarrow is by the shed. Orange pumpkin bits are stuck inside!",
+            "What could carry a giant pumpkin?");
     }
 
     // Clue 3: today's newspaper on the patio table with the headline "FROST TONIGHT!"
@@ -143,8 +144,8 @@ public class PrizePumpkinPuzzle : GardenPuzzle
             Shapes.Part(PrimitiveType.Cube, "Small Print", new Vector3(0.07f, 0.005f, 0.06f - i * 0.03f), new Vector3(0.12f, 0.002f, 0.008f), PrintBlack * 2f, paper, false);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Today's newspaper is on the patio table. The big headline says 'FROST TONIGHT! Cover your plants!' Frost can spoil pumpkins.",
-            "Read the news. Check the patio table.");
+            "The newspaper says 'FROST TONIGHT! Cover your plants!' Frost can spoil pumpkins.",
+            "Read the newspaper on the patio table.");
     }
 
     // Clue 4: the giant pumpkin safe in the shed, wrapped in a cosy checked blanket
@@ -163,7 +164,7 @@ public class PrizePumpkinPuzzle : GardenPuzzle
         Shapes.Part(PrimitiveType.Cylinder, "Blanket Edge", new Vector3(0f, 0.2f, 0f), new Vector3(0.92f, 0.03f, 0.92f), BlanketCream * 0.95f, clue, false, 0.05f);
 
         return ClueBuilder.AddClue(clue.gameObject,
-            "The giant pumpkin is in the shed - safe and sound, and wrapped up in a warm, cosy blanket!",
+            "The giant pumpkin is in the shed, wrapped in a warm blanket!",
             "Follow the wheel track. Where does it end?");
     }
 
@@ -189,7 +190,7 @@ public class PrizePumpkinPuzzle : GardenPuzzle
         Shapes.Part(PrimitiveType.Cube, "Carved Mouth", new Vector3(0.13f, 0.08f, 0f), new Vector3(0.02f, 0.025f, 0.1f), hole, small, false);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "On the bench is Rohan's crayon drawing of a scary pumpkin face. But next to it is his own little pumpkin - already carved! He didn't need Dad's.",
-            "Someone loves scary pumpkin faces. Look at the bench by the pond.");
+            "Rohan drew a scary pumpkin face. But his own little pumpkin is already carved! He didn't need Dad's.",
+            "Look at the bench by the pond.");
     }
 }

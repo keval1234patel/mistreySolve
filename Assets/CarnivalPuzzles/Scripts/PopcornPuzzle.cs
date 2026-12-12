@@ -12,25 +12,23 @@ public class PopcornPuzzle : CarnivalPuzzle
     public override string Title => "Popcorn Everywhere!";
 
     public override string Story =>
-        "POP! POP! POP! Popcorn is pouring out of Auntie Rosa's popcorn machine - all over the counter and onto the ground! " +
-        "Somebody turned the dial right up to MAX.\n\n" +
-        "Who did it? Find all 3 clues.";
+        "POP! POP! POP! Popcorn is pouring out of Auntie Rosa's machine! Somebody turned the dial up to MAX.\n\nWho " +
+        "did it? Find all 3 clues.";
 
     public override string Question => "Who turned the popcorn machine up to MAX?";
 
     public override string Culprit => CarnivalPeople.Mom;
 
     public override string SolvedText =>
-        "Correct! Mom wanted popcorn for the whole family, so she turned the dial up to MAX to make it faster - " +
-        "and the machine popped and popped and popped! Auntie Rosa laughed and gave everyone a free box.";
+        "Correct! Mom wanted popcorn for the whole family, so she turned it up to MAX to make it faster. Pop, pop, pop!";
 
     // A wrong answer explains why that person did not do it
     public override string WrongTextFor(string suspectName)
     {
         switch (suspectName)
         {
-            case CarnivalPeople.Rosa: return "Not Auntie Rosa! She'd never waste her own popcorn - she went to fetch more corn.";
-            case CarnivalPeople.Rohan: return "Not Rohan! He was busy trying to ring the bell.";
+            case CarnivalPeople.Rosa: return "Not Auntie Rosa! She'd never waste her own popcorn. She went to get more corn.";
+            case CarnivalPeople.Rohan: return "Not Rohan! He was trying to ring the bell.";
             case CarnivalPeople.Dadi: return "Not Dadi! She was helping Bubbles at the balloon cart.";
             default: return WrongText;
         }
@@ -95,8 +93,8 @@ public class PopcornPuzzle : CarnivalPuzzle
             }
 
         ClueBuilder.AddClue(clue.gameObject,
-            "A thin GOLD BANGLE is half buried in the popcorn on the counter. Somebody lost it while they were at the machine. Who wears gold bangles?",
-            "Search through the popcorn on Auntie Rosa's counter.");
+            "A thin gold bangle is in the popcorn. Who wears gold bangles?",
+            "Search the popcorn on the counter.");
     }
 
     // Clue 2: a shopping list on the counter: "Popcorn for: Rohan, Meera, Dad, Dadi + me!"
@@ -108,8 +106,9 @@ public class PopcornPuzzle : CarnivalPuzzle
         SchoolProps.Note(clue, Vector3.zero, 180f, new Vector2(0.17f, 0.22f), "POPCORN for:\nRohan\nMeera\nDad\nDadi\n+ me!\n\nTurn it up\n= quicker!", 0.016f, new Color(0.1f, 0.45f, 0.45f));
 
         ClueBuilder.AddClue(clue.gameObject,
-            "A list on the counter says: \"POPCORN for: Rohan, Meera, Dad, Dadi + me! Turn it up = quicker!\" The writer lists the whole family... except one person, who wrote \"me\".",
-            "Is there any paper on the counter? Read it carefully - who is missing from the list?");
+            "A list says: \"POPCORN for: Rohan, Meera, Dad, Dadi + me! Turn it up = quicker!\" One family member is " +
+            "missing, and wrote \"me\".",
+            "Read the paper on the counter. Who is missing from the list?");
     }
 
     // Clue 3: greasy butter spots on Mom's pink dupatta
@@ -119,7 +118,7 @@ public class PopcornPuzzle : CarnivalPuzzle
         Blobs(clue, new Vector3(0f, 0f, -0.015f), new Vector3(0.06f, 0.22f, 0.004f), 7, 0.028f, CarnivalProps.Butter, 0.8f, 37);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "There are shiny yellow BUTTER spots on Mom's pink dupatta - popcorn butter!",
-            "Look at everyone's clothes. Has anybody been splashed with butter?");
+            "There are butter spots on Mom's pink dupatta. Popcorn butter!",
+            "Has anybody been splashed with butter?");
     }
 }

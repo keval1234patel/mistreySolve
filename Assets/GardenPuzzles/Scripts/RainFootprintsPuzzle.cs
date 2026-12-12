@@ -29,7 +29,8 @@ public class RainFootprintsPuzzle : GardenPuzzle
     public override string Title => "Footprints After the Rain";
 
     public override string Story =>
-        "It rained all afternoon. The rain stopped at 4:00. Now big muddy boot prints go across Dad's new lawn!\n\nThey look like the gardener's boots... but are they? Find all 5 clues and think about the times.";
+        "It rained all afternoon and stopped at 4:00. Now big muddy boot prints cross Dad's new lawn!\n\nThey look " +
+        "like the gardener's boots. But are they? Find all 5 clues and think about the times.";
 
     public override string Question => "Who made the boot prints?";
 
@@ -39,17 +40,17 @@ public class RainFootprintsPuzzle : GardenPuzzle
     public override PuzzleDifficulty Difficulty => PuzzleDifficulty.Hard;
 
     public override string SolvedText =>
-        "Correct! The steps were short like a child's, the spare boots by the back door are muddy, and Rohan's kite is where the prints end. " +
-        "He put on the big boots to get his kite!";
+        "Correct! Rohan put on the big spare boots to get his kite. His steps were short like a child's, and the " +
+        "prints end at his kite!";
 
     // A wrong answer explains why that person did not do it
     public override string WrongTextFor(string suspectName)
     {
         switch (suspectName)
         {
-            case "Raju": return "Not Raju! His boots are dry, and he went home at 3:00 - before the rain. The prints were made after the rain stopped at 4:00.";
-            case "Dad": return "Not Dad! A grown-up takes long steps, but these steps are very short. Whose kite is in the bush?";
-            case "Meera": return "Not Meera! She was inside doing her homework. Whose kite is at the end of the prints?";
+            case "Raju": return "Not Raju! His boots are dry. He went home at 3:00, before the rain stopped at 4:00.";
+            case "Dad": return "Not Dad! Grown-ups take long steps, but these steps are short. Whose kite is in the bush?";
+            case "Meera": return "Not Meera! She was inside doing homework. Whose kite is at the end of the prints?";
             default: return WrongText;
         }
     }
@@ -157,8 +158,8 @@ public class RainFootprintsPuzzle : GardenPuzzle
     static ClueObject BuildZigZagClue()
     {
         return TrailClue("Clue - Zig-zag Boot Prints",
-            "Big muddy boot prints cross the lawn. They have a zig-zag pattern, just like a gardener's rubber boots.",
-            "Look at the boot prints on the lawn. What pattern do they have?");
+            "Big muddy boot prints cross the lawn. They have a zig-zag pattern, like a gardener's boots.",
+            "What pattern do the boot prints have?");
     }
 
     // Clue 2 (the trick): Raju's green rubber boots under the shed roof - dry and clean
@@ -170,16 +171,16 @@ public class RainFootprintsPuzzle : GardenPuzzle
         BuildPairOfBoots(clue, BootGreen, false);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Raju's green rubber boots are standing under the shed roof. They are dry and clean - nobody has worn them in the rain.",
-            "Where does the gardener keep his boots? Are they muddy?");
+            "Raju's rubber boots are under the shed roof. They're dry and clean!",
+            "Are the gardener's boots muddy?");
     }
 
     // Clue 3: the steps are very short and close together, like a child walking in boots that are too big
     static ClueObject BuildShortStepsClue()
     {
         return TrailClue("Clue - Short Steps",
-            "Look at the gaps between the boot prints: the steps are very short and close together - like a child walking in boots that are much too big!",
-            "Grown-ups take long steps. How long are these steps?");
+            "The steps are short and close together. Like a child in boots that are too big!",
+            "How long are the steps?");
     }
 
     // Clue 4: the big spare garden boots by the back door are covered in fresh mud
@@ -190,8 +191,8 @@ public class RainFootprintsPuzzle : GardenPuzzle
         BuildPairOfBoots(clue, BootBlack, true);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "The big spare garden boots by the back door are covered in fresh, wet mud. Someone wore them after the rain!",
-            "Are there any other boots? Look near the house.");
+            "The big spare boots by the back door are covered in wet mud!",
+            "Are there other boots near the house?");
     }
 
     // Two tall rubber boots side by side, toes pointing forward (+Z). muddy = splashed with mud.
@@ -236,7 +237,7 @@ public class RainFootprintsPuzzle : GardenPuzzle
         }
 
         return ClueBuilder.AddClue(clue.gameObject,
-            "Rohan's red and yellow kite is stuck in the bush - right where the boot prints end!",
-            "Follow the boot prints all the way to the end. What is there?");
+            "Rohan's kite is stuck in the bush, right where the boot prints end!",
+            "Follow the boot prints to the end.");
     }
 }

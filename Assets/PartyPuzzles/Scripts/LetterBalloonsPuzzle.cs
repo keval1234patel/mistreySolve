@@ -51,11 +51,9 @@ public class LetterBalloonsPuzzle : PartyPuzzle
     public override string TaskCounterText => "Letters hung up";
 
     public override string Story =>
-        "Mom bought five shiny letter balloons to spell MEERA on the living-room wall. But Rohan tried to carry all five at once... " +
-        "and let go! The letters floated all over the house.\n\n" +
-        "Find all 5 letters and hang each one on its numbered hook, high on the wall above the TV, so the name is spelled in order. " +
-        "The card under the hooks shows how it should look. Click a letter to pick it up, then click its hook.\n\n" +
-        "Look closely: MEERA has two E's!";
+        "Rohan let go of the five letter balloons for Meera's name. They floated all over the house!\n\nFind all 5 " +
+        "letters. Hang each one on its numbered hook above the TV to spell MEERA. The card under the hooks shows the " +
+        "order.\n\nCareful: MEERA has two E's!";
 
     public override string Question => "Can you spell MEERA on the wall?";
 
@@ -63,8 +61,7 @@ public class LetterBalloonsPuzzle : PartyPuzzle
     public override string Culprit => PartyPeople.Rohan;
 
     public override string SolvedText =>
-        "Well done! M - E - E - R - A: the birthday girl's name shines on the wall! Meera is so happy she does a little dance, " +
-        "and Rohan promises to carry balloons one at a time from now on.";
+        "Well done! M - E - E - R - A! Meera is so happy, she does a little dance.";
 
     public override CastSpot[] Cast => new[]
     {

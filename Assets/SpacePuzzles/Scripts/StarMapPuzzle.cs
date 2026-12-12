@@ -19,26 +19,25 @@ public class StarMapPuzzle : SpacePuzzle
     public override PuzzleDifficulty Difficulty => PuzzleDifficulty.Medium;
 
     public override string Story =>
-        "Commander Asha's big STAR MAP has vanished from its tube on the control desk! She needs it to plan tonight's " +
-        "star-watching at the big window.\n\n" +
-        "Who took the star map? Find all 5 clues - and be careful, one clue might trick you!";
+        "Commander Asha's star map has vanished from its tube on the control desk!\n\nWho took it? Find all 5 clues. " +
+        "Careful: one is a trick!";
 
     public override string Question => "Who took the star map?";
 
     public override string Culprit => SpacePeople.Meera;
 
     public override string SolvedText =>
-        "Correct! Meera borrowed the star map to copy the star patterns into her drawing pad - with gold glitter stars! She gives " +
-        "it back, and Commander Asha loves her drawings so much that she pins them up by the window for everyone to see.";
+        "Correct! Meera borrowed the star map to copy the stars into her drawing pad, with gold glitter! Commander " +
+        "Asha pinned up her drawings.";
 
     // A wrong answer explains why that person did not do it
     public override string WrongTextFor(string suspectName)
     {
         switch (suspectName)
         {
-            case SpacePeople.Osei: return "Not Dr. Osei! He WANTED to compare his stars with the map - but he never got it. The map is in somebody's sleeping pod.";
-            case SpacePeople.Asha: return "Not Commander Asha! It's her own star map - she's the one looking for it.";
-            case SpacePeople.Rohan: return "Not Rohan! He's been in the galley - and there's no glitter on his hands.";
+            case SpacePeople.Osei: return "Not Dr. Osei! He wanted the map, but he never got it. It's in somebody's sleeping pod.";
+            case SpacePeople.Asha: return "Not Commander Asha! It's her own map.";
+            case SpacePeople.Rohan: return "Not Rohan! There's no glitter on his hands.";
             default: return WrongText;
         }
     }
@@ -79,7 +78,7 @@ public class StarMapPuzzle : SpacePuzzle
         SchoolProps.Write(label, "STAR MAP", Vector2.zero, 0.03f, Color.white);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "The map tube marked STAR MAP is lying open on the control desk - and it's EMPTY!",
+            "The STAR MAP tube is open on the control desk, and it's empty!",
             "Look on the control desk.");
     }
 
@@ -98,8 +97,8 @@ public class StarMapPuzzle : SpacePuzzle
             }
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Tiny GOLD GLITTER STARS sparkle on the floor! They start at the control desk and go right across the hall... to the sleeping pods.",
-            "Look at the floor between the control desk and the sleeping pods.");
+            "Tiny gold glitter stars go from the control desk to the sleeping pods!",
+            "Look at the floor between the control desk and the pods.");
     }
 
     // Clue 3: in Pod 2 (Meera's pod): the star map unrolled, with her drawing pad of glittery star patterns
@@ -119,7 +118,7 @@ public class StarMapPuzzle : SpacePuzzle
         SchoolProps.Blobs(clue, new Vector3(0.28f, 0.01f, -0.06f), new Vector3(0.15f, 0.003f, 0.1f), 8, 0.012f, Glitter, 0.95f, 501);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "In POD 2 - Meera's pod: the STAR MAP, unrolled - and a drawing pad called \"MY STAR PATTERNS by Meera\", covered in gold glitter!",
+            "In Meera's pod (Pod 2): the star map, and a drawing pad covered in gold glitter!",
             "Look inside the sleeping pods.");
     }
 
@@ -128,7 +127,7 @@ public class StarMapPuzzle : SpacePuzzle
     {
         Transform clue = MarksOnHand(scene, SpacePeople.Meera, "Clue - Glittery Hand", Glitter, 510);
         ClueBuilder.AddClue(clue.gameObject,
-            "Meera's hand sparkles with GOLD GLITTER - just like the little glitter stars on the floor!",
+            "Meera's hand sparkles with gold glitter, just like the stars on the floor!",
             "Look at everyone's hands.");
     }
 
@@ -140,7 +139,8 @@ public class StarMapPuzzle : SpacePuzzle
         SchoolProps.Note(clue, new Vector3(0f, 0.006f, 0f), 0f, new Vector2(0.24f, 0.28f), "TELESCOPE NOTES\nStar 1... Star 2...\nMust compare these\nstars with the\nSTAR MAP! - Dr. O", 0.017f, SpacePeople.ScienceOrange * 0.8f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Dr. Osei's notebook, by the telescope: \"TELESCOPE NOTES... Must compare these stars with the STAR MAP!\" Did he take it...? (Wanting to see the map isn't the same as taking it. Where is the map NOW?)",
+            "Dr. Osei's notes say \"Must compare these stars with the STAR MAP!\" But wanting the map isn't taking it. " +
+            "Where is the map now?",
             "Look on the floor by the telescope.");
     }
 }

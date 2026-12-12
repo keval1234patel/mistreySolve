@@ -21,25 +21,25 @@ public class ClockRanFastPuzzle : RailwayPuzzle
     public override PuzzleDifficulty Difficulty => PuzzleDifficulty.Hard;
 
     public override string Story =>
-        "The big station clock is 20 minutes FAST! Everyone rushed to the platform much too early. Mr. Bose checked the clock at 9:00, and it was right then.\n\nWho moved the clock? Find all 5 clues and look carefully at the times!";
+        "The big station clock is 20 minutes fast! Everyone came to the platform too early. Mr. Bose checked the clock " +
+        "at 9:00, and it was right then.\n\nWho moved it? Find all 5 clues and check the times!";
 
     public override string Question => "Who moved the station clock forward?";
 
     public override string Culprit => RailwayPeople.Mom;
 
     public override string SolvedText =>
-        "Correct! The family is ALWAYS late, so Mom climbed the step ladder and moved the big clock forward 20 minutes, to make " +
-        "sure everyone was ready for the 11:00 train in good time. It worked a little TOO well! She says sorry to Mr. Bose, and " +
-        "he puts the clock right - and gives the family a special prize for being the earliest passengers ever.";
+        "Correct! The family is always late, so Mom moved the clock forward 20 minutes to be ready for the 11:00 " +
+        "train. It worked a little too well!";
 
     // A wrong answer explains why that person did not do it
     public override string WrongTextFor(string suspectName)
     {
         switch (suspectName)
         {
-            case RailwayPeople.Bose: return "Not Mr. Bose! He's the one who found the clock was wrong - and his own pocket watch shows the right time.";
-            case RailwayPeople.Rohan: return "Not Rohan! His toy watch is wrong too, but it's an hour BEHIND - he just never set it. And he can't reach the clock.";
-            case RailwayPeople.Lata: return "Not Lata! She ran out of chai because everyone came early - the last thing she wanted!";
+            case RailwayPeople.Bose: return "Not Mr. Bose! He found the clock was wrong. His own watch shows the right time.";
+            case RailwayPeople.Rohan: return "Not Rohan! His toy watch is an hour behind, not 20 minutes fast. And he can't reach the clock.";
+            case RailwayPeople.Lata: return "Not Lata! She ran out of chai because everyone came early.";
             default: return WrongText;
         }
     }
@@ -84,8 +84,9 @@ public class ClockRanFastPuzzle : RailwayPuzzle
         SchoolProps.Note(clue, Vector3.zero, 0f, new Vector2(0.28f, 0.22f), "STATION LOG\n9:00 clock checked - RIGHT\n10:00 clock 20 minutes\nFAST!!\n- Bose", 0.016f, new Color(0.1f, 0.2f, 0.5f));
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Mr. Bose's log book: \"9:00 clock checked - RIGHT. 10:00 clock 20 minutes FAST!!\" So somebody moved the clock between 9:00 and 10:00.",
-            "Look at the little shelf under the ticket window.");
+            "Mr. Bose's log: \"9:00 clock checked - RIGHT. 10:00 clock 20 minutes FAST!!\" Someone moved it between 9:00 " +
+            "and 10:00.",
+            "Look at the shelf under the ticket window.");
     }
 
     // Clue 2: Mr. Bose's own pocket watch, which shows the real time: 10:20 (the big clock says 10:40)
@@ -98,8 +99,8 @@ public class ClockRanFastPuzzle : RailwayPuzzle
         Shapes.Part(PrimitiveType.Cylinder, "Watch Case Brass", new Vector3(0f, 0f, -0.006f), new Vector3(0.14f, 0.01f, 0.14f), new Color(0.95f, 0.75f, 0.3f), new Vector3(90f, 0f, 0f), clue, false, 0.9f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Mr. Bose's own pocket watch, hanging on its hook, shows 10:20. But the big station clock says 10:40 - it's 20 minutes FAST!",
-            "Look at the hooks by the station master's door. Then compare with the big clock.");
+            "Mr. Bose's pocket watch says 10:20. The big clock says 10:40. It's 20 minutes fast!",
+            "Look at the hooks by the station master's door. Then look at the big clock.");
     }
 
     // Clue 3: the waiting room's step ladder, standing right under the big clock, with a teal thread caught on a step
@@ -119,8 +120,8 @@ public class ClockRanFastPuzzle : RailwayPuzzle
         SchoolProps.Write(label, "WAITING ROOM", Vector2.zero, 0.03f, Color.white);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "The WAITING ROOM's step ladder is standing right under the big clock! A long TEAL thread is caught on one of its steps - like a thread from a teal scarf.",
-            "Look under the big hanging station clock.");
+            "A step ladder is under the big clock! A teal thread is caught on it, like a thread from a teal scarf.",
+            "Look under the big station clock.");
     }
 
     // Clue 4: Mom's list, left on a waiting-room bench
@@ -131,7 +132,8 @@ public class ClockRanFastPuzzle : RailwayPuzzle
         SchoolProps.Note(clue, Vector3.zero, 0f, new Vector2(0.25f, 0.3f), "TRAIN 11:00!\nWe are ALWAYS late!\nEveryone on the\nplatform by 10:30!!!\nPlan: make the clock\nhelp us :)", 0.017f, DupattaTeal);
 
         return ClueBuilder.AddClue(clue.gameObject,
-            "A list in teal ink: \"TRAIN 11:00! We are ALWAYS late! Everyone on the platform by 10:30!!! Plan: make the clock help us :)\"",
+            "A list in teal ink: \"TRAIN 11:00! We are ALWAYS late! Everyone on the platform by 10:30!!! Plan: make the " +
+            "clock help us :)\"",
             "Look on the benches in the waiting room.");
     }
 
@@ -144,7 +146,7 @@ public class ClockRanFastPuzzle : RailwayPuzzle
         SchoolProps.BuildWallClock(clue, new Vector3(0f, 0f, 0.04f), Vector3.forward, 0.025f, 9, 20);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Rohan's toy watch says 9:20 - that's wrong too! But it's an hour BEHIND, not 20 minutes fast. (Has he ever set it?)",
+            "Rohan's toy watch says 9:20. That's wrong too, but it's an hour behind, not 20 minutes fast.",
             "Look at everyone's wrists.");
     }
 }

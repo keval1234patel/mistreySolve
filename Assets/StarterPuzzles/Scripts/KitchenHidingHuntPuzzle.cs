@@ -16,21 +16,21 @@ public class KitchenHidingHuntPuzzle : Puzzle
             hint = "The first note is on the rug in the living corner, in front of the sofa." },
         new TrailProps.Clue { place = "under the dining table", spot = new Vector3(0.2f, 0f, 0.25f), yaw = 30f,
             riddle = "Note 2: Now look NEXT TO the big plant in the corner!",
-            hint = "UNDER the dining table means on the floor beneath it. Look in from the side with no chair." },
+            hint = "Look on the floor under the table." },
         new TrailProps.Clue { place = "next to the plant", spot = new Vector3(4.0f, 0f, -4.0f), yaw = 45f,
             riddle = "Note 3: Next, look ON TOP of the fridge!",
-            hint = "The big plant is in the corner by the window. The note is on the floor right next to its pot." },
+            hint = "Look on the floor next to the big plant's pot." },
         new TrailProps.Clue { place = "on top of the fridge", spot = new Vector3(-4.45f, 2.0f, -2.5f), yaw = 90f,
             riddle = "Note 4: Look INSIDE the fruit bowl!",
-            hint = "ON TOP of the fridge means up high, on its roof. Step back and look up!" },
+            hint = "Step back and look up at the top of the fridge!" },
         new TrailProps.Clue { place = "inside the fruit bowl", spot = new Vector3(-4.55f, 1.0f, 2.75f), yaw = 90f,
             riddle = "Last note: the treasure is NEXT TO the party balloons in the corner!",
-            hint = "INSIDE the fruit bowl means in among the apples and oranges, on the kitchen counter." },
+            hint = "Look among the apples and oranges on the counter." },
     };
 
     // The treasure: by the balloons in the south-west corner (facing into the kitchen)
     static readonly Vector3 TreasureSpot = new Vector3(-3.7f, 0f, -3.7f);
-    const string TreasureHint = "The party balloons are in the corner behind where you started. The treasure is right next to them.";
+    const string TreasureHint = "The treasure is next to the balloons, in the corner behind where you started.";
 
     public override string Title => "Meera's Kitchen Hiding Spots";
 
@@ -41,10 +41,8 @@ public class KitchenHidingHuntPuzzle : Puzzle
     public override string TaskCounterText => "Hiding spots found";
 
     public override string Story =>
-        "Meera has hidden a treasure in the kitchen, and she used her favourite hiding words: UNDER, NEXT TO, ON TOP and INSIDE!\n\n" +
-        "Every note tells you a place AND a hiding word, so read carefully: \"under the table\" means you have to look under it! " +
-        "The notes don't glow this time. Her first note is on the rug in the living corner.\n\n" +
-        "Follow all the notes to find the treasure!";
+        "Meera hid a treasure in the kitchen! Her notes use hiding words: under, next to, on top and inside.\n\nRead " +
+        "each note carefully. Her first note is on the rug by the sofa.";
 
     public override string Question => "Can you find Meera's treasure?";
 
@@ -52,8 +50,7 @@ public class KitchenHidingHuntPuzzle : Puzzle
     public override string Culprit => "Nobody";
 
     public override string SolvedText =>
-        "You found every hiding spot! Next to the balloons is Meera's treasure: gold coins and her favourite sparkly hair clips. " +
-        "Meera says you're the best hide-and-seek detective in the family!";
+        "You found every hiding spot! Meera's treasure was gold coins and sparkly hair clips.";
 
     // Set up the kitchen for this puzzle
     public override void Build(PuzzleScene scene)

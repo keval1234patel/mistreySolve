@@ -20,25 +20,25 @@ public class GoldenSpadePuzzle : BeachPuzzle
     public override PuzzleDifficulty Difficulty => PuzzleDifficulty.Hard;
 
     public override string Story =>
-        "The GOLDEN SPADE trophy has vanished from the judges' table! It was there at 2:00. At 2:30 it was gone. Captain Pinto says he was out at sea in his boat all that time.\n\nWho took the golden spade? Find all 5 clues. Look at the times - and the tide!";
+        "The golden spade trophy has vanished! It was there at 2:00. At 2:30 it was gone. Captain Pinto says he was " +
+        "out at sea in his boat.\n\nWho took it? Find all 5 clues. Check the times and the tide!";
 
     public override string Question => "Who took the golden spade?";
 
     public override string Culprit => BeachPeople.Pinto;
 
     public override string SolvedText =>
-        "Correct! Captain Pinto couldn't have been out at sea: at low tide his boat was stuck on the sand! He \"borrowed\" the golden " +
-        "spade to polish it with his brass polish, so it would shine like real pirate treasure for the prize-giving. Meera's sandcastle " +
-        "won - and her golden spade was the shiniest ever!";
+        "Correct! Captain Pinto's boat was stuck on the sand at low tide, so he wasn't at sea. He borrowed the spade " +
+        "to polish it for the prize-giving!";
 
     // A wrong answer explains why that person did not do it
     public override string WrongTextFor(string suspectName)
     {
         switch (suspectName)
         {
-            case BeachPeople.Kiran: return "Not Kiran! She's looking after the trophy - she wrote down when it went missing.";
-            case BeachPeople.Meera: return "Not Meera! Her gold glitter is from decorating her sandcastle - and the gold sparkles are on a polishing cloth.";
-            case BeachPeople.Joe: return "Not Uncle Joe! He was serving a long queue of ice-cream customers all afternoon.";
+            case BeachPeople.Kiran: return "Not Kiran! She's looking after the trophy.";
+            case BeachPeople.Meera: return "Not Meera! Her glitter is from her sandcastle. The gold sparkles are on a polishing cloth.";
+            case BeachPeople.Joe: return "Not Uncle Joe! He was selling ice cream all afternoon.";
             default: return WrongText;
         }
     }
@@ -82,8 +82,8 @@ public class GoldenSpadePuzzle : BeachPuzzle
         SchoolProps.Note(clue, Vector3.zero, 180f, new Vector2(0.24f, 0.2f), "GOLDEN SPADE\non show from 2:00\n\n2:30 - GONE!!\n- Kiran", 0.018f, new Color(0.75f, 0.1f, 0.1f));
 
         ClueBuilder.AddClue(clue.gameObject,
-            "A note on the judges' table: \"GOLDEN SPADE on show from 2:00. 2:30 - GONE!! - Kiran.\" The trophy vanished between 2:00 and 2:30.",
-            "Look at the judges' table, by the empty trophy stand.");
+            "A note says: \"GOLDEN SPADE on show from 2:00. 2:30 - GONE!!\" It vanished between 2:00 and 2:30.",
+            "Look at the judges' table.");
     }
 
     // Clue 2: today's tide board: LOW TIDE at 2:15 - the sea is far out, and boats stay on the sand
@@ -95,7 +95,7 @@ public class GoldenSpadePuzzle : BeachPuzzle
         SchoolProps.Write(clue, "High tide  8:45 am\nLOW TIDE  2:15 pm\n(boats stay on the sand!)\nHigh tide  9:00 pm", new Vector2(0f, -0.08f), 0.058f, Color.white);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "The tide board says: \"LOW TIDE 2:15 pm - boats stay on the sand!\" At low tide, the sea is far away - boats on the beach can't sail anywhere.",
+            "The tide board says \"LOW TIDE 2:15 pm - boats stay on the sand!\" No boat could sail then.",
             "Read the tide board next to the lifeguard tower.");
     }
 
@@ -108,8 +108,8 @@ public class GoldenSpadePuzzle : BeachPuzzle
             Shapes.Part(PrimitiveType.Cylinder, "Rope Knot", new Vector3(0f, 0.32f + i * 0.04f, 0f), new Vector3(0.1f, 0.012f, 0.1f), new Color(0.85f, 0.75f, 0.5f), new Vector3(i * 8f, 0f, 0f), clue, false, 0.1f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Captain Pinto's boat is still tied to its stake, and the sand round it is smooth. Nobody has pulled this boat down to the sea today!",
-            "Look at the rope that ties Captain Pinto's boat to its stake.");
+            "Captain Pinto's boat is still tied up, and the sand around it is smooth. It hasn't moved today!",
+            "Look at the rope on Captain Pinto's boat.");
     }
 
     // Clue 4: a tin of brass polish and a cloth covered in gold sparkles, on the seat inside the boat
@@ -128,7 +128,7 @@ public class GoldenSpadePuzzle : BeachPuzzle
         }
 
         return ClueBuilder.AddClue(clue.gameObject,
-            "Inside Captain Pinto's boat: a tin of BRASS POLISH, and a polishing cloth covered in GOLD sparkles - as if someone has been polishing something golden!",
+            "In Captain Pinto's boat: brass polish, and a cloth covered in gold sparkles!",
             "Look inside Captain Pinto's boat.");
     }
 
@@ -137,7 +137,7 @@ public class GoldenSpadePuzzle : BeachPuzzle
     {
         Transform clue = MarksOnHand(scene, BeachPeople.Meera, "Clue - Gold Glitter", Gold, 500, true);
         ClueBuilder.AddClue(clue.gameObject,
-            "Meera's hand is covered in sparkly GOLD GLITTER! Did she touch the golden spade? (She did decorate her sandcastle with gold glitter...)",
-            "Look at everyone's hands. Is anyone sparkling?");
+            "Meera's hand has gold glitter on it! (She decorated her sandcastle with gold glitter...)",
+            "Is anyone sparkling?");
     }
 }

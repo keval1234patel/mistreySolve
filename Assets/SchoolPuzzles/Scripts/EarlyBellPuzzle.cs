@@ -26,24 +26,26 @@ public class EarlyBellPuzzle : SchoolPuzzle
     public override PuzzleDifficulty Difficulty => PuzzleDifficulty.Hard;
 
     public override string Story =>
-        "The lunch bell rang at 12:40 today - 20 minutes early! Mrs. Sharma's maths test was spoiled.\n\nGopal always rings the bell. Did he really get it wrong? Find all 5 clues and think about the times!";
+        "The lunch bell rang at 12:40 today, 20 minutes early! It spoiled Mrs. Sharma's maths test.\n\nGopal always " +
+        "rings the bell. Did he get it wrong? Find all 5 clues and think about the times!";
 
     public override string Question => "Who made the bell ring early?";
 
     public override string Culprit => SchoolPeople.Aarav;
 
     public override string SolvedText =>
-        "Correct! At 11:00 Aarav climbed on a chair and moved the veranda clock 20 minutes forward, so lunch - and his big " +
-        "football match - would start early. Gopal rang the bell by that clock, just like every day!";
+        "Correct! Aarav climbed on a chair and moved the veranda clock 20 minutes forward, so his football match would " +
+        "start early. Gopal rang the bell by that clock!";
 
     // A wrong answer explains why that person did not do it
     public override string WrongTextFor(string suspectName)
     {
         switch (suspectName)
         {
-            case SchoolPeople.Gopal: return "Not Gopal! He rang the bell when the veranda clock said 1:00 - but somebody had moved that clock 20 minutes forward. Who climbed on the chair?";
-            case SchoolPeople.Rohan: return "Not Rohan! The note about the big match is in Aarav's writing - and ask Gopal again about the chair.";
-            case SchoolPeople.Sharma: return "Not Mrs. Sharma! The early bell spoiled her own maths test.";
+            case SchoolPeople.Gopal: return "Not Gopal! He rang the bell by the veranda clock, but someone moved that clock forward. Who climbed on the " +
+                "chair?";
+            case SchoolPeople.Rohan: return "Not Rohan! The note about the match is Aarav's. Ask Gopal again about the chair.";
+            case SchoolPeople.Sharma: return "Not Mrs. Sharma! The early bell spoiled her own test.";
             default: return WrongText;
         }
     }
@@ -93,8 +95,8 @@ public class EarlyBellPuzzle : SchoolPuzzle
         Transform clue = ClueBuilder.MakeClueArea("Clue - Two Clocks", null, clock + new Vector3(0f, 0f, -0.08f), new Vector3(0.55f, 0.55f, 0.14f), Vector3.zero);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "The veranda clock says 1:25 - but the clock in Class 5B says 1:05! The veranda clock is 20 minutes fast. Someone has moved its hands.",
-            "Compare the veranda clock with the clock in Class 5B.");
+            "The veranda clock says 1:25, but the classroom clock says 1:05! The veranda clock is 20 minutes fast.",
+            "Compare the veranda clock with the classroom clock.");
     }
 
     // Clue 2: a chair right under the clock, with dusty football-boot stud marks on its seat
@@ -113,8 +115,8 @@ public class EarlyBellPuzzle : SchoolPuzzle
         }
 
         return ClueBuilder.AddClue(clue.gameObject,
-            "A chair is standing right under the veranda clock. On its seat are dusty boot marks with little round dots - the studs of football boots!",
-            "The veranda clock hangs up high. How could someone reach it?");
+            "A chair is under the veranda clock. It has dusty marks from football boots on the seat!",
+            "The veranda clock is up high. How could someone reach it?");
     }
 
     // Clue 3: Gopal's bell register on a little table by the bell
@@ -139,8 +141,8 @@ public class EarlyBellPuzzle : SchoolPuzzle
         SchoolProps.OpenBook(clue, new Vector3(0f, 0.002f, 0f), 0f, RegisterCover, lines, 0.015f, SchoolProps.Ink);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Gopal's bell register says: \"Lunch bell 1:00 - by the veranda clock.\" Gopal always rings the bell by the veranda clock!",
-            "Gopal writes down every bell he rings. Read his register by the bell.");
+            "Gopal's bell book says: \"Lunch bell 1:00 - by the veranda clock.\"",
+            "Read Gopal's bell book, next to the bell.");
     }
 
     // Clue 4: Mrs. Sharma's maths test papers on her desk in Class 5B
@@ -154,8 +156,8 @@ public class EarlyBellPuzzle : SchoolPuzzle
             "MATHS TEST - 5B\n\nStarted: 12:15\nStopped by the bell\nat 12:40 (my watch!)\n\n20 minutes too early!\n- Mrs. Sharma", 0.016f, RedPen);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Mrs. Sharma's maths test papers say: \"Started 12:15. Stopped by the bell at 12:40 (my watch!) - 20 minutes too early!\"",
-            "Check the papers on the teacher's desk in Class 5B.");
+            "Mrs. Sharma's test papers say: \"Stopped by the bell at 12:40 (my watch!) - 20 minutes too early!\"",
+            "Check the papers on the teacher's desk.");
     }
 
     // Clue 5: Aarav's note about the big match, on the veranda bench next to his bag
@@ -167,7 +169,7 @@ public class EarlyBellPuzzle : SchoolPuzzle
         SchoolProps.SchoolBag(null, SchoolBuilder.VerandaBenchSeat + new Vector3(-0.35f, 0.017f, 0f), 180f, new Color(0.2f, 0.5f, 0.3f));
 
         ClueBuilder.AddClue(clue.gameObject,
-            "A note in Aarav's handwriting is lying on the bench: \"BIG MATCH at lunch! 5B vs 5A. Be there EARLY!!\"",
-            "Look on the veranda benches. Has someone left a note?");
+            "A note from Aarav is on the bench: \"BIG MATCH at lunch! Be there EARLY!!\"",
+            "Has someone left a note on the veranda benches?");
     }
 }

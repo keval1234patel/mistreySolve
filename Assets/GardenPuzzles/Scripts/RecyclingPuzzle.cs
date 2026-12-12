@@ -45,17 +45,17 @@ public class RecyclingPuzzle : GardenPuzzle
         new Rubbish { thing = Recyclable.CerealBox, position = new Vector3(-2.35f, 0.475f, 1.2f), turn = -10f, bin = Bin.Paper,
             hint = "The flat cereal box landed on the bench.", tip = "A cereal box is made of card - and card goes with paper!" },
         new Rubbish { thing = Recyclable.PlasticBottle, position = new Vector3(-3.2f, 0.035f, -0.05f), turn = 40f, onItsSide = true, bin = Bin.PlasticAndTins,
-            hint = "The plastic bottle rolled to the edge of the pond.", tip = "This bottle is plastic - light and squashy, not glass. Which bin is for plastic?" },
+            hint = "The plastic bottle rolled to the edge of the pond.", tip = "This bottle is plastic, not glass. Which bin is for plastic?" },
         new Rubbish { thing = Recyclable.TinCan, position = new Vector3(4.7f, 0.04f, 2.3f), turn = 70f, onItsSide = true, bin = Bin.PlasticAndTins,
-            hint = "The tin can rolled under the swing.", tip = "A tin can is metal. In this garden, metal tins go in the same bin as plastic!" },
+            hint = "The tin can rolled under the swing.", tip = "A tin can is metal. Metal tins go in the bin with plastic!" },
         new Rubbish { thing = Recyclable.GlassBottle, position = new Vector3(6.85f, 0.09f, 1.2f), turn = 15f, onItsSide = true, bin = Bin.Glass,
-            hint = "The glass bottle rolled into the tulip bed.", tip = "That's glass - hard and see-through. Look for the GLASS bin!" },
+            hint = "The glass bottle rolled into the tulip bed.", tip = "That's glass. Look for the glass bin!" },
         new Rubbish { thing = Recyclable.BananaPeel, position = new Vector3(0.1f, 0.03f, 2.6f), turn = 0f, bin = Bin.Compost,
-            hint = "The banana peel is on the stepping-stone path.", tip = "A banana peel is food waste. It can turn into compost for the flowers!" },
+            hint = "The banana peel is on the stepping-stone path.", tip = "A banana peel is food waste. It goes in the compost!" },
         new Rubbish { thing = Recyclable.EggShells, position = new Vector3(-1.1f, 0.02f, 8.75f), turn = 30f, bin = Bin.Compost,
-            hint = "The egg shells blew under a bush by the back fence.", tip = "Egg shells come from food - where does food waste go?" },
+            hint = "The egg shells blew under a bush by the back fence.", tip = "Egg shells are food waste. Where does food waste go?" },
         new Rubbish { thing = Recyclable.GrassCuttings, position = new Vector3(1.3f, 0.04f, 7.25f), turn = 0f, bin = Bin.Compost,
-            hint = "The grass cuttings landed next to the vegetable bed.", tip = "Grass cuttings are garden waste - they make great compost!" },
+            hint = "The grass cuttings landed next to the vegetable bed.", tip = "Grass cuttings go in the compost!" },
     };
 
     // The jam jar: it lies on the path by the shed, and comes apart into a glass jar and a metal lid
@@ -74,11 +74,9 @@ public class RecyclingPuzzle : GardenPuzzle
     public override string TaskCounterText => "Things recycled";
 
     public override string Story =>
-        "WHOOSH! A big gust of wind knocked over the rubbish bag by the recycling bins, and rubbish blew all over the garden!\n\n" +
-        "Find all the rubbish and put each thing in the right recycling bin: PAPER & CARD (blue), PLASTIC & TINS (yellow), " +
-        "GLASS (green) or COMPOST (brown). The bins are by the house, next to the side gate. Click a thing to pick it up, " +
-        "then click its bin.\n\n" +
-        "Look closely: one thing is made of two parts that go in different bins!";
+        "WHOOSH! The wind blew rubbish all over the garden!\n\nPut each thing in the right bin: paper (blue), plastic " +
+        "and tins (yellow), glass (green) or compost (brown). The bins are by the side gate.\n\nCareful: one thing has " +
+        "two parts that go in different bins!";
 
     public override string Question => "Can you recycle all the rubbish?";
 
@@ -86,8 +84,7 @@ public class RecyclingPuzzle : GardenPuzzle
     public override string Culprit => "Rohan";
 
     public override string SolvedText =>
-        "Well done, recycling hero! Paper and card, plastic and tins, glass and compost are all in the right bins - and the " +
-        "garden is tidy again. Rohan promises to tie the bag next time!";
+        "Well done, recycling hero! Everything is in the right bin, and the garden is tidy again.";
 
     // Set up the garden for this puzzle
     public override void Build(PuzzleScene scene)
@@ -240,8 +237,8 @@ public class RecyclingPuzzle : GardenPuzzle
         whole.task = task;
         whole.holdTip = "It's made of two things! Press R to twist the lid off.";
         whole.splitsInto = new[] { jarPart, lidPart };
-        whole.splitTip = "Almost! The jam jar is made of two things: a glass jar and a metal lid. Press R to twist the lid off first!";
-        whole.splitMessage = "Twist, twist... POP! The lid is off. The glass jar is in your hand, and the metal lid is on the ground. They go in different bins!";
+        whole.splitTip = "The jam jar has two parts: a glass jar and a metal lid. Press R to twist the lid off first!";
+        whole.splitMessage = "POP! The lid is off. The glass jar and the metal lid go in different bins!";
         whole.Setup(Recyclables.SizeOf(Recyclable.JamJar) + new Vector3(0.06f, 0.06f, 0.06f));
 
         jarPart.gameObject.SetActive(false);

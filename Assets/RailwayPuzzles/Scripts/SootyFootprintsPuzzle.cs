@@ -17,26 +17,25 @@ public class SootyFootprintsPuzzle : RailwayPuzzle
     public override PuzzleDifficulty Difficulty => PuzzleDifficulty.Medium;
 
     public override string Story =>
-        "Lata mopped the waiting-room floor until it SHONE. Five minutes later, it's covered in black, sooty footprints!\n\n" +
-        "Who made the sooty footprints? Find all 5 clues - and be careful, one clue might trick you!";
+        "Lata mopped the waiting room floor until it shone. Five minutes later, it's covered in black, sooty " +
+        "footprints!\n\nWho made them? Find all 5 clues. Careful: one is a trick!";
 
     public override string Question => "Who made the sooty footprints?";
 
     public override string Culprit => RailwayPeople.Rohan;
 
     public override string SolvedText =>
-        "Correct! Rohan climbed up onto the coal tender to see how a steam engine works - and then ran into the waiting room in " +
-        "his coal-black trainers! He helps Lata mop the floor again, and Mr. Fernandes promises to show him the engine properly - " +
-        "from the platform, with a grown-up.";
+        "Correct! Rohan climbed onto the coal truck to see the engine, then ran into the waiting room in his " +
+        "coal-black trainers! He helped Lata mop again.";
 
     // A wrong answer explains why that person did not do it
     public override string WrongTextFor(string suspectName)
     {
         switch (suspectName)
         {
-            case RailwayPeople.Fernandes: return "Not Mr. Fernandes! His hands are black from shovelling coal, but the footprints are SMALL - far too small for his big boots.";
-            case RailwayPeople.Lata: return "Not Lata! She's the one who mopped the floor so nicely.";
-            case RailwayPeople.Mom: return "Not Mom! Her sandals are clean - and the footprints are made by small trainers.";
+            case RailwayPeople.Fernandes: return "Not Mr. Fernandes! His hands are sooty, but the footprints are far too small for his boots.";
+            case RailwayPeople.Lata: return "Not Lata! She mopped the floor.";
+            case RailwayPeople.Mom: return "Not Mom! Her sandals are clean, and the prints are from small trainers.";
             default: return WrongText;
         }
     }
@@ -76,8 +75,8 @@ public class SootyFootprintsPuzzle : RailwayPuzzle
         ClueBuilder.CoverTrail(clue, new[] { new Vector3(-7.8f, 0f, -3.9f), new Vector3(-8.1f, 0f, -5.9f), from, to }, 0.7f); // every part of the trail can be clicked
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Black, sooty FOOTPRINTS all over Lata's clean floor! They are SMALL - a child's trainers, with zig-zag soles.",
-            "Look at the floor of the waiting room.");
+            "Black, sooty footprints! They're small, from a child's trainers.",
+            "Look at the waiting room floor.");
     }
 
     // Clue 2: a lump of coal kept as a "souvenir" on a bench, and a cricket ball black with soot
@@ -90,7 +89,7 @@ public class SootyFootprintsPuzzle : RailwayPuzzle
         SchoolProps.Blobs(clue, new Vector3(0.12f, 0.04f, 0.02f), new Vector3(0.05f, 0.05f, 0.05f), 10, 0.015f, RailwayProps.Soot, 0.2f, 91);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "On the bench: a shiny LUMP OF COAL, kept like a treasure - and a red CRICKET BALL covered in black soot!",
+            "On the bench: a lump of coal and a red cricket ball covered in soot!",
             "Look at the benches in the waiting room.");
     }
 
@@ -103,8 +102,8 @@ public class SootyFootprintsPuzzle : RailwayPuzzle
         Shapes.Part(PrimitiveType.Capsule, "Trainer Print", new Vector3(0.15f, 0.02f, -0.06f), new Vector3(0.075f, 0.1f, 0.02f), new Color(0.3f, 0.3f, 0.33f), new Vector3(0f, 0f, 20f), clue, false, 0.1f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "In the coal heaped on the tender: a dent where someone scrambled up, and a SMALL TRAINER PRINT! Somebody climbed up there.",
-            "Look at the coal heaped on top of the tender, behind the steam engine.");
+            "There's a small trainer print in the coal on the coal truck! Somebody climbed up there.",
+            "Look at the coal on the truck behind the steam engine.");
     }
 
     // Clue 4: Rohan's white trainers are black with coal dust
@@ -115,7 +114,7 @@ public class SootyFootprintsPuzzle : RailwayPuzzle
             SchoolProps.Blobs(clue, new Vector3(side * 0.1f, -0.02f, 0.03f), new Vector3(0.1f, 0.06f, 0.16f), 10, 0.035f, RailwayProps.Soot, 0.2f, 92 + side);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Rohan's white trainers are BLACK with coal dust - all over the toes and the soles!",
+            "Rohan's white trainers are black with coal dust!",
             "Look at everyone's shoes.");
     }
 
@@ -124,7 +123,7 @@ public class SootyFootprintsPuzzle : RailwayPuzzle
     {
         Transform clue = MarksOnHand(scene, RailwayPeople.Fernandes, "Clue - Sooty Hands", RailwayProps.Soot, 930);
         ClueBuilder.AddClue(clue.gameObject,
-            "Mr. Fernandes's hands are BLACK with soot from shovelling coal into Little Star's firebox. (But how big are his boots?)",
+            "Mr. Fernandes's hands are black with soot from the coal. (But how big are his boots?)",
             "Look at everyone's hands.");
     }
 }

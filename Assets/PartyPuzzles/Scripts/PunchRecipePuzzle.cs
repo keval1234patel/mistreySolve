@@ -33,15 +33,15 @@ public class PunchRecipePuzzle : PartyPuzzle
     static readonly Step[] Recipe =
     {
         new Step { ingredient = Ingredient.Ice, name = "the ice cubes", spot = PartyBuilder.FreezerSpot + new Vector3(-0.07f, 0.86f, 0f),
-            layer = new Color(0.8f, 0.92f, 1f), layerHeight = 0.06f, hint = "Step 1: the ice cubes - they're in the freezer (its door is open, in the dining room)." },
+            layer = new Color(0.8f, 0.92f, 1f), layerHeight = 0.06f, hint = "Step 1: ice cubes, in the open freezer in the dining room." },
         new Step { ingredient = Ingredient.OrangeJuice, name = "the orange juice", spot = PartyBuilder.SideboardTop + new Vector3(-0.25f, 0.11f, 0f),
-            layer = new Color(1f, 0.55f, 0.1f), layerHeight = 0.08f, hint = "Step 2: the orange juice - it's on the sideboard, between the snack bowls." },
+            layer = new Color(1f, 0.55f, 0.1f), layerHeight = 0.08f, hint = "Step 2: orange juice, on the long cupboard between the bowls." },
         new Step { ingredient = Ingredient.Mango, name = "the mango slices", spot = new Vector3(4f, F + 0.98f, 0.18f),
-            layer = new Color(1f, 0.8f, 0.15f), layerHeight = 0.07f, hint = "Step 3: the mango slices - they're on the dining-room window sill." },
+            layer = new Color(1f, 0.8f, 0.15f), layerHeight = 0.07f, hint = "Step 3: mango slices, on the dining room window sill." },
         new Step { ingredient = Ingredient.Lemonade, name = "the lemonade", spot = new Vector3(-2.55f, F + 0.55f, -0.6f),
-            layer = new Color(1f, 0.97f, 0.65f), layerHeight = 0.07f, hint = "Step 4: the lemonade - it's on the cool box, out on the porch." },
+            layer = new Color(1f, 0.97f, 0.65f), layerHeight = 0.07f, hint = "Step 4: lemonade, on the cool box on the porch." },
         new Step { ingredient = Ingredient.Mint, name = "the mint leaves", spot = new Vector3(-0.6f, F + 0.99f, 8.82f),
-            layer = new Color(0.35f, 0.75f, 0.35f), layerHeight = 0.025f, hint = "Step 5: the mint leaves - they're on the living-room window sill, next to the tall plant." },
+            layer = new Color(0.35f, 0.75f, 0.35f), layerHeight = 0.025f, hint = "Step 5: mint leaves, on the living room window sill." },
     };
 
     const string RecipeText =
@@ -56,11 +56,9 @@ public class PunchRecipePuzzle : PartyPuzzle
     public override string TaskCounterText => "Recipe steps done";
 
     public override string Story =>
-        "Dadi is famous for her rainbow party punch, but she's busy with the birthday cake. \"Can you make it for me? " +
-        "Follow my recipe EXACTLY, step by step!\"\n\n" +
-        "Her recipe card is on the party table, next to the big glass jug. Read it, then find the five ingredients around " +
-        "the house and put them in the jug IN THE RIGHT ORDER. Click an ingredient to pick it up, then click the jug.\n\n" +
-        "Watch the jug fill up like a rainbow!";
+        "Dadi is busy, so you can make her rainbow punch!\n\nRead her recipe card next to the big jug on the party " +
+        "table. Find the 5 ingredients and put them in the jug in the right order.\n\nWatch the jug fill up like a " +
+        "rainbow!";
 
     public override string Question => "Can you make Dadi's rainbow punch?";
 
@@ -68,8 +66,7 @@ public class PunchRecipePuzzle : PartyPuzzle
     public override string Culprit => PartyPeople.Mom;
 
     public override string SolvedText =>
-        "Well done! Ice, orange juice, mango, lemonade and mint on top: Dadi's rainbow punch is perfect - a stripe of every colour! " +
-        "Dadi says it's even better than hers, and everyone raises a glass to Meera.";
+        "Well done! Dadi's rainbow punch is perfect, with a stripe of every colour!";
 
     public override CastSpot[] Cast => new[]
     {
@@ -158,7 +155,7 @@ public class PunchRecipePuzzle : PartyPuzzle
         place.paint = new[] { glass.GetComponent<Renderer>() };
         place.holdingPrompt = "Put {0} in the jug";
         place.emptyHandsPrompt = "The punch jug";
-        place.emptyHandsText = "This is the punch jug. Read Dadi's recipe card next to it, then bring the ingredients one by one, in order!";
+        place.emptyHandsText = "This is the punch jug. Read Dadi's recipe, then bring the ingredients in order!";
         place.Setup(new Vector3(0.35f, JugHeight + 0.15f, 0.35f), Vector3.zero);
         return place;
     }

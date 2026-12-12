@@ -12,25 +12,25 @@ public class WhistlePuzzle : BeachPuzzle
     public override string Title => "The Lifeguard's Missing Whistle";
 
     public override string Story =>
-        "Kiran the lifeguard needs her whistle to call the swimmers back to safety - but it has gone missing from round her neck!\n\n" +
-        "Who took the lifeguard's whistle? Find all 3 clues.";
+        "Kiran the lifeguard needs her whistle to keep swimmers safe, but it's missing!\n\nWho took it? Find all 3 " +
+        "clues.";
 
     public override string Question => "Who took Kiran's whistle?";
 
     public override string Culprit => BeachPeople.Rohan;
 
     public override string SolvedText =>
-        "Correct! Rohan borrowed Kiran's whistle to be the umpire for his beach cricket match - every time somebody was out: PHEEEP! " +
-        "He gave it back and said sorry. Kiran explained that a lifeguard's whistle keeps swimmers safe, so it must never be borrowed.";
+        "Correct! Rohan borrowed the whistle to be the umpire in his cricket game. PHEEEP! He gave it back and said " +
+        "sorry.";
 
     // A wrong answer explains why that person did not do it
     public override string WrongTextFor(string suspectName)
     {
         switch (suspectName)
         {
-            case BeachPeople.Kiran: return "Not Kiran! It's her own whistle - she needs it to keep the swimmers safe.";
-            case BeachPeople.Joe: return "Not Uncle Joe! He has his own bell on the van - he doesn't need a whistle.";
-            case BeachPeople.Dadi: return "Not Dadi! She heard the whistle, but she was over by the beach huts.";
+            case BeachPeople.Kiran: return "Not Kiran! It's her own whistle.";
+            case BeachPeople.Joe: return "Not Uncle Joe! He has a bell on his van.";
+            case BeachPeople.Dadi: return "Not Dadi! She was over by the beach huts.";
             default: return WrongText;
         }
     }
@@ -71,8 +71,8 @@ public class WhistlePuzzle : BeachPuzzle
         Shapes.Part(PrimitiveType.Capsule, "Whistle", new Vector3(0f, 0.47f, -0.05f), new Vector3(0.035f, 0.04f, 0.035f), CordBlue, new Vector3(0f, 0f, 90f), clue, false, 0.7f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "A blue WHISTLE is hanging by its cord from the cricket stumps - the lifeguard's whistle!",
-            "Look at the cricket stumps at the end of the beach.");
+            "The lifeguard's blue whistle is hanging on the cricket stumps!",
+            "Look at the cricket stumps.");
     }
 
     // Clue 2: a scorecard on the sand: "UMPIRE: ROHAN - Out = PHEEEP!"
@@ -84,8 +84,8 @@ public class WhistlePuzzle : BeachPuzzle
         BeachProps.Shell(clue, new Vector3(0.06f, 0.006f, -0.1f), Color.white, 30f); // holding it down in the breeze
 
         ClueBuilder.AddClue(clue.gameObject,
-            "A cricket scorecard, held down by a shell: \"BEACH CRICKET - Rohan 32 not out. UMPIRE: ROHAN (Out = PHEEEP!)\"",
-            "Is there any paper on the sand by the stumps?");
+            "A cricket scorecard says \"UMPIRE: ROHAN (Out = PHEEEP!)\"",
+            "Is there any paper by the stumps?");
     }
 
     // Clue 3: blue whistle cord wound round the handle of Rohan's cricket bat
@@ -98,7 +98,7 @@ public class WhistlePuzzle : BeachPuzzle
             Shapes.Part(PrimitiveType.Cylinder, "Whistle Cord", new Vector3(0f, -0.06f + i * 0.03f, 0f), new Vector3(0.042f, 0.004f, 0.042f), CordBlue, new Vector3(i * 6f, 0f, 0f), clue, false);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "A piece of BLUE whistle cord is wound round the handle of Rohan's cricket bat!",
-            "Look closely at the cricket bat.");
+            "Blue whistle cord is wound round Rohan's cricket bat!",
+            "Look at the cricket bat.");
     }
 }

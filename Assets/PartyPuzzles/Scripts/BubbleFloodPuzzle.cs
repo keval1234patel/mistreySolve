@@ -30,26 +30,25 @@ public class BubbleFloodPuzzle : PartyPuzzle
     public override PuzzleDifficulty Difficulty => PuzzleDifficulty.Medium;
 
     public override string Story =>
-        "POP! POP! POP! The bubble machine has gone crazy - there are bubbles floating all over the living room! " +
-        "Somebody filled it with far too much bubble mix.\n\n" +
-        "Who did it? Find all 4 clues - but be careful, one clue is a trick!";
+        "POP! POP! The bubble machine went crazy. There are bubbles all over the living room!\n\nWho filled it with " +
+        "too much bubble mix? Find all 4 clues. Careful: one is a trick!";
 
     public override string Question => "Who filled the bubble machine?";
 
     public override string Culprit => PartyPeople.Dad;
 
     public override string SolvedText =>
-        "Correct! Dad poured the WHOLE bottle of bubble mix into the machine \"to make it extra fun\" - he put his coffee " +
-        "down to do it and got soap all over his hand. Then he filmed the bubble flood on his phone! Meera says it's the best party ever.";
+        "Correct! Dad poured the whole bottle in \"to make it extra fun\". He got soap on his hand and filmed the " +
+        "bubbles on his phone!";
 
     // A wrong answer explains why that person did not do it
     public override string WrongTextFor(string suspectName)
     {
         switch (suspectName)
         {
-            case PartyPeople.Rohan: return "Not Rohan! The white stuff on his face is WHIPPED CREAM - he sneaked a taste of the cake. It isn't soap!";
-            case PartyPeople.Meera: return "Not Meera! She was busy opening her birthday cards, and her hands aren't soapy.";
-            case PartyPeople.Dadi: return "Not Dadi! She drinks chai from a glass, not coffee from a mug - and her hands aren't soapy.";
+            case PartyPeople.Rohan: return "Not Rohan! The white stuff on his face is whipped cream from the cake, not soap!";
+            case PartyPeople.Meera: return "Not Meera! She was opening her cards, and her hands aren't soapy.";
+            case PartyPeople.Dadi: return "Not Dadi! She drinks chai from a glass, not coffee from a mug. And her hands aren't soapy.";
             default: return WrongText;
         }
     }
@@ -126,8 +125,8 @@ public class BubbleFloodPuzzle : PartyPuzzle
         SchoolProps.Circle(ring, Vector2.zero, 0.04f, 0.007f, CoffeeStain, 14);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "An EMPTY bottle of bubble mix is lying next to the machine. It says \"Use ONE capful only!\" - and right beside it is a brown ring left by a COFFEE MUG.",
-            "Where are all the bubbles coming from? Look closely around the bubble machine.");
+            "An empty bubble mix bottle says \"Use ONE capful only!\" Next to it is a coffee mug ring.",
+            "Look around the bubble machine.");
     }
 
     // Clue 2: soap bubbles all over Dad's hand (the one holding his coffee mug)
@@ -135,8 +134,8 @@ public class BubbleFloodPuzzle : PartyPuzzle
     {
         Transform clue = MarksOnHand(scene, PartyPeople.Dad, "Clue - Soapy Hand", SoapFoam, 70, true);
         ClueBuilder.AddClue(clue.gameObject,
-            "Dad's hand is covered in soapy bubbles - even his coffee mug is slippery with soap!",
-            "Bubble mix is very soapy. Look at everyone's hands.");
+            "Dad's hand is covered in soap. Even his coffee mug is soapy!",
+            "Look at everyone's hands.");
     }
 
     // Clue 3: Dad's phone, propped up on the coffee table, still filming the bubbles
@@ -156,8 +155,8 @@ public class BubbleFloodPuzzle : PartyPuzzle
         SchoolProps.Write(screen, "REC\n\nDAD'S\nVIDEO:\nBUBBLES!", new Vector2(0.005f, 0f), 0.011f, Color.white);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "A phone is standing on the coffee table, filming the bubbles! The screen says \"REC - DAD'S VIDEO: BUBBLES!\"",
-            "Somebody wanted to remember the bubble flood. Is anything filming it?");
+            "A phone is filming the bubbles! The screen says \"DAD'S VIDEO: BUBBLES!\"",
+            "Is anything filming the bubbles?");
     }
 
     // Clue 4 (the trick): white foam on Rohan's nose and cheek - it looks like soap, but it's whipped cream from the cake
@@ -169,7 +168,7 @@ public class BubbleFloodPuzzle : PartyPuzzle
         Shapes.Part(PrimitiveType.Sphere, "Cream on Cheek", new Vector3(0.05f, -0.01f, -0.015f), new Vector3(0.04f, 0.025f, 0.015f), WhippedCream, new Vector3(0f, 0f, 20f), clue, false, 0.6f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Rohan has white foam on his nose and cheek! Is it bubble soap... or something else? (It smells sweet, like cake!)",
-            "Is anyone's face covered in something white? Look closely.");
+            "Rohan has white foam on his face! Is it soap? (It smells sweet, like cake!)",
+            "Does anyone have something white on their face?");
     }
 }

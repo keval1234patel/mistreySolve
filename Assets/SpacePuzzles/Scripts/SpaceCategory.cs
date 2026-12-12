@@ -19,7 +19,8 @@ public static class SpaceCategory
             BuildPersonForPhoto = SpacePeople.BuildForPhoto,
             // Inside a space station: the hum of the machines, soft beeps, and a dreamy, starry tune
             Mood = new PlaceMood { SoundTheme = "space", Outdoors = false, Warmth = 0.02f },
-            Description = "Blast off to Star Base Seven! Moon rocks vanish, robots play football and ice cream disappears. Can you solve every mystery in space?",
+            Description = "Blast off to Star Base Seven! Moon rocks vanish, robots play football and ice cream disappears. Can you solve " +
+                "every case?",
             BuildPlace = SpaceBuilder.Build,
             Puzzles = new Puzzle[]
             {

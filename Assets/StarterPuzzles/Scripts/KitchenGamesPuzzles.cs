@@ -23,14 +23,12 @@ public class DeliveryHelperPuzzle : Puzzle
     public override bool IsTask => true;
     public override string TaskCounterText => "Deliveries";
     public override string Story =>
-        "Everyone in the kitchen needs a little help today - and you're the helper!\n\n" +
-        "Click on Dad, Meera and Rohan to hear what each of them needs. Then find it, pick it up, and click on the person " +
-        "to give it to them.\n\nCan you make everyone happy?";
+        "Everyone in the kitchen needs help today!\n\nClick on Dad, Meera and Rohan to hear what they need. Find it, " +
+        "pick it up, and click the person to give it to them.";
     public override string Question => "Can you help everyone?";
     public override string Culprit => "Nobody";
     public override string SolvedText =>
-        "Well done, super helper! Dad has his newspaper, Meera has her library book and Rohan has his cricket ball. " +
-        "Everyone is smiling - thanks to you!";
+        "Well done, super helper! Dad has his newspaper, Meera has her book and Rohan has his ball.";
 
     public override void Build(PuzzleScene scene)
     {
@@ -78,14 +76,12 @@ public class KitchenHideSeekPuzzle : Puzzle
     public override bool IsTask => true;
     public override string TaskCounterText => "People found";
     public override string Story =>
-        "Rohan, Meera and Dad are playing hide and seek in the kitchen - and it's YOUR turn to find them!\n\n" +
-        "Look carefully for anything that gives them away: something sticking out, feet that show, a tummy that's too big " +
-        "to hide! When you spot someone, click on their hiding place.\n\nReady or not, here you come!";
+        "Rohan, Meera and Dad are hiding in the kitchen. It's your turn to find them!\n\nLook for things that give " +
+        "them away, like feet that show. Click their hiding place when you spot them.";
     public override string Question => "Can you find everyone?";
     public override string Culprit => "Nobody";
     public override string SolvedText =>
-        "Found you all! Rohan was in the cardboard box, Meera was behind the curtain, and Dad was (nearly) behind the bookshelf. " +
-        "Now it's your turn to hide!";
+        "Found you all! Rohan was in the box, Meera was behind the curtain, and Dad was (nearly) behind the bookshelf.";
 
     public override void Build(PuzzleScene scene)
     {
@@ -148,14 +144,12 @@ public class WhatChangedPuzzle : Puzzle
     public override bool IsTask => true;
     public override string TaskCounterText => "Changes found";
     public override string Story =>
-        "A memory game! You have 20 seconds to look all round the kitchen and remember everything you see.\n\n" +
-        "Then close your eyes... and 4 things will change! When you open them, find each thing that changed and click it.\n\n" +
-        "Look at colours, times, and where things are. Ready? Press Start, and the 20 seconds begin!";
+        "A memory game! Look around the kitchen for 20 seconds and remember what you see.\n\nThen 4 things will " +
+        "change. Find each one and click it.\n\nPress Start when you're ready!";
     public override string Question => "Can you spot what changed?";
     public override string Culprit => "Nobody";
     public override string SolvedText =>
-        "Amazing memory! The vase turned red, the clock jumped from 2:00 to 6:30, the pot vanished from " +
-        "the stove and a chair moved. You spotted them all - a true detective's eyes!";
+        "Amazing memory! The vase turned red, the clock changed from 2:00 to 6:30, the pot vanished and a chair moved.";
 
     public override void Build(PuzzleScene scene)
     {
@@ -212,15 +206,12 @@ public class SoundDetectivePuzzle : Puzzle
     public override bool IsTask => true;
     public override string TaskCounterText => "Sounds found";
     public override string Story =>
-        "Ring, drip, tick, squeak! Strange sounds keep coming from different places in the kitchen.\n\n" +
-        "Listen carefully: the sound gets LOUDER as you get closer. The words at the top of the screen help too - Cold, Warm, " +
-        "Hot... VERY HOT! When you find what's making the sound, click it. Then listen for the next one!\n\n" +
-        "Turn your sound on for this one!";
+        "Strange sounds are coming from around the kitchen!\n\nThe sound gets louder as you get closer. The words at " +
+        "the top help too: Cold, Warm, Hot! Click the thing making the sound.\n\nTurn your sound on!";
     public override string Question => "Can you find every sound?";
     public override string Culprit => "Nobody";
     public override string SolvedText =>
-        "Super ears! You found Dad's ringing phone, the dripping tap, the ticking alarm clock under the sofa and Rohan's squeaky " +
-        "duck in the plant pot. You're a real sound detective!";
+        "Super ears! You found the phone, the dripping tap, the alarm clock and Rohan's squeaky duck.";
 
     public override void Build(PuzzleScene scene)
     {
@@ -295,16 +286,13 @@ public class CrackTheCodePuzzle : Puzzle
     public override bool IsTask => true;
     public override string TaskCounterText => "Steps done";
     public override string Story =>
-        "Dad's secret biscuit tin has a lock with 3 number wheels - and he's challenged you to open it!\n\n" +
-        "First read his note, next to the tin on the dining table. It tells you where each number is hiding in the kitchen. " +
-        "Find each clue and work out its number.\n\n" +
-        "Then click the wheels to set the code, and press the red OPEN button. Careful - every wrong try loses a star, " +
-        "so don't guess!";
+        "Dad's biscuit tin has a lock with 3 number wheels. Can you open it?\n\nRead Dad's note next to the tin. It " +
+        "tells you where to find each number.\n\nSet the wheels, then press the red OPEN button. Each wrong try loses " +
+        "a star!";
     public override string Question => "Can you crack Dad's code?";
     public override string Culprit => "Nobody";
     public override string SolvedText =>
-        "CLICK! The tin is open! The code was 2 - 4 - 3: two oranges, 4:00 on the clock and three chairs. " +
-        "Dad's chocolate biscuits are yours - share them with Rohan and Meera!";
+        "CLICK! It's open! The code was 2 - 4 - 3: two oranges, 4:00 on the clock and three chairs. Enjoy the biscuits!";
 
     public override void Build(PuzzleScene scene)
     {
@@ -325,20 +313,20 @@ public class CrackTheCodePuzzle : Puzzle
         TaskStep noteStep = FindGames.Step(scene.game, "Dad's note", "Dad's note is on the dining table, next to the blue biscuit tin.");
         TaskStep[] clueSteps =
         {
-            FindGames.Step(scene.game, "1st number: the oranges", "The 1st number: look in the fruit bowl on the kitchen counter and count only the ORANGE fruits."),
-            FindGames.Step(scene.game, "2nd number: the clock", "The 2nd number: look up at the clock on the wall. Which hour does the short hand point to?"),
-            FindGames.Step(scene.game, "3rd number: the chairs", "The 3rd number: count the chairs round the dining table."),
+            FindGames.Step(scene.game, "1st number: the oranges", "1st number: count the oranges in the fruit bowl."),
+            FindGames.Step(scene.game, "2nd number: the clock", "2nd number: which hour does the clock show?"),
+            FindGames.Step(scene.game, "3rd number: the chairs", "3rd number: count the chairs round the table."),
         };
-        codeLock.openStep = FindGames.Step(scene.game, "open the tin", "Set the wheels to your 3 numbers (1st, 2nd, 3rd), then press the red OPEN button.");
+        codeLock.openStep = FindGames.Step(scene.game, "open the tin", "Set the wheels to your 3 numbers, then press OPEN.");
 
         FindSpot[] clues =
         {
             FindSpot.Create("the fruit bowl", new Vector3(-4.55f, 1.0f, 2.75f), new Vector3(0.45f, 0.35f, 0.45f), "Count the oranges",
-                "The fruit bowl! Count only the ORANGE fruits - that's the 1st number of the code.", clueSteps[0]),
+                "The fruit bowl! Count only the oranges. That's the 1st number.", clueSteps[0]),
             FindSpot.Create("the clock", new Vector3(0f, 2.2f, 4.8f), new Vector3(0.6f, 0.6f, 0.3f), "Read the clock",
-                "The clock! Which hour does it show? That's the 2nd number of the code.", clueSteps[1]),
+                "The clock! Which hour does it show? That's the 2nd number.", clueSteps[1]),
             FindSpot.Create("the chairs", new Vector3(-1.15f, 0.5f, 0f), new Vector3(0.55f, 1.0f, 0.55f), "Count the chairs",
-                "The chairs! How many chairs are round the dining table? That's the 3rd number of the code.", clueSteps[2]),
+                "The chairs! How many are round the table? That's the 3rd number.", clueSteps[2]),
         };
         foreach (FindSpot clue in clues) clue.Active = false;
 

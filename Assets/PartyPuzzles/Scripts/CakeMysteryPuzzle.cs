@@ -17,7 +17,8 @@ public class CakeMysteryPuzzle : PartyPuzzle
     public override PuzzleDifficulty Difficulty => PuzzleDifficulty.Hard;
 
     public override string Story =>
-        "One slice of Meera's birthday cake is missing! Mom went to get the matches at 5:35. She came back at 5:45.\n\nWho ate the slice? Find all 5 clues and check the times. Careful: more than one person may have done it!";
+        "A slice of Meera's birthday cake is missing! Mom was out from 5:35 to 5:45.\n\nWho ate it? Find all 5 clues " +
+        "and check the times. More than one person may have done it!";
 
     public override string Question => "Who ate the slice of cake?";
 
@@ -27,8 +28,8 @@ public class CakeMysteryPuzzle : PartyPuzzle
     public override bool AskForSeveralCulprits => true;
 
     public override string SolvedText =>
-        "Correct! Rohan and Aarav planned it together! When Mom went out at 5:35, they gave each other two thumbs up " +
-        "and shared one slice - with sticky pink fingers to prove it. Luckily, there's plenty of cake left for everyone!";
+        "Correct! Rohan and Aarav planned it together. When Mom went out, they shared a slice. Their pink fingers " +
+        "prove it!";
 
     // A wrong answer explains what is missing or who did not do it
     public override string WrongTextForChoice(string[] chosen)
@@ -36,13 +37,13 @@ public class CakeMysteryPuzzle : PartyPuzzle
         bool rohan = System.Array.IndexOf(chosen, PartyPeople.Rohan) >= 0;
         bool aarav = System.Array.IndexOf(chosen, PartyPeople.Aarav) >= 0;
         if (System.Array.IndexOf(chosen, PartyPeople.Dadi) >= 0)
-            return "Not Dadi! She only eats toffees - and there is no pink icing on her fingers.";
+            return "Not Dadi! She only eats toffees, and her fingers have no pink icing.";
         if (System.Array.IndexOf(chosen, PartyPeople.Mom) >= 0)
-            return "Not Mom! She was out fetching the matches when the slice vanished.";
+            return "Not Mom! She was out getting the matches.";
         if (rohan && !aarav)
-            return "You found one of them! But Rohan had a partner. Read the secret napkin again: R + A.";
+            return "You found one! But Rohan had a partner. Read the napkin again: R + A.";
         if (aarav && !rohan)
-            return "You found one of them! But Aarav had a partner. Read the secret napkin again: R + A.";
+            return "You found one! But Aarav had a partner. Read the napkin again: R + A.";
         return WrongText;
     }
 
@@ -84,8 +85,8 @@ public class CakeMysteryPuzzle : PartyPuzzle
     {
         Transform clue = PhotoBoard("Clue - Party Photos", new[] { ("5:00", "party"), ("5:30", "cake"), ("5:45", "cake cut"), ("5:50", "party") });
         ClueBuilder.AddClue(clue.gameObject,
-            "The party photos have times on them. At 5:30 the cake is whole - but at 5:45 a slice is missing! It happened while Mom was out.",
-            "There are photos on the wall by the archway. Look at the cake in them.");
+            "The party photos have times. At 5:30 the cake is whole. At 5:45 a slice is missing!",
+            "Look at the photos on the wall by the archway.");
     }
 
     // Clue 2: a paper napkin on the coffee table with a secret plan scribbled on it
@@ -99,8 +100,8 @@ public class CakeMysteryPuzzle : PartyPuzzle
         Shapes.Part(PrimitiveType.Sphere, "Icing Smudge", new Vector3(0.07f, -0.07f, -0.002f), new Vector3(0.03f, 0.02f, 0.002f), PartyProps.IcingPink, napkin, false, 0.8f);
 
         return ClueBuilder.AddClue(clue.gameObject,
-            "A napkin on the coffee table, with a pink icing smudge, says: \"SECRET SIGNAL: When Mom goes out, 2 thumbs up = GO! - R + A\"",
-            "Somebody wrote a secret plan. Look on the coffee table.");
+            "A napkin says: \"SECRET SIGNAL: When Mom goes out, 2 thumbs up = GO! - R + A\"",
+            "Look on the coffee table.");
     }
 
     // Clues 3 and 4: sticky pink icing on someone's fingers
@@ -108,8 +109,8 @@ public class CakeMysteryPuzzle : PartyPuzzle
     {
         Transform clue = MarksOnHand(scene, name, "Clue - Icing on " + name, PartyProps.IcingPink, seed, false);
         ClueBuilder.AddClue(clue.gameObject,
-            name + "'s fingers are covered in sticky PINK ICING - the same pink as Meera's birthday cake!",
-            "Look at everyone's hands. Whose fingers are sticky and pink?");
+            name + "'s fingers are sticky with pink icing, the same as Meera's cake!",
+            "Whose fingers are sticky and pink?");
     }
 
     // Clue 5 (the trick): Dadi's handbag on the armchair, full of toffee wrappers
@@ -128,7 +129,7 @@ public class CakeMysteryPuzzle : PartyPuzzle
         }
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Dadi's handbag is on the armchair, with lots of shiny toffee wrappers spilling out of it! Dadi does love sweets...",
-            "Somebody has a secret sweet tooth. Whose bag is on the armchair?");
+            "Dadi's handbag is full of toffee wrappers! Dadi loves sweets...",
+            "Whose bag is on the armchair?");
     }
 }

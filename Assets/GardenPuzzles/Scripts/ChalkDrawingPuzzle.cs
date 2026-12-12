@@ -21,15 +21,15 @@ public class ChalkDrawingPuzzle : GardenPuzzle
     public override string Title => "The Chalk Drawing on the Path";
 
     public override string Story =>
-        "Dad spent all morning washing the garden path. Now there is a big chalk drawing all over it!\n\n" +
-        "Find all 3 clues to find the artist.";
+        "Dad washed the garden path all morning. Now there's a big chalk drawing on it!\n\nFind all 3 clues to find " +
+        "the artist.";
 
     public override string Question => "Who drew on the path?";
 
     public override string Culprit => "Meera";
 
     public override string SolvedText =>
-        "Correct! Meera drew the cat. It is signed with an 'M' for Meera, and her hands are pink with chalk dust!";
+        "Correct! Meera drew the cat. It's signed 'M' for Meera, and her hands are pink with chalk!";
 
     // A wrong answer explains why that person did not do it
     public override string WrongTextFor(string suspectName)
@@ -101,8 +101,8 @@ public class ChalkDrawingPuzzle : GardenPuzzle
         Strip(clue, topRight, bottomRight, LineWidth, LineHeight, ChalkBlue);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "A big chalk drawing of a cat is on the clean path. In the corner it is signed with a big letter 'M'!",
-            "Look at the garden path. Is there a name on the drawing?");
+            "A big chalk cat is drawn on the path. It's signed with the letter 'M'!",
+            "Look at the drawing on the path. Is there a name?");
     }
 
     // Clue 2: Meera's hands are covered in pink chalk dust - the same pink as the cat
@@ -113,8 +113,8 @@ public class ChalkDrawingPuzzle : GardenPuzzle
         Blobs(clue, new Vector3(0f, 0f, 0.03f), new Vector3(0.045f, 0.06f, 0.09f), 10, 0.022f, ChalkPink, 0f, 8);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Meera's hands are covered in pink chalk dust - the same pink as the cat drawing!",
-            "Chalk leaves dust on your fingers. Look at everyone's hands.");
+            "Meera's hands are covered in pink chalk, the same pink as the cat!",
+            "Look at everyone's hands.");
     }
 
     // Clue 3: a box of coloured chalk sticking out of Meera's hoodie pocket
@@ -130,7 +130,7 @@ public class ChalkDrawingPuzzle : GardenPuzzle
             Shapes.Part(PrimitiveType.Cylinder, "Chalk Stick", new Vector3(-0.027f + i * 0.018f, 0.07f, 0.012f), new Vector3(0.014f, 0.025f, 0.014f), sticks[i], clue, false);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "A box of coloured chalk is sticking out of Meera's hoodie pocket!",
-            "Where would you keep chalk? Look in everyone's pockets.");
+            "A box of chalk is in Meera's hoodie pocket!",
+            "Look in everyone's pockets.");
     }
 }

@@ -33,15 +33,12 @@ public class SpaceHuntPuzzle : SpacePuzzle
     public override bool IsTask => true;
     public override string TaskCounterText => "Treasure hunt";
     public override string Story =>
-        "Welcome to Star Base Seven! To say hello, Commander Asha has hidden a treasure somewhere on the station - and made a " +
-        "treasure hunt to find it.\n\nThe first clue is on the bench in front of the big window. Each clue is a little rolled-up " +
-        "note that tells you where to find the next one. The note you're looking for glows softly.\n\nFollow all the clues to find " +
-        "the treasure!";
+        "Commander Asha hid a treasure on the station!\n\nThe first clue is on the bench in front of the big window. " +
+        "Each clue tells you where the next one is. Look for the glowing notes.";
     public override string Question => "Can you find Commander Asha's treasure?";
     public override string Culprit => "Nobody"; // not a mystery: everyone just smiles at the end
     public override string SolvedText =>
-        "You found it! By Bolt's dock is Commander Asha's treasure: a real astronaut badge, a packet of astronaut ice cream and a " +
-        "glow-in-the-dark star map! Welcome to space, explorer!";
+        "You found it! An astronaut badge, astronaut ice cream and a glow-in-the-dark star map!";
 
     public override CastSpot[] Cast => new[]
     {
@@ -60,7 +57,7 @@ public class SpaceHuntPuzzle : SpacePuzzle
 
         TrailProps.BuildHunt(scene.game, "Space Hunt", true, Clues, "Clue",
             new Vector3(SpaceBuilder.RobotHome.x, 0f, SpaceBuilder.RobotHome.z - 1.1f), 180f, "Commander Asha's treasure",
-            "The treasure is right next to Bolt's charging dock, between the dock and the wall.", AddBadge);
+            "The treasure is next to Bolt's dock, between the dock and the wall.", AddBadge);
     }
 
     // An astronaut badge and a packet of astronaut ice cream
@@ -86,16 +83,16 @@ public class SpaceHidingHuntPuzzle : SpacePuzzle
             hint = "The first note is on the dining table in the galley." },
         new TrailProps.Clue { place = "under the commander's chair", spot = SpaceBuilder.CaptainChair + new Vector3(0.15f, 0.005f, 0.1f), yaw = 0f,
             riddle = "Note 2: Now look NEXT TO Bolt the robot's charging dock!",
-            hint = "UNDER the chair means on the floor beneath its seat. It's the blue chair in front of the control desk." },
+            hint = "Look on the floor under the blue chair at the control desk." },
         new TrailProps.Clue { place = "next to Bolt's dock", spot = new Vector3(SpaceBuilder.RobotHome.x - 0.85f, 0.005f, SpaceBuilder.RobotHome.z), yaw = 0f,
             riddle = "Note 3: Next, look IN FRONT OF the big round airlock door!",
-            hint = "NEXT TO the dock means on the floor just beside Bolt's glowing charging pad." },
+            hint = "Look on the floor beside Bolt's glowing pad." },
         new TrailProps.Clue { place = "in front of the airlock", spot = new Vector3(0.6f, 0.005f, SpaceBuilder.MinZ + 0.8f), yaw = 0f,
             riddle = "Note 4: Look BEHIND the tomato plants in the space garden!",
-            hint = "IN FRONT OF the airlock means on the floor right in front of the big round door with yellow stripes." },
+            hint = "Look on the floor in front of the round door with yellow stripes." },
         new TrailProps.Clue { place = "behind the tomato plants", spot = new Vector3(-12.95f, 0.005f, 1.1f), yaw = 90f,
             riddle = "Last note: the treasure is UNDER the round mission table!",
-            hint = "BEHIND the tomato plants means between the plant pots and the shelves against the wall." },
+            hint = "Look between the plant pots and the shelves on the wall." },
     };
 
     public override string Title => "Chef Marco's Hiding Spots";
@@ -103,14 +100,12 @@ public class SpaceHidingHuntPuzzle : SpacePuzzle
     public override bool IsTask => true;
     public override string TaskCounterText => "Hiding spots found";
     public override string Story =>
-        "Chef Marco has hidden a treasure round the station, using hiding words: ON, UNDER, NEXT TO, IN FRONT OF and BEHIND!\n\n" +
-        "Every note tells you a place AND a hiding word, so read carefully. The notes don't glow this time. His first note is on " +
-        "the dining table in the galley.\n\nFollow all the notes to find the treasure!";
+        "Chef Marco hid a treasure! His notes use hiding words: on, under, next to, in front of and behind.\n\nRead " +
+        "each note carefully. The notes don't glow this time. His first note is on the dining table in the galley.";
     public override string Question => "Can you find Chef Marco's treasure?";
     public override string Culprit => "Nobody"; // not a mystery: everyone just smiles at the end
     public override string SolvedText =>
-        "You found every hiding spot! Under the mission table is Chef Marco's treasure: his secret recipe for space pizza, a chef's " +
-        "hat just your size, and a cupcake with a rocket on top!";
+        "You found every hiding spot! Chef Marco's treasure: his pizza recipe, a chef's hat and a rocket cupcake!";
 
     public override CastSpot[] Cast => new[]
     {
@@ -129,7 +124,7 @@ public class SpaceHidingHuntPuzzle : SpacePuzzle
 
         TrailProps.BuildHunt(scene.game, "Space Hiding Hunt", false, Clues, "Note",
             new Vector3(0f, 0f, -0.55f), 0f, "Chef Marco's treasure",
-            "UNDER the mission table means on the floor beneath the round table, under the hologram.", AddCupcake);
+            "Look on the floor under the round mission table.", AddCupcake);
     }
 
     // A cupcake with a little rocket on top
@@ -155,13 +150,13 @@ public class SpaceRiddleHuntPuzzle : SpacePuzzle
             hint = "The first riddle is on the bench in front of the big window." },
         new TrailProps.Clue { place = "Saturn's stand", spot = SpaceBuilder.PlanetStandSpot(5) + new Vector3(0f, 0.005f, -0.45f), yaw = 0f,
             riddle = "Riddle 2: I'm cold inside, and I'm full of sweet treats that astronauts love to eat!",
-            hint = "The planet with shiny rings = SATURN. It's on stand number 6, by the window." },
+            hint = "Riddle 1 is Saturn, on stand 6 by the window." },
         new TrailProps.Clue { place = "the freezer", spot = new Vector3(SpaceBuilder.FreezerSpot.x - 0.8f, 0.005f, SpaceBuilder.FreezerSpot.z), yaw = 90f,
             riddle = "Riddle 3: I'm round and I'm heavy, and behind me is the way out into space. Never open me without a helmet!",
-            hint = "Cold inside, full of sweet treats = the FREEZER of astronaut ice cream, in the galley." },
+            hint = "Riddle 2 is the ice cream freezer, in the galley." },
         new TrailProps.Clue { place = "the airlock", spot = new Vector3(-0.6f, 0.005f, SpaceBuilder.MinZ + 0.8f), yaw = 0f,
             riddle = "Last riddle: I beep and I bleep, I hover and float, and I sleep on a pad that glows! The treasure is right beside my pad.",
-            hint = "Round, heavy, and the way out into space = the AIRLOCK door, in the middle of the south wall." },
+            hint = "Riddle 3 is the airlock door, in the middle of the south wall." },
     };
 
     public override string Title => "Dr. Osei's Riddle Trail";
@@ -169,14 +164,13 @@ public class SpaceRiddleHuntPuzzle : SpacePuzzle
     public override bool IsTask => true;
     public override string TaskCounterText => "Riddles solved";
     public override string Story =>
-        "Dr. Osei loves riddles almost as much as he loves science, and he's made a riddle trail all round the station!\n\n" +
-        "Each riddle describes something on Star Base Seven - what it looks like, or what it DOES. Work out what it is, and go and " +
-        "find the next riddle there. His first riddle is on the bench by the big window.\n\nSolve all the riddles to find the treasure!";
+        "Dr. Osei made a riddle trail around the station!\n\nEach riddle describes something on the station. Work out " +
+        "what it is, then go there to find the next riddle. The first one is on the bench by the big window.";
     public override string Question => "Can you solve Dr. Osei's riddles?";
     public override string Culprit => "Nobody"; // not a mystery: everyone just smiles at the end
     public override string SolvedText =>
-        "You solved every riddle! Beside Bolt's dock is Dr. Osei's treasure: a real mini telescope, a moon-rock crystal and a " +
-        "certificate that says \"SPACE SCIENTIST\" - with your name on it!";
+        "You solved every riddle! Dr. Osei's treasure: a mini telescope, a moon crystal and a SPACE SCIENTIST " +
+        "certificate!";
 
     public override CastSpot[] Cast => new[]
     {
@@ -195,7 +189,7 @@ public class SpaceRiddleHuntPuzzle : SpacePuzzle
 
         TrailProps.BuildHunt(scene.game, "Space Riddle Hunt", false, Clues, "Riddle",
             new Vector3(SpaceBuilder.RobotHome.x + 1.15f, 0f, SpaceBuilder.RobotHome.z), 90f, "Dr. Osei's treasure",
-            "Beeps, bleeps, hovers and sleeps on a glowing pad = BOLT the robot. The treasure is right beside his charging dock.", AddTelescope);
+            "The last riddle is Bolt the robot. The treasure is beside his dock.", AddTelescope);
     }
 
     // A little toy telescope and a sparkly crystal

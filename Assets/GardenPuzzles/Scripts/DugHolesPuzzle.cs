@@ -20,8 +20,8 @@ public class DugHolesPuzzle : GardenPuzzle
     public override string Title => "Who Dug the Holes?";
 
     public override string Story =>
-        "Someone has dug little holes all over the lawn, right next to the side path! Raju is not happy.\n\n" +
-        "Find all 4 clues. Careful - one of them is a trick!";
+        "Someone dug little holes all over the lawn by the side path! Raju is not happy.\n\nFind all 4 clues. Careful: " +
+        "one is a trick!";
 
     public override string Question => "Who dug the holes?";
 
@@ -31,16 +31,17 @@ public class DugHolesPuzzle : GardenPuzzle
     public override PuzzleDifficulty Difficulty => PuzzleDifficulty.Medium;
 
     public override string SolvedText =>
-        "Correct! Dad lost his car keys on the way to the car, so he dug along the side path looking for them. His spade and his note give him away!";
+        "Correct! Dad dropped his car keys by the path, so he dug holes looking for them. His spade and his note gave " +
+        "him away!";
 
     // A wrong answer explains why that person did not do it
     public override string WrongTextFor(string suspectName)
     {
         switch (suspectName)
         {
-            case "Rohan": return "Not Rohan! The spade has 'DAD' written on it. Who lost their car keys?";
-            case "Meera": return "Not Meera! She saw who was walking up and down the path. Who was it?";
-            case "Raju": return "Not Raju! A gardener would never dig holes in a lawn. Whose spade is it?";
+            case "Rohan": return "Not Rohan! The spade says 'DAD'. Who lost their car keys?";
+            case "Meera": return "Not Meera! Who did she see walking up and down the path?";
+            case "Raju": return "Not Raju! A gardener would never dig holes in a lawn.";
             default: return WrongText;
         }
     }
@@ -78,8 +79,8 @@ public class DugHolesPuzzle : GardenPuzzle
         }
 
         ClueBuilder.AddClue(clue.gameObject,
-            "The holes are in a straight line along the side path, all the way to the gate - the way to the car.",
-            "Look at the pattern of the holes. Where do they lead?");
+            "The holes go in a straight line along the side path, to the gate. That's the way to the car.",
+            "Where do the holes lead?");
     }
 
     // Clue 2: Dad's small spade near the gate, fresh mud on the blade and "DAD" written on the handle
@@ -98,8 +99,8 @@ public class DugHolesPuzzle : GardenPuzzle
         Shapes.Part(PrimitiveType.Cube, "Name Writing", new Vector3(0f, 0.041f, -0.1f), new Vector3(0.008f, 0.002f, 0.045f), Ink, clue, false);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "A small spade is lying near the gate, with fresh mud on it. The label on the handle says 'DAD'.",
-            "What could dig small holes? Look near the gate.");
+            "A small muddy spade is by the gate. The handle says 'DAD'.",
+            "Look near the gate.");
     }
 
     // Clue 3: a note on the patio table, in Dad's handwriting
@@ -113,8 +114,8 @@ public class DugHolesPuzzle : GardenPuzzle
         Shapes.Part(PrimitiveType.Cylinder, "Pen", new Vector3(0.12f, 0.006f, -0.03f), new Vector3(0.01f, 0.07f, 0.01f), Ink, new Vector3(90f, 60f, 0f), clue, false, 0.6f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "A note on the patio table, in Dad's handwriting: 'Where are my car keys?? I must have dropped them on the way to the car!'",
-            "Someone wrote a note. Check the patio table.");
+            "A note in Dad's writing: 'Where are my car keys?? I dropped them on the way to the car!'",
+            "Check the patio table.");
     }
 
     // Clue 4 (the trick): tiny cat paw prints wandering past the holes
@@ -134,7 +135,7 @@ public class DugHolesPuzzle : GardenPuzzle
         }
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Small cat paw prints are next to the holes. But a cat's paws are far too tiny to dig holes this big!",
-            "Did an animal visit the lawn? Look for tracks near the holes.");
+            "Cat paw prints are next to the holes. But a cat's paws are too tiny to dig holes this big!",
+            "Look for animal tracks near the holes.");
     }
 }

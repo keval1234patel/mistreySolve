@@ -10,8 +10,7 @@ public class MissingCakePuzzle : Puzzle
     public override string Title => "The Missing Cake";
 
     public override string Story =>
-        "Mom baked a chocolate cake for tonight's party. Now half of it is gone!\n\n" +
-        "Look around the kitchen, find 3 clues, and figure out who ate it.";
+        "Mom baked a chocolate cake for the party. Now half of it is gone!\n\nFind 3 clues to find out who ate it.";
 
     public override string Question => "Who ate the cake?";
 
@@ -21,7 +20,7 @@ public class MissingCakePuzzle : Puzzle
     public override string Culprit => "Meera";
 
     public override string SolvedText =>
-        "Correct! Meera ate the cake. The cake on her hoodie, the crumbs around her mouth and the frosting on her fingers all point to her.";
+        "Correct! Meera ate the cake. She had cake on her hoodie, her mouth and her fingers.";
 
     // Why the others didn't do it (shown after a wrong answer, so the player learns to look at the clues)
     public override string WrongTextFor(string suspectName)
@@ -29,9 +28,9 @@ public class MissingCakePuzzle : Puzzle
         switch (suspectName)
         {
             case "Rohan":
-                return "Not Rohan! His shirt is clean and his hands are clean - he was outside playing cricket. Who has cake on them?";
+                return "Not Rohan! His shirt and hands are clean. Who has cake on them?";
             case "Dad":
-                return "Not Dad! He only made coffee, and he doesn't even like chocolate. Look at everyone's hands, face and clothes again!";
+                return "Not Dad! He doesn't even like chocolate. Look at everyone's hands, face and clothes.";
             default:
                 return WrongText;
         }
@@ -69,8 +68,8 @@ public class MissingCakePuzzle : Puzzle
         Frosting(clue, "Frosting Drip", new Vector3(0.04f, -0.045f, 0.006f), new Vector3(0.04f, 0.05f, 0.015f), 0f);
         StarterProps.AddCrumbs(clue, new[] { new Vector3(-0.03f, 0.015f, 0.014f), new Vector3(0.02f, -0.01f, 0.015f), new Vector3(0.045f, 0.02f, 0.013f), new Vector3(-0.01f, -0.03f, 0.013f) }, 0.016f);
 
-        ClueBuilder.AddClue(clue.gameObject, "There is chocolate cake smeared on the front of Meera's hoodie.",
-            "Look at the clothes of each person. Is there cake on someone's tummy?");
+        ClueBuilder.AddClue(clue.gameObject, "There's chocolate cake on Meera's hoodie.",
+            "Look at everyone's clothes.");
     }
 
     // Clue 2: a little cake around Meera's mouth (attached to her head so it turns with it)
@@ -88,8 +87,8 @@ public class MissingCakePuzzle : Puzzle
         Frosting(clue, "Big Frosting Spot", new Vector3(-0.025f, -0.035f, 0f), new Vector3(0.05f, 0.04f, 0.02f), -10f);
         StarterProps.AddCrumbs(clue, new[] { new Vector3(-0.035f, -0.008f, 0.01f), new Vector3(-0.01f, -0.024f, 0.008f), new Vector3(0.015f, -0.032f, 0.004f) }, 0.009f);
 
-        ClueBuilder.AddClue(clue.gameObject, "Meera has little bits of chocolate cake around her mouth.",
-            "Look at the face of each person. Is there cake near someone's mouth?");
+        ClueBuilder.AddClue(clue.gameObject, "Meera has cake crumbs around her mouth.",
+            "Look at everyone's face.");
     }
 
     // Clue 3: chocolate frosting on the fingers of the hand Meera holds up in front of her
@@ -106,8 +105,8 @@ public class MissingCakePuzzle : Puzzle
         Frosting(clue, "Frosting on Palm", new Vector3(-0.02f, 0f, -0.05f), new Vector3(0.01f, 0.04f, 0.05f), 0f);
         StarterProps.AddCrumbs(clue, new[] { new Vector3(0.012f, 0.008f, 0.04f), new Vector3(-0.01f, -0.025f, 0.035f), new Vector3(0.008f, 0.03f, 0.03f) }, 0.011f);
 
-        ClueBuilder.AddClue(clue.gameObject, "Meera's fingers are covered in chocolate cake frosting.",
-            "Look at the hands of each person. Whose fingers are dirty?");
+        ClueBuilder.AddClue(clue.gameObject, "Meera's fingers are covered in chocolate frosting.",
+            "Look at everyone's hands.");
     }
 
     // One shiny blob of chocolate frosting (tilt = rotation in degrees around the forward axis)

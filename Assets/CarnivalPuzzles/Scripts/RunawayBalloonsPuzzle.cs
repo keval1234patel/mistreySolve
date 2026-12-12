@@ -14,27 +14,25 @@ public class RunawayBalloonsPuzzle : CarnivalPuzzle
     public override string Title => "The Runaway Balloons";
 
     public override string Story =>
-        "WHOOSH! Nearly all of Bubbles' balloons have floated away into the night sky! Somebody untied them " +
-        "from his balloon cart - you can see them high above the fair.\n\n" +
-        "Who let the balloons go? Find all 3 clues.";
+        "WHOOSH! Bubbles' balloons have floated away! Somebody cut them loose from his cart.\n\nWho did it? Find all 3 " +
+        "clues.";
 
     public override string Question => "Who let the balloons go?";
 
     public override string Culprit => CarnivalPeople.Dadi;
 
     public override string SolvedText =>
-        "Correct! A little girl was crying because she had no balloon, so kind Dadi snipped one free for her with her " +
-        "sewing scissors - and one for herself, tied to her walking stick... but she cut the main string, and the whole bunch floated away! Bubbles just laughed: " +
-        "\"At least the sky looks pretty!\"";
+        "Correct! Kind Dadi cut a balloon for a crying little girl, but she cut the main string by mistake. The whole " +
+        "bunch floated away!";
 
     // A wrong answer explains why that person did not do it
     public override string WrongTextFor(string suspectName)
     {
         switch (suspectName)
         {
-            case CarnivalPeople.Bubbles: return "Not Bubbles! They're his own balloons - he needs them to sell.";
-            case CarnivalPeople.Rohan: return "Not Rohan! He was at the prize stand, and he didn't have any scissors.";
-            case CarnivalPeople.Mom: return "Not Mom! She was buying popcorn at Auntie Rosa's stall.";
+            case CarnivalPeople.Bubbles: return "Not Bubbles! They're his own balloons.";
+            case CarnivalPeople.Rohan: return "Not Rohan! He was at the prize stand, and he had no scissors.";
+            case CarnivalPeople.Mom: return "Not Mom! She was buying popcorn.";
             default: return WrongText;
         }
     }
@@ -81,8 +79,8 @@ public class RunawayBalloonsPuzzle : CarnivalPuzzle
         Shapes.Part(PrimitiveType.Cube, "Balloon String", new Vector3(-0.08f, 0.003f, -0.04f), new Vector3(0.12f, 0.004f, 0.004f), Color.white, new Vector3(0f, 20f, 0f), clue, false);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Small sewing scissors with dark red handles are lying on the balloon cart, next to a snipped balloon string. Somebody cut the string!",
-            "Look on top of the balloon cart. What cut the string?");
+            "Small sewing scissors with dark red handles are on the cart, next to a cut string!",
+            "Look on top of the balloon cart.");
     }
 
     // Clue 2: one of Bubbles' shiny balloons, tied by its string to the handle of Dadi's walking stick
@@ -99,8 +97,8 @@ public class RunawayBalloonsPuzzle : CarnivalPuzzle
         CarnivalProps.Piece(clue, "Balloon String", tie - balloon, new Vector3(0f, -0.17f, 0f), 0.006f, Color.white);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "A shiny pink balloon - one of Bubbles' balloons! - is tied to the handle of Dadi's walking stick. She has been at the balloon cart...",
-            "Look at the people. Is anyone holding on to a balloon?");
+            "One of Bubbles' pink balloons is tied to Dadi's walking stick!",
+            "Is anyone holding a balloon?");
     }
 
     // Clue 3: a little girl's crayon drawing on the path: a smiling granny with glasses giving her a balloon
@@ -121,7 +119,7 @@ public class RunawayBalloonsPuzzle : CarnivalPuzzle
         SchoolProps.Line(page, new Vector2(0.06f, -0.03f), new Vector2(0.1f, 0.015f), 0.002f, Color.black);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "A child's crayon drawing is lying on the path. It shows a granny with glasses and a dark red shawl giving a little girl a balloon. It says: \"THANK YOU GRANNY!\"",
-            "Is there anything lying on the path near the balloon cart?");
+            "A child's drawing shows a granny in a dark red shawl giving a girl a balloon. It says \"THANK YOU GRANNY!\"",
+            "Is anything on the path near the balloon cart?");
     }
 }

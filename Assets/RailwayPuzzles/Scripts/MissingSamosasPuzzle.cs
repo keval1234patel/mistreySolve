@@ -24,7 +24,8 @@ public class MissingSamosasPuzzle : RailwayPuzzle
     public override PuzzleDifficulty Difficulty => PuzzleDifficulty.Hard;
 
     public override string Story =>
-        "Lata made 20 samosas. She went to get milk at 9:45. When she came back at 10:00, only 4 were left!\n\nWho ate the samosas? Find all 6 clues and check the times. Careful: more than one person may have done it!";
+        "Lata made 20 samosas. She went to get milk at 9:45. When she came back at 10:00, only 4 were left!\n\nWho ate " +
+        "them? Find all 6 clues and check the times. More than one person may have done it!";
 
     public override string Question => "Who ate Lata's samosas?";
 
@@ -34,9 +35,8 @@ public class MissingSamosasPuzzle : RailwayPuzzle
     public override bool AskForSeveralCulprits => true;
 
     public override string SolvedText =>
-        "Correct! Mr. Fernandes invited Dad up into the cab to see how Little Star works - and they took the samosas with them for a " +
-        "little snack. Then a bigger snack. Then sixteen samosas! They pay Lata for every one, and help her make a fresh batch for " +
-        "the passengers. Dad says it was the best breakfast of his life.";
+        "Correct! Mr. Fernandes showed Dad the engine cab, and they took the samosas for a snack. Sixteen samosas! " +
+        "They paid Lata for every one.";
 
     // A wrong answer explains what is missing or who did not do it
     public override string WrongTextForChoice(string[] chosen)
@@ -44,13 +44,13 @@ public class MissingSamosasPuzzle : RailwayPuzzle
         bool fernandes = System.Array.IndexOf(chosen, RailwayPeople.Fernandes) >= 0;
         bool dad = System.Array.IndexOf(chosen, RailwayPeople.Dad) >= 0;
         if (System.Array.IndexOf(chosen, RailwayPeople.Lata) >= 0)
-            return "Not Lata! They were her own samosas - she made them for the passengers.";
+            return "Not Lata! They were her own samosas.";
         if (System.Array.IndexOf(chosen, RailwayPeople.Rohan) >= 0)
-            return "Not Rohan! His fingers are red, but that's KETCHUP from his sandwich - samosa crumbs are golden.";
+            return "Not Rohan! His red fingers are ketchup. Samosa crumbs are golden.";
         if (fernandes && !dad)
-            return "You found one of them! But there are TWO chai glasses in the cab - and whose newspaper is on the driver's seat?";
+            return "You found one! But there are two chai glasses in the cab. Whose newspaper is on the seat?";
         if (dad && !fernandes)
-            return "You found one of them! But there are TWO chai glasses in the cab - and whose sooty fingerprints are on the basket?";
+            return "You found one! But there are two chai glasses in the cab. Whose sooty prints are on the basket?";
         return WrongText;
     }
 
@@ -96,8 +96,9 @@ public class MissingSamosasPuzzle : RailwayPuzzle
         SchoolProps.Note(clue, Vector3.zero, 0f, new Vector2(0.24f, 0.24f), "9:30 made 20 samosas\n9:45 went for milk\n10:00 only 4 LEFT!!\n16 GONE!", 0.018f, new Color(0.7f, 0.1f, 0.1f));
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Lata's notebook: \"9:30 made 20 samosas. 9:45 went for milk. 10:00 only 4 LEFT!! 16 GONE!\" They vanished between 9:45 and 10:00.",
-            "Look on Lata's chai counter, next to the samosas.");
+            "Lata's notebook: \"9:30 made 20 samosas. 9:45 went for milk. 10:00 only 4 LEFT!!\" They vanished between 9:45 " +
+            "and 10:00.",
+            "Look on Lata's counter, next to the samosas.");
     }
 
     // Clue 2: black, sooty fingerprints on the white cloth in the samosa basket
@@ -108,8 +109,8 @@ public class MissingSamosasPuzzle : RailwayPuzzle
             Shapes.Part(PrimitiveType.Sphere, "Sooty Fingerprint", Quaternion.Euler(0f, i * 25f - 40f, 0f) * new Vector3(0f, 0.098f, 0.1f), new Vector3(0.025f, 0.003f, 0.035f), RailwayProps.Soot, new Vector3(0f, i * 25f, 0f), clue, false, 0.1f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "BLACK, SOOTY FINGERPRINTS all over the white cloth in the samosa basket! Whoever took the samosas had hands black with soot.",
-            "Look closely at Lata's samosa basket.");
+            "Black, sooty fingerprints are on the samosa cloth! The person had hands black with soot.",
+            "Look at Lata's samosa basket.");
     }
 
     // Clue 3: a trail of golden samosa crumbs from the chai stall to the steam engine's cab
@@ -125,8 +126,8 @@ public class MissingSamosasPuzzle : RailwayPuzzle
         }
 
         ClueBuilder.AddClue(clue.gameObject,
-            "A trail of golden SAMOSA CRUMBS goes from Lata's stall, across the platform... right up to the steps of the steam engine's cab!",
-            "Look at the platform floor between the chai stall and the steam engine.");
+            "Golden samosa crumbs go from Lata's stall to the steam engine's cab!",
+            "Look at the floor between the chai stall and the engine.");
     }
 
     // Clue 4: two empty chai glasses and a plate covered in samosa crumbs, on the sill of the cab window
@@ -139,8 +140,8 @@ public class MissingSamosasPuzzle : RailwayPuzzle
         RailwayProps.ChaiGlass(clue, new Vector3(0.32f, 0.002f, 0.02f), false);
 
         return ClueBuilder.AddClue(clue.gameObject,
-            "In the engine's cab window: a plate covered in SAMOSA CRUMBS - and TWO empty chai glasses. TWO people had a feast in here!",
-            "Look through the big window of the steam engine's cab.");
+            "In the cab window: a plate of samosa crumbs and two empty chai glasses. Two people had a feast!",
+            "Look through the engine cab's window.");
     }
 
     // Clue 5: Dad's newspaper, open at the cricket page, on the driver's seat inside the cab
@@ -151,8 +152,8 @@ public class MissingSamosasPuzzle : RailwayPuzzle
         RailwayProps.Newspaper(clue, Vector3.zero, 180f, "CRICKET: INDIA WIN!");
 
         ClueBuilder.AddClue(clue.gameObject,
-            "On the driver's seat inside the cab: a newspaper, open at the CRICKET page! Who reads the cricket news every single morning...?",
-            "Look further inside the engine's cab, on the driver's seat.");
+            "On the driver's seat: a newspaper open at the cricket page! Who reads the cricket every morning?",
+            "Look on the driver's seat in the cab.");
     }
 
     // Clue 6 (the trick): Rohan's fingers are red with ketchup
@@ -160,7 +161,7 @@ public class MissingSamosasPuzzle : RailwayPuzzle
     {
         Transform clue = MarksOnHand(scene, RailwayPeople.Rohan, "Clue - Red Fingers", Ketchup, 777);
         ClueBuilder.AddClue(clue.gameObject,
-            "Rohan's fingers are sticky and RED! Is that from the samosas...? (Samosa crumbs are golden, though.)",
+            "Rohan's fingers are sticky and red! (But samosa crumbs are golden.)",
             "Look at everyone's hands.");
     }
 }

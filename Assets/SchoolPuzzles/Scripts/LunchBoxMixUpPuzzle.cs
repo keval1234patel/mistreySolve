@@ -49,10 +49,10 @@ public class LunchBoxMixUpPuzzle : SchoolPuzzle
     {
         switch (lunch)
         {
-            case Lunch.Mango: return "The lunch box with mango: who asked for their favourite fruit, mango, today?";
-            case Lunch.Chicken: return "The chicken sandwich: who needs lots of energy for cricket?";
-            case Lunch.PeanutButter: return "The peanut butter sandwich has no meat - and someone can't eat peanuts, so it isn't theirs!";
-            default: return "The veggie wrap has no meat AND no nuts: whose lunch must that be?";
+            case Lunch.Mango: return "The mango lunch: who asked for mango today?";
+            case Lunch.Chicken: return "The chicken sandwich: who needs energy for cricket?";
+            case Lunch.PeanutButter: return "The peanut butter sandwich has no meat. Someone can't eat peanuts, so it isn't theirs!";
+            default: return "The veggie wrap has no meat and no nuts. Whose lunch is that?";
         }
     }
 
@@ -65,11 +65,9 @@ public class LunchBoxMixUpPuzzle : SchoolPuzzle
     public override string TaskCounterText => "Lunch boxes delivered";
 
     public override string Story =>
-        "It's lunch time! Gopal brought the four lunch boxes in from the school bus, but it was raining and all the name stickers " +
-        "came off. Now the boxes look exactly the same!\n\n" +
-        "Put each lunch box on the right child's desk (every desk has a name card). Pick up a box to look inside, and talk to " +
-        "Rohan, Meera, Aarav and Priya to find out what they eat. Your notebook (N) remembers what everyone said.\n\n" +
-        "Think carefully: one child can't eat peanuts, and one doesn't eat meat!";
+        "The rain washed the name stickers off the four lunch boxes!\n\nPut each box on the right desk. Look inside a " +
+        "box, and talk to the children to find out what they eat.\n\nCareful: one child can't eat peanuts, and one " +
+        "doesn't eat meat!";
 
     public override string Question => "Whose lunch box is whose?";
 
@@ -77,8 +75,7 @@ public class LunchBoxMixUpPuzzle : SchoolPuzzle
     public override string Culprit => SchoolPeople.Gopal;
 
     public override string SolvedText =>
-        "Well done! Every lunch box is on the right desk: mango for Meera, chicken for Rohan, peanut butter for Priya - and the " +
-        "veggie wrap for Aarav, with no peanuts for him! Gopal promises to bring an umbrella for the lunch boxes next time.";
+        "Well done! Mango for Meera, chicken for Rohan, peanut butter for Priya, and the veggie wrap for Aarav!";
 
     public override CastSpot[] Cast
     {

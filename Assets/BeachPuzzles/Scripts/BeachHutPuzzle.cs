@@ -14,25 +14,25 @@ public class BeachHutPuzzle : BeachPuzzle
     public override string Title => "Who Painted the Beach Hut?";
 
     public override string Story =>
-        "The family's lovely blue beach hut - number 3 - has a surprise on its door: somebody has painted a GIANT ice cream on it!\n\n" +
-        "Who painted the beach hut? Find all 3 clues.";
+        "Somebody painted a giant ice cream on the door of the family's blue beach hut, number 3!\n\nWho did it? Find " +
+        "all 3 clues.";
 
     public override string Question => "Who painted the beach hut?";
 
     public override string Culprit => BeachPeople.Joe;
 
     public override string SolvedText =>
-        "Correct! Uncle Joe painted a giant ice cream on the hut as an advert, with an arrow pointing to his van! " +
-        "He said sorry and promised to paint the door blue again - right after giving everyone a free strawberry cone.";
+        "Correct! Uncle Joe painted it as an advert, with an arrow to his van! He promised to paint the door blue " +
+        "again.";
 
     // A wrong answer explains why that person did not do it
     public override string WrongTextFor(string suspectName)
     {
         switch (suspectName)
         {
-            case BeachPeople.Mom: return "Not Mom! It's her family's hut - she was surprised to see the painting.";
-            case BeachPeople.Pinto: return "Not Captain Pinto! He paints whales, not ice creams - and there's no pink paint on him.";
-            case BeachPeople.Meera: return "Not Meera! She likes the painting, but her hands are clean - and the arrow points to someone's van.";
+            case BeachPeople.Mom: return "Not Mom! It's her family's hut. She was surprised too.";
+            case BeachPeople.Pinto: return "Not Captain Pinto! There's no pink paint on him.";
+            case BeachPeople.Meera: return "Not Meera! Her hands are clean, and the arrow points to someone's van.";
             default: return WrongText;
         }
     }
@@ -75,8 +75,8 @@ public class BeachHutPuzzle : BeachPuzzle
         SchoolProps.Line(clue, new Vector2(-0.32f, -0.68f), new Vector2(-0.2f, -0.76f), 0.04f, PaintPink, 0.008f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "A GIANT ice cream is painted on the door of beach hut 3 - pink strawberry on a brown cone - with the words \"ICE CREAM - THIS WAY!\" and an arrow pointing along the beach...",
-            "Look at the door of the family's blue beach hut, number 3.");
+            "A giant pink ice cream is painted on hut 3, with \"ICE CREAM - THIS WAY!\" and an arrow...",
+            "Look at the door of the blue beach hut, number 3.");
     }
 
     // Clue 2: drips of pink and brown paint leading away from the hut, towards the promenade (and the van)
@@ -97,7 +97,7 @@ public class BeachHutPuzzle : BeachPuzzle
         ClueBuilder.CoverTrail(clue, new[] { start, end }, 0.8f); // every part of the trail can be clicked
 
         ClueBuilder.AddClue(clue.gameObject,
-            "A trail of pink and brown PAINT DRIPS leads away from the hut... along the beach towards the promenade. Follow them!",
+            "Drips of pink and brown paint lead away from the hut, towards the promenade.",
             "Look at the sand in front of the beach huts.");
     }
 
@@ -111,7 +111,7 @@ public class BeachHutPuzzle : BeachPuzzle
         Shapes.Part(PrimitiveType.Cube, "Brush Bristles", new Vector3(-0.1f, 0.17f, -0.01f), new Vector3(0.03f, 0.04f, 0.012f), PaintPink, new Vector3(0f, 0f, 15f), clue, false, 0.3f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Uncle Joe's apron is smudged with PINK and BROWN paint - and there's a paintbrush with pink bristles sticking out of his apron pocket!",
-            "Look at everyone's clothes. Has anybody been painting?");
+            "Uncle Joe's apron has pink and brown paint on it, and a pink paintbrush in the pocket!",
+            "Has anybody been painting?");
     }
 }

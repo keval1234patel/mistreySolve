@@ -19,24 +19,24 @@ public class RunningHosePuzzle : GardenPuzzle
     public override string Title => "Who Left the Hose Running?";
 
     public override string Story =>
-        "Someone left the garden tap running! The hose has made a huge puddle, and the lawn is flooded.\n\n" +
-        "Find all 3 clues to find out who forgot to turn the tap off.";
+        "Someone left the garden tap running! The lawn is flooded.\n\nFind all 3 clues. Who forgot to turn it off?";
 
     public override string Question => "Who left the tap running?";
 
     public override string Culprit => "Dad";
 
     public override string SolvedText =>
-        "Correct! Dad washed the car with the hose and forgot to turn the tap off. The bucket, the car sponge and his wet trousers give him away!";
+        "Correct! Dad washed the car and forgot to turn the tap off. The bucket, sponge and his wet trousers gave him " +
+        "away!";
 
     // A wrong answer explains why that person did not do it
     public override string WrongTextFor(string suspectName)
     {
         switch (suspectName)
         {
-            case "Rohan": return "Not Rohan! He is dry, and he was playing cricket, not washing a car.";
-            case "Meera": return "Not Meera! She is dry, and the clues are all about washing a car.";
-            case "Raju": return "Not Raju! He is dry, and a car sponge is not a gardening tool. Who has wet trousers?";
+            case "Rohan": return "Not Rohan! He's dry, and he was playing cricket.";
+            case "Meera": return "Not Meera! She's dry. The clues are about washing a car.";
+            case "Raju": return "Not Raju! He's dry. Who has wet trousers?";
             default: return WrongText;
         }
     }
@@ -96,8 +96,8 @@ public class RunningHosePuzzle : GardenPuzzle
         Blobs(clue, new Vector3(-0.2f, 0.02f, 0.15f), new Vector3(0.25f, 0.04f, 0.2f), 8, 0.04f, Water, 0.95f, 5);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "The hose is lying on the grass in a huge puddle, and water is still pouring out. Someone forgot to turn the tap off!",
-            "Follow the hose from the tap. Where does it end?");
+            "The hose is in a huge puddle, and water is still pouring out!",
+            "Follow the hose from the tap.");
     }
 
     // ---------- Bucket and sponge ----------
@@ -147,8 +147,8 @@ public class RunningHosePuzzle : GardenPuzzle
         BuildCarSoapBottle(clue, new Vector3(0.33f, 0f, -0.18f));
 
         ClueBuilder.AddClue(clue.gameObject,
-            "A bucket full of soapy water, a big yellow car sponge and a bottle of CAR WASH soap are next to the tap. Someone was washing a car!",
-            "What is sitting next to the garden tap?");
+            "A bucket of soapy water, a car sponge and car wash soap are by the tap. Someone was washing a car!",
+            "What is next to the garden tap?");
     }
 
     // A big yellow car sponge resting on the bucket rim, with little holes all over it and soap dripping off
@@ -206,7 +206,7 @@ public class RunningHosePuzzle : GardenPuzzle
         }
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Dad's trouser legs are soaking wet, and there are soap bubbles on them!",
+            "Dad's trousers are soaking wet, with soap bubbles on them!",
             "Who looks wet?");
     }
 }

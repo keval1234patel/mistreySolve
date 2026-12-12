@@ -43,7 +43,7 @@ public class LostPropertyPuzzle : SchoolPuzzle
         new BlownThing { thing = LostThing.MeeraHairBow, position = SchoolBuilder.DeskTop(3, 1) + new Vector3(0f, 0.025f, 0f), turn = new Vector3(0f, -90f, 0f), hint = "The hair bow is on a desk in the back row, in the middle." },
         new BlownThing { thing = LostThing.AaravFootball, position = new Vector3(-10.2f, F + 0.11f, 10.4f), turn = Vector3.zero, hint = "The football rolled to the corner by the steel cupboard." },
         new BlownThing { thing = LostThing.AaravBottle, position = SchoolBuilder.BenchSeat(2, 0) + new Vector3(0f, 0.06f, 0f), turn = new Vector3(0f, 0f, 90f), hint = "A water bottle is lying on a bench by the window." },
-        new BlownThing { thing = LostThing.PriyaNotebook, position = SchoolBuilder.DeskTop(0, 2) + new Vector3(0f, 0.013f, 0f), turn = new Vector3(0f, 80f, 0f), hint = "The notebook is on a desk in the front row, near the back wall of the room." },
+        new BlownThing { thing = LostThing.PriyaNotebook, position = SchoolBuilder.DeskTop(0, 2) + new Vector3(0f, 0.013f, 0f), turn = new Vector3(0f, 80f, 0f), hint = "The notebook is on a front-row desk, near the back wall." },
         new BlownThing { thing = LostThing.PriyaGlassesCase, position = new Vector3(-4.3f, F + 0.03f, 3.9f), turn = new Vector3(0f, 20f, 0f), hint = "The glasses case is on the floor by the classroom door." },
     };
 
@@ -54,10 +54,9 @@ public class LostPropertyPuzzle : SchoolPuzzle
     public override string TaskCounterText => "Things returned";
 
     public override string Story =>
-        "Gopal emptied the Lost Property box to clean it... and a gust of wind from the open window blew everything all over Class 5B!\n\n" +
-        "Put each lost thing back in its owner's cubby, at the back of the classroom. Every cubby has a name and a colour, and every " +
-        "lost thing has a coloured sticker. Click a thing to pick it up, then click the cubby with the same colour.\n\n" +
-        "Careful: two water bottles look exactly the same!";
+        "The wind blew the Lost Property things all over the classroom!\n\nPut each thing in its owner's cubby, at the " +
+        "back of the room. Each thing has a coloured sticker. Click a thing, then click the cubby with the same " +
+        "colour.\n\nCareful: two water bottles look the same!";
 
     public override string Question => "Can you return every lost thing?";
 
@@ -65,8 +64,7 @@ public class LostPropertyPuzzle : SchoolPuzzle
     public override string Culprit => SchoolPeople.Gopal;
 
     public override string SolvedText =>
-        "Well done! Every lost thing is back in the right cubby. Rohan has his cap, Meera her hair bow, Aarav his football, " +
-        "and Priya will find her notebook tomorrow. Gopal promises to close the window next time!";
+        "Well done! Every lost thing is back in the right cubby.";
 
     public override CastSpot[] Cast => new[]
     {

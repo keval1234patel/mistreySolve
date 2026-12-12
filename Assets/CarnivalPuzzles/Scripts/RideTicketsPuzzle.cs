@@ -58,11 +58,8 @@ public class RideTicketsPuzzle : CarnivalPuzzle
     public override string TaskCounterText => "Rides opened";
 
     public override string Story =>
-        "Mr. Singh dropped his ticket bag, and bundles of tickets scattered all across the fair! No ride can open until its " +
-        "ticket box has exactly the right number of tickets.\n\n" +
-        "Every ticket box has a big number on it. Find the 5 bundles of tickets, count the tickets in each one, and put it in " +
-        "the box with the same number. Click a bundle to pick it up, then click the ticket box.\n\n" +
-        "Watch the rides wake up one by one!";
+        "Mr. Singh dropped his ticket bag, and tickets flew all over the fair!\n\nEach ride's ticket box has a number " +
+        "on it. Find the 5 bundles, count the tickets in each, and put each bundle in the box with the same number.";
 
     public override string Question => "Can you open every ride?";
 
@@ -70,8 +67,7 @@ public class RideTicketsPuzzle : CarnivalPuzzle
     public override string Culprit => CarnivalPeople.Singh;
 
     public override string SolvedText =>
-        "Well done! Every ride has its tickets: the Ferris wheel and the carousel are turning, the bell is ready to ring, " +
-        "the mirror maze is open and the goats are waiting for visitors. Mr. Singh promises to zip up his ticket bag next time!";
+        "Well done! Every ride has its tickets, and the fair is running again!";
 
     public override CastSpot[] Cast => new[]
     {

@@ -24,14 +24,12 @@ public class GardenHelperPuzzle : GardenPuzzle
     public override bool IsTask => true;
     public override string TaskCounterText => "Deliveries";
     public override string Story =>
-        "Everyone in the garden has lost something - and you're the helper!\n\n" +
-        "Click on Raju, Dad, Meera and Rohan to hear what each of them needs. Then find it, pick it up, and click on the " +
-        "person to give it to them.\n\nCan you make everyone happy?";
+        "Everyone in the garden has lost something!\n\nClick on Raju, Dad, Meera and Rohan to hear what they need. " +
+        "Find it, pick it up, and click the person to give it to them.";
     public override string Question => "Can you help everyone?";
     public override string Culprit => "Nobody";
     public override string SolvedText =>
-        "Well done, super helper! Raju has his watering can, Dad has his sun hat, Meera has her skipping rope and Rohan " +
-        "has his football. Everyone is smiling - thanks to you!";
+        "Well done, super helper! Everyone has their things back.";
 
     public override void Build(PuzzleScene scene)
     {
@@ -128,14 +126,13 @@ public class GardenHideSeekPuzzle : GardenPuzzle
     public override bool IsTask => true;
     public override string TaskCounterText => "People found";
     public override string Story =>
-        "Raju counted to 20 - but he can't find anyone! Rohan, Meera and Dad are hiding somewhere in the garden.\n\n" +
-        "Help Raju find them. Look carefully for anything that gives them away: something poking up, a hair bow, " +
-        "a tummy that's too big to hide! When you spot someone, click on their hiding place.\n\nReady or not, here you come!";
+        "Rohan, Meera and Dad are hiding in the garden. Help Raju find them!\n\nLook for things that give them away, " +
+        "like a hair bow. Click their hiding place when you spot them.";
     public override string Question => "Can you find everyone?";
     public override string Culprit => "Nobody";
     public override string SolvedText =>
-        "Found you all! Rohan was behind the compost bin, Meera was behind a bush, and Dad was (nearly) behind the big tree. " +
-        "Raju says you're the best seeker in the garden!";
+        "Found you all! Rohan was behind the compost bin, Meera was behind a bush, and Dad was (nearly) behind the " +
+        "tree.";
 
     public override void Build(PuzzleScene scene)
     {
@@ -147,17 +144,17 @@ public class GardenHideSeekPuzzle : GardenPuzzle
         // Rohan: crouching behind the compost bin by the west fence, his head and bat poking up
         FindGames.Hide(scene.game, scene.rohan, new Vector3(-7.25f, -0.42f, 6.15f), 180f,
             FindSpot.Create("Rohan behind the compost bin", new Vector3(-7.25f, 0.6f, 5.75f), new Vector3(1.1f, 1.3f, 1.5f), "", "Found Rohan behind the compost bin!",
-                FindGames.Step(scene.game, "Rohan", "Look at the compost bin near the shed. Is that a cricket bat poking up behind it?")));
+                FindGames.Step(scene.game, "Rohan", "Look at the compost bin near the shed. Is that a cricket bat?")));
 
         // Meera: crouching behind a bush by the back fence, her hair bow showing over the top
         FindGames.Hide(scene.game, scene.meera, new Vector3(0.1f, -0.2f, 9.78f), 180f,
             FindSpot.Create("Meera behind the bush", new Vector3(0.1f, 0.65f, 9.55f), new Vector3(1.3f, 1.3f, 0.9f), "", "Found Meera behind the bush!",
-                FindGames.Step(scene.game, "Meera", "Look at the bushes along the back fence. Can you see a hair bow sticking up?")));
+                FindGames.Step(scene.game, "Meera", "Look at the bushes by the back fence. Can you see a hair bow?")));
 
         // Dad: "hiding" behind the big tree near the house - but he's much wider than its trunk!
         FindGames.Hide(scene.game, scene.dad, new Vector3(-7.15f, 0f, -3.8f), 90f,
             FindSpot.Create("Dad behind the tree", new Vector3(-6.95f, 0.95f, -3.8f), new Vector3(1.0f, 1.9f, 1.1f), "", "Found Dad behind the big tree!",
-                FindGames.Step(scene.game, "Dad", "Look at the big tree near the house. Is someone much wider than the tree trunk?")));
+                FindGames.Step(scene.game, "Dad", "Look at the big tree near the house. Is someone wider than the trunk?")));
     }
 }
 
@@ -176,14 +173,12 @@ public class GardenWhatChangedPuzzle : GardenPuzzle
     public override bool IsTask => true;
     public override string TaskCounterText => "Changes found";
     public override string Story =>
-        "A memory game in the garden! You have 30 seconds to look all round the garden and remember everything you see.\n\n" +
-        "Then close your eyes... and 4 things will change! When you open them, find each thing that changed and click it.\n\n" +
-        "Look at colours, at where things are, and at things that are new or gone. Ready? Press Start!";
+        "A memory game! Look around the garden for 30 seconds and remember what you see.\n\nThen 4 things will change. " +
+        "Find each one and click it.\n\nPress Start when you're ready!";
     public override string Question => "Can you spot what changed?";
     public override string Culprit => "Nobody";
     public override string SolvedText =>
-        "Amazing memory! The swing seat turned blue, the hose vanished, Mr. Whiskers the gnome went to visit the bird bath, " +
-        "and a big beach ball appeared on the lawn. You spotted them all!";
+        "Amazing memory! The swing turned blue, the hose vanished, the gnome moved and a beach ball appeared.";
 
     public override void Build(PuzzleScene scene)
     {
@@ -203,19 +198,19 @@ public class GardenWhatChangedPuzzle : GardenPuzzle
 
         // 2. The hose vanishes from its reel by the tap
         game.AddChange(Spot(scene.game, "the hose", new Vector3(GardenBuilder.TapPosition.x, 0.45f, -5.95f), new Vector3(0.8f, 0.8f, 0.6f),
-            "Yes! The green hose has VANISHED from its reel!", "Look at the house wall, by the garden tap. Is something missing?"),
+            "Look at the house wall by the tap. Is something missing?", "Look at the house wall, by the garden tap. Is something missing?"),
             () => { if (GardenBuilder.HoseCoil != null) GardenBuilder.HoseCoil.gameObject.SetActive(false); });
 
         // 3. Mr. Whiskers the gnome walks from the tulip bed to the bird bath
         game.AddChange(Spot(scene.game, "the gnome", GnomeNewSpot + new Vector3(0f, 0.35f, 0f), new Vector3(0.6f, 0.8f, 0.6f),
-            "Yes! Mr. Whiskers the gnome lives in the tulip bed - now he's by the bird bath!", "Mr. Whiskers the gnome lives in the tulip bed. Is he still there?"),
+            "The gnome lives in the tulip bed. Is he still there?", "Mr. Whiskers the gnome lives in the tulip bed. Is he still there?"),
             () => { if (GardenBuilder.Gnome != null) GardenBuilder.Gnome.SetPositionAndRotation(GnomeNewSpot, Quaternion.Euler(0f, 200f, 0f)); });
 
         // 4. A big beach ball appears on the lawn
         GameObject ball = BuildBeachBall(BallSpot);
         ball.SetActive(false);
         game.AddChange(Spot(scene.game, "the beach ball", BallSpot, new Vector3(0.5f, 0.5f, 0.5f),
-            "Yes! That beach ball wasn't there before - it's NEW!", "Look at the lawn near the house. Is there something that wasn't there before?"),
+            "Look at the lawn. Is there something new?", "Look at the lawn near the house. Is there something that wasn't there before?"),
             () => ball.SetActive(true));
     }
 
@@ -251,15 +246,12 @@ public class GardenSoundsPuzzle : GardenPuzzle
     public override bool IsTask => true;
     public override string TaskCounterText => "Sounds found";
     public override string Story =>
-        "Ring, drip, squeak, croak! Strange sounds keep coming from different places in the garden.\n\n" +
-        "Listen carefully: the sound gets LOUDER as you get closer. The words at the top of the screen help too - Cold, Warm, " +
-        "Hot... VERY HOT! When you find what's making the sound, click it. Then listen for the next one!\n\n" +
-        "Turn your sound on for this one!";
+        "Strange sounds are coming from around the garden!\n\nThe sound gets louder as you get closer. The words at " +
+        "the top help too: Cold, Warm, Hot! Click the thing making the sound.\n\nTurn your sound on!";
     public override string Question => "Can you find every sound?";
     public override string Culprit => "Nobody";
     public override string SolvedText =>
-        "Super ears! You found Dad's ringing phone on the bench, the dripping garden tap, Rohan's squeaky duck in the bird " +
-        "bath and a little frog by the pond. You're a real sound detective!";
+        "Super ears! You found the phone, the dripping tap, the squeaky duck and a little frog.";
 
     public override void Build(PuzzleScene scene)
     {
@@ -290,13 +282,13 @@ public class GardenSoundsPuzzle : GardenPuzzle
         Shapes.Part(PrimitiveType.Sphere, "Rubber Duck Paint", duck + new Vector3(0f, 0.09f, -0.035f), Vector3.one * 0.06f, DuckYellow, null, false, 0.7f);
         Shapes.Part(PrimitiveType.Cube, "Duck Beak Paint", duck + new Vector3(0f, 0.085f, -0.07f), new Vector3(0.03f, 0.012f, 0.03f), new Color(1f, 0.5f, 0.1f), null, false, 0.5f);
         hunt.AddSound(Sound(scene.game, "the squeaky duck", duck + new Vector3(0f, 0.05f, 0f), new Vector3(0.65f, 0.4f, 0.65f), "Found it: Rohan's squeaky toy duck, having a bath in the bird bath!",
-            "The squeaking comes from the middle of the lawn - look in the bird bath."), Load("squeak"), "something squeaking");
+            "The squeaking comes from the bird bath on the lawn."), Load("squeak"), "something squeaking");
 
         // 4. A little frog sitting on the grass at the edge of the pond
         Vector3 frog = new Vector3(-4.0f, 0f, -0.05f);
         BuildFrog(frog);
         hunt.AddSound(Sound(scene.game, "the croaking frog", frog + new Vector3(0f, 0.12f, 0f), new Vector3(0.4f, 0.3f, 0.35f), "Found it: a little green frog, sitting by the pond!",
-            "The croaking comes from the edge of the pond, on the side nearest the house."), Load("croak"), "something croaking");
+            "The croaking comes from the edge of the pond, near the house."), Load("croak"), "something croaking");
     }
 
     static AudioClip Load(string name) => Resources.Load<AudioClip>("Sounds/Effects/" + name);
@@ -346,16 +338,14 @@ public class RajusSeedBoxPuzzle : GardenPuzzle
     public override bool IsTask => true;
     public override string TaskCounterText => "Steps done";
     public override string Story =>
-        "Raju has locked his special seed box with a 3-number code - and he's challenged you to open it!\n\n" +
-        "First read his note, on the bench by the pond. It tells you where each number is hiding in the garden. " +
-        "Find each clue and work out its number.\n\n" +
-        "Then click the wheels to set the code, and press the red OPEN button. Careful - every wrong try loses a star, " +
-        "so don't guess!";
+        "Raju locked his seed box with a 3-number code. Can you open it?\n\nRead Raju's note on the bench by the pond. " +
+        "It tells you where to find each number.\n\nSet the wheels, then press the red OPEN button. Each wrong try " +
+        "loses a star!";
     public override string Question => "Can you crack Raju's code?";
     public override string Culprit => "Nobody";
     public override string SolvedText =>
-        "CLICK! The box is open! The code was 3 - 4 - 2: three pumpkins, four swing legs and two chairs. " +
-        "Inside are Raju's special sunflower seeds - and he says you can plant them yourself!";
+        "CLICK! It's open! The code was 3 - 4 - 2: three pumpkins, four swing legs and two chairs. Raju says you can " +
+        "plant his sunflower seeds!";
 
     public override void Build(PuzzleScene scene)
     {
@@ -372,23 +362,23 @@ public class RajusSeedBoxPuzzle : GardenPuzzle
                 Shapes.Part(PrimitiveType.Cube, "Seed Packet Paper", new Vector3(-0.1f + i * 0.1f, 0.15f, 0f), new Vector3(0.08f, 0.1f, 0.015f), packets[i], new Vector3(-15f, 0f, 0f), box, false, 0.2f);
         });
 
-        TaskStep noteStep = FindGames.Step(scene.game, "Raju's note", "Raju's note is on the bench beside the pond, next to the green seed box.");
+        TaskStep noteStep = FindGames.Step(scene.game, "Raju's note", "Raju's note is on the bench by the pond.");
         TaskStep[] clueSteps =
         {
-            FindGames.Step(scene.game, "1st number: the pumpkins", "The 1st number: count ALL the pumpkins in the pumpkin patch - big ones AND small ones. Look under the leaves!"),
-            FindGames.Step(scene.game, "2nd number: the swing", "The 2nd number: look at the swing. How many wooden legs hold it up?"),
-            FindGames.Step(scene.game, "3rd number: the chairs", "The 3rd number: count the chairs at the round patio table, near the house."),
+            FindGames.Step(scene.game, "1st number: the pumpkins", "1st number: count all the pumpkins, big and small. Look under the leaves!"),
+            FindGames.Step(scene.game, "2nd number: the swing", "2nd number: how many legs does the swing have?"),
+            FindGames.Step(scene.game, "3rd number: the chairs", "3rd number: count the chairs at the patio table."),
         };
-        codeLock.openStep = FindGames.Step(scene.game, "open the box", "Set the wheels to your 3 numbers (1st, 2nd, 3rd), then press the red OPEN button.");
+        codeLock.openStep = FindGames.Step(scene.game, "open the box", "Set the wheels to your 3 numbers, then press OPEN.");
 
         FindSpot[] clues =
         {
             FindSpot.Create("the pumpkin patch", GardenBuilder.PumpkinPatchCentre + new Vector3(0f, 0.4f, 0f), new Vector3(2.6f, 0.8f, 3.3f), "Count the pumpkins",
-                "The pumpkin patch! Count ALL the pumpkins, big and small - that's the 1st number of the code.", clueSteps[0]),
+                "The pumpkin patch! Count all the pumpkins. That's the 1st number.", clueSteps[0]),
             FindSpot.Create("the swing", GardenBuilder.SwingCentre + new Vector3(0f, 1.05f, 0f), new Vector3(2.0f, 2.2f, 1.4f), "Count the swing's legs",
-                "The swing! How many legs hold it up? That's the 2nd number of the code.", clueSteps[1]),
+                "The swing! How many legs does it have? That's the 2nd number.", clueSteps[1]),
             FindSpot.Create("the patio chairs", GardenBuilder.PatioTableTop + new Vector3(0f, -0.3f, 0f), new Vector3(2.2f, 0.9f, 1.0f), "Count the chairs",
-                "The patio table! How many chairs are round it? That's the 3rd number of the code.", clueSteps[2]),
+                "The patio table! How many chairs? That's the 3rd number.", clueSteps[2]),
         };
         foreach (FindSpot clue in clues) clue.Active = false;
 

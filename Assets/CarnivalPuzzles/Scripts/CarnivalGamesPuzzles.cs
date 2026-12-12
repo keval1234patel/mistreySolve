@@ -21,14 +21,12 @@ public class CarnivalHelperPuzzle : CarnivalPuzzle
     public override bool IsTask => true;
     public override string TaskCounterText => "Deliveries";
     public override string Story =>
-        "The fair is so exciting that everyone has lost something - and you're the helper!\n\n" +
-        "Click on Dadi, Mom, Meera and Rohan to hear what each of them needs. Then find it, pick it up, and click on the " +
-        "person to give it to them.\n\nCan you make everyone happy?";
+        "Everyone at the fair has lost something!\n\nClick on Dadi, Mom, Meera and Rohan to hear what they need. Find " +
+        "it, pick it up, and click the person to give it to them.";
     public override string Question => "Can you help everyone?";
     public override string Culprit => "Nobody";
     public override string SolvedText =>
-        "Well done, super helper! Dadi has her shawl, Mom has her purse, Meera has her teddy and Rohan has his cricket ball. " +
-        "Mr. Singh gives you a free ride on the Ferris wheel!";
+        "Well done, super helper! Mr. Singh gives you a free ride on the Ferris wheel!";
 
     public override CastSpot[] Cast => new[]
     {
@@ -54,16 +52,16 @@ public class CarnivalHelperPuzzle : CarnivalPuzzle
         PutBackOutline toRohan = FindGames.DeliveryReceiver(task, rohan, RightPalm(scene, CarnivalPeople.Rohan), "Rohan");
 
         FindGames.AddDelivery(scene.game, task, BuildShawl(new Vector3(-2.8f, 0.47f, 4.6f)), "the shawl", new Vector3(0.36f, 0.1f, 0.3f),
-            toDadi, dadi, "My warm shawl! Thank you, beta. You are so kind!", "Dadi's shawl is on the bench beside the walkway, near the carousel.");
+            toDadi, dadi, "My warm shawl! Thank you, beta. You are so kind!", "Dadi's shawl is on the bench near the carousel.");
         FindGames.AddDelivery(scene.game, task, BuildPurse(CarnivalBuilder.LostAndFound.TransformPoint(CarnivalBuilder.CounterSpot(CarnivalBuilder.LostAndFound, 0.5f))), "the purse", new Vector3(0.24f, 0.18f, 0.16f),
-            toMom, mom, "My purse! The Lost and Found really works! Thank you!", "Mom's purse is on the counter of the Lost & Found stall, near the entrance.");
+            toMom, mom, "My purse! The Lost and Found really works! Thank you!", "Mom's purse is on the Lost & Found counter, near the entrance.");
         FindGames.AddDelivery(scene.game, task, BuildTeddy(CarnivalBuilder.RingToss.TransformPoint(CarnivalBuilder.CounterSpot(CarnivalBuilder.RingToss, 0.6f))), "the teddy", new Vector3(0.22f, 0.3f, 0.22f),
-            toMeera, meera, "My teddy! I'm going to call him Mr. Fluffy. Thank you!", "Meera's teddy is on the counter of the ring toss stall.");
+            toMeera, meera, "My teddy! I'm going to call him Mr. Fluffy. Thank you!", "Meera's teddy is on the ring toss counter.");
         GameObject ball = new GameObject("Delivery - cricket ball");
         ball.transform.position = new Vector3(-2.2f, 0.036f, 13.5f);
         PeopleBuilder.BuildCricketBall(ball.transform, Vector3.zero);
         FindGames.AddDelivery(scene.game, task, ball, "the cricket ball", new Vector3(0.18f, 0.18f, 0.18f),
-            toRohan, rohan, "My ball! You're the best!", "Rohan's cricket ball is on the ground next to the litter bin, on the way to the Ferris wheel.");
+            toRohan, rohan, "My ball! You're the best!", "Rohan's ball is by the litter bin, on the way to the Ferris wheel.");
     }
 
     // Dadi's folded shawl: a soft cream cloth with a red border
@@ -112,14 +110,13 @@ public class CarnivalHideSeekPuzzle : CarnivalPuzzle
     public override bool IsTask => true;
     public override string TaskCounterText => "People found";
     public override string Story =>
-        "Bubbles the clown is the seeker - but he can't find Rohan, Meera and Dad anywhere!\n\n" +
-        "Help him look. Look carefully for anything that gives them away: the top of a head, a pink hair tie, someone far " +
-        "too wide for their hiding place! When you spot someone, click on their hiding place.\n\nReady or not, here you come!";
+        "Bubbles the clown can't find Rohan, Meera and Dad! Help him look.\n\nLook for things that give them away, " +
+        "like the top of a head or a pink hair tie. Click their hiding place when you spot them.";
     public override string Question => "Can you find everyone?";
     public override string Culprit => "Nobody";
     public override string SolvedText =>
-        "Found you all! Rohan was behind a litter bin, Meera was behind the balloon cart, and Dad was (nearly) behind a lamp " +
-        "post. Bubbles gives you a balloon dog for being the best seeker at the fair!";
+        "Found you all! Rohan was behind a litter bin, Meera was behind the balloon cart, and Dad was (nearly) behind " +
+        "a lamp post!";
 
     public override CastSpot[] Cast => new[]
     {
@@ -138,15 +135,15 @@ public class CarnivalHideSeekPuzzle : CarnivalPuzzle
 
         FindGames.Hide(scene.game, Person(scene, CarnivalPeople.Rohan), RohanSpot, -120f,
             FindSpot.Create("Rohan behind the bin", new Vector3(2.9f, 0.6f, 0.35f), new Vector3(1.0f, 1.2f, 1.0f), "", "Found Rohan behind the litter bin!",
-                FindGames.Step(scene.game, "Rohan", "Look at the litter bins along the walkway. Is the top of someone's head poking up behind one?")));
+                FindGames.Step(scene.game, "Rohan", "Look at the litter bins. Can you see the top of a head?")));
 
         FindGames.Hide(scene.game, Person(scene, CarnivalPeople.Meera), MeeraSpot, 90f,
             FindSpot.Create("Meera behind the cart", new Vector3(-3.8f, 0.7f, -1.6f), new Vector3(1.3f, 1.4f, 1.1f), "", "Found Meera behind the balloon cart!",
-                FindGames.Step(scene.game, "Meera", "Look at Bubbles' balloon cart. Can you see a pink hair tie behind it?")));
+                FindGames.Step(scene.game, "Meera", "Look at the balloon cart. Can you see a pink hair tie?")));
 
         FindGames.Hide(scene.game, Person(scene, CarnivalPeople.Dad), DadSpot, 90f,
             FindSpot.Create("Dad behind the lamp post", DadSpot + new Vector3(0.1f, 0.95f, 0f), new Vector3(0.9f, 1.9f, 0.9f), "", "Found Dad behind the lamp post!",
-                FindGames.Step(scene.game, "Dad", "Look at the lamp posts along the walkway. Is someone much wider than one of them?")));
+                FindGames.Step(scene.game, "Dad", "Look at the lamp posts. Is someone much wider than one?")));
     }
 }
 
@@ -168,14 +165,13 @@ public class CarnivalWhatChangedPuzzle : CarnivalPuzzle
     public override bool IsTask => true;
     public override string TaskCounterText => "Changes found";
     public override string Story =>
-        "A memory game at the fair! You have 30 seconds to look all round the walkway and the stalls, and remember " +
-        "everything you see.\n\nThen close your eyes... and 4 things will change! When you open them, find each thing that " +
-        "changed and click it.\n\nLook at colours, at where things are, and at things that are new or gone. Ready? Press Start!";
+        "A memory game! Look around the fair for 30 seconds and remember what you see.\n\nThen 4 things will change. " +
+        "Find each one and click it.\n\nPress Start when you're ready!";
     public override string Question => "Can you spot what changed?";
     public override string Culprit => "Nobody";
     public override string SolvedText =>
-        "Amazing memory! A litter bin turned orange, the giant teddy vanished, the strongman puck shot up to the top, " +
-        "and a beach ball appeared on the walkway. You spotted them all!";
+        "Amazing memory! A bin turned orange, the giant teddy vanished, the strongman puck shot up, and a beach ball " +
+        "appeared.";
 
     public override CastSpot[] Cast => new[]
     {
@@ -198,7 +194,7 @@ public class CarnivalWhatChangedPuzzle : CarnivalPuzzle
         // 1. A green litter bin turns orange
         var bin = FindGameProps.Parts("Walkway Lights", new[] { "Litter Bin", "Bin Lid" }, BinSpot + new Vector3(0f, 0.6f, 0f), 0.6f);
         game.AddChange(Spot(scene.game, "the litter bin", BinSpot + new Vector3(0f, 0.45f, 0f), new Vector3(0.6f, 0.9f, 0.6f),
-            "Yes! That litter bin was GREEN - now it's ORANGE!", "Look at the litter bins by the walkway. Did one change colour?"),
+            "Yes! That litter bin was GREEN - now it's ORANGE!", "Look at the litter bins. Did one change colour?"),
             () => FindGameProps.Paint(bin, new Color(1f, 0.55f, 0.1f)));
 
         // 2. The giant teddy vanishes from the prize stand
@@ -211,14 +207,14 @@ public class CarnivalWhatChangedPuzzle : CarnivalPuzzle
         // 3. The strongman puck shoots up the tower, near the bell
         Transform puck = CarnivalBuilder.StrikerPuck;
         game.AddChange(Spot(scene.game, "the strongman tower", CarnivalBuilder.StrikerSpot + new Vector3(0f, 1.2f, 0f), new Vector3(1.1f, 2.4f, 1.1f),
-            "Yes! The red puck was at the bottom - now it's right up near the bell!", "Look at the strongman tower with the bell. Has something moved up it?"),
+            "Yes! The red puck was at the bottom - now it's right up near the bell!", "Look at the strongman tower. Has something moved up?"),
             () => { if (puck != null) puck.localPosition = new Vector3(puck.localPosition.x, 4.9f, puck.localPosition.z); });
 
         // 4. A beach ball appears on the walkway
         GameObject ball = FindGameProps.BeachBall(BallSpot);
         ball.SetActive(false);
         game.AddChange(Spot(scene.game, "the ball", BallSpot, new Vector3(0.5f, 0.5f, 0.5f),
-            "Yes! That ball wasn't there before - it's NEW!", "Look along the walkway. Is there something on the ground that wasn't there before?"),
+            "Yes! That ball wasn't there before - it's NEW!", "Look along the walkway. Is there something new on the ground?"),
             () => ball.SetActive(true));
     }
 
@@ -240,15 +236,12 @@ public class CarnivalSoundsPuzzle : CarnivalPuzzle
     public override bool IsTask => true;
     public override string TaskCounterText => "Sounds found";
     public override string Story =>
-        "Ring, tick, squeak, drip! Even with all the music, strange sounds keep coming from different places at the fair.\n\n" +
-        "Listen carefully: the sound gets LOUDER as you get closer. The words at the top of the screen help too - Cold, Warm, " +
-        "Hot... VERY HOT! When you find what's making the sound, click it. Then listen for the next one!\n\n" +
-        "Turn your sound on for this one!";
+        "Strange sounds are coming from around the fair!\n\nThe sound gets louder as you get closer. The words at the " +
+        "top help too: Cold, Warm, Hot! Click the thing making the sound.\n\nTurn your sound on!";
     public override string Question => "Can you find every sound?";
     public override string Culprit => "Nobody";
     public override string SolvedText =>
-        "Super ears! You found Mom's phone on the bench, an alarm clock at the Lost & Found, Bubbles' squeaky duck and the " +
-        "leaky bucket by the goats. You're a real sound detective!";
+        "Super ears! You found the phone, the alarm clock, the squeaky duck and the leaky bucket.";
 
     public override CastSpot[] Cast => new[]
     {
@@ -271,19 +264,19 @@ public class CarnivalSoundsPuzzle : CarnivalPuzzle
         Vector3 phone = new Vector3(-2.8f, 0.47f, 5.1f);
         FindGameProps.Phone(phone, 0f);
         hunt.AddSound(Sound(scene.game, "the ringing phone", phone + new Vector3(0f, 0.1f, 0f), new Vector3(0.45f, 0.35f, 0.45f), "Found it: Mom's phone, ringing on the bench!",
-            "The ringing comes from the bench beside the walkway, near the carousel."), Load("ring"), "a phone ringing");
+            "The ringing comes from the bench near the carousel."), Load("ring"), "a phone ringing");
 
         // 2. An alarm clock ticking on the Lost & Found counter
         Vector3 clock = CarnivalBuilder.LostAndFound.TransformPoint(CarnivalBuilder.CounterSpot(CarnivalBuilder.LostAndFound, 0.5f));
         FindGameProps.AlarmClock(clock, -90f);
         hunt.AddSound(Sound(scene.game, "the ticking clock", clock + new Vector3(0f, 0.1f, 0f), new Vector3(0.4f, 0.35f, 0.4f), "Found it: a lost alarm clock, on the Lost & Found counter!",
-            "The ticking comes from the Lost & Found stall, near the entrance."), Load("tick"), "something ticking");
+            "The ticking comes from the Lost & Found, near the entrance."), Load("tick"), "something ticking");
 
         // 3. Bubbles' squeaky duck on the stool by his tent
         Vector3 duck = CarnivalBuilder.TentStool + new Vector3(0f, 0.58f, 0f);
         FindGameProps.RubberDuck(duck, 90f);
         hunt.AddSound(Sound(scene.game, "the squeaky duck", duck + new Vector3(0f, 0.08f, 0f), new Vector3(0.45f, 0.35f, 0.45f), "Found it: Bubbles' squeaky toy duck, on the stool by his tent!",
-            "The squeaking comes from the clown's big tent - look on the stool by the door."), Load("squeak"), "something squeaking");
+            "The squeaking comes from the stool by the clown's tent."), Load("squeak"), "something squeaking");
 
         // 4. A leaky water bucket dripping by the petting zoo
         Vector3 bucket = new Vector3(6.6f, 0f, 13.6f);
@@ -291,7 +284,7 @@ public class CarnivalSoundsPuzzle : CarnivalPuzzle
         Shapes.Part(PrimitiveType.Cylinder, "Bucket Water", bucket + new Vector3(0f, 0.27f, 0f), new Vector3(0.27f, 0.005f, 0.27f), new Color(0.4f, 0.6f, 0.8f), null, false, 0.95f);
         Shapes.Part(PrimitiveType.Cylinder, "Puddle", bucket + new Vector3(0.25f, 0.005f, -0.1f), new Vector3(0.35f, 0.002f, 0.25f), new Color(0.35f, 0.4f, 0.48f), null, false, 0.95f);
         hunt.AddSound(Sound(scene.game, "the leaky bucket", bucket + new Vector3(0f, 0.2f, 0f), new Vector3(0.5f, 0.45f, 0.5f), "Found it: the goats' water bucket, leaking drip... drip... drip!",
-            "The dripping comes from near the petting zoo - look on the ground outside its fence."), Load("drip"), "something dripping");
+            "The dripping comes from outside the petting zoo fence."), Load("drip"), "something dripping");
     }
 
     static AudioClip Load(string name) => Resources.Load<AudioClip>("Sounds/Effects/" + name);
@@ -325,16 +318,14 @@ public class SinghPrizeChestPuzzle : CarnivalPuzzle
     public override bool IsTask => true;
     public override string TaskCounterText => "Steps done";
     public override string Story =>
-        "Mr. Singh's prize chest has a lock with 3 number wheels - and he's challenged you to open it!\n\n" +
-        "First read his note, on the bench beside the walkway. It tells you where each number is hiding at the fair. " +
-        "Find each clue and work out its number.\n\n" +
-        "Then click the wheels to set the code, and press the red OPEN button. Careful - every wrong try loses a star, " +
-        "so don't guess!";
+        "Mr. Singh's prize chest has a lock with 3 number wheels. Can you open it?\n\nRead his note on the bench by " +
+        "the walkway. It tells you where to find each number.\n\nSet the wheels, then press the red OPEN button. Each " +
+        "wrong try loses a star!";
     public override string Question => "Can you crack Mr. Singh's code?";
     public override string Culprit => "Nobody";
     public override string SolvedText =>
-        "CLICK! The chest is open! The code was 3 - 6 - 8: three goats, six rings and eight carousel horses. " +
-        "Inside are golden tickets for free rides all night!";
+        "CLICK! It's open! The code was 3 - 6 - 8: three goats, six rings and eight carousel horses. Inside are golden " +
+        "tickets for free rides!";
 
     public override CastSpot[] Cast => new[]
     {
@@ -363,19 +354,19 @@ public class SinghPrizeChestPuzzle : CarnivalPuzzle
 
         Vector3 rings = CarnivalBuilder.RingToss.TransformPoint(CarnivalBuilder.CounterSpot(CarnivalBuilder.RingToss, -0.88f));
         FindGameProps.CodeHunt(scene.game, codeLock, "Mr. Singh's note", NoteSpot, 90f, NoteText,
-            "Mr. Singh's note is on the bench beside the walkway, next to the red prize chest.",
-            "Set the wheels to your 3 numbers (1st, 2nd, 3rd), then press the red OPEN button.",
+            "Mr. Singh's note is on the bench by the walkway, next to the red chest.",
+            "Set the wheels to your 3 numbers, then press OPEN.",
             new[]
             {
                 new CodeClue { name = "the petting zoo", position = CarnivalBuilder.PenCorner + new Vector3(2.5f, 0.6f, 2.1f), size = new Vector3(5f, 1.2f, 4.2f), prompt = "Count the goats",
-                    foundText = "The petting zoo! How many goats are in it? That's the 1st number of the code.",
-                    stepName = "1st number: the goats", hint = "The 1st number: count the goats in the petting zoo, near the Ferris wheel." },
+                    foundText = "The petting zoo! How many goats? That's the 1st number.",
+                    stepName = "1st number: the goats", hint = "1st number: count the goats in the petting zoo." },
                 new CodeClue { name = "the ring toss rings", position = rings + new Vector3(0f, 0.08f, 0f), size = new Vector3(0.5f, 0.3f, 0.9f), prompt = "Count the rings",
-                    foundText = "The ring toss rings! How many are on the counter? That's the 2nd number of the code.",
-                    stepName = "2nd number: the rings", hint = "The 2nd number: count the rings on the counter of the ring toss stall." },
+                    foundText = "The ring toss! How many rings on the counter? That's the 2nd number.",
+                    stepName = "2nd number: the rings", hint = "2nd number: count the rings on the ring toss counter." },
                 new CodeClue { name = "the carousel", position = CarnivalBuilder.CarouselCentre + new Vector3(0f, 1.25f, 0f), size = new Vector3(7f, 2.5f, 7f), prompt = "Count the horses",
-                    foundText = "The carousel! How many horses does it have? That's the 3rd number of the code.",
-                    stepName = "3rd number: the horses", hint = "The 3rd number: count the horses on the carousel - walk all the way round it!" },
+                    foundText = "The carousel! How many horses? That's the 3rd number.",
+                    stepName = "3rd number: the horses", hint = "3rd number: count the carousel horses. Walk all the way round!" },
             });
     }
 }

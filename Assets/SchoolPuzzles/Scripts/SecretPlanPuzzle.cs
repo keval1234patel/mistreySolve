@@ -28,7 +28,8 @@ public class SecretPlanPuzzle : SchoolPuzzle
     public override PuzzleDifficulty Difficulty => PuzzleDifficulty.Hard;
 
     public override string Story =>
-        "At 11:00, Mrs. Sharma's red register vanished from her desk! She has looked all over the school for it.\n\nWho took it? Find all 5 clues and check the times. Careful: more than one person may have done it!";
+        "At 11:00, Mrs. Sharma's red register vanished from her desk!\n\nWho took it? Find all 5 clues and check the " +
+        "times. More than one person may have done it!";
 
     public override string Question => "Who took Mrs. Sharma's register?";
 
@@ -38,9 +39,8 @@ public class SecretPlanPuzzle : SchoolPuzzle
     public override bool AskForSeveralCulprits => true;
 
     public override string SolvedText =>
-        "Correct! Priya and Aarav did it together! At 11:00 Priya took the register, and Aarav carried it to Gopal's " +
-        "Lost & Found box, so Mrs. Sharma would be busy looking for it while the class decorated Class 5B for her " +
-        "birthday. SURPRISE! Happy birthday, Mrs. Sharma!";
+        "Correct! Priya took the register at 11:00, and Aarav carried it to Gopal's box. It kept Mrs. Sharma busy " +
+        "while the class got ready for her birthday. SURPRISE!";
 
     // A wrong answer explains what is missing or who did not do it
     public override string WrongTextForChoice(string[] chosen)
@@ -48,13 +48,13 @@ public class SecretPlanPuzzle : SchoolPuzzle
         bool priya = System.Array.IndexOf(chosen, SchoolPeople.Priya) >= 0;
         bool aarav = System.Array.IndexOf(chosen, SchoolPeople.Aarav) >= 0;
         if (System.Array.IndexOf(chosen, SchoolPeople.Rohan) >= 0)
-            return "Not Rohan! He returned his library book at 10:40 - before the register vanished at 11:00.";
+            return "Not Rohan! He was at the desk at 10:40, before the register vanished at 11:00.";
         if (System.Array.IndexOf(chosen, SchoolPeople.Gopal) >= 0)
-            return "Not Gopal! Somebody else put the register in his Lost & Found box while he was busy at the gate.";
+            return "Not Gopal! Someone put the register in his box while he was at the gate.";
         if (priya && !aarav)
-            return "You found one of them! But somebody helped Priya. Read the secret plan again: who carried the register to the gate?";
+            return "You found one! But someone helped Priya. Who carried the register to the gate?";
         if (aarav && !priya)
-            return "You found one of them! But somebody helped Aarav. Read the secret plan again: who took the register from the desk?";
+            return "You found one! But someone helped Aarav. Who took the register from the desk?";
         return WrongText;
     }
 
@@ -123,8 +123,8 @@ public class SecretPlanPuzzle : SchoolPuzzle
         SchoolProps.Write(words, "HAPPY BIRTHDAY\nMRS. SHARMA!", Vector2.zero, 0.055f, new Color(0.85f, 0.15f, 0.3f));
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Balloons and a banner are hidden in the class cupboard. The banner says \"HAPPY BIRTHDAY MRS. SHARMA!\" Somebody is planning a surprise!",
-            "The class cupboard is open a little. What is hidden inside?");
+            "Balloons and a banner are hidden in the cupboard: \"HAPPY BIRTHDAY MRS. SHARMA!\"",
+            "What is hidden in the class cupboard?");
     }
 
     // Clue 2: the register, safe in the Lost & Found box, with a note in purple ink
@@ -136,8 +136,8 @@ public class SecretPlanPuzzle : SchoolPuzzle
         SchoolProps.Note(clue, new Vector3(0.08f, 0.304f, -0.02f), 8f, new Vector2(0.15f, 0.11f), "Please keep this\nsafe till 1:00!\nThank you :)", 0.016f, PurpleInk);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Mrs. Sharma's red register is in the Lost & Found box! A note on it, in PURPLE ink, says: \"Please keep this safe till 1:00! Thank you.\"",
-            "The register is somewhere safe. Where do lost things go at this school?");
+            "The register is in the Lost & Found box! A note in purple ink says: \"Please keep this safe till 1:00!\"",
+            "Where do lost things go at this school?");
     }
 
     // Clue 3: Gopal's register on his cabin table - Aarav came to the cabin at 11:05
@@ -158,8 +158,8 @@ public class SecretPlanPuzzle : SchoolPuzzle
         SchoolProps.OpenBook(clue, new Vector3(0f, 0.002f, 0f), 0f, new Color(0.45f, 0.15f, 0.12f), lines, 0.015f, SchoolProps.Ink);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Gopal's register says: \"11:05 - Aarav came to the cabin. Said he was looking for his ball. (Ball was not here!)\" That was just after the register vanished.",
-            "Gopal writes down everyone who comes to his cabin. Read his register.");
+            "Gopal's book says: \"11:05 - Aarav came to the cabin, looking for his ball. (No ball here!)\"",
+            "Read Gopal's book in his cabin.");
     }
 
     // Clue 4 (the trick): small muddy shoe prints to Mrs. Sharma's desk, and Rohan's library book there,
@@ -183,8 +183,8 @@ public class SecretPlanPuzzle : SchoolPuzzle
         SchoolProps.Note(clue, new Vector3(0.12f, 0.004f, 0.02f), -90f, new Vector2(0.1f, 0.07f), "RETURNED\nRohan 10:40", 0.014f, new Color(0.8f, 0.1f, 0.1f));
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Small muddy shoe prints go to Mrs. Sharma's desk. Rohan's library book is there. Its slip says: \"RETURNED - Rohan 10:40\". The register vanished at 11:00...",
-            "Somebody's shoe prints lead to the teacher's desk. When were they there?");
+            "Small shoe prints go to the teacher's desk. Rohan's library book is there. It says \"RETURNED - Rohan 10:40\".",
+            "Whose shoe prints are by the desk? When were they there?");
     }
 
     // Clue 5: the secret plan, screwed up in the staff room bin, written in purple ink
@@ -202,7 +202,8 @@ public class SecretPlanPuzzle : SchoolPuzzle
             "SURPRISE PLAN!\n\nP - take the register\n      at 11:00\nA - carry it to\n      the gate\nM - balloons!\n\nShhh!!", 0.016f, PurpleInk);
 
         return ClueBuilder.AddClue(clue.gameObject,
-            "A screwed-up note in the staff room bin, in PURPLE ink: \"SURPRISE PLAN! P - take the register at 11:00. A - carry it to the gate. M - balloons! Shhh!!\"",
-            "Somebody threw a note away in the staff room. Look in the bin!");
+            "A note in the staff room bin, in purple ink: \"SURPRISE PLAN! P - take the register at 11:00. A - carry it to " +
+            "the gate.\"",
+            "Look in the staff room bin!");
     }
 }

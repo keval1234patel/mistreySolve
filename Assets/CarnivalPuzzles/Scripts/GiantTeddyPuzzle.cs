@@ -13,25 +13,23 @@ public class GiantTeddyPuzzle : CarnivalPuzzle
     public override string Title => "Who Took the Giant Teddy?";
 
     public override string Story =>
-        "The GIANT teddy - the top prize at the prize stand - has disappeared from its shelf! " +
-        "Mr. Singh is scratching his head under his turban.\n\n" +
-        "Who took the giant teddy? Find all 3 clues.";
+        "The giant teddy, the top prize at the prize stand, has disappeared!\n\nWho took it? Find all 3 clues.";
 
     public override string Question => "Who took the giant teddy?";
 
     public override string Culprit => CarnivalPeople.Bubbles;
 
     public override string SolvedText =>
-        "Correct! Bubbles \"borrowed\" the giant teddy to be the star of his funny show - he even painted a clown nose on it! " +
-        "He promised Mr. Singh he'd bring Big Ted back right after the show.";
+        "Correct! Bubbles borrowed the teddy for his funny show. He even painted a clown nose on it! He'll bring it " +
+        "back after the show.";
 
     // A wrong answer explains why that person did not do it
     public override string WrongTextFor(string suspectName)
     {
         switch (suspectName)
         {
-            case CarnivalPeople.Singh: return "Not Mr. Singh! He looks after the prizes - he wants someone to win the teddy.";
-            case CarnivalPeople.Meera: return "Not Meera! She wanted to win it fairly at the ring toss.";
+            case CarnivalPeople.Singh: return "Not Mr. Singh! He looks after the prizes. He wants someone to win the teddy.";
+            case CarnivalPeople.Meera: return "Not Meera! She wanted to win it fairly.";
             case CarnivalPeople.Mom: return "Not Mom! Her shoes are much too small for those giant prints.";
             default: return WrongText;
         }
@@ -72,8 +70,8 @@ public class GiantTeddyPuzzle : CarnivalPuzzle
         ClueBuilder.CoverTrail(clue, new[] { new Vector3(-3.6f, 0f, 13.4f), new Vector3(-5.9f, 0f, 16.9f) }, 1.0f); // every part of the trail can be clicked
 
         ClueBuilder.AddClue(clue.gameObject,
-            "ENORMOUS, floppy shoe prints lead away from the prize stand, towards the north of the fair. Nobody has feet THAT big... except a clown!",
-            "Look at the ground in front of the prize stand. Has somebody walked away from it?");
+            "Huge, floppy shoe prints lead away from the prize stand. Nobody has feet that big... except a clown!",
+            "Look at the ground in front of the prize stand.");
     }
 
     // Clue 2: the giant teddy itself, sitting on the stool by the big top, with white face paint on its ear and a red nose
@@ -89,8 +87,8 @@ public class GiantTeddyPuzzle : CarnivalPuzzle
         Shapes.Part(PrimitiveType.Sphere, "Clown Nose", new Vector3(0f, 0.245f, 0.09f), Vector3.one * 0.032f, new Color(0.95f, 0.05f, 0.08f), teddy, false, 0.9f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "The giant teddy is sitting on a stool outside the big top! It has white FACE PAINT smudged on its ear - and somebody has painted a red clown nose on it!",
-            "Look around the big top tent. Is anyone sitting outside it?");
+            "The giant teddy is on a stool outside the big top! It has white face paint on its ear and a red clown nose!",
+            "Is anyone sitting outside the big top tent?");
     }
 
     // Clue 3: the show poster, with new words added: "Starring BIG TED!"
@@ -103,7 +101,7 @@ public class GiantTeddyPuzzle : CarnivalPuzzle
         SchoolProps.Write(clue, "starring...\nBIG TED!", new Vector2(0f, -0.35f), 0.1f, new Color(0.6f, 0.35f, 0.15f));
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Bubbles' show poster has new words on it, freshly written: \"Tonight at 7 - starring... BIG TED!\"",
-            "Read the poster for the funny show outside the big top.");
+            "Bubbles' show poster has new words: \"Tonight at 7 - starring... BIG TED!\"",
+            "Read the poster outside the big top.");
     }
 }

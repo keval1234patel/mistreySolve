@@ -17,25 +17,25 @@ public class MagicWandPuzzle : PartyPuzzle
     public override PuzzleDifficulty Difficulty => PuzzleDifficulty.Medium;
 
     public override string Story =>
-        "The Great Mystico's magic show is about to start... but his magic wand has vanished! And this time, it wasn't a trick.\n\n" +
-        "Who took it? Find all 4 clues - but be careful, one clue is a trick!";
+        "The Great Mystico's magic show is about to start, but his wand has vanished!\n\nWho took it? Find all 4 " +
+        "clues. Careful: one is a trick!";
 
     public override string Question => "Who took the magic wand?";
 
     public override string Culprit => PartyPeople.Rohan;
 
     public override string SolvedText =>
-        "Correct! Rohan borrowed the wand to practise \"The Vanishing Wand\" from his magic book - and he made it vanish " +
-        "under the sofa! The silver magic sparkle on his hand gave him away.";
+        "Correct! Rohan borrowed the wand to practise a trick from his magic book. He made it vanish under the sofa! " +
+        "The silver sparkle on his hand gave him away.";
 
     // A wrong answer explains why that person did not do it
     public override string WrongTextFor(string suspectName)
     {
         switch (suspectName)
         {
-            case PartyPeople.Mystico: return "Not Mr. Mystico! A magician never loses his own wand on purpose. Who has silver sparkle on their hand?";
-            case PartyPeople.Meera: return "Not Meera! Her glitter is GOLD, from the thank-you card she made. The wand's sparkle is SILVER - look again at whose hand is silver!";
-            case PartyPeople.Dadi: return "Not Dadi! She saw someone near the sofa - but it wasn't her.";
+            case PartyPeople.Mystico: return "Not Mr. Mystico! He'd never lose his own wand. Who has silver sparkle on their hand?";
+            case PartyPeople.Meera: return "Not Meera! Her glitter is gold, from her card. The wand's sparkle is silver!";
+            case PartyPeople.Dadi: return "Not Dadi! She saw someone near the sofa, but it wasn't her.";
             default: return WrongText;
         }
     }
@@ -75,8 +75,8 @@ public class MagicWandPuzzle : PartyPuzzle
         SchoolProps.OpenBook(clue, new Vector3(0f, 0.002f, 0f), 50f, new Color(0.2f, 0.15f, 0.45f), lines, 0.015f, SchoolProps.Ink);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "A magic book is open on the armchair. It says \"ROHAN'S MAGIC BOOK - Trick 7: The Vanishing Wand! 1. Borrow a wand. 2. Hide it, quick!\"",
-            "Someone has been learning magic tricks. Look on the armchair.");
+            "A magic book on the armchair says \"ROHAN'S MAGIC BOOK - The Vanishing Wand! Borrow a wand. Hide it, quick!\"",
+            "Look on the armchair.");
     }
 
     // Clue 2: silver magic sparkle (from the tips of the wand) all over Rohan's hand
@@ -84,8 +84,8 @@ public class MagicWandPuzzle : PartyPuzzle
     {
         Transform clue = MarksOnHand(scene, PartyPeople.Rohan, "Clue - Silver Sparkle", MagicSilver, 80, true);
         ClueBuilder.AddClue(clue.gameObject,
-            "Rohan's hand is covered in shiny silver sparkle - the same magic sparkle as on the tips of Mr. Mystico's wand!",
-            "Magic wands leave sparkle behind. Look at everyone's hands.");
+            "Rohan's hand is covered in silver sparkle, the same as the wand!",
+            "Look at everyone's hands.");
     }
 
     // Clue 3: the wand, pushed under the sofa (one end sticking out)
@@ -97,8 +97,8 @@ public class MagicWandPuzzle : PartyPuzzle
         SchoolProps.Blobs(wand, new Vector3(0f, 0.155f, 0f), new Vector3(0.03f, 0.03f, 0.03f), 5, 0.012f, MagicSilver, 0.9f, 81);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "The magic wand is hidden under the sofa, with just one end sticking out!",
-            "Where could something small be hidden in the living room? Look low down.");
+            "The magic wand is hidden under the sofa!",
+            "Look low down in the living room.");
     }
 
     // Clue 4 (the trick): GOLD glitter on Meera's hand, and the glittery thank-you card she made for Mr. Mystico
@@ -114,7 +114,7 @@ public class MagicWandPuzzle : PartyPuzzle
         SchoolProps.Blobs(card, new Vector3(0f, 0.004f, 0f), new Vector3(0.22f, 0.003f, 0.15f), 18, 0.008f, CardGold, 0.95f, 91);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Meera's hand is covered in GOLD glitter! A glittery card she made is lying on the TV unit: \"THANK YOU MR. MYSTICO!\" Is gold glitter the same as the wand's sparkle?",
-            "Look at everyone's hands. Is all the sparkle the same colour?");
+            "Meera's hand has gold glitter from a card she made. Is gold the same as the wand's silver?",
+            "Is all the sparkle the same colour?");
     }
 }

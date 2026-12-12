@@ -13,26 +13,25 @@ public class MissingHelmetPuzzle : SpacePuzzle
     public override string Title => "The Missing Helmet";
 
     public override string Story =>
-        "Commander Asha's space helmet has vanished from the helmet shelf! Her space walk is at 11:00, and she can't go outside " +
-        "the station without it.\n\n" +
-        "Who took the commander's helmet? Find all 3 clues.";
+        "Commander Asha's helmet has vanished! Her space walk is at 11:00, and she can't go without it.\n\nWho took " +
+        "it? Find all 3 clues.";
 
     public override string Question => "Who took Commander Asha's helmet?";
 
     public override string Culprit => SpacePeople.Dad;
 
     public override string SolvedText =>
-        "Correct! Dad has always wanted to be an astronaut, so he borrowed Commander Asha's helmet to take a photo of himself in " +
-        "front of the Earth! He gives it back in time for her space walk - and she lets him keep the photo.";
+        "Correct! Dad always wanted to be an astronaut. He borrowed the helmet for a photo in front of the Earth! He " +
+        "gave it back in time.";
 
     // A wrong answer explains why that person did not do it
     public override string WrongTextFor(string suspectName)
     {
         switch (suspectName)
         {
-            case SpacePeople.Asha: return "Not Commander Asha! It's her own helmet - she needs it for her space walk.";
-            case SpacePeople.Meera: return "Not Meera! She doesn't drink coffee - and there's a coffee ring where the helmet was.";
-            case SpacePeople.Marco: return "Not Chef Marco! He's been cooking in the galley - and he drinks tea, not coffee.";
+            case SpacePeople.Asha: return "Not Commander Asha! It's her own helmet.";
+            case SpacePeople.Meera: return "Not Meera! She doesn't drink coffee.";
+            case SpacePeople.Marco: return "Not Chef Marco! He drinks tea, not coffee.";
             default: return WrongText;
         }
     }
@@ -71,8 +70,8 @@ public class MissingHelmetPuzzle : SpacePuzzle
         Shapes.Part(PrimitiveType.Cylinder, "Coffee Ring Middle", new Vector3(0.1f, 0.004f, 0.05f), new Vector3(0.075f, 0.002f, 0.075f), new Color(0.78f, 0.8f, 0.83f), clue, false, 0.85f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "The commander's helmet is gone from the shelf - and in its place is a round brown COFFEE RING, from a coffee mug!",
-            "Look at the helmet shelf, next to the airlock.");
+            "The helmet is gone. In its place is a coffee ring from a mug!",
+            "Look at the helmet shelf by the airlock.");
     }
 
     // Clue 2: drips of coffee from the helmet shelf to the observation bench by the window
@@ -90,7 +89,7 @@ public class MissingHelmetPuzzle : SpacePuzzle
         }
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Little drips of COFFEE on the floor! They go from the helmet shelf, right across the hall... towards the big window.",
+            "Drips of coffee go from the helmet shelf towards the big window.",
             "Look at the floor between the helmet shelf and the window.");
     }
 
@@ -103,7 +102,7 @@ public class MissingHelmetPuzzle : SpacePuzzle
         RailwayProps.Newspaper(clue, new Vector3(0.45f, 0.004f, 0f), 180f, "SPACE NEWS");
 
         ClueBuilder.AddClue(clue.gameObject,
-            "The commander's blue HELMET, on the bench in front of the window - right next to a newspaper called SPACE NEWS. Somebody was posing for a photo with the Earth behind them!",
+            "The commander's helmet is on the window bench, next to a newspaper. Somebody was posing for a photo!",
             "Look on the bench in front of the big window.");
     }
 }

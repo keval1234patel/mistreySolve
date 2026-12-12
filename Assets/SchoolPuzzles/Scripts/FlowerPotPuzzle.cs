@@ -15,23 +15,23 @@ public class FlowerPotPuzzle : SchoolPuzzle
     public override string Title => "The Broken Flower Pot";
 
     public override string Story =>
-        "CRASH! The big flower pot on the veranda, right outside Class 5B, lies in pieces. There is soil everywhere!\n\n" +
-        "Who broke it? Find all 3 clues.";
+        "CRASH! The big flower pot outside Class 5B is broken. There's soil everywhere!\n\nWho broke it? Find all 3 " +
+        "clues.";
 
     public override string Question => "Who broke the flower pot?";
 
     public override string Culprit => SchoolPeople.Rohan;
 
     public override string SolvedText =>
-        "Correct! Rohan was kicking his football on the veranda. It smashed the pot and rolled into the classroom, " +
-        "so he knelt down to tidy the mess and hid the ball under a desk!";
+        "Correct! Rohan kicked his football on the veranda and smashed the pot. Then he knelt to tidy up and hid the " +
+        "ball under a desk!";
 
     // A wrong answer explains why that person did not do it
     public override string WrongTextFor(string suspectName)
     {
         switch (suspectName)
         {
-            case SchoolPeople.Aarav: return "Not Aarav! The football with the big R is Rohan's, and Aarav's knees are clean.";
+            case SchoolPeople.Aarav: return "Not Aarav! The football with the big R is Rohan's.";
             case SchoolPeople.Priya: return "Not Priya! She doesn't play football, and her uniform is clean.";
             case SchoolPeople.Sharma: return "Not Mrs. Sharma! Teachers don't kick footballs on the veranda.";
             default: return WrongText;
@@ -111,8 +111,8 @@ public class FlowerPotPuzzle : SchoolPuzzle
         SchoolProps.Write(letter, "R", Vector2.zero, 0.07f, new Color(0.85f, 0.1f, 0.1f));
 
         ClueBuilder.AddClue(clue.gameObject,
-            "A football is hiding under a desk in Class 5B. It has a big red \"R\" on it - and soil from the flower pot stuck to it!",
-            "Something rolled away after the crash. Look under the desks in the classroom!");
+            "A football is under a desk. It has a big red \"R\" on it, and soil from the pot!",
+            "Look under the desks in the classroom.");
     }
 
     // Clue 2: fresh soil on the knees of Rohan's trousers
@@ -123,8 +123,8 @@ public class FlowerPotPuzzle : SchoolPuzzle
             Blobs(clue, new Vector3(side * 0.1f, 0f, -0.05f), new Vector3(0.1f, 0.1f, 0.02f), 7, 0.04f, Soil, 0.05f, 306 + side);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Rohan's trousers have fresh soil on both knees - as if he knelt down by a broken flower pot to pick up the pieces!",
-            "Look at everyone's clothes. Who has soil on them?");
+            "Rohan has fresh soil on both knees. He knelt by the broken pot!",
+            "Who has soil on their clothes?");
     }
 
     // Clue 3: Rohan's school bag on the veranda bench, with his empty football net bag hanging out of it
@@ -145,7 +145,7 @@ public class FlowerPotPuzzle : SchoolPuzzle
         SchoolProps.Write(tag, "ROHAN", Vector2.zero, 0.022f, SchoolProps.Ink);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Rohan's school bag is open on the veranda bench. His football net bag is empty - and it has his name on it!",
+            "Rohan's school bag is open. His football bag is empty!",
             "Check the school bags on the veranda.");
     }
 }

@@ -18,17 +18,16 @@ public class BlackboardPuzzle : SchoolPuzzle
     public override string Title => "Who Drew on the Blackboard?";
 
     public override string Story =>
-        "When Mrs. Sharma walked into Class 5B this morning, she stopped and stared. Someone has drawn a big cat " +
-        "with round glasses on the blackboard - and written \"MRS. MEOW\" under it!\n\n" +
-        "Find all 3 clues to find out who did it.";
+        "Someone drew a big cat with round glasses on the blackboard. Under it, it says \"MRS. MEOW\"!\n\nFind all 3 " +
+        "clues to find out who did it.";
 
     public override string Question => "Who drew on the blackboard?";
 
     public override string Culprit => SchoolPeople.Priya;
 
     public override string SolvedText =>
-        "Correct! Priya came in early to practise for the art competition and drew her cat on the big blackboard. " +
-        "The chalk on her fingers and the same cat in her sketchbook give her away!";
+        "Correct! Priya came in early to practise drawing for the art competition. Her chalky fingers and her " +
+        "sketchbook gave her away!";
 
     // A wrong answer explains why that person did not do it
     public override string WrongTextFor(string suspectName)
@@ -37,7 +36,7 @@ public class BlackboardPuzzle : SchoolPuzzle
         {
             case SchoolPeople.Rohan: return "Not Rohan! His hands are clean, and he came in after the bell.";
             case SchoolPeople.Meera: return "Not Meera! There is no chalk on her hands.";
-            case SchoolPeople.Aarav: return "Not Aarav! He was playing football before school, and his hands have no chalk dust.";
+            case SchoolPeople.Aarav: return "Not Aarav! He was playing football, and his hands have no chalk.";
             default: return WrongText;
         }
     }
@@ -111,8 +110,8 @@ public class BlackboardPuzzle : SchoolPuzzle
             Shapes.Part(PrimitiveType.Sphere, "Chalk Smudge", new Vector3(0.03f + i * 0.035f, 1.1f - i * 0.025f, 0.131f), new Vector3(0.025f, 0.07f, 0.006f), ChalkDustPink, new Vector3(0f, 0f, -15f), priya, false, 0.05f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Priya's hand is covered in bright pink chalk dust, and her fingertips are pink too - the same pink as the drawing on the blackboard! There are pink finger smudges on her pinafore as well.",
-            "Look at everyone's hands. Who has been using chalk?");
+            "Priya's fingers are covered in pink chalk, the same pink as the drawing!",
+            "Look at everyone's hands.");
     }
 
     // Clue 2: Priya's sketchbook, open on her desk, with the very same cat drawn inside
@@ -134,8 +133,8 @@ public class BlackboardPuzzle : SchoolPuzzle
         SchoolProps.Write(pages, "Mrs. Meow", new Vector2(0.105f, -0.105f), 0.018f, ChalkPink * 0.8f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Priya's sketchbook is open on her desk. Inside is the very same cat with big round glasses - and it says \"Mrs. Meow\"!",
-            "Some books on the desks have drawings in them. Look for one!");
+            "Priya's sketchbook has the same cat with round glasses. It says \"Mrs. Meow\"!",
+            "Look for a book with drawings in it.");
     }
 
     // Clue 3: Priya's pencil box, full of pink and yellow chalk (the pink piece is worn down to a stub)
@@ -164,7 +163,7 @@ public class BlackboardPuzzle : SchoolPuzzle
         SchoolProps.Write(name, "PRIYA", Vector2.zero, 0.02f, Color.white);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Priya's pencil box is full of pink and yellow chalk - and the pink piece is worn down to a tiny stub!",
-            "Check the pencil boxes. Is anyone keeping chalk?");
+            "Priya's pencil box is full of chalk. The pink piece is worn down to a tiny stub!",
+            "Check the pencil boxes.");
     }
 }

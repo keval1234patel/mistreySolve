@@ -12,25 +12,25 @@ public class PuppyPuzzle : PartyPuzzle
     public override string Title => "Who Let the Puppy In?";
 
     public override string Story =>
-        "Woof! Mr. Verma's puppy from next door has run into the party and is chasing balloons round the living room!\n\n" +
-        "Somebody left the front gate open. Who was it? Find all 3 clues.";
+        "Woof! The puppy from next door ran into the party and is chasing balloons!\n\nSomebody left the front gate " +
+        "open. Who was it? Find all 3 clues.";
 
     public override string Question => "Who left the gate open?";
 
     public override string Culprit => PartyPeople.Priya;
 
     public override string SolvedText =>
-        "Correct! Priya came late, at 5:45 - after Mom had shut the gate at 5:30. She forgot to close it behind her, " +
-        "and the puppy followed her in, jumping up at her present!";
+        "Correct! Priya came late, at 5:45, after Mom shut the gate at 5:30. She forgot to close it, and the puppy " +
+        "followed her in!";
 
     // A wrong answer explains why that person did not do it
     public override string WrongTextFor(string suspectName)
     {
         switch (suspectName)
         {
-            case PartyPeople.Aarav: return "Not Aarav! He came at 5:00, and Mom shut the gate after everyone had arrived.";
-            case PartyPeople.Rohan: return "Not Rohan! He lives here - he was inside playing all the time.";
-            case PartyPeople.Mom: return "Not Mom! She shut the gate at 5:30 when all the guests had arrived. Who came later?";
+            case PartyPeople.Aarav: return "Not Aarav! He came at 5:00. Mom shut the gate after that.";
+            case PartyPeople.Rohan: return "Not Rohan! He lives here. He was inside all the time.";
+            case PartyPeople.Mom: return "Not Mom! She shut the gate at 5:30. Who came later?";
             default: return WrongText;
         }
     }
@@ -79,8 +79,7 @@ public class PuppyPuzzle : PartyPuzzle
         Vector3 door = new Vector3(PartyBuilder.FrontDoorX, F, 0.4f);
         ReadableSign sign = prints.gameObject.AddComponent<ReadableSign>();
         sign.Setup("Look at the paw prints",
-            "Muddy PAW PRINTS! The puppy ran in from the garden, through the front gate and the front door, all the way to the party. " +
-            "They show where the puppy went - but who let it in?",
+            "Muddy paw prints! The puppy ran in through the gate and the front door. But who let it in?",
             new Vector3(0.6f, 0.2f, 0.6f), door + new Vector3(0f, 0.1f, 0f));
         ClueBuilder.CoverTrail(prints, new[] { door, new Vector3(-1.7f, F, 2.8f) }, 0.6f);                                             // inside the house
         ClueBuilder.CoverTrail(prints, new[] { new Vector3(PartyBuilder.FrontDoorX + 0.1f, F, -2.0f), new Vector3(PartyBuilder.FrontDoorX, F, -0.2f) }, 0.6f); // up to the door
@@ -94,8 +93,8 @@ public class PuppyPuzzle : PartyPuzzle
         Transform clue = ClueBuilder.MakeClueArea("Clue - Open Gate", null, gate, new Vector3(1.8f, 1.3f, 1.4f), new Vector3(0f, 0.6f, 0f));
 
         ClueBuilder.AddClue(clue.gameObject,
-            "The front gate is wide open - and there are small muddy paw prints going from the gate to the house!",
-            "How did the puppy get in? Look at the front gate.");
+            "The front gate is wide open. Muddy paw prints go from the gate to the house!",
+            "Look at the front gate.");
     }
 
     // Clue 2: Priya's present on the porch bench, covered in muddy paw prints, with her name tag
@@ -108,8 +107,8 @@ public class PuppyPuzzle : PartyPuzzle
         PartyProps.GiftTag(clue, new Vector3(0.18f, 0.003f, -0.08f), 0f, "To Meera\nFrom Priya");
 
         ClueBuilder.AddClue(clue.gameObject,
-            "A present on the porch bench is covered in muddy paw prints, as if a puppy jumped up at it. The tag says \"From Priya\".",
-            "Which present did the puppy jump on? Look outside, on the porch.");
+            "A present on the porch has muddy paw prints on it. The tag says \"From Priya\".",
+            "Which present did the puppy jump on?");
     }
 
     // Clue 3: Priya's card on the presents table: "Sorry I'm late!" with the time she came
@@ -120,7 +119,7 @@ public class PuppyPuzzle : PartyPuzzle
         SchoolProps.Note(clue, Vector3.zero, -90f, new Vector2(0.16f, 0.12f), "Happy Birthday\nMeera!\nSorry I'm late -\nthe bus was slow!\nLove, Priya  5:45", 0.012f, new Color(0.45f, 0.2f, 0.7f));
 
         ClueBuilder.AddClue(clue.gameObject,
-            "A card on the presents table says: \"Happy Birthday Meera! Sorry I'm late - the bus was slow! Love, Priya, 5:45\".",
-            "Did anybody come late, after the gate was shut? Look at the cards with the presents.");
+            "A card says: \"Happy Birthday Meera! Sorry I'm late - the bus was slow! Love, Priya, 5:45\".",
+            "Did anybody come late? Look at the cards with the presents.");
     }
 }

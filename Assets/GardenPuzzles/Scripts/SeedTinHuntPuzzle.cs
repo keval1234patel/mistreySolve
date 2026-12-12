@@ -46,10 +46,8 @@ public class SeedTinHuntPuzzle : GardenPuzzle
     public override string TaskCounterText => "Treasure hunt";
 
     public override string Story =>
-        "Raju has hidden his tin of special seeds somewhere in the garden - and made a treasure hunt for you to find it!\n\n" +
-        "His first clue is on the patio table. Each clue is a little rolled-up note that tells you where to find the next one. " +
-        "The note you're looking for glows softly, so look carefully when you get to the right place.\n\n" +
-        "Follow all the clues to find the treasure!";
+        "Raju hid his tin of special seeds in the garden!\n\nHis first clue is on the patio table. Each clue tells you " +
+        "where the next one is. Look for the glowing notes.";
 
     public override string Question => "Can you find Raju's treasure?";
 
@@ -57,8 +55,7 @@ public class SeedTinHuntPuzzle : GardenPuzzle
     public override string Culprit => "Nobody";
 
     public override string SolvedText =>
-        "You found it! Raju's secret seed tin, full of sunflower, pumpkin and strawberry seeds - and some shiny gold coins! " +
-        "Raju says you can plant the first seeds yourself.";
+        "You found it! Raju's seed tin, full of seeds and gold coins. You can plant the first seeds!";
 
     // Set up the garden for this puzzle
     public override void Build(PuzzleScene scene)

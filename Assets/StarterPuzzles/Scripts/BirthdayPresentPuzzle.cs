@@ -21,7 +21,8 @@ public class BirthdayPresentPuzzle : Puzzle
     public override string Title => "The Secret Birthday Present";
 
     public override string Story =>
-        "Mom's scissors, wrapping paper and sticky tape have vanished from her craft box!\n\nWho took them - and WHY? Find all 5 clues. The reason is an important clue!";
+        "Mom's scissors, wrapping paper and tape are gone from her craft box!\n\nWho took them, and why? Find all 5 " +
+        "clues.";
 
     public override string Question => "Who took Mom's scissors and tape?";
 
@@ -31,8 +32,7 @@ public class BirthdayPresentPuzzle : Puzzle
     public override PuzzleDifficulty Difficulty => PuzzleDifficulty.Hard;
 
     public override string SolvedText =>
-        "Correct! Meera borrowed Mom's scissors, paper and tape to wrap a secret birthday present for Dad - it's hidden between the sofa cushions. " +
-        "Not every mystery is about something bad. Shhh, don't tell Dad!";
+        "Correct! Meera wrapped a secret birthday present for Dad. It's hidden in the sofa. Shhh, don't tell Dad!";
 
     // A wrong answer explains why that person is not the culprit
     public override string WrongTextFor(string suspectName)
@@ -40,9 +40,9 @@ public class BirthdayPresentPuzzle : Puzzle
         switch (suspectName)
         {
             case "Dad":
-                return "Not Dad! It's HIS birthday tomorrow - he wouldn't wrap his own present!";
+                return "Not Dad! It's his birthday tomorrow. He wouldn't wrap his own present!";
             case "Rohan":
-                return "Not Rohan! The sticky tape is on someone else's clothes - and who is the present from?";
+                return "Not Rohan! Look at who has tape on their clothes. And who is the present from?";
             default:
                 return WrongText;
         }
@@ -89,8 +89,8 @@ public class BirthdayPresentPuzzle : Puzzle
         Shapes.Part(PrimitiveType.Cylinder, "Thread", new Vector3(-0.07f, 0.025f, -0.03f), new Vector3(0.03f, 0.015f, 0.03f), RibbonBlue, clue, false);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Mom's craft box is open on the table. The scissors, the wrapping paper and the sticky tape are all gone!",
-            "Where are Mom's craft things kept? Is anything missing?");
+            "Mom's craft box is open. The scissors, paper and tape are gone!",
+            "Look at Mom's craft box on the table.");
     }
 
     // Clue 2: little scraps of red-and-gold wrapping paper and a curl of ribbon on the rug
@@ -108,8 +108,8 @@ public class BirthdayPresentPuzzle : Puzzle
         Shapes.Part(PrimitiveType.Cylinder, "Ribbon Curl", new Vector3(0.12f, 0.005f, -0.1f), new Vector3(0.05f, 0.004f, 0.05f), RibbonBlue, clue, false, 0.6f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Little scraps of shiny red-and-gold wrapping paper and a curl of blue ribbon are on the rug by the sofa. Someone has been cutting and wrapping here!",
-            "Someone has been cutting paper. Look for little scraps.");
+            "Scraps of shiny red-and-gold paper and blue ribbon are on the rug. Someone was wrapping here!",
+            "Look for little paper scraps on the floor.");
     }
 
     // Clue 3: the calendar on the wall, with tomorrow circled in red
@@ -135,8 +135,8 @@ public class BirthdayPresentPuzzle : Puzzle
         Shapes.Part(PrimitiveType.Cylinder, "Inside Circle", circled + new Vector3(0f, 0f, -0.001f), new Vector3(0.055f, 0.001f, 0.045f), Color.white, new Vector3(90f, 0f, 0f), clue, false);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "On the calendar, tomorrow is circled in red. It says: 'Dad's birthday!'",
-            "Is tomorrow a special day? Look at the calendar on the wall.");
+            "On the calendar, tomorrow is circled in red: 'Dad's birthday!'",
+            "Look at the calendar on the wall.");
     }
 
     // Clue 4: a piece of sticky tape stuck on Meera's hoodie, with a tiny bit of wrapping paper on it
@@ -149,8 +149,8 @@ public class BirthdayPresentPuzzle : Puzzle
         Shapes.Part(PrimitiveType.Cube, "Paper Bit", new Vector3(0.01f, 0.003f, 0.003f), new Vector3(0.018f, 0.014f, 0.002f), PaperRed, new Vector3(0f, 0f, 35f), clue, false, 0.6f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "A piece of sticky tape is stuck to Meera's hoodie - with a tiny bit of shiny red wrapping paper on it!",
-            "Someone has been using sticky tape. Look at everyone's clothes.");
+            "Sticky tape is stuck to Meera's hoodie, with a bit of shiny red paper on it!",
+            "Look at everyone's clothes.");
     }
 
     // Clue 5: a present wrapped in the same red-and-gold paper, hidden between the sofa cushions
@@ -168,7 +168,7 @@ public class BirthdayPresentPuzzle : Puzzle
             Shapes.Part(PrimitiveType.Sphere, "Gold Star", new Vector3(-0.07f + (i % 2) * 0.12f, -0.05f + (i / 2) * 0.09f, -0.081f), new Vector3(0.025f, 0.025f, 0.002f), PaperGold, clue, false, 0.8f);
 
         return ClueBuilder.AddClue(clue.gameObject,
-            "A present wrapped in shiny red-and-gold paper is hidden between the sofa cushions. The tag says: 'To Dad, love Meera'!",
-            "Something might be hidden somewhere soft...");
+            "A present is hidden in the sofa. The tag says: 'To Dad, love Meera'!",
+            "Look somewhere soft.");
     }
 }

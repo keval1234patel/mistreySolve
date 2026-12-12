@@ -20,8 +20,7 @@ public class BrokenVasePuzzle : Puzzle
     public override string Title => "The Broken Vase";
 
     public override string Story =>
-        "Mom's favourite blue flower vase was on the dining table. Now it lies smashed on the floor!\n\n" +
-        "Look around the kitchen, find 2 clues, and figure out who broke it.";
+        "Mom's blue vase was on the table. Now it's broken on the floor!\n\nFind 2 clues to find out who broke it.";
 
     public override string Question => "Who broke the vase?";
 
@@ -31,7 +30,7 @@ public class BrokenVasePuzzle : Puzzle
     public override string Culprit => "Rohan";
 
     public override string SolvedText =>
-        "Correct! Rohan broke the vase. His wet cricket ball was next to the broken vase, and his T-shirt was wet with a flower petal stuck on it. He was playing cricket inside!";
+        "Correct! Rohan played cricket inside. His wet ball hit the vase, and the vase water splashed his T-shirt.";
 
     // Why the others didn't do it (shown after a wrong answer, so the player learns to look at the clues)
     public override string WrongTextFor(string suspectName)
@@ -39,9 +38,9 @@ public class BrokenVasePuzzle : Puzzle
         switch (suspectName)
         {
             case "Meera":
-                return "Not Meera! She was on the sofa with her book, and she heard something BOUNCING. What bounces? Whose ball is by the vase?";
+                return "Not Meera! She was reading. Whose ball is next to the vase?";
             case "Dad":
-                return "Not Dad! He was making coffee with his back turned. Look at the ball next to the vase, and at who is wet!";
+                return "Not Dad! He was making coffee. Look at the ball, and at who is wet!";
             default:
                 return WrongText;
         }
@@ -122,8 +121,8 @@ public class BrokenVasePuzzle : Puzzle
         }
         Shapes.Part(PrimitiveType.Sphere, "Wet Shine", new Vector3(0.012f, 0.025f, 0.012f), new Vector3(0.02f, 0.012f, 0.02f), WaterColor, ball, false, WetShine);
 
-        ClueBuilder.AddClue(ball.gameObject, "A cricket ball is lying next to the broken vase. It is still wet!",
-            "Look on the floor near the broken vase. Can you see a ball?");
+        ClueBuilder.AddClue(ball.gameObject, "A wet cricket ball is next to the broken vase.",
+            "Look on the floor near the vase.");
     }
 
     // Clue 2: Rohan's T-shirt is soaking wet on the front, with water drips and a pink petal stuck to it
@@ -153,8 +152,8 @@ public class BrokenVasePuzzle : Puzzle
         Shapes.Part(PrimitiveType.Sphere, "Petal", new Vector3(0.03f, 0.02f, 0.013f), new Vector3(0.045f, 0.03f, 0.006f), PetalPink, new Vector3(0f, 0f, 30f), clue, false, 0.5f);
         Shapes.Part(PrimitiveType.Sphere, "Small Petal", new Vector3(-0.04f, -0.05f, 0.013f), new Vector3(0.025f, 0.018f, 0.005f), PetalPink, new Vector3(0f, 0f, -20f), clue, false, 0.5f);
 
-        ClueBuilder.AddClue(clue.gameObject, "Rohan's T-shirt is all wet, and a pink flower petal is stuck on it. The water came from the vase!",
-            "Look at the clothes of each person. Whose shirt is wet?");
+        ClueBuilder.AddClue(clue.gameObject, "Rohan's T-shirt is wet, with a pink petal stuck on it. The water came from the vase!",
+            "Whose shirt is wet?");
     }
 
     // One piece of wet cloth: darker than the white shirt and a little shiny (tilt = turn in degrees)

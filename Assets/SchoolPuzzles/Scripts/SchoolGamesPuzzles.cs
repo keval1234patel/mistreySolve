@@ -22,14 +22,12 @@ public class SchoolHelperPuzzle : SchoolPuzzle
     public override bool IsTask => true;
     public override string TaskCounterText => "Deliveries";
     public override string Story =>
-        "It's a busy morning at school, and everyone has left something somewhere - you're the helper!\n\n" +
-        "Click on Mrs. Sharma, Rohan, Meera and Aarav to hear what each of them needs. Then find it, pick it up, and click " +
-        "on the person to give it to them.\n\nCan you make everyone happy?";
+        "Everyone at school has lost something!\n\nClick on Mrs. Sharma, Rohan, Meera and Aarav to hear what they " +
+        "need. Find it, pick it up, and click the person to give it to them.";
     public override string Question => "Can you help everyone?";
     public override string Culprit => "Nobody";
     public override string SolvedText =>
-        "Well done, super helper! Mrs. Sharma has her chalk, Rohan has his football, Meera has her water bottle and Aarav " +
-        "has his library book. Mrs. Sharma gives you a gold star!";
+        "Well done, super helper! Mrs. Sharma gives you a gold star!";
 
     public override CastSpot[] Cast => new[]
     {
@@ -55,13 +53,13 @@ public class SchoolHelperPuzzle : SchoolPuzzle
         PutBackOutline toAarav = FindGames.DeliveryReceiver(task, aarav, RightPalm(scene, SchoolPeople.Aarav), "Aarav");
 
         FindGames.AddDelivery(scene.game, task, BuildChalkBox(SchoolBuilder.VerandaBenchSeat + new Vector3(0.3f, 0.015f, -0.05f)), "the box of chalk", new Vector3(0.26f, 0.1f, 0.16f),
-            toSharma, sharma, "My chalk! Now I can write on the blackboard. Thank you!", "Mrs. Sharma's box of chalk is on the bench on the veranda, in front of the science lab.");
+            toSharma, sharma, "My chalk! Now I can write on the blackboard. Thank you!", "Mrs. Sharma's chalk is on the veranda bench, in front of the science lab.");
         FindGames.AddDelivery(scene.game, task, FindGameProps.Football(new Vector3(-1.35f, 0.11f, -7.0f), "Delivery - football"), "the football", new Vector3(0.26f, 0.26f, 0.26f),
-            toRohan, rohan, "My football! Now we can play a match!", "Rohan's football is inside the football goal in the middle of the playground.");
+            toRohan, rohan, "My football! Now we can play a match!", "Rohan's football is in the goal in the middle of the playground.");
         FindGames.AddDelivery(scene.game, task, FindGameProps.WaterBottle(new Vector3(-11.7f, F, 1.9f), new Color(0.95f, 0.45f, 0.65f), "Delivery - water bottle"), "the water bottle", new Vector3(0.14f, 0.28f, 0.14f),
-            toMeera, meera, "My water bottle! I was SO thirsty. Thank you!", "Meera's water bottle is on the veranda floor next to the water cooler, at the far end of the veranda.");
+            toMeera, meera, "My water bottle! I was SO thirsty. Thank you!", "Meera's water bottle is next to the water cooler, at the end of the veranda.");
         FindGames.AddDelivery(scene.game, task, FindGameProps.Book(new Vector3(8.7f, 0.005f, -3.85f), 25f, new Color(0.2f, 0.55f, 0.3f), "Delivery - library book"), "the library book", new Vector3(0.28f, 0.1f, 0.22f),
-            toAarav, aarav, "My book! Now I can finish my story. You're the best!", "Aarav's library book is on the ground at the bottom of the slide.");
+            toAarav, aarav, "My book! Now I can finish my story. You're the best!", "Aarav's book is at the bottom of the slide.");
     }
 
     // A small white box of coloured chalk sticks
@@ -94,14 +92,12 @@ public class SchoolHideSeekPuzzle : SchoolPuzzle
     public override bool IsTask => true;
     public override string TaskCounterText => "People found";
     public override string Story =>
-        "It's playtime, and Rohan, Meera and Aarav are playing hide and seek - but Mrs. Sharma can't find them anywhere!\n\n" +
-        "Help her look. Look carefully for anything that gives them away: someone you can see through a net, a pillar that's " +
-        "too thin, the top of a head! When you spot someone, click on their hiding place.\n\nReady or not, here you come!";
+        "Rohan, Meera and Aarav are hiding. Help Mrs. Sharma find them!\n\nLook for things that give them away, like " +
+        "the top of a head. Click their hiding place when you spot them.";
     public override string Question => "Can you find everyone?";
     public override string Culprit => "Nobody";
     public override string SolvedText =>
-        "Found you all! Rohan was inside the football goal, Meera was behind a pillar, and Aarav was behind the bench under " +
-        "the tree. Mrs. Sharma says you're the best seeker in the school!";
+        "Found you all! Rohan was in the goal, Meera was behind a pillar, and Aarav was behind the bench.";
 
     public override CastSpot[] Cast => new[]
     {
@@ -120,15 +116,15 @@ public class SchoolHideSeekPuzzle : SchoolPuzzle
 
         FindGames.Hide(scene.game, Person(scene, SchoolPeople.Rohan), RohanSpot, -90f,
             FindSpot.Create("Rohan in the goal", new Vector3(-1.4f, 0.8f, -7.25f), new Vector3(0.9f, 1.6f, 1.4f), "", "Found Rohan inside the football goal!",
-                FindGames.Step(scene.game, "Rohan", "Look at the football goal in the middle of the playground. Nets have holes - can you see someone through it?")));
+                FindGames.Step(scene.game, "Rohan", "Look at the football goal. Can you see someone through the net?")));
 
         FindGames.Hide(scene.game, Person(scene, SchoolPeople.Meera), MeeraSpot, 180f,
             FindSpot.Create("Meera behind the pillar", new Vector3(-6f, 0.9f, -0.15f), new Vector3(0.9f, 1.8f, 0.75f), "", "Found Meera behind a pillar!",
-                FindGames.Step(scene.game, "Meera", "Look along the pillars at the front of the veranda. Is one pillar a bit too wide?")));
+                FindGames.Step(scene.game, "Meera", "Look at the pillars on the veranda. Is one too wide?")));
 
         FindGames.Hide(scene.game, Person(scene, SchoolPeople.Aarav), AaravSpot, 0f,
             FindSpot.Create("Aarav behind the bench", new Vector3(1.5f, 0.55f, -12.3f), new Vector3(1.8f, 1.1f, 0.9f), "", "Found Aarav behind the bench!",
-                FindGames.Step(scene.game, "Aarav", "Look at the bench under the tree at the far end of the playground. Can you see the top of someone's head?")));
+                FindGames.Step(scene.game, "Aarav", "Look at the bench under the far tree. Can you see the top of a head?")));
     }
 }
 
@@ -153,14 +149,12 @@ public class SchoolWhatChangedPuzzle : SchoolPuzzle
     public override bool IsTask => true;
     public override string TaskCounterText => "Changes found";
     public override string Story =>
-        "A memory game at school! You have 30 seconds to look all round the playground and the veranda, and remember " +
-        "everything you see.\n\nThen close your eyes... and 4 things will change! When you open them, find each thing that " +
-        "changed and click it.\n\nLook at colours, times, and things that are new or gone. Ready? Press Start!";
+        "A memory game! Look around the playground for 30 seconds and remember what you see.\n\nThen 4 things will " +
+        "change. Find each one and click it.\n\nPress Start when you're ready!";
     public override string Question => "Can you spot what changed?";
     public override string Culprit => "Nobody";
     public override string SolvedText =>
-        "Amazing memory! The slide turned blue, the veranda clock jumped from 10:30 to 2:00, the school flag vanished from " +
-        "its pole, and a football appeared on the playground. You spotted them all!";
+        "Amazing memory! The slide turned blue, the clock changed, the flag vanished and a football appeared.";
 
     public override CastSpot[] Cast => new[]
     {
@@ -188,20 +182,20 @@ public class SchoolWhatChangedPuzzle : SchoolPuzzle
 
         // 2. The veranda clock jumps from 10:30 to 2:00
         game.AddChange(Spot(scene.game, "the clock", SchoolBuilder.VerandaClockCentre, new Vector3(0.6f, 0.6f, 0.3f),
-            "Yes! The clock said 10:30 - now it says 2:00!", "Look at the clock on the veranda wall. What time did it show before?"),
+            "Yes! The clock said 10:30 - now it says 2:00!", "Look at the veranda clock. What time did it show?"),
             () => { if (SchoolBuilder.VerandaClock != null) SchoolBuilder.VerandaClock.Set(2, 0); });
 
         // 3. The school flag vanishes from the top of the pole
         var flag = FindGameProps.Parts("Playground", new[] { "School Flag", "Flag Sun" }, FlagPole + new Vector3(0.48f, 5.75f, 0f), 1f);
         game.AddChange(Spot(scene.game, "the flag", FlagPole + new Vector3(0f, 0.8f, 0f), new Vector3(1.3f, 1.6f, 1.3f),
-            "Yes! The blue school flag has VANISHED from the top of the pole!", "Look up at the flag pole. Is something missing from the top?"),
+            "Yes! The blue school flag has VANISHED from the top of the pole!", "Look up at the flag pole."),
             () => { foreach (Renderer part in flag) part.gameObject.SetActive(false); });
 
         // 4. A football appears on the playground
         GameObject ball = FindGameProps.Football(BallSpot);
         ball.SetActive(false);
         game.AddChange(Spot(scene.game, "the football", BallSpot, new Vector3(0.5f, 0.5f, 0.5f),
-            "Yes! That football wasn't there before - it's NEW!", "Look at the playground near the school. Is there something that wasn't there before?"),
+            "Yes! That football wasn't there before - it's NEW!", "Look at the playground. Is there something new?"),
             () => ball.SetActive(true));
     }
 
@@ -224,15 +218,12 @@ public class SchoolSoundsPuzzle : SchoolPuzzle
     public override bool IsTask => true;
     public override string TaskCounterText => "Sounds found";
     public override string Story =>
-        "Ring, drip, tick, squeak! Strange sounds keep coming from different places round the school.\n\n" +
-        "Listen carefully: the sound gets LOUDER as you get closer. The words at the top of the screen help too - Cold, Warm, " +
-        "Hot... VERY HOT! When you find what's making the sound, click it. Then listen for the next one!\n\n" +
-        "Turn your sound on for this one!";
+        "Strange sounds are coming from around the school!\n\nThe sound gets louder as you get closer. The words at " +
+        "the top help too: Cold, Warm, Hot! Click the thing making the sound.\n\nTurn your sound on!";
     public override string Question => "Can you find every sound?";
     public override string Culprit => "Nobody";
     public override string SolvedText =>
-        "Super ears! You found Mr. Kapoor's phone on the bench under the tree, the dripping water cooler, an alarm clock under " +
-        "the veranda bench and Rohan's squeaky duck in a flower pot. You're a real sound detective!";
+        "Super ears! You found the phone, the water cooler, the alarm clock and the squeaky duck.";
 
     public override CastSpot[] Cast => new[]
     {
@@ -255,19 +246,19 @@ public class SchoolSoundsPuzzle : SchoolPuzzle
         Vector3 phone = SchoolBuilder.PlaygroundBench + new Vector3(0f, 0.47f, 0.25f);
         FindGameProps.Phone(phone, 70f);
         hunt.AddSound(Sound(scene.game, "the ringing phone", phone + new Vector3(0f, 0.1f, 0f), new Vector3(0.45f, 0.35f, 0.45f), "Found it: Mr. Kapoor's phone, ringing on the bench under the tree!",
-            "The ringing comes from the bench under the big tree, on the far side of the playground."), Load("ring"), "a phone ringing");
+            "The ringing comes from the bench under the big tree."), Load("ring"), "a phone ringing");
 
         // 2. The water cooler at the end of the veranda, dripping
         Vector3 tap = new Vector3(-11.88f, F + 0.97f, 2.52f);
         Shapes.Part(PrimitiveType.Sphere, "Water Drip", tap + new Vector3(0f, -0.06f, 0f), new Vector3(0.015f, 0.025f, 0.015f), new Color(0.6f, 0.8f, 0.95f), null, false, 1f);
         hunt.AddSound(Sound(scene.game, "the dripping water cooler", new Vector3(-11.85f, F + 0.9f, 2.4f), new Vector3(0.4f, 0.6f, 0.7f), "Found it: the water cooler, going drip... drip... drip!",
-            "The dripping comes from the water cooler, at the far end of the veranda."), Load("drip"), "something dripping");
+            "The dripping comes from the water cooler on the veranda."), Load("drip"), "something dripping");
 
         // 3. An alarm clock ticking under the veranda bench
         Vector3 clock = new Vector3(-0.8f, F, 2.45f);
         FindGameProps.AlarmClock(clock, 180f);
         hunt.AddSound(Sound(scene.game, "the ticking clock", clock + new Vector3(0f, 0.1f, -0.05f), new Vector3(0.45f, 0.3f, 0.45f), "Found it: an alarm clock, hiding under the veranda bench!",
-            "The ticking comes from the bench on the veranda, in front of the science lab - look low down, under it."), Load("tick"), "something ticking");
+            "The ticking comes from under the veranda bench."), Load("tick"), "something ticking");
 
         // 4. Rohan's squeaky duck in the big flower pot outside Class 5B
         Vector3 duck = SchoolBuilder.ClassroomPotSpot + new Vector3(0.12f, 0.42f, -0.1f);
@@ -307,16 +298,14 @@ public class SharmaPrizeBoxPuzzle : SchoolPuzzle
     public override bool IsTask => true;
     public override string TaskCounterText => "Steps done";
     public override string Story =>
-        "Mrs. Sharma's prize box has a lock with 3 number wheels - and she's challenged Class 5B to open it!\n\n" +
-        "First read her note, on the veranda bench next to the box. It tells you where each number is hiding round the " +
-        "school. Find each clue and work out its number.\n\n" +
-        "Then click the wheels to set the code, and press the red OPEN button. Careful - every wrong try loses a star, " +
-        "so don't guess!";
+        "Mrs. Sharma's prize box has a lock with 3 number wheels. Can you open it?\n\nRead her note on the veranda " +
+        "bench. It tells you where to find each number.\n\nSet the wheels, then press the red OPEN button. Each wrong " +
+        "try loses a star!";
     public override string Question => "Can you crack the code?";
     public override string Culprit => "Nobody";
     public override string SolvedText =>
-        "CLICK! The prize box is open! The code was 2 - 5 - 4: two goals, five ladder steps and four door signs. " +
-        "Inside are shiny gold medals for everyone in Class 5B!";
+        "CLICK! It's open! The code was 2 - 5 - 4: two goals, five ladder steps and four door signs. Gold medals for " +
+        "everyone!";
 
     public override CastSpot[] Cast => new[]
     {
@@ -341,19 +330,19 @@ public class SharmaPrizeBoxPuzzle : SchoolPuzzle
         });
 
         FindGameProps.CodeHunt(scene.game, codeLock, "Mrs. Sharma's note", NoteSpot, 0f, NoteText,
-            "Mrs. Sharma's note is on the veranda bench in front of the science lab, next to the red prize box.",
-            "Set the wheels to your 3 numbers (1st, 2nd, 3rd), then press the red OPEN button.",
+            "Mrs. Sharma's note is on the veranda bench, next to the red prize box.",
+            "Set the wheels to your 3 numbers, then press OPEN.",
             new[]
             {
                 new CodeClue { name = "the football goal", position = new Vector3(-1.4f, 0.8f, -7.25f), size = new Vector3(1.0f, 1.7f, 2.6f), prompt = "Count the goals",
-                    foundText = "A football goal! How many goals are there on the WHOLE pitch? That's the 1st number of the code.",
-                    stepName = "1st number: the goals", hint = "The 1st number: count the football goals on the pitch - look at BOTH ends!" },
+                    foundText = "A goal! How many goals are on the whole pitch? That's the 1st number.",
+                    stepName = "1st number: the goals", hint = "1st number: count the goals. Look at both ends of the pitch!" },
                 new CodeClue { name = "the slide", position = new Vector3(8.5f, 0.8f, -6.75f), size = new Vector3(0.8f, 1.8f, 0.8f), prompt = "Count the ladder steps",
-                    foundText = "The slide's ladder! How many steps does it have? That's the 2nd number of the code.",
-                    stepName = "2nd number: the slide", hint = "The 2nd number: count the steps on the ladder of the slide." },
+                    foundText = "The slide! How many steps on its ladder? That's the 2nd number.",
+                    stepName = "2nd number: the slide", hint = "2nd number: count the steps on the slide's ladder." },
                 new CodeClue { name = "the door signs", position = new Vector3(SchoolBuilder.LabDoorX, F + 2.55f, SchoolBuilder.RoomFrontZ - 0.2f), size = new Vector3(1.4f, 0.5f, 0.4f), prompt = "Count the door signs",
-                    foundText = "A door sign! How many doors along the veranda have a sign above them? That's the 3rd number of the code.",
-                    stepName = "3rd number: the door signs", hint = "The 3rd number: walk along the veranda and count the doors with a sign above them." },
+                    foundText = "A door sign! How many doors have a sign? That's the 3rd number.",
+                    stepName = "3rd number: the door signs", hint = "3rd number: count the doors with a sign above them." },
             });
     }
 }

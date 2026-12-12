@@ -23,7 +23,8 @@ public class KitchenMixUpPuzzle : Puzzle
     public override string Title => "The Great Kitchen Mix-Up";
 
     public override string Story =>
-        "Dad put two spoons of sugar in his coffee... and it tasted SALTY! Someone swapped the sugar and the salt.\n\nFind all 5 clues. Careful: more than one person may have done it! You can pick more than one.";
+        "Dad put sugar in his coffee... and it tasted salty! Someone swapped the sugar and salt.\n\nFind all 5 clues. " +
+        "More than one person may have done it!";
 
     public override string Question => "Who played the prank?";
 
@@ -36,8 +37,7 @@ public class KitchenMixUpPuzzle : Puzzle
     public override PuzzleDifficulty Difficulty => PuzzleDifficulty.Hard;
 
     public override string SolvedText =>
-        "Correct! It was a team prank. Rohan used the funnel to swap the salt and the sugar, and Meera wrote the 'PRANK DAY' note " +
-        "with her purple glitter pen. Sorry, Dad!";
+        "Correct! It was a team prank. Rohan swapped the salt and sugar, and Meera wrote the prank note. Sorry, Dad!";
 
     // A wrong answer explains what is missing, depending on who was picked
     public override string WrongTextForChoice(string[] chosen)
@@ -46,8 +46,8 @@ public class KitchenMixUpPuzzle : Puzzle
         bool meera = System.Array.IndexOf(chosen, "Meera") >= 0;
         bool dad = System.Array.IndexOf(chosen, "Dad") >= 0;
 
-        if (dad) return "Not Dad! He's the one whose coffee got ruined. Who else is the prank pointing at?";
-        if (rohan && !meera) return "Rohan did pour the salt... but who wrote the prank note? He had a helper!";
+        if (dad) return "Not Dad! His coffee got ruined.";
+        if (rohan && !meera) return "Rohan poured the salt... but who wrote the note? He had a helper!";
         if (meera && !rohan) return "Meera wrote the note... but who had the funnel? She had a helper!";
         return WrongText;
     }
@@ -89,8 +89,8 @@ public class KitchenMixUpPuzzle : Puzzle
             Shapes.Part(PrimitiveType.Cube, "Salt Grain", new Vector3(-0.08f + i * 0.015f, 0.002f, -0.07f + (i % 3) * 0.01f), Vector3.one * 0.004f, SaltWhite, clue, false);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "The sugar jar is full of tiny, fine grains - it's salt! Dad put two spoons of this in his coffee. Yuck!",
-            "Dad's coffee tastes salty. Check the jar he used.");
+            "The sugar jar is full of tiny grains. It's salt! Yuck!",
+            "Check the sugar jar Dad used.");
     }
 
     // Clue 2: the salt shaker is full of big, sparkly sugar crystals
@@ -105,8 +105,8 @@ public class KitchenMixUpPuzzle : Puzzle
             Shapes.Part(PrimitiveType.Cube, "Sugar Crystal", new Vector3(0.04f + (i % 3) * 0.015f, 0.004f, -0.04f + i * 0.012f), Vector3.one * 0.008f, SugarSparkle, new Vector3(i * 30f, i * 45f, 0f), clue, false, 0.95f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "The salt shaker is full of big, sparkly crystals - that's sugar, not salt! Someone swapped them.",
-            "If the sugar jar has salt in it, where did the sugar go?");
+            "The salt shaker has big sparkly crystals. That's sugar!",
+            "Where did the sugar go?");
     }
 
     // Clue 3: a little funnel with white powder on it, sticking out of Rohan's pocket
@@ -122,8 +122,8 @@ public class KitchenMixUpPuzzle : Puzzle
         Shapes.Part(PrimitiveType.Cylinder, "White Powder", new Vector3(0f, 0.058f, -0.002f), new Vector3(0.05f, 0.002f, 0.05f), SaltWhite, new Vector3(-15f, 0f, 0f), clue, false, 0.1f);
 
         return ClueBuilder.AddClue(clue.gameObject,
-            "A little funnel is sticking out of Rohan's pocket, covered in white powder. Just right for pouring salt into a jar!",
-            "Pouring salt into a small jar is tricky. What would you need?");
+            "A little funnel is in Rohan's pocket, covered in white powder.",
+            "What would you use to pour salt into a jar?");
     }
 
     // Clue 4: a sticky note on the fridge door: "PRANK DAY! HA HA!" in purple glitter pen
@@ -138,8 +138,8 @@ public class KitchenMixUpPuzzle : Puzzle
             Shapes.Part(PrimitiveType.Cube, "Writing", new Vector3(0.003f, 0.03f - line * 0.03f, 0f), new Vector3(0.002f, 0.012f, 0.08f - line * 0.015f), GlitterPurple, clue, false, 0.9f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "A sticky note on the fridge says 'PRANK DAY! HA HA!' It is written in sparkly purple glitter pen.",
-            "Pranksters love to leave a message. Look on the fridge.");
+            "A note on the fridge says 'PRANK DAY! HA HA!' in purple glitter pen.",
+            "Look on the fridge.");
     }
 
     // Clue 5: Meera is holding a purple glitter pen - the same purple as the note
@@ -153,7 +153,7 @@ public class KitchenMixUpPuzzle : Puzzle
         Shapes.Part(PrimitiveType.Sphere, "Pen Cap", new Vector3(-0.03f, 0.115f, 0.02f), Vector3.one * 0.018f, Color.white, clue, false, 0.95f);
 
         return ClueBuilder.AddClue(clue.gameObject,
-            "Meera is holding a sparkly purple glitter pen - the same purple as the writing on the prank note!",
+            "Meera has a purple glitter pen. Same purple as the prank note!",
             "Who has something to write with?");
     }
 }

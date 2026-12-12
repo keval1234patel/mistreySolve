@@ -56,10 +56,9 @@ public class ParcelSortPuzzle : RailwayPuzzle
     public override string TaskCounterText => "Parcels sorted";
 
     public override string Story =>
-        "Oh no - the parcel office's six parcels have been muddled up all over the platform, and the trains are coming!\n\n" +
-        "Three big hampers stand by the parcel office: the HILL LINE, the SEA LINE and the CITY LINE. Each hamper's sign lists the " +
-        "towns its train goes to. Read the town on each parcel's label, find the hamper with that town on its sign, and put the " +
-        "parcel in.\n\nClick a parcel to pick it up, then click the right hamper.";
+        "The six parcels are muddled up all over the platform!\n\nThree hampers stand by the parcel office: Hill Line, " +
+        "Sea Line and City Line. Each sign lists its towns. Read the town on each parcel, then put it in the hamper " +
+        "with that town on its sign.";
 
     public override string Question => "Can you sort all the parcels?";
 
@@ -67,8 +66,7 @@ public class ParcelSortPuzzle : RailwayPuzzle
     public override string Culprit => "Nobody";
 
     public override string SolvedText =>
-        "Well done! Every parcel is in the right hamper, and each one will reach the right town. Mr. Bose says you're the best " +
-        "parcel sorter Sunnyvale Junction has ever had!";
+        "Well done! Every parcel is in the right hamper!";
 
     public override CastSpot[] Cast => new[]
     {
@@ -92,7 +90,7 @@ public class ParcelSortPuzzle : RailwayPuzzle
 
         PutBackTask task = new GameObject("Parcel Sort Task").AddComponent<PutBackTask>();
         task.Setup(scene.game.Player.GetComponentInChildren<Camera>().transform);
-        task.pickUpTip = "Read the town on the label - then find the hamper whose sign lists that town!";
+        task.pickUpTip = "Read the town on the label. Which hamper's sign has that town?";
 
         PutBackOutline[] hampers = new PutBackOutline[Lines.Length];
         for (int i = 0; i < Lines.Length; i++) hampers[i] = BuildHamper(task, Lines[i]);

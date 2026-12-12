@@ -42,10 +42,9 @@ public class HelmetShelfPuzzle : SpacePuzzle
     public override string TaskCounterText => "Helmets back";
 
     public override string Story =>
-        "Everyone tried on the space helmets for photos - and now the helmets are all over the station! Commander Asha needs them " +
-        "back on their shelf before the next space walk.\n\n" +
-        "Every helmet has a coloured ring round its neck: BLUE, ORANGE, GREEN or RED. The helmet shelf by the airlock has a painted " +
-        "spot of each colour. Find each helmet and put it on the spot of the same colour!";
+        "Everyone tried on space helmets for photos. Now the helmets are all over the station!\n\nEach helmet has a " +
+        "coloured ring: blue, orange, green or red. The shelf by the airlock has a spot of each colour. Put each " +
+        "helmet on the spot of the same colour.";
 
     public override string Question => "Can you put the helmets back?";
 
@@ -53,8 +52,7 @@ public class HelmetShelfPuzzle : SpacePuzzle
     public override string Culprit => "Nobody";
 
     public override string SolvedText =>
-        "Well done! Every helmet is back on its own coloured spot, ready for the next space walk. Commander Asha gives you a shiny " +
-        "space-explorer sticker!";
+        "Well done! Every helmet is back on its spot!";
 
     public override CastSpot[] Cast => new[]
     {
@@ -77,7 +75,7 @@ public class HelmetShelfPuzzle : SpacePuzzle
 
         PutBackTask task = new GameObject("Helmet Task").AddComponent<PutBackTask>();
         task.Setup(scene.game.Player.GetComponentInChildren<Camera>().transform);
-        task.pickUpTip = "Look at the colour of the helmet's ring - then click the spot of the same colour on the helmet shelf!";
+        task.pickUpTip = "Look at the colour of the helmet's ring. Then click the same colour on the shelf.";
 
         Dictionary<PutBackItem, HelmetInfo> helmetOf = new Dictionary<PutBackItem, HelmetInfo>();
         for (int i = 0; i < HelmetsToFind.Length; i++)

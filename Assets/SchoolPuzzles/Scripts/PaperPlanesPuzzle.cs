@@ -17,17 +17,14 @@ public class PaperPlanesPuzzle : SchoolPuzzle
     public override string Title => "The Paper Plane Attack";
 
     public override string Story =>
-        "When Class 5B came back from morning assembly, the classroom was full of paper planes! " +
-        "On the desks, on the floor, even on the window sills!\n\n" +
-        "Who made them all? Find all 3 clues.";
+        "After assembly, the classroom was full of paper planes!\n\nWho made them all? Find all 3 clues.";
 
     public override string Question => "Who made all the paper planes?";
 
     public override string Culprit => SchoolPeople.Aarav;
 
     public override string SolvedText =>
-        "Correct! Aarav stayed behind during assembly and folded his maths homework into a whole air force of paper planes! " +
-        "The torn notebook and the planes in his bag give him away.";
+        "Correct! Aarav stayed behind during assembly and folded his maths homework into paper planes!";
 
     // A wrong answer explains why that person did not do it
     public override string WrongTextFor(string suspectName)
@@ -108,8 +105,8 @@ public class PaperPlanesPuzzle : SchoolPuzzle
         SchoolProps.Line(page, new Vector2(0.1f, 0.06f), new Vector2(0f, 0.14f), 0.002f, new Color(0.75f, 0.75f, 0.75f), 0.006f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Someone unfolded one of the planes on Mrs. Sharma's desk. It's a page of maths homework - and the name on it says AARAV!",
-            "Has anyone unfolded a plane? Look on the teacher's desk.");
+            "Someone unfolded a plane. It's maths homework with the name AARAV on it!",
+            "Look on the teacher's desk.");
     }
 
     // Clue 2: Aarav's maths notebook on his desk, with lots of pages torn out
@@ -126,8 +123,8 @@ public class PaperPlanesPuzzle : SchoolPuzzle
             Shapes.Part(PrimitiveType.Cube, "Torn Page Stub", new Vector3(0.008f + (i % 3) * 0.004f, 0.12f - i * 0.03f, -0.024f - (i % 2) * 0.002f), new Vector3(0.012f + (i % 3) * 0.006f, 0.022f, 0.002f), PageWhite, new Vector3(0f, 0f, (i % 2 == 0 ? 20f : -15f)), book, false);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Aarav's maths notebook is open on his desk. Lots of pages have been torn out - you can see the ragged edges!",
-            "Look at the notebooks on the desks. Whose is missing pages?");
+            "Aarav's maths notebook has lots of pages torn out!",
+            "Whose notebook is missing pages?");
     }
 
     // Clue 3: Aarav's school bag on his bench, stuffed with more folded paper planes
@@ -143,7 +140,7 @@ public class PaperPlanesPuzzle : SchoolPuzzle
         SchoolProps.PaperPlane(clue, new Vector3(0.02f, 0.01f, -0.22f), new Vector3(0f, 40f, 0f), PageWhite);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Aarav's school bag is stuffed with even more folded paper planes!",
+            "Aarav's school bag is full of paper planes!",
             "Look inside the school bags.");
     }
 }

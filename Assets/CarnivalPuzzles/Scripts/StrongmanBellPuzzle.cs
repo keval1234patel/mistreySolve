@@ -21,26 +21,25 @@ public class StrongmanBellPuzzle : CarnivalPuzzle
     public override PuzzleDifficulty Difficulty => PuzzleDifficulty.Medium;
 
     public override string Story =>
-        "DING! ... DING! ... DING! The bell on the \"test your strength\" tower keeps ringing all by itself - " +
-        "but nobody is swinging the hammer!\n\n" +
-        "Who is ringing the bell? Find all 4 clues - and watch out for a trick!";
+        "DING! DING! The bell on the strength tower keeps ringing by itself. Nobody is using the hammer!\n\nWho is " +
+        "doing it? Find all 4 clues. Careful: one is a trick!";
 
     public override string Question => "Who made the bell ring by itself?";
 
     public override string Culprit => CarnivalPeople.Meera;
 
     public override string SolvedText =>
-        "Correct! Meera built a science experiment: water drips into a bucket, the bucket gets heavy and pulls the rope, " +
-        "the pad goes down - and DING! Mr. Singh was so impressed that he gave her a prize for the Best Science at the Fair!";
+        "Correct! Meera built a science experiment. Water drips into a bucket, the bucket pulls a rope, the pad goes " +
+        "down, and DING!";
 
     // A wrong answer explains why that person did not do it
     public override string WrongTextFor(string suspectName)
     {
         switch (suspectName)
         {
-            case CarnivalPeople.Dad: return "Not Dad! His score card says he couldn't ring the bell even WITH the hammer.";
+            case CarnivalPeople.Dad: return "Not Dad! He couldn't ring the bell even with the hammer.";
             case CarnivalPeople.Singh: return "Not Mr. Singh! He's just as puzzled as everyone else.";
-            case CarnivalPeople.Bubbles: return "Not Bubbles! It wasn't a ghost - and it wasn't a clown, either. Read the notebook.";
+            case CarnivalPeople.Bubbles: return "Not Bubbles! Read the notebook.";
             default: return WrongText;
         }
     }
@@ -86,8 +85,8 @@ public class StrongmanBellPuzzle : CarnivalPuzzle
         Shapes.Part(PrimitiveType.Cylinder, "Pulley Wheel", Pulley, new Vector3(0.12f, 0.02f, 0.12f), new Color(0.6f, 0.62f, 0.66f), new Vector3(0f, 0f, 90f), tower, false, 0.8f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "A ROPE is tied round the striker pad! It goes up over a little pulley on a pole beside the tower... and down to something hanging there.",
-            "Look closely at the pad you're meant to hit with the hammer.");
+            "A rope is tied to the pad! It goes up over a little wheel on a pole, then down again.",
+            "Look at the pad you hit with the hammer.");
     }
 
     // Clue 2: the bucket hanging on the rope, with a bottle dripping water into it, and wet drips on the ground
@@ -110,8 +109,8 @@ public class StrongmanBellPuzzle : CarnivalPuzzle
             Shapes.Part(PrimitiveType.Sphere, "Wet Mark", new Vector3(-0.15f + i * 0.1f, -0.61f, -0.2f + (i % 2) * 0.15f), new Vector3(0.12f, 0.004f, 0.09f), new Color(0.15f, 0.2f, 0.25f), clue, false, 0.9f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "A BUCKET hangs on the end of the rope. A bottle with a hole drips water into it - drip, drip, drip. When the bucket gets heavy, it pulls the rope... and the pad goes down. DING!",
-            "Follow the rope from the pad. What is hanging on the other end?");
+            "A bucket hangs on the rope. Water drips into it. When it's heavy, it pulls the pad down. DING!",
+            "Follow the rope. What is on the other end?");
     }
 
     // Clue 3: Meera's science notebook lying on the tower's base, with a drawing of the experiment
@@ -123,8 +122,8 @@ public class StrongmanBellPuzzle : CarnivalPuzzle
         SchoolProps.OpenBook(clue, Vector3.zero, 90f, new Color(0.2f, 0.45f, 0.9f), page, 0.016f, SchoolProps.Ink, 0.15f, 0.2f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "An open notebook on the base of the tower says \"MEERA'S SCIENCE\": \"Water drips... bucket = HEAVY... rope pulls pad = DING!!\"",
-            "Is anything lying on the base of the tower?");
+            "A notebook says \"MEERA'S SCIENCE: Water drips... bucket = HEAVY... rope pulls pad = DING!!\"",
+            "Is anything on the base of the tower?");
     }
 
     // Clue 4 (the trick): Dad's strength score card on the ground by his feet: "WEAK - Try again!"
@@ -134,7 +133,7 @@ public class StrongmanBellPuzzle : CarnivalPuzzle
         SchoolProps.Note(clue, new Vector3(0f, -0.055f, 0f), 180f, new Vector2(0.16f, 0.12f), "STRENGTH SCORE\nDAD: WEAK\nTry again!", 0.016f, new Color(0.7f, 0.1f, 0.1f));
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Dad's score card from the tower is by his feet: \"STRENGTH SCORE - DAD: WEAK. Try again!\" Hmm... he couldn't ring the bell even with the hammer!",
-            "Is anything lying on the ground near the tower?");
+            "Dad's score card says \"DAD: WEAK. Try again!\" He couldn't ring the bell even with the hammer!",
+            "Is anything on the ground near the tower?");
     }
 }

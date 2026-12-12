@@ -13,25 +13,23 @@ public class PoppedBalloonsPuzzle : PartyPuzzle
     public override string Title => "Who Popped the Balloons?";
 
     public override string Story =>
-        "It's Meera's birthday party! But POP! POP! POP! Half of the balloons by the living-room window have burst!\n\n" +
-        "Who popped them? Find all 3 clues.";
+        "POP! POP! POP! Half of the birthday balloons by the window have burst!\n\nWho popped them? Find all 3 clues.";
 
     public override string Question => "Who popped the balloons?";
 
     public override string Culprit => PartyPeople.Aarav;
 
     public override string SolvedText =>
-        "Correct! Aarav was trying out the toy dart blaster he brought as a present - and he hit the balloons, one after another! " +
-        "Pop, pop, pop!";
+        "Correct! Aarav was trying out the toy dart blaster he brought as a present. Pop, pop, pop!";
 
     // A wrong answer explains why that person did not do it
     public override string WrongTextFor(string suspectName)
     {
         switch (suspectName)
         {
-            case PartyPeople.Rohan: return "Not Rohan! He was in the dining room, and there are no balloon bits near him.";
-            case PartyPeople.Meera: return "Not Meera! They were her own birthday balloons - she was sad when they popped.";
-            case PartyPeople.Priya: return "Not Priya! She was helping to put the plates out in the dining room.";
+            case PartyPeople.Rohan: return "Not Rohan! He was in the dining room.";
+            case PartyPeople.Meera: return "Not Meera! They were her own balloons. She was sad when they popped.";
+            case PartyPeople.Priya: return "Not Priya! She was putting plates out in the dining room.";
             default: return WrongText;
         }
     }
@@ -77,8 +75,8 @@ public class PoppedBalloonsPuzzle : PartyPuzzle
         FoamDart(clue, new Vector3(0.2f, 0.02f, 0.3f), new Vector3(90f, 30f, 0f)); // and one on the floor
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Orange foam darts are stuck to the wall all round the popped balloons, and there's one on the floor too. Someone was shooting darts!",
-            "Look at the balloons by the window. What is stuck to the wall round them?");
+            "Orange foam darts are stuck to the wall around the popped balloons!",
+            "What is stuck to the wall by the balloons?");
     }
 
     // One toy foam dart: an orange foam stick with a blue suction cup. rotation = which way it points.
@@ -101,8 +99,8 @@ public class PoppedBalloonsPuzzle : PartyPuzzle
         Shapes.Part(PrimitiveType.Cube, "Balloon Shred", new Vector3(0.1f, 0.0f, -0.05f), new Vector3(0.05f, 0.006f, 0.04f), PartyProps.PartyColors[4], new Vector3(20f, 30f, 0f), clue, false, 0.7f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "There are bits of popped balloon all round Aarav's feet - and one is stuck to his shoe!",
-            "Look at the floor round everyone's feet.");
+            "Bits of popped balloon are all around Aarav's feet!",
+            "Look at the floor around everyone's feet.");
     }
 
     // Clue 3: Aarav's gift bag on the armchair, with a toy dart blaster sticking out of it
@@ -123,7 +121,7 @@ public class PoppedBalloonsPuzzle : PartyPuzzle
         FoamDart(clue, new Vector3(0.05f, 0.33f, 0.04f), new Vector3(-60f, 20f, 0f));
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Aarav's gift bag is on the armchair. Inside is a toy dart blaster - with orange foam darts, just like the ones on the wall!",
-            "Check the gift bags. Has anyone brought a toy that shoots?");
+            "Aarav's gift bag has a toy dart blaster, with the same orange darts!",
+            "Has anyone brought a toy that shoots?");
     }
 }

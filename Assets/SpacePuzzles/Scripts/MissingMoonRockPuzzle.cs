@@ -11,27 +11,25 @@ public class MissingMoonRockPuzzle : SpacePuzzle
     public override string Title => "The Missing Moon Rock";
 
     public override string Story =>
-        "Dr. Osei's moon rock - a real piece of the Moon! - has vanished from its glass case in the science lab. It's very old and " +
-        "very precious.\n\n" +
-        "Who took the moon rock? Find all 3 clues.";
+        "Dr. Osei's moon rock, a real piece of the Moon, has vanished from its glass case!\n\nWho took it? Find all 3 " +
+        "clues.";
 
     public override string Question => "Who took the moon rock?";
 
     public override string Culprit => SpacePeople.Meera;
 
     public override string SolvedText =>
-        "Correct! Meera borrowed the moon rock to study it under her magnifying glass in her sleeping pod - she wanted to find out " +
-        "what the Moon is made of. She gives it straight back, and Dr. Osei is so impressed by her notes that he makes her his " +
-        "assistant scientist for the day!";
+        "Correct! Meera borrowed the moon rock to study it with her magnifying glass. Dr. Osei liked her notes so " +
+        "much, she became his assistant for the day!";
 
     // A wrong answer explains why that person did not do it
     public override string WrongTextFor(string suspectName)
     {
         switch (suspectName)
         {
-            case SpacePeople.Osei: return "Not Dr. Osei! It's his own moon rock - and he's the one who's lost it.";
-            case SpacePeople.Rohan: return "Not Rohan! He's been in the galley looking for snacks - and the moon dust trail goes to POD 2, not his pod.";
-            case SpacePeople.Dadi: return "Not Dadi! She's been watching the Earth from the window all morning.";
+            case SpacePeople.Osei: return "Not Dr. Osei! It's his own moon rock.";
+            case SpacePeople.Rohan: return "Not Rohan! The moon dust trail goes to Pod 2, not his pod.";
+            case SpacePeople.Dadi: return "Not Dadi! She was watching the Earth from the window.";
             default: return WrongText;
         }
     }
@@ -71,8 +69,8 @@ public class MissingMoonRockPuzzle : SpacePuzzle
         SpaceProps.DustSmudge(glass, new Vector2(0.03f, 0.03f), 0.018f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "The moon rock's glass case is EMPTY! There's a SMALL grey fingerprint on the glass - a child-sized finger, covered in moon dust.",
-            "Look at the glass case on the lab bench.");
+            "The glass case is empty! There's a small, dusty fingerprint on it, from a child's finger.",
+            "Look at the glass case in the science lab.");
     }
 
     // Clue 2: small, dusty footprints of dark moon dust, from the lab, across the hall, to the sleeping pods.
@@ -111,10 +109,8 @@ public class MissingMoonRockPuzzle : SpacePuzzle
         ClueBuilder.CoverTrail(clue, new[] { path[2], fadeEnd }, 0.8f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "SMALL DUSTY FOOTPRINTS of dark grey MOON DUST! They start at the science lab and walk all the way across the hall to the " +
-            "sleeping pods. Then they come back OUT of the pods and walk towards the middle of the hall - getting fainter and fainter, " +
-            "as the dust rubs off the shoes.",
-            "Look at the floor between the science lab and the sleeping pods - you'll see little dusty footprints.");
+            "Small, dusty footprints go from the science lab to the sleeping pods!",
+            "Look at the floor between the science lab and the sleeping pods.");
     }
 
     const int FadingPairs = 5;   // pairs of prints walking away from the pods, each pair fainter than the last
@@ -133,7 +129,7 @@ public class MissingMoonRockPuzzle : SpacePuzzle
         SchoolProps.Note(clue, new Vector3(0.32f, 0.004f, -0.05f), 0f, new Vector2(0.2f, 0.24f), "MY MOON ROCK\nSTUDY\nby Meera\n- grey\n- bumpy!", 0.02f, new Color(0.85f, 0.25f, 0.55f));
 
         ClueBuilder.AddClue(clue.gameObject,
-            "In POD 2 - Meera's pod: the MOON ROCK, a magnifying glass, and a notebook: \"MY MOON ROCK STUDY by Meera - grey, bumpy!\"",
+            "In Meera's pod (Pod 2): the moon rock, a magnifying glass, and \"MY MOON ROCK STUDY by Meera\"!",
             "Look inside the sleeping pods.");
     }
 }

@@ -44,10 +44,9 @@ public class LuggageTrolleyPuzzle : RailwayPuzzle
     public override string TaskCounterText => "Bags packed";
 
     public override string Story =>
-        "The family's bags got spread all over the platform while everyone bought tickets and chai! The train leaves soon.\n\n" +
-        "Mr. Bose's luggage trolley has four painted squares: RED, BLUE, GREEN and YELLOW. Every bag has a little luggage tag. " +
-        "Find each bag, look at the colour of its tag, and put it on the square of the same colour.\n\n" +
-        "Click a bag to pick it up, then click the right square on the trolley.";
+        "The family's bags are all over the platform, and the train leaves soon!\n\nThe luggage trolley has 4 coloured " +
+        "squares: red, blue, green and yellow. Find each bag, look at the colour of its tag, and put it on the square " +
+        "of the same colour.";
 
     public override string Question => "Can you pack the luggage trolley?";
 
@@ -55,8 +54,7 @@ public class LuggageTrolleyPuzzle : RailwayPuzzle
     public override string Culprit => "Nobody";
 
     public override string SolvedText =>
-        "Well done! Every bag is on its matching square, and the luggage trolley is ready to roll. Mr. Bose wheels it to the " +
-        "train - and says you'd make a fine porter!";
+        "Well done! Every bag is on its square, and the trolley is ready to go!";
 
     public override CastSpot[] Cast => new[]
     {
@@ -77,7 +75,7 @@ public class LuggageTrolleyPuzzle : RailwayPuzzle
 
         PutBackTask task = new GameObject("Luggage Trolley Task").AddComponent<PutBackTask>();
         task.Setup(scene.game.Player.GetComponentInChildren<Camera>().transform);
-        task.pickUpTip = "Look at the colour of the bag's tag - then click the square of the same colour on the trolley!";
+        task.pickUpTip = "Look at the colour of the bag's tag. Then click the same colour on the trolley.";
 
         Dictionary<PutBackItem, Bag> bagOf = new Dictionary<PutBackItem, Bag>();
         for (int i = 0; i < Bags.Length; i++)

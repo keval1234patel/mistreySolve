@@ -38,7 +38,7 @@ public class PutItBackPuzzle : Puzzle
 
     static readonly Scattered[] Tools =
     {
-        new Scattered { tool = KitchenTool.FryingPan, position = new Vector3(0.35f, 0.025f, 0.6f), turn = 30f, hint = "The frying pan slid under the dining table (look from the side with no chair)." },
+        new Scattered { tool = KitchenTool.FryingPan, position = new Vector3(0.35f, 0.025f, 0.6f), turn = 30f, hint = "The frying pan is under the table. Look from the side with no chair." },
         new Scattered { tool = KitchenTool.RollingPin, position = new Vector3(1.15f, 0.54f, 0f), turn = 10f, hint = "The rolling pin landed on a chair by the table." },
         new Scattered { tool = KitchenTool.Ladle, position = new Vector3(-4.55f, 0.95f, 2.2f), turn = 0f, hint = "The ladle fell into the kitchen sink." },
         new Scattered { tool = KitchenTool.Whisk, position = new Vector3(-3.8f, 0.055f, -2.0f), turn = 70f, hint = "The whisk rolled next to the fridge." },
@@ -53,11 +53,9 @@ public class PutItBackPuzzle : Puzzle
     public override string TaskCounterText => "Tools put back";
 
     public override string Story =>
-        "CRASH! Rohan's cricket ball bounced off the wall and knocked down Dad's kitchen tool board. " +
-        "The frying pan, the rolling pin, the ladle, the whisk and two wooden spoons flew all over the kitchen!\n\n" +
-        "Every tool has its own shape painted on the board (next to the fridge). Find all 6 tools and hang each one " +
-        "on the outline with the same shape. Click a tool to pick it up, then click its outline on the board.\n\n" +
-        "Careful: the two spoons look alike - look closely at their size!";
+        "CRASH! Rohan's ball knocked down Dad's tool board. The tools flew all over the kitchen!\n\nThe board is next " +
+        "to the fridge. Each tool has its own shape on it. Find all 6 tools and hang each one on its " +
+        "shape.\n\nCareful: the two spoons are different sizes!";
 
     public override string Question => "Can you put every tool back?";
 
@@ -65,8 +63,7 @@ public class PutItBackPuzzle : Puzzle
     public override string Culprit => "Rohan";
 
     public override string SolvedText =>
-        "Well done! Every tool is back in its own place on Dad's tool board. Dad can start cooking dinner - " +
-        "and Rohan promises to play cricket OUTSIDE from now on!";
+        "Well done! Every tool is back on the board. Rohan promises to play cricket outside from now on!";
 
     // Set up the kitchen for this puzzle
     public override void Build(PuzzleScene scene)

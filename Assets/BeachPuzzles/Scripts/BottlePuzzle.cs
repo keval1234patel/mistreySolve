@@ -18,27 +18,25 @@ public class BottlePuzzle : BeachPuzzle
     public override PuzzleDifficulty Difficulty => PuzzleDifficulty.Medium;
 
     public override string Story =>
-        "Rohan found a bottle bobbing in the waves - with a message inside: \"Ahoy! Pirate treasure is buried on Seagull Island! " +
-        "Look by the old lighthouse. - P.G.\" Everyone is VERY excited!\n\n" +
-        "But who really wrote the message? Find all 4 clues - and watch out for a trick!";
+        "Rohan found a message in a bottle: \"Ahoy! Pirate treasure is buried on Seagull Island! Look by the old " +
+        "lighthouse. - P.G.\"\n\nWho really wrote it? Find all 4 clues. Careful: one is a trick!";
 
     public override string Question => "Who wrote the message in the bottle?";
 
     public override string Culprit => BeachPeople.Dadi;
 
     public override string SolvedText =>
-        "Correct! Dadi wrote the message on paper from her flowery notepad, pushed in the cork from her mango jam jar, and signed it " +
-        "\"P.G.\" - for Pirate Granny! She wanted to give the children a real treasure adventure. The treasure? A big tin of her " +
-        "homemade sweets, hidden by the lighthouse rocks!";
+        "Correct! Dadi wrote it on her flowery notepad and used the cork from her jam jar. \"P.G.\" means Pirate " +
+        "Granny! The treasure is a tin of her sweets.";
 
     // A wrong answer explains why that person did not do it
     public override string WrongTextFor(string suspectName)
     {
         switch (suspectName)
         {
-            case BeachPeople.Pinto: return "Not Captain Pinto! His boat is called SEAGULL, but he writes in big square capitals - not curly letters on flowery paper.";
-            case BeachPeople.Rohan: return "Not Rohan! He found the bottle - and he's far too excited about the treasure to have written it.";
-            case BeachPeople.Mom: return "Not Mom! She thought the paper looked familiar - but it isn't from her notebook.";
+            case BeachPeople.Pinto: return "Not Captain Pinto! He writes in big square letters, not curly ones on flowery paper.";
+            case BeachPeople.Rohan: return "Not Rohan! He found the bottle. He's too excited to have written it.";
+            case BeachPeople.Mom: return "Not Mom! The paper isn't from her notebook.";
             default: return WrongText;
         }
     }
@@ -89,8 +87,8 @@ public class BottlePuzzle : BeachPuzzle
         FlowerBorder(page, size);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "The message: \"Ahoy! Pirate treasure is buried on SEAGULL ISLAND! Look by the old lighthouse. - P.G.\" It's written in curly purple letters, on paper with a border of little PINK FLOWERS.",
-            "Look at the bottle and its message by the water's edge.");
+            "The message is in curly purple letters, on paper with a border of little pink flowers.",
+            "Look at the bottle by the water's edge.");
     }
 
     // Clue 2: Dadi's notepad on the step of the beach hut: the same flowery paper, with the top page torn out
@@ -107,8 +105,8 @@ public class BottlePuzzle : BeachPuzzle
         SchoolProps.Write(pad, "Dadi's\nNotes", new Vector2(0f, 0f), 0.022f, CurlyInk);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "\"Dadi's Notes\": a notepad with the very same PINK FLOWER border - and the top page has been torn out! Little scraps are still stuck at the top.",
-            "Look on the step of the family's beach hut, number 3.");
+            "\"Dadi's Notes\": a notepad with the same pink flower border. The top page has been torn out!",
+            "Look on the step of beach hut 3.");
     }
 
     // Clue 3: Dadi's jar of homemade mango jam, open - its cork is missing
@@ -124,8 +122,8 @@ public class BottlePuzzle : BeachPuzzle
         SchoolProps.Write(label, "DADI'S\nMANGO JAM", Vector2.zero, 0.011f, CurlyInk);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "A jar of \"DADI'S MANGO JAM\" - open, with NO lid and no cork. The cork in the bottle is just the right size for this jar...",
-            "Is there anything else on the step of beach hut 3?");
+            "A jar of \"DADI'S MANGO JAM\" has no lid. The bottle's cork is just the right size for it...",
+            "Is there anything else on the step of hut 3?");
     }
 
     // Clue 4 (the trick): Captain Pinto's boat is called SEAGULL - like the island in the message!
@@ -134,7 +132,8 @@ public class BottlePuzzle : BeachPuzzle
         Transform clue = ClueBuilder.MakeClueArea("Clue - Boat Called SEAGULL", null, BeachBuilder.BoatSpot, new Vector3(1.6f, 1.2f, 3.6f), new Vector3(0f, 0.5f, 0f));
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Captain Pinto's boat is called SEAGULL - just like the island in the message! And he does love tall tales... But the name on his boat is painted in big SQUARE capitals, not curly letters.",
-            "Have a look at Captain Pinto's boat. What is it called?");
+            "Captain Pinto's boat is called SEAGULL, like the island! But its name is painted in big square letters, not " +
+            "curly ones.",
+            "What is Captain Pinto's boat called?");
     }
 }

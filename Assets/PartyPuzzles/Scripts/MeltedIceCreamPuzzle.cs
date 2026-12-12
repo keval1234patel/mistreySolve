@@ -18,23 +18,23 @@ public class MeltedIceCreamPuzzle : PartyPuzzle
     public override PuzzleDifficulty Difficulty => PuzzleDifficulty.Medium;
 
     public override string Story =>
-        "Oh no! Somebody left the freezer door open, and all the birthday ice cream has melted into big puddles!\n\n" +
-        "Who left it open? Find all 4 clues - but be careful, one clue is a trick!";
+        "Someone left the freezer open, and all the birthday ice cream melted!\n\nWho left it open? Find all 4 clues. " +
+        "Careful: one is a trick!";
 
     public override string Question => "Who left the freezer open?";
 
     public override string Culprit => PartyPeople.Mom;
 
     public override string SolvedText =>
-        "Correct! Mom was rushing to keep the drinks cold. She grabbed the ice packs from the freezer for the cool box - " +
-        "and forgot to shut the door! Her wet sleeves and her own note give her away. Busy, busy Mom!";
+        "Correct! Mom took the ice packs to cool the drinks and forgot to shut the freezer! Her wet sleeves and her " +
+        "note gave her away.";
 
     // A wrong answer explains why that person did not do it
     public override string WrongTextFor(string suspectName)
     {
         switch (suspectName)
         {
-            case PartyPeople.Aarav: return "Not Aarav! He had ONE ice cream earlier - with permission. He didn't take the ice packs.";
+            case PartyPeople.Aarav: return "Not Aarav! He had one ice cream, with permission. He didn't take the ice packs.";
             case PartyPeople.Dad: return "Not Dad! He was saving the ice cream for after the cake.";
             case PartyPeople.Dadi: return "Not Dadi! She was in the dining room, telling stories.";
             default: return WrongText;
@@ -106,8 +106,8 @@ public class MeltedIceCreamPuzzle : PartyPuzzle
             Shapes.Part(PrimitiveType.Cube, "Ice Pack", new Vector3(-0.1f + i * 0.2f, 0.335f, 0.08f), new Vector3(0.15f, 0.03f, 0.1f), IcePackBlue, new Vector3(0f, i * 15f, 0f), clue, false, 0.7f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "A cool box full of drinks is on the porch. It's packed with the blue ice packs from the freezer!",
-            "Something from the freezer has gone somewhere else. Look outside the front door.");
+            "A cool box of drinks is on the porch. It's packed with ice packs from the freezer!",
+            "Look outside the front door.");
     }
 
     // Clue 2: Mom's note stuck on the freezer door
@@ -120,7 +120,7 @@ public class MeltedIceCreamPuzzle : PartyPuzzle
         SchoolProps.Write(note, "Cool the\ndrinks!!\nIce packs\nin freezer\n- Mom", Vector2.zero, 0.025f, new Color(0.1f, 0.3f, 0.6f));
 
         ClueBuilder.AddClue(clue.gameObject,
-            "A yellow note on the freezer door says: \"Cool the drinks!! Ice packs in freezer. - Mom\"",
+            "A note on the freezer says: \"Cool the drinks!! Ice packs in freezer. - Mom\"",
             "Is there a note on the freezer?");
     }
 
@@ -158,8 +158,8 @@ public class MeltedIceCreamPuzzle : PartyPuzzle
         }
 
         ClueBuilder.AddClue(clue.gameObject,
-            "The cuffs of Mom's sleeves are wet and dripping - as if she has been carrying something very cold!",
-            "Look at everyone's sleeves. Whose are wet?");
+            "Mom's sleeves are wet, as if she carried something very cold!",
+            "Whose sleeves are wet?");
     }
 
     // Clue 4 (the trick): Aarav has a chocolate ice-cream moustache
@@ -171,7 +171,7 @@ public class MeltedIceCreamPuzzle : PartyPuzzle
             Shapes.Part(PrimitiveType.Sphere, "Ice Cream Smear", new Vector3(side * 0.025f, 0.012f, -0.01f), new Vector3(0.05f, 0.018f, 0.015f), Chocolate, new Vector3(0f, 0f, side * -10f), clue, false, 0.8f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Aarav has a big chocolate ice-cream moustache! He has definitely eaten some ice cream today... (But eating ONE ice cream isn't the same as taking the ice packs!)",
-            "Has anybody been eating ice cream? Look at their faces.");
+            "Aarav has a chocolate ice cream moustache! But eating one ice cream isn't the same as taking the ice packs.",
+            "Look at everyone's faces.");
     }
 }

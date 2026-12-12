@@ -25,15 +25,16 @@ public class TrampledTulipsPuzzle : GardenPuzzle
     public override string Title => "Who Trampled the Tulips?";
 
     public override string Story =>
-        "Mom planted beautiful tulips along the fence. But this morning, a big patch of them is squashed flat!\n\n" +
-        "Find all 3 clues to find out who did it.";
+        "Mom planted tulips by the fence. This morning, lots of them are squashed flat!\n\nFind all 3 clues to find " +
+        "out who did it.";
 
     public override string Question => "Who squashed the tulips?";
 
     public override string Culprit => "Rohan";
 
     public override string SolvedText =>
-        "Correct! Rohan hit his cricket ball into the flower bed and ran in to get it. His small shoe print and his muddy shoes give him away!";
+        "Correct! Rohan hit his ball into the flowers and ran in to get it. His small shoe print and muddy shoes gave " +
+        "him away!";
 
     // A wrong answer explains why that person did not do it
     public override string WrongTextFor(string suspectName)
@@ -42,7 +43,7 @@ public class TrampledTulipsPuzzle : GardenPuzzle
         {
             case "Meera": return "Not Meera! The shoe print is small, but Meera's shoes are clean.";
             case "Dad": return "Not Dad! His shoes are much bigger than the shoe print.";
-            case "Raju": return "Not Raju! He would never step on his own flowers - and his shoes are much bigger than the print.";
+            case "Raju": return "Not Raju! He'd never step on his own flowers. And his shoes are too big.";
             default: return WrongText;
         }
     }
@@ -104,8 +105,8 @@ public class TrampledTulipsPuzzle : GardenPuzzle
         BuildShoePrint(clue, new Vector3(0.38f, GardenBuilder.BedSoilTop + 0.004f, -0.06f), FacingEast + 10f, false);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Small shoe prints go from the lawn right into the squashed tulips. They are a child's size!",
-            "Look closely at the squashed tulips. Did someone step there?");
+            "Small shoe prints go into the squashed tulips. They're a child's size!",
+            "Did someone step in the tulips?");
     }
 
     // One small shoe print: a very dark sole shape with a lighter rim of pushed-up soil and clear tread lines.
@@ -134,8 +135,8 @@ public class TrampledTulipsPuzzle : GardenPuzzle
         PeopleBuilder.BuildCricketBall(clue, new Vector3(0f, 0.036f, 0f));
 
         ClueBuilder.AddClue(clue.gameObject,
-            "A red cricket ball is lying in the middle of the flower bed. Someone hit it a long way!",
-            "Something flew into the flower bed. What is it?");
+            "A red cricket ball is in the flower bed!",
+            "What flew into the flower bed?");
     }
 
     // Clue 3: Rohan's red shoes are covered in fresh, wet soil from the flower bed
@@ -153,7 +154,7 @@ public class TrampledTulipsPuzzle : GardenPuzzle
         }
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Rohan's shoes are covered in fresh, wet soil - the same dark soil as the flower bed.",
-            "Check everyone's shoes. Who has been walking in soil?");
+            "Rohan's shoes are covered in wet soil from the flower bed.",
+            "Check everyone's shoes.");
     }
 }

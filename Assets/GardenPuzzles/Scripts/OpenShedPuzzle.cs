@@ -19,23 +19,23 @@ public class OpenShedPuzzle : GardenPuzzle
     public override string Title => "Who Left the Shed Open?";
 
     public override string Story =>
-        "The garden shed was left open all night, and the neighbour's cat got in and knocked over the flower pots!\n\n" +
-        "Find all 3 clues to find out who forgot to lock it.";
+        "The shed was left open all night. The neighbour's cat got in and knocked over the pots!\n\nFind all 3 clues. " +
+        "Who forgot to lock it?";
 
     public override string Question => "Who left the shed open?";
 
     public override string Culprit => "Raju";
 
     public override string SolvedText =>
-        "Correct! Raju forgot to lock the shed last night. His key is still in the lock, his hat is on the hook, and his wheelbarrow is right by the door.";
+        "Correct! Raju forgot to lock the shed. His key is in the lock and his hat is on the hook.";
 
     // A wrong answer explains why that person did not do it
     public override string WrongTextFor(string suspectName)
     {
         switch (suspectName)
         {
-            case "Rohan": return "Not Rohan! He is scared of the spiders in the shed, and he doesn't have a key.";
-            case "Meera": return "Not Meera! She doesn't have a key. Whose key ring has a little spade on it?";
+            case "Rohan": return "Not Rohan! He's scared of the spiders in the shed, and he has no key.";
+            case "Meera": return "Not Meera! She has no key. Whose key ring has a little spade on it?";
             case "Dad": return "Not Dad! He doesn't even have a shed key. Who does?";
             default: return WrongText;
         }
@@ -97,8 +97,8 @@ public class OpenShedPuzzle : GardenPuzzle
         Shapes.Part(PrimitiveType.Cube, "Spade Charm Handle", new Vector3(0f, -0.07f, -0.075f), new Vector3(0.005f, 0.04f, 0.008f), new Color(0.55f, 0.35f, 0.2f), clue, false, 0.5f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "The shed key is still in the lock! It is on a key ring with a tiny silver spade on it - a gardener's key ring.",
-            "Look at the shed door's lock. Is anything still in it?");
+            "The shed key is still in the lock! Its key ring has a tiny spade on it, a gardener's key ring.",
+            "Look at the shed door's lock.");
     }
 
     // Clue 2: Raju's straw hat hanging on the hook next to the shed door
@@ -113,8 +113,8 @@ public class OpenShedPuzzle : GardenPuzzle
         hat.localRotation = Quaternion.Euler(-80f, 0f, 0f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Raju's straw hat is hanging on the hook next to the shed door. He must have left it there last night - he isn't wearing it today!",
-            "Look at the wall next to the shed door. What is hanging there?");
+            "Raju's straw hat is on the hook by the shed door. He left it there last night!",
+            "Look next to the shed door.");
     }
 
     // Clue 3: Raju's green wheelbarrow parked right by the shed door, still full of yesterday's weeds
@@ -135,7 +135,7 @@ public class OpenShedPuzzle : GardenPuzzle
         }
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Raju's green wheelbarrow is parked right by the shed door, still full of weeds from yesterday.",
-            "What is parked next to the shed?");
+            "Raju's wheelbarrow is by the shed door, still full of weeds.",
+            "What is next to the shed?");
     }
 }

@@ -22,7 +22,8 @@ public class GiantHolePuzzle : BeachPuzzle
     public override PuzzleDifficulty Difficulty => PuzzleDifficulty.Hard;
 
     public override string Story =>
-        "Kiran found a GIANT hole in the middle of the beach! Someone could trip in it. At 1:00 the beach was smooth. At 1:45 the hole was there.\n\nWho dug the hole? Find all 6 clues and check the times. Careful: more than one person may have done it!";
+        "Kiran found a giant hole in the beach! At 1:00 the beach was smooth. At 1:45 the hole was there.\n\nWho dug " +
+        "it? Find all 6 clues and check the times. More than one person may have done it!";
 
     public override string Question => "Who dug the giant hole?";
 
@@ -32,9 +33,8 @@ public class GiantHolePuzzle : BeachPuzzle
     public override bool AskForSeveralCulprits => true;
 
     public override string SolvedText =>
-        "Correct! Captain Pinto told a story about pirate gold buried on the beach, so Dad and Rohan dug for it - with a big spade, " +
-        "a small spade, a cricket bat and even Dad's coffee mug! They found... one old flip-flop. Then they helped Kiran fill the hole " +
-        "back in, so nobody would trip.";
+        "Correct! Captain Pinto told a story about pirate gold, so Dad and Rohan dug for it. They found one old " +
+        "flip-flop! Then they filled the hole in.";
 
     // A wrong answer explains what is missing or who did not do it
     public override string WrongTextForChoice(string[] chosen)
@@ -42,13 +42,13 @@ public class GiantHolePuzzle : BeachPuzzle
         bool dad = System.Array.IndexOf(chosen, BeachPeople.Dad) >= 0;
         bool rohan = System.Array.IndexOf(chosen, BeachPeople.Rohan) >= 0;
         if (System.Array.IndexOf(chosen, BeachPeople.Kiran) >= 0)
-            return "Not Kiran! She found the hole, and she wants to fill it in to keep everyone safe.";
+            return "Not Kiran! She found the hole and wants to fill it in.";
         if (System.Array.IndexOf(chosen, BeachPeople.Pinto) >= 0)
-            return "Not Captain Pinto! He told the treasure story, but his boots are clean - he was fishing on the pier.";
+            return "Not Captain Pinto! He told the story, but his boots are clean. He was fishing.";
         if (dad && !rohan)
-            return "You found one of them! But there are TWO spades by the hole - a big one and a small one with an R on it.";
+            return "You found one! But there are two spades: a big one and a small one with an R.";
         if (rohan && !dad)
-            return "You found one of them! But there are TWO spades by the hole - a small one and a big grown-up one.";
+            return "You found one! But there are two spades: a small one and a big grown-up one.";
         return WrongText;
     }
 
@@ -109,7 +109,8 @@ public class GiantHolePuzzle : BeachPuzzle
         SchoolProps.OpenBook(clue, new Vector3(0f, 0.452f, 0f), 0f, BeachPeople.LifeguardRed, lines, 0.015f, SchoolProps.Ink, 0.2f, 0.26f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Kiran's LIFEGUARD LOG: \"1:00 beach smooth. 1:20 picnic umbrella: NOBODY there! 1:45 GIANT HOLE!!\" So whoever was napping under the umbrella... wasn't!",
+            "Kiran's log: \"1:00 beach smooth. 1:20 picnic umbrella: NOBODY there! 1:45 GIANT HOLE!!\" The person " +
+            "\"napping\" under the umbrella wasn't there!",
             "Look for Kiran's logbook near the lifeguard tower.");
     }
 
@@ -122,8 +123,8 @@ public class GiantHolePuzzle : BeachPuzzle
         BeachProps.Spade(clue, new Vector3(0.25f, 0f, -0.3f), -20f, new Color(0.2f, 0.5f, 0.95f), "R", false);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Two SPADES are lying by the hole: a big, grown-up garden spade, and a small blue spade with an R on its handle. Two people were digging!",
-            "Look at the sand round the edge of the giant hole.");
+            "Two spades are by the hole: a big grown-up one, and a small blue one with an R. Two people were digging!",
+            "Look round the edge of the hole.");
     }
 
     // Clue 3: a pirate treasure map drawn on a paper napkin: "PIRATE GOLD - dig here! X"
@@ -138,8 +139,9 @@ public class GiantHolePuzzle : BeachPuzzle
         Shapes.Part(PrimitiveType.Sphere, "Coffee Drip", new Vector3(0.08f, -0.07f, -0.002f), new Vector3(0.04f, 0.03f, 0.002f), new Color(0.35f, 0.2f, 0.1f), napkin, false, 0.7f);
 
         return ClueBuilder.AddClue(clue.gameObject,
-            "A paper napkin with a map drawn on it: \"PIRATE GOLD! (Capt. Pinto says) Dig in the middle of the beach!\" and a big red X. There's a coffee stain on it...",
-            "Is there any paper lying near the hole?");
+            "A napkin map says \"PIRATE GOLD! (Capt. Pinto says) Dig in the middle of the beach!\" There's a coffee stain " +
+            "on it...",
+            "Is there any paper near the hole?");
     }
 
     // Clue 4: Dad's coffee mug, full to the top with sand
@@ -151,8 +153,8 @@ public class GiantHolePuzzle : BeachPuzzle
         Shapes.Part(PrimitiveType.Sphere, "Castle Sand Heap", new Vector3(0.03f, -0.04f, 0.042f), new Vector3(0.03f, 0.04f, 0.01f), BeachProps.SandColor, clue, false, 0.05f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Dad's coffee mug isn't full of coffee - it's full of SAND! It looks like it's been used as a scoop...",
-            "Look at what everyone is holding.");
+            "Dad's coffee mug is full of sand, not coffee! It was used as a scoop.",
+            "What is everyone holding?");
     }
 
     // Clue 5: Rohan's cricket bat, caked with damp sand all over its blade
@@ -165,8 +167,8 @@ public class GiantHolePuzzle : BeachPuzzle
         Blobs(clue, new Vector3(0f, -0.05f, -0.03f), new Vector3(0.09f, 0.4f, 0.01f), 6, 0.04f, DeepSand * 1.4f, 0.1f, 56);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Rohan's cricket bat is caked in damp SAND all over its blade - as if it's been used as a spade! (And Rohan is perfectly dry...)",
-            "Look closely at the cricket bat.");
+            "Rohan's cricket bat is covered in damp sand, as if it was used as a spade!",
+            "Look at the cricket bat.");
     }
 
     // Clue 6 (the trick): Captain Pinto's yellow boots are clean and dry - not a grain of sand on them
@@ -174,7 +176,7 @@ public class GiantHolePuzzle : BeachPuzzle
     {
         Transform clue = ClueOnPerson(scene, BeachPeople.Pinto, "Clue - Clean Boots", new Vector3(0f, 0.22f, 0.08f), new Vector3(0.5f, 0.45f, 0.35f));
         ClueBuilder.AddClue(clue.gameObject,
-            "Captain Pinto told everyone the pirate-gold story... but his yellow boots are CLEAN and dry - not a grain of sand on them. He's been fishing on the pier.",
+            "Captain Pinto's yellow boots are clean and dry. He was fishing on the pier.",
             "Look at Captain Pinto's boots.");
     }
 }

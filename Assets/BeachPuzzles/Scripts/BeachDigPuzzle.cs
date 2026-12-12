@@ -52,11 +52,9 @@ public class BeachDigPuzzle : BeachPuzzle
     public override string TaskCounterText => "Flags planted";
 
     public override string Story =>
-        "Kiran is getting the Big Beach Dig ready! Five teams will dig for buried treasure, and each team's flag must stand in " +
-        "its own square of the digging grid. But a gust of wind blew the flags off Kiran's table and all over the beach!\n\n" +
-        "Kiran's list (on her table, next to the grid) says which square each flag goes in, like \"A2\". Find the row letter along " +
-        "the side of the grid, then the column number along the front. Click a flag to pick it up, then click its square.\n\n" +
-        "Remember: the letter tells you the row, the number tells you the column!";
+        "The wind blew the 5 team flags off Kiran's table, all over the beach!\n\nKiran's list on her table says which " +
+        "square each flag goes in, like \"A2\". The letter is the row (along the side of the grid). The number is the " +
+        "column (along the front).\n\nPick up a flag, then click its square.";
 
     public override string Question => "Can you plant every flag in its square?";
 
@@ -64,8 +62,7 @@ public class BeachDigPuzzle : BeachPuzzle
     public override string Culprit => BeachPeople.Pinto;
 
     public override string SolvedText =>
-        "Well done! Every flag is in its square: red in A2, blue in B4, yellow in C1, green in B2 and purple in C3. The Big Beach " +
-        "Dig can begin - and Kiran says you'd make a great map reader for a real treasure hunt!";
+        "Well done! Every flag is in its square. The Big Beach Dig can begin!";
 
     public override CastSpot[] Cast => new[]
     {
@@ -86,7 +83,7 @@ public class BeachDigPuzzle : BeachPuzzle
 
         PutBackTask task = new GameObject("Beach Dig Task").AddComponent<PutBackTask>();
         task.Setup(scene.game.Player.GetComponentInChildren<Camera>().transform);
-        task.pickUpTip = "Which square does it go in? Check Kiran's list on her table!";
+        task.pickUpTip = "Which square does it go in? Check Kiran's list on her table.";
 
         // The grid: rope, letter and number posts, and a clickable spot for every square
         BuildGridRopesAndPosts();

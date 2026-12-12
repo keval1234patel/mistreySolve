@@ -22,14 +22,12 @@ public class PartyHelperPuzzle : PartyPuzzle
     public override bool IsTask => true;
     public override string TaskCounterText => "Deliveries";
     public override string Story =>
-        "The party is so busy that everyone has lost something - and you're the helper!\n\n" +
-        "Click on Dadi, Mom, Meera and Rohan to hear what each of them needs. Then find it, pick it up, and click on the " +
-        "person to give it to them.\n\nCan you make everyone happy?";
+        "Everyone at the party has lost something!\n\nClick on Dadi, Mom, Meera and Rohan to hear what they need. Find " +
+        "it, pick it up, and click the person to give it to them.";
     public override string Question => "Can you help everyone?";
     public override string Culprit => "Nobody";
     public override string SolvedText =>
-        "Well done, super helper! Dadi has her glasses, Mom has her camera, Meera has her birthday badge and Rohan has his " +
-        "party blower. Now the party can really begin!";
+        "Well done, super helper! Now the party can really begin!";
 
     public override CastSpot[] Cast => new[]
     {
@@ -59,7 +57,7 @@ public class PartyHelperPuzzle : PartyPuzzle
         FindGames.AddDelivery(scene.game, task, BuildCamera(PartyBuilder.SofaSeat + new Vector3(0.05f, 0.05f, 0.45f)), "the camera", new Vector3(0.22f, 0.15f, 0.16f),
             toMom, mom, "My camera! Everyone say CHEESE! Thank you!", "Mom's camera is on the big sofa in the living room.");
         FindGames.AddDelivery(scene.game, task, BuildBadge(new Vector3(4.95f, F + 0.005f, 4.6f)), "the birthday badge", new Vector3(0.16f, 0.08f, 0.16f),
-            toMeera, meera, "My badge! Now everyone knows it's MY birthday!", "Meera's birthday badge is on the floor under the party table - look from the end of the table.");
+            toMeera, meera, "My badge! Now everyone knows it's MY birthday!", "Meera's badge is under the party table. Look from the end of the table.");
         FindGames.AddDelivery(scene.game, task, BuildPartyBlower(PartyBuilder.PorchBenchSeat + new Vector3(0.2f, 0.02f, 0f)), "the party blower", new Vector3(0.24f, 0.08f, 0.12f),
             toRohan, rohan, "My party blower! PARP-PARP! Thank you!", "Rohan's party blower is on the bench outside, by the front door.");
     }
@@ -133,14 +131,12 @@ public class PartyHideSeekPuzzle : PartyPuzzle
     public override bool IsTask => true;
     public override string TaskCounterText => "People found";
     public override string Story =>
-        "Hide and seek is Meera's favourite party game - but she can't find Rohan, Aarav and Priya anywhere!\n\n" +
-        "Help her look. Look carefully for anything that gives them away: someone under something, hair poking up, legs " +
-        "where there shouldn't be legs! When you spot someone, click on their hiding place.\n\nReady or not, here you come!";
+        "Meera can't find Rohan, Aarav and Priya! Help her look.\n\nLook for things that give them away, like hair " +
+        "poking up. Click their hiding place when you spot them.";
     public override string Question => "Can you find everyone?";
     public override string Culprit => "Nobody";
     public override string SolvedText =>
-        "Found you all! Rohan was under the party table, Aarav was behind the sofa, and Priya was behind the balloons. " +
-        "Meera says you're the best seeker at the party!";
+        "Found you all! Rohan was under the table, Aarav was behind the sofa, and Priya was behind the balloons.";
 
     public override CastSpot[] Cast => new[]
     {
@@ -159,15 +155,15 @@ public class PartyHideSeekPuzzle : PartyPuzzle
 
         FindGames.Hide(scene.game, Person(scene, PartyPeople.Rohan), RohanSpot, 90f,
             FindSpot.Create("Rohan under the table", new Vector3(4.0f, F + 0.36f, 4.5f), new Vector3(2.3f, 0.7f, 1.15f), "", "Found Rohan under the party table!",
-                FindGames.Step(scene.game, "Rohan", "Look at the party table in the dining room. Is someone underneath? Look from the end of the table!")));
+                FindGames.Step(scene.game, "Rohan", "Look under the party table, from the end.")));
 
         FindGames.Hide(scene.game, Person(scene, PartyPeople.Aarav), AaravSpot, 90f,
             FindSpot.Create("Aarav behind the sofa", new Vector3(-6.6f, F + 0.6f, 4.7f), new Vector3(0.8f, 1.2f, 1.0f), "", "Found Aarav behind the sofa!",
-                FindGames.Step(scene.game, "Aarav", "Look at the big sofa in the living room. Is someone's hair poking up behind it?")));
+                FindGames.Step(scene.game, "Aarav", "Look at the big sofa. Is someone's hair poking up?")));
 
         FindGames.Hide(scene.game, Person(scene, PartyPeople.Priya), PriyaSpot, -45f,
             FindSpot.Create("Priya behind the balloons", PriyaSpot + new Vector3(0f, 0.9f, 0f), new Vector3(0.9f, 1.8f, 0.9f), "", "Found Priya behind the balloons!",
-                FindGames.Step(scene.game, "Priya", "Look at the balloons in the corners of the dining room. Can you see legs under one bunch?")));
+                FindGames.Step(scene.game, "Priya", "Look at the balloons in the dining room. Can you see legs?")));
     }
 }
 
@@ -187,14 +183,12 @@ public class PartyWhatChangedPuzzle : PartyPuzzle
     public override bool IsTask => true;
     public override string TaskCounterText => "Changes found";
     public override string Story =>
-        "A memory game at the party! You have 30 seconds to look all round the living room and the dining room, and " +
-        "remember everything you see.\n\nThen close your eyes... and 4 things will change! When you open them, find each thing " +
-        "that changed and click it.\n\nLook at colours, at where things are, and at things that are new or gone. Ready? Press Start!";
+        "A memory game! Look around the party for 30 seconds and remember what you see.\n\nThen 4 things will change. " +
+        "Find each one and click it.\n\nPress Start when you're ready!";
     public override string Question => "Can you spot what changed?";
     public override string Culprit => "Nobody";
     public override string SolvedText =>
-        "Amazing memory! The rug turned green, the party hats vanished, the balloons by the window floated over to the TV, " +
-        "and a new present appeared on the coffee table. You spotted them all!";
+        "Amazing memory! The rug turned green, the hats vanished, the balloons moved and a new present appeared.";
 
     public override CastSpot[] Cast => new[]
     {
@@ -217,17 +211,17 @@ public class PartyWhatChangedPuzzle : PartyPuzzle
         // 1. The red rug turns green
         var rug = FindGameProps.Parts("Living Room", new[] { "Rug" }, RugMiddle, 0.5f);
         game.AddChange(Spot(scene.game, "the rug", RugMiddle, new Vector3(3.6f, 0.06f, 3.4f),
-            "Yes! The big rug was RED - now it's GREEN!", "Look down at the floor of the living room. Did something change colour?"),
+            "Yes! The big rug was RED - now it's GREEN!", "Look at the living room floor."),
             () => FindGameProps.Paint(rug, new Color(0.2f, 0.6f, 0.3f)));
 
         // 2. The pile of party hats vanishes from the little table by the door
         game.AddChange(Spot(scene.game, "the party hats", PartyBuilder.HatTableTop + new Vector3(0f, 0.12f, 0f), new Vector3(0.9f, 0.3f, 0.6f),
-            "Yes! The pile of party hats has VANISHED from the little table!", "Look at the little table by the front door. Is something missing?"),
+            "Yes! The pile of party hats has VANISHED from the little table!", "Look at the little table by the front door."),
             () => { if (PartyBuilder.HatPile != null) PartyBuilder.HatPile.gameObject.SetActive(false); });
 
         // 3. The balloons by the window float over to the TV
         game.AddChange(Spot(scene.game, "the balloons", BalloonsNewSpot + new Vector3(0f, 1.1f, 0f), new Vector3(0.9f, 2.2f, 0.9f),
-            "Yes! Those balloons were by the window - now they're next to the TV!", "Look at the balloons by the front window. Are they still there?"),
+            "Yes! Those balloons were by the window - now they're next to the TV!", "Look at the balloons by the front window."),
             () => { if (PartyBuilder.WindowBalloons != null) PartyBuilder.WindowBalloons.position = BalloonsNewSpot; });
 
         // 4. A new present appears on the coffee table
@@ -235,7 +229,7 @@ public class PartyWhatChangedPuzzle : PartyPuzzle
         PartyProps.Present(present, PresentSpot, new Vector3(0.2f, 0.16f, 0.2f), new Color(0.3f, 0.75f, 0.95f), new Color(1f, 0.85f, 0.2f), 20f);
         present.gameObject.SetActive(false);
         game.AddChange(Spot(scene.game, "the present", PresentSpot + new Vector3(0f, 0.1f, 0f), new Vector3(0.35f, 0.3f, 0.35f),
-            "Yes! That present wasn't there before - it's NEW!", "Look at the coffee table in front of the sofa. Is there something that wasn't there before?"),
+            "Yes! That present wasn't there before - it's NEW!", "Look at the coffee table. Is there something new?"),
             () => present.gameObject.SetActive(true));
     }
 
@@ -258,15 +252,12 @@ public class PartySoundsPuzzle : PartyPuzzle
     public override bool IsTask => true;
     public override string TaskCounterText => "Sounds found";
     public override string Story =>
-        "Ring, tick, squeak, drip! Strange sounds keep coming from different places at the party.\n\n" +
-        "Listen carefully: the sound gets LOUDER as you get closer. The words at the top of the screen help too - Cold, Warm, " +
-        "Hot... VERY HOT! When you find what's making the sound, click it. Then listen for the next one!\n\n" +
-        "Turn your sound on for this one!";
+        "Strange sounds are coming from around the party!\n\nThe sound gets louder as you get closer. The words at the " +
+        "top help too: Cold, Warm, Hot! Click the thing making the sound.\n\nTurn your sound on!";
     public override string Question => "Can you find every sound?";
     public override string Culprit => "Nobody";
     public override string SolvedText =>
-        "Super ears! You found Mom's phone on the armchair, an alarm clock under the coffee table, Mr. Mystico's squeaky duck " +
-        "and the ice cream dripping out of the freezer. You're a real sound detective!";
+        "Super ears! You found the phone, the alarm clock, the squeaky duck and the dripping ice cream.";
 
     public override CastSpot[] Cast => new[]
     {
@@ -289,26 +280,26 @@ public class PartySoundsPuzzle : PartyPuzzle
         Vector3 phone = PartyBuilder.ArmchairSeat + new Vector3(0f, 0.03f, 0f);
         FindGameProps.Phone(phone, 40f);
         hunt.AddSound(Sound(scene.game, "the ringing phone", phone + new Vector3(0f, 0.1f, 0f), new Vector3(0.5f, 0.35f, 0.5f), "Found it: Mom's phone, ringing on the armchair!",
-            "The ringing comes from the armchair in the living room, near the front door."), Load("ring"), "a phone ringing");
+            "The ringing comes from the armchair near the front door."), Load("ring"), "a phone ringing");
 
         // 2. An alarm clock ticking under the coffee table
         Vector3 clock = new Vector3(PartyBuilder.CoffeeTableTop.x, F + 0.014f, PartyBuilder.CoffeeTableTop.z);
         FindGameProps.AlarmClock(clock, 90f);
         hunt.AddSound(Sound(scene.game, "the ticking clock", clock + new Vector3(0f, 0.12f, 0f), new Vector3(0.4f, 0.3f, 0.5f), "Found it: an alarm clock, hiding under the coffee table!",
-            "The ticking comes from the coffee table in front of the sofa - look low down, under it."), Load("tick"), "something ticking");
+            "The ticking comes from under the coffee table."), Load("tick"), "something ticking");
 
         // 3. Mr. Mystico's squeaky toy duck on his magic table
         Vector3 duck = PartyBuilder.MagicTableTop + new Vector3(0.15f, 0f, -0.2f);
         FindGameProps.RubberDuck(duck, 160f);
         hunt.AddSound(Sound(scene.game, "the squeaky duck", duck + new Vector3(0f, 0.08f, 0f), new Vector3(0.4f, 0.3f, 0.4f), "Found it: Mr. Mystico's squeaky toy duck, on his magic table!",
-            "The squeaking comes from the magician's corner - look on his round table."), Load("squeak"), "something squeaking");
+            "The squeaking comes from the magician's round table."), Load("squeak"), "something squeaking");
 
         // 4. Melting ice cream dripping out of the freezer, making a little puddle
         Vector3 drip = new Vector3(PartyBuilder.FreezerSpot.x - 0.45f, F, PartyBuilder.FreezerSpot.z);
         Shapes.Part(PrimitiveType.Cylinder, "Ice Cream Puddle", drip + new Vector3(0f, 0.004f, 0f), new Vector3(0.22f, 0.002f, 0.16f), new Color(0.98f, 0.8f, 0.85f), null, false, 0.9f);
         Shapes.Part(PrimitiveType.Sphere, "Ice Cream Drip", drip + new Vector3(0.12f, 0.2f, 0f), new Vector3(0.02f, 0.03f, 0.02f), new Color(0.98f, 0.8f, 0.85f), null, false, 0.9f);
         hunt.AddSound(Sound(scene.game, "the dripping freezer", drip + new Vector3(0.05f, 0.35f, 0f), new Vector3(0.5f, 0.8f, 0.8f), "Found it: ice cream melting and dripping out of the freezer!",
-            "The dripping comes from the tall white freezer in the dining room."), Load("drip"), "something dripping");
+            "The dripping comes from the freezer in the dining room."), Load("drip"), "something dripping");
     }
 
     static AudioClip Load(string name) => Resources.Load<AudioClip>("Sounds/Effects/" + name);
@@ -341,16 +332,14 @@ public class DadiSurpriseBoxPuzzle : PartyPuzzle
     public override bool IsTask => true;
     public override string TaskCounterText => "Steps done";
     public override string Story =>
-        "Dadi has locked a birthday surprise for Meera in a box with 3 number wheels - and she's challenged you to open it!\n\n" +
-        "First read her note, on the little gift table in the living room. It tells you where each number is hiding at the " +
-        "party. Find each clue and work out its number.\n\n" +
-        "Then click the wheels to set the code, and press the red OPEN button. Careful - every wrong try loses a star, " +
-        "so don't guess!";
+        "Dadi locked a surprise in a box with 3 number wheels. Can you open it?\n\nRead her note on the little gift " +
+        "table. It tells you where to find each number.\n\nSet the wheels, then press the red OPEN button. Each wrong " +
+        "try loses a star!";
     public override string Question => "Can you crack Dadi's code?";
     public override string Culprit => "Nobody";
     public override string SolvedText =>
-        "CLICK! The box is open! The code was 5 - 6 - 3: five candles, six musical chairs and three family photos. " +
-        "Inside is Dadi's surprise: a sparkly golden bracelet for Meera!";
+        "CLICK! It's open! The code was 5 - 6 - 3: five candles, six chairs and three photos. Inside is a golden " +
+        "bracelet for Meera!";
 
     public override CastSpot[] Cast => new[]
     {
@@ -383,19 +372,19 @@ public class DadiSurpriseBoxPuzzle : PartyPuzzle
         });
 
         FindGameProps.CodeHunt(scene.game, codeLock, "Dadi's note", GiftTableTop + new Vector3(0.3f, 0.002f, 0f), 0f, NoteText,
-            "Dadi's note is on the little gift table in the living room, next to the pink box.",
-            "Set the wheels to your 3 numbers (1st, 2nd, 3rd), then press the red OPEN button.",
+            "Dadi's note is on the little gift table, next to the pink box.",
+            "Set the wheels to your 3 numbers, then press OPEN.",
             new[]
             {
                 new CodeClue { name = "the birthday cake", position = PartyBuilder.CakeTableTop + new Vector3(0f, 0.15f, 0f), size = new Vector3(0.6f, 0.4f, 0.6f), prompt = "Count the candles",
-                    foundText = "The birthday cake! How many candles are on it? That's the 1st number of the code.",
-                    stepName = "1st number: the candles", hint = "The 1st number: count the candles on the birthday cake, on the cake table in the dining room." },
+                    foundText = "The cake! How many candles? That's the 1st number.",
+                    stepName = "1st number: the candles", hint = "1st number: count the candles on the birthday cake." },
                 new CodeClue { name = "the musical chairs", position = PartyBuilder.MusicalChairsCentre + new Vector3(0f, 0.45f, 0f), size = new Vector3(2.6f, 0.9f, 1.5f), prompt = "Count the chairs",
-                    foundText = "The musical chairs! How many chairs are there? That's the 2nd number of the code.",
-                    stepName = "2nd number: the musical chairs", hint = "The 2nd number: count the coloured chairs for musical chairs, in the middle of the living room." },
+                    foundText = "The musical chairs! How many chairs? That's the 2nd number.",
+                    stepName = "2nd number: the musical chairs", hint = "2nd number: count the musical chairs in the living room." },
                 new CodeClue { name = "the family photos", position = new Vector3(PartyBuilder.MinX + 0.2f, F + 1.8f, 4.3f), size = new Vector3(0.3f, 0.7f, 2.4f), prompt = "Count the photos",
-                    foundText = "The family photos! How many are there above the sofa? That's the 3rd number of the code.",
-                    stepName = "3rd number: the photos", hint = "The 3rd number: count the family photos on the wall above the big sofa." },
+                    foundText = "The photos! How many above the sofa? That's the 3rd number.",
+                    stepName = "3rd number: the photos", hint = "3rd number: count the photos above the sofa." },
             });
     }
 }

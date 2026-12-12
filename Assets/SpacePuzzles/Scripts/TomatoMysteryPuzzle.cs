@@ -13,26 +13,25 @@ public class TomatoMysteryPuzzle : SpacePuzzle
     public override string Title => "The Great Tomato Mystery";
 
     public override string Story =>
-        "The space tomatoes were ready! Dr. Osei was going to measure them for his experiment - the first tomatoes ever grown on " +
-        "Star Base Seven. But this morning every single one has been picked!\n\n" +
-        "Who picked the space tomatoes? Find all 3 clues.";
+        "The first space tomatoes were ready for Dr. Osei to measure. But this morning, every one has been " +
+        "picked!\n\nWho picked them? Find all 3 clues.";
 
     public override string Question => "Who picked the space tomatoes?";
 
     public override string Culprit => SpacePeople.Marco;
 
     public override string SolvedText =>
-        "Correct! Chef Marco saw the ripe red tomatoes and couldn't resist: he picked them all for his famous space salad! He says " +
-        "sorry to Dr. Osei - and they measure the tomatoes together before lunch. It's the biggest space tomato ever grown!";
+        "Correct! Chef Marco couldn't resist the ripe tomatoes. He picked them all for his space salad! Then he and " +
+        "Dr. Osei measured them together.";
 
     // A wrong answer explains why that person did not do it
     public override string WrongTextFor(string suspectName)
     {
         switch (suspectName)
         {
-            case SpacePeople.Osei: return "Not Dr. Osei! He wanted to MEASURE the tomatoes for his experiment - he's upset they're gone.";
-            case SpacePeople.Mom: return "Not Mom! She's been unpacking in the sleeping pods - and the tomato juice drips go to the galley.";
-            case SpacePeople.Rohan: return "Not Rohan! He doesn't even like tomatoes - and the stems were snipped very neatly, with scissors.";
+            case SpacePeople.Osei: return "Not Dr. Osei! He wanted to measure them.";
+            case SpacePeople.Mom: return "Not Mom! She was in the pods, and the juice drips go to the galley.";
+            case SpacePeople.Rohan: return "Not Rohan! He doesn't like tomatoes, and the stems were cut with scissors.";
             default: return WrongText;
         }
     }
@@ -74,8 +73,8 @@ public class TomatoMysteryPuzzle : SpacePuzzle
             Shapes.Part(PrimitiveType.Cylinder, "Snipped Stem", Quaternion.Euler(0f, i * 90f + 20f, 0f) * new Vector3(0f, 0.47f, 0.17f), new Vector3(0.012f, 0.03f, 0.012f), Stem, clue, false, 0.2f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Every tomato is gone! Their little stems have been SNIPPED off very neatly - somebody used a pair of kitchen scissors.",
-            "Look closely at the tomato plants in the space garden.");
+            "Every tomato is gone! The stems were cut neatly with kitchen scissors.",
+            "Look at the tomato plants in the space garden.");
     }
 
     // Clue 2: drips of red tomato juice, going east from the garden to the galley
@@ -94,8 +93,8 @@ public class TomatoMysteryPuzzle : SpacePuzzle
         }
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Little drips of red TOMATO JUICE on the floor! They go from the space garden, all the way across the hall... to the galley.",
-            "Look at the floor between the space garden and the galley.");
+            "Drips of tomato juice go from the space garden to the galley!",
+            "Look at the floor between the garden and the galley.");
     }
 
     // Clue 3: a big salad bowl full of space tomatoes, and a pair of kitchen scissors, on Chef Marco's counter
@@ -110,7 +109,7 @@ public class TomatoMysteryPuzzle : SpacePuzzle
         CarnivalProps.Scissors(clue, new Vector3(0f, 0.005f, -0.28f), 30f, new Color(0.2f, 0.55f, 0.35f));
 
         ClueBuilder.AddClue(clue.gameObject,
-            "On Chef Marco's counter: a big SALAD BOWL full of shiny red SPACE TOMATOES - and a pair of green kitchen scissors beside it!",
-            "Look on Chef Marco's counter in the galley.");
+            "On Chef Marco's counter: a bowl of space tomatoes, and green kitchen scissors!",
+            "Look on Chef Marco's counter.");
     }
 }

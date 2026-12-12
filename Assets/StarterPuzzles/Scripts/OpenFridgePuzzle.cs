@@ -35,7 +35,8 @@ public class OpenFridgePuzzle : Puzzle
     public override string Title => "The Open Fridge";
 
     public override string Story =>
-        "Someone left the fridge door open, and Mom's ice cream melted all over the floor!\n\nFind all 4 clues and work out WHEN it happened. Then you'll know WHO did it!";
+        "Someone left the fridge open, and the ice cream melted!\n\nFind all 4 clues. Work out when it happened, then " +
+        "you'll know who did it!";
 
     public override string Question => "Who left the fridge open?";
 
@@ -45,8 +46,8 @@ public class OpenFridgePuzzle : Puzzle
     public override PuzzleDifficulty Difficulty => PuzzleDifficulty.Hard;
 
     public override string SolvedText =>
-        "Correct! The ice cream needs 30 minutes to melt and the clock says 3:30, so the fridge was opened at about 3:00. " +
-        "Dad came home at 3:15 and Meera at 3:20 - but Rohan's bus ticket shows he was home by 3:00. He was the only one there!";
+        "Correct! The ice cream takes 30 minutes to melt, and it's 3:30 now. So the fridge was opened at 3:00. Only " +
+        "Rohan was home then!";
 
     // A wrong answer explains why that person is not the culprit
     public override string WrongTextFor(string suspectName)
@@ -54,9 +55,9 @@ public class OpenFridgePuzzle : Puzzle
         switch (suspectName)
         {
             case "Dad":
-                return "Not Dad! The ice cream needs 30 minutes to melt, so the fridge was opened at about 3:00 - before Dad came home at 3:15.";
+                return "Not Dad! The fridge was opened at about 3:00. Dad came home at 3:15.";
             case "Meera":
-                return "Not Meera! She came home at 3:20, but the fridge was opened at about 3:00. Who was already home then?";
+                return "Not Meera! She came home at 3:20. Who was home at 3:00?";
             default:
                 return WrongText;
         }
@@ -99,8 +100,8 @@ public class OpenFridgePuzzle : Puzzle
         Shapes.Part(PrimitiveType.Cylinder, "Tub Lid", new Vector3(0.35f, 0.006f, 0.15f), new Vector3(0.15f, 0.006f, 0.15f), Color.white, clue, false, 0.5f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "The fridge door was left wide open and the ice cream has completely melted. Ice cream takes about 30 minutes to melt like this.",
-            "Something was left open, and something melted. How long does that take?");
+            "The fridge is wide open and the ice cream has melted. That takes about 30 minutes.",
+            "How long does ice cream take to melt?");
     }
 
     // Swing the fridge door open: a new door slab plus the handles, magnets and drawing that were on
@@ -151,7 +152,7 @@ public class OpenFridgePuzzle : Puzzle
 
         ClueBuilder.AddClue(clue.gameObject,
             "The kitchen clock says 3:30.",
-            "What time is it right now? Look up at the walls.");
+            "What time is it now? Look at the walls.");
     }
 
     // Clue 3: Rohan's school bag on a dining chair, with today's bus ticket sticking out of it
@@ -167,8 +168,8 @@ public class OpenFridgePuzzle : Puzzle
         Shapes.Part(PrimitiveType.Cube, "Bus Ticket", new Vector3(0.02f, 0.29f, 0.06f), new Vector3(0.003f, 0.06f, 0.08f), TicketPaper, new Vector3(0f, 0f, -10f), clue, false);
 
         return ClueBuilder.AddClue(clue.gameObject,
-            "Rohan's school bag is on a chair. Sticking out of it is today's bus ticket, stamped 2:45. That bus gets home at 3:00!",
-            "When did each person come home? Look for something with a time on it.");
+            "Rohan's bus ticket says 2:45. That bus gets home at 3:00!",
+            "Look for something with a time on it.");
     }
 
     // Clue 4 (misleading): Meera's ice cream bowl in the sink - but it is clean and dry, from yesterday
@@ -182,7 +183,7 @@ public class OpenFridgePuzzle : Puzzle
         Shapes.Part(PrimitiveType.Cube, "Spoon", new Vector3(0.03f, 0.065f, 0f), new Vector3(0.015f, 0.006f, 0.12f), new Color(0.78f, 0.8f, 0.83f), new Vector3(0f, 25f, 0f), clue, false, 0.9f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Meera's pink ice cream bowl is in the sink... but it is clean and dry. It has been there since yesterday.",
-            "Someone has an ice cream bowl. Was it used today?");
+            "Meera's ice cream bowl is in the sink. It's clean and dry, from yesterday.",
+            "Was the ice cream bowl used today?");
     }
 }

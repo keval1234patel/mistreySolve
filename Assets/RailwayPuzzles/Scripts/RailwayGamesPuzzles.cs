@@ -22,14 +22,12 @@ public class StationHelperPuzzle : RailwayPuzzle
     public override bool IsTask => true;
     public override string TaskCounterText => "Deliveries";
     public override string Story =>
-        "The station is so busy this morning that everyone has left something somewhere - and you're the helper!\n\n" +
-        "Click on Mr. Bose, Lata, Mom and Rohan to hear what each of them needs. Then find it, pick it up, and click on the " +
-        "person to give it to them.\n\nCan you make everyone happy?";
+        "Everyone at the station has lost something!\n\nClick on Mr. Bose, Lata, Mom and Rohan to hear what they need. " +
+        "Find it, pick it up, and click the person to give it to them.";
     public override string Question => "Can you help everyone?";
     public override string Culprit => "Nobody";
     public override string SolvedText =>
-        "Well done, super helper! Mr. Bose has his ticket punch, Lata has her tea leaves, Mom has her water bottle and Rohan has " +
-        "his cricket ball. Mr. Bose blows his whistle for you - PHEEP!";
+        "Well done, super helper! Mr. Bose blows his whistle for you. PHEEP!";
 
     public override CastSpot[] Cast => new[]
     {
@@ -55,16 +53,16 @@ public class StationHelperPuzzle : RailwayPuzzle
         PutBackOutline toRohan = FindGames.DeliveryReceiver(task, rohan, RightPalm(scene, RailwayPeople.Rohan), "Rohan");
 
         FindGames.AddDelivery(scene.game, task, BuildTicketPunch(RailwayBuilder.TicketLedgeTop + new Vector3(0.35f, 0.01f, 0f)), "the ticket punch", new Vector3(0.2f, 0.1f, 0.14f),
-            toBose, bose, "My ticket punch! Now I can check everyone's tickets. Thank you!", "Mr. Bose's ticket punch is on the little shelf under the ticket window.");
+            toBose, bose, "My ticket punch! Now I can check everyone's tickets. Thank you!", "The ticket punch is on the shelf under the ticket window.");
         FindGames.AddDelivery(scene.game, task, BuildTeaTin(RailwayBuilder.WaitingBenches[0] + new Vector3(0.3f, RailwayBuilder.BenchSeatY, 0.05f)), "the tin of tea", new Vector3(0.18f, 0.22f, 0.18f),
-            toLata, lata, "My tea leaves! Now I can make more chai for everyone. Thank you!", "Lata's tin of tea is on a bench in the waiting room.");
+            toLata, lata, "My tea leaves! Now I can make more chai for everyone. Thank you!", "Lata's tea is on a bench in the waiting room.");
         FindGames.AddDelivery(scene.game, task, FindGameProps.WaterBottle(new Vector3(RailwayBuilder.WaterTap.x + 0.6f, 0f, -5.5f), new Color(0.1f, 0.55f, 0.55f), "Delivery - water bottle"), "the water bottle", new Vector3(0.14f, 0.28f, 0.14f),
-            toMom, mom, "My water bottle! Just what I need for the journey. Thank you!", "Mom's water bottle is on the floor next to the drinking-water tap, at the east end.");
+            toMom, mom, "My water bottle! Just what I need for the journey. Thank you!", "Mom's bottle is by the water tap, at the east end.");
         GameObject ball = new GameObject("Delivery - cricket ball");
         ball.transform.position = RailwayBuilder.TrolleySpot + new Vector3(1.2f, 0.036f, -0.6f);
         PeopleBuilder.BuildCricketBall(ball.transform, Vector3.zero);
         FindGames.AddDelivery(scene.game, task, ball, "the cricket ball", new Vector3(0.18f, 0.18f, 0.18f),
-            toRohan, rohan, "My ball! You're the best!", "Rohan's cricket ball is on the floor next to the luggage trolley, at the west end.");
+            toRohan, rohan, "My ball! You're the best!", "Rohan's ball is by the luggage trolley, at the west end.");
     }
 
     // Mr. Bose's steel ticket punch (like a pair of pliers)
@@ -109,15 +107,13 @@ public class StationHideSeekPuzzle : RailwayPuzzle
     public override bool IsTask => true;
     public override string TaskCounterText => "People found";
     public override string Story =>
-        "The train is running a little late, so Mr. Bose has started a game of hide and seek - but he can't find Rohan, Meera " +
-        "and Dad anywhere!\n\nHelp him look. Look carefully for anything that gives them away: a cricket bat poking up, the top of " +
-        "a head, someone far too wide for their hiding place! When you spot someone, click on their hiding place.\n\n" +
-        "Ready or not, here you come!";
+        "Mr. Bose can't find Rohan, Meera and Dad! Help him look.\n\nLook for things that give them away, like a " +
+        "cricket bat or the top of a head. Click their hiding place when you spot them.";
     public override string Question => "Can you find everyone?";
     public override string Culprit => "Nobody";
     public override string SolvedText =>
-        "Found you all! Rohan was behind the suitcases on the luggage trolley, Meera was behind Lata's chai counter, and Dad was " +
-        "(nearly) behind an iron pillar. Mr. Bose says you're the best seeker on the railway!";
+        "Found you all! Rohan was behind the trolley, Meera was behind the chai counter, and Dad was (nearly) behind a " +
+        "pillar!";
 
     public override CastSpot[] Cast => new[]
     {
@@ -141,15 +137,15 @@ public class StationHideSeekPuzzle : RailwayPuzzle
 
         FindGames.Hide(scene.game, Person(scene, RailwayPeople.Rohan), RohanSpot, 0f,
             FindSpot.Create("Rohan behind the trolley", RailwayBuilder.TrolleySpot + new Vector3(0f, 0.6f, -0.5f), new Vector3(2.0f, 1.2f, 1.1f), "", "Found Rohan behind the luggage trolley!",
-                FindGames.Step(scene.game, "Rohan", "Look at the luggage trolley at the west end. Is that a cricket bat poking up behind the suitcases?")));
+                FindGames.Step(scene.game, "Rohan", "Look at the luggage trolley. Is a cricket bat poking up?")));
 
         FindGames.Hide(scene.game, Person(scene, RailwayPeople.Meera), MeeraSpot, 0f,
             FindSpot.Create("Meera behind the counter", new Vector3(7.3f, 0.9f, -5.1f), new Vector3(1.2f, 1.0f, 1.1f), "", "Found Meera behind Lata's chai counter!",
-                FindGames.Step(scene.game, "Meera", "Look at Lata's chai stall. Can you see the top of someone's head peeking over the counter?")));
+                FindGames.Step(scene.game, "Meera", "Look at the chai stall. Can you see the top of a head?")));
 
         FindGames.Hide(scene.game, Person(scene, RailwayPeople.Dad), DadSpot, 180f,
             FindSpot.Create("Dad behind the pillar", DadSpot + new Vector3(0f, 0.95f, -0.2f), new Vector3(0.9f, 1.9f, 1.0f), "", "Found Dad behind the iron pillar!",
-                FindGames.Step(scene.game, "Dad", "Look at the green iron pillars along the platform. Is someone much wider than one of them?")));
+                FindGames.Step(scene.game, "Dad", "Look at the green pillars. Is someone much wider than one?")));
     }
 }
 
@@ -167,14 +163,12 @@ public class StationWhatChangedPuzzle : RailwayPuzzle
     public override bool IsTask => true;
     public override string TaskCounterText => "Changes found";
     public override string Story =>
-        "A memory game at the station! You have 30 seconds to look all round the platform and remember everything you see.\n\n" +
-        "Then close your eyes... and 4 things will change! When you open them, find each thing that changed and click it.\n\n" +
-        "Look at colours, times, and things that are gone or have moved. Ready? Press Start!";
+        "A memory game! Look around the station for 30 seconds and remember what you see.\n\nThen 4 things will " +
+        "change. Find each one and click it.\n\nPress Start when you're ready!";
     public override string Question => "Can you spot what changed?";
     public override string Culprit => "Nobody";
     public override string SolvedText =>
-        "Amazing memory! The engine's lamp turned red, the station clock jumped from 10:00 to 10:45, Lata's samosas vanished, and " +
-        "the luggage trolley rolled along the platform. You spotted them all!";
+        "Amazing memory! The lamp turned red, the clock jumped to 10:45, the samosas vanished, and the trolley moved.";
 
     public override CastSpot[] Cast => new[]
     {
@@ -197,7 +191,7 @@ public class StationWhatChangedPuzzle : RailwayPuzzle
         // 1. The engine's big lamp turns red
         Transform lamp = RailwayBuilder.EngineLamp;
         game.AddChange(Spot(scene.game, "the engine's lamp", lamp.position, new Vector3(0.6f, 0.6f, 0.6f),
-            "Yes! The engine's big lamp was WHITE - now it's RED!", "Look at the front of the steam engine. Did something change colour?"),
+            "Yes! The engine's big lamp was WHITE - now it's RED!", "Look at the front of the engine. Did something change colour?"),
             () =>
             {
                 Material m = lamp.GetComponent<Renderer>().material;
@@ -207,17 +201,17 @@ public class StationWhatChangedPuzzle : RailwayPuzzle
 
         // 2. The station clock jumps from 10:00 to 10:45
         game.AddChange(Spot(scene.game, "the clock", RailwayBuilder.ClockCentre, new Vector3(1.0f, 1.0f, 0.4f),
-            "Yes! The clock said 10:00 - now it says 10:45!", "Look at the big station clock. What time did it show before?"),
+            "Yes! The clock said 10:00 - now it says 10:45!", "Look at the big clock. What time did it show before?"),
             () => RailwayBuilder.SetClockTime(10, 45));
 
         // 3. Lata's basket of samosas vanishes
         game.AddChange(Spot(scene.game, "the samosas", RailwayBuilder.ChaiCounterTop + new Vector3(0f, 0.12f, 0f), new Vector3(0.45f, 0.3f, 0.45f),
-            "Yes! Lata's basket of samosas has VANISHED from her counter!", "Look at Lata's chai counter. Is something missing?"),
+            "Yes! Lata's basket of samosas has VANISHED from her counter!", "Look at Lata's counter. Is something missing?"),
             () => RailwayBuilder.SamosaBasket.gameObject.SetActive(false));
 
         // 4. The luggage trolley rolls along the platform
         game.AddChange(Spot(scene.game, "the luggage trolley", TrolleyNewSpot + new Vector3(0f, 0.5f, 0f), new Vector3(2.0f, 1.0f, 1.1f),
-            "Yes! The luggage trolley was at the far west end - now it's in the middle of the platform!", "The luggage trolley usually stands at the west end of the platform. Is it still there?"),
+            "Yes! The luggage trolley was at the far west end - now it's in the middle of the platform!", "The trolley was at the west end. Is it still there?"),
             () => RailwayBuilder.LuggageTrolley.position = TrolleyNewSpot);
     }
 
@@ -239,15 +233,12 @@ public class StationSoundsPuzzle : RailwayPuzzle
     public override bool IsTask => true;
     public override string TaskCounterText => "Sounds found";
     public override string Story =>
-        "Ring, tick, squeak, drip! Even with the steam engine puffing, strange sounds keep coming from all round the station.\n\n" +
-        "Listen carefully: the sound gets LOUDER as you get closer. The words at the top of the screen help too - Cold, Warm, " +
-        "Hot... VERY HOT! When you find what's making the sound, click it. Then listen for the next one!\n\n" +
-        "Turn your sound on for this one!";
+        "Strange sounds are coming from around the station!\n\nThe sound gets louder as you get closer. The words at " +
+        "the top help too: Cold, Warm, Hot! Click the thing making the sound.\n\nTurn your sound on!";
     public override string Question => "Can you find every sound?";
     public override string Culprit => "Nobody";
     public override string SolvedText =>
-        "Super ears! You found Mom's phone in the waiting room, an alarm clock under a bench, Rohan's squeaky duck in a fire bucket " +
-        "and the dripping tap. You're a real sound detective!";
+        "Super ears! You found the phone, the alarm clock, the squeaky duck and the dripping tap.";
 
     public override CastSpot[] Cast => new[]
     {
@@ -276,7 +267,7 @@ public class StationSoundsPuzzle : RailwayPuzzle
         Vector3 clock = RailwayBuilder.PlatformBenches[2] + new Vector3(0.2f, 0f, 0.05f);
         FindGameProps.AlarmClock(clock, 0f);
         hunt.AddSound(Sound(scene.game, "the ticking clock", clock + new Vector3(0f, 0.12f, 0f), new Vector3(0.45f, 0.3f, 0.45f), "Found it: an alarm clock, hiding under a bench!",
-            "The ticking comes from the bench at the east end of the platform - look low down, under it."), Load("tick"), "something ticking");
+            "The ticking comes from under the bench at the east end."), Load("tick"), "something ticking");
 
         // 3. Rohan's squeaky duck, sitting in one of the fire buckets
         Vector3 duck = RailwayBuilder.FireBucketsSpot + new Vector3(-0.15f, 0.92f, 0.12f);
@@ -288,7 +279,7 @@ public class StationSoundsPuzzle : RailwayPuzzle
         Vector3 tap = RailwayBuilder.WaterTap;
         Shapes.Part(PrimitiveType.Sphere, "Water Drip", tap + new Vector3(0f, -0.13f, 0.04f), new Vector3(0.015f, 0.025f, 0.015f), new Color(0.6f, 0.8f, 0.95f), null, false, 1f);
         hunt.AddSound(Sound(scene.game, "the dripping tap", tap + new Vector3(0f, -0.05f, 0.12f), new Vector3(0.5f, 0.45f, 0.4f), "Found it: the drinking-water tap, going drip... drip... drip!",
-            "The dripping comes from the drinking-water tap, near the fire buckets."), Load("drip"), "something dripping");
+            "The dripping comes from the water tap, near the fire buckets."), Load("drip"), "something dripping");
     }
 
     static AudioClip Load(string name) => Resources.Load<AudioClip>("Sounds/Effects/" + name);
@@ -322,15 +313,14 @@ public class LostPropertyBoxPuzzle : RailwayPuzzle
     public override bool IsTask => true;
     public override string TaskCounterText => "Steps done";
     public override string Story =>
-        "Mr. Bose keeps the station's lost property in a box with a 3-number lock - and he's forgotten the code! Luckily, he wrote " +
-        "himself some clues.\n\nFirst read his note, on the bench at the east end, next to the box. It tells you where each number " +
-        "is hiding at the station. Find each clue and work out its number.\n\nThen click the wheels to set the code, and press the " +
-        "red OPEN button. Careful - every wrong try loses a star, so don't guess!";
+        "Mr. Bose forgot the code for his lost property box! It has 3 number wheels.\n\nRead his note on the bench at " +
+        "the east end. It tells you where to find each number.\n\nSet the wheels, then press the red OPEN button. Each " +
+        "wrong try loses a star!";
     public override string Question => "Can you crack Mr. Bose's code?";
     public override string Culprit => "Nobody";
     public override string SolvedText =>
-        "CLICK! The box is open! The code was 2 - 4 - 3: two carriages, four fire buckets and three big red wheels. Inside is " +
-        "all the lost property - including Dadi's reading glasses, which she lost here LAST year!";
+        "CLICK! It's open! The code was 2 - 4 - 3: two carriages, four fire buckets and three red wheels. Dadi's " +
+        "glasses are inside, lost LAST year!";
 
     public override CastSpot[] Cast => new[]
     {
@@ -356,19 +346,19 @@ public class LostPropertyBoxPuzzle : RailwayPuzzle
         });
 
         FindGameProps.CodeHunt(scene.game, codeLock, "Mr. Bose's note", NoteSpot, 180f, NoteText,
-            "Mr. Bose's note is on the bench at the east end of the platform, next to the blue lost property box.",
-            "Set the wheels to your 3 numbers (1st, 2nd, 3rd), then press the red OPEN button.",
+            "The note is on the bench at the east end, next to the blue box.",
+            "Set the wheels to your 3 numbers, then press OPEN.",
             new[]
             {
                 new CodeClue { name = "the carriages", position = new Vector3(-8f, 1.4f, 2.35f), size = new Vector3(16f, 2.0f, 0.3f), prompt = "Count the carriages",
-                    foundText = "A carriage of the Sunnyvale Express! How many carriages does the train have? That's the 1st number of the code.",
-                    stepName = "1st number: the carriages", hint = "The 1st number: walk along the train and count its maroon carriages (the tender behind the engine is not a carriage)." },
+                    foundText = "A train carriage! How many carriages are there? That's the 1st number.",
+                    stepName = "1st number: the carriages", hint = "1st number: count the train's red-brown carriages. The coal truck behind the engine doesn't count." },
                 new CodeClue { name = "the fire buckets", position = RailwayBuilder.FireBucketsSpot + new Vector3(0f, 0.9f, 0.12f), size = new Vector3(1.4f, 0.5f, 0.45f), prompt = "Count the fire buckets",
-                    foundText = "The fire buckets! How many are there? That's the 2nd number of the code.",
-                    stepName = "2nd number: the fire buckets", hint = "The 2nd number: count the red fire buckets on their stand, at the east end of the station." },
+                    foundText = "The fire buckets! How many? That's the 2nd number.",
+                    stepName = "2nd number: the fire buckets", hint = "2nd number: count the red fire buckets, at the east end." },
                 new CodeClue { name = "the engine's wheels", position = new Vector3(8.7f, -0.1f, 3.05f), size = new Vector3(4.4f, 1.4f, 0.5f), prompt = "Count the big red wheels",
-                    foundText = "Little Star's big red wheels! How many can you see on this side of the engine? That's the 3rd number of the code.",
-                    stepName = "3rd number: the wheels", hint = "The 3rd number: look over the edge of the platform at the steam engine, and count its big RED wheels on this side." },
+                    foundText = "The engine's big red wheels! How many on this side? That's the 3rd number.",
+                    stepName = "3rd number: the wheels", hint = "3rd number: count the engine's big red wheels on this side." },
             });
     }
 }

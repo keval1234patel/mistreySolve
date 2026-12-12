@@ -12,25 +12,23 @@ public class PeekedPresentsPuzzle : PartyPuzzle
     public override string Title => "Who Peeked at the Presents?";
 
     public override string Story =>
-        "Mom wrapped all of Meera's presents last night. But now one of them has a torn corner - somebody peeked inside!\n\n" +
-        "Who was it? Find all 3 clues.";
+        "One of Meera's presents has a torn corner. Somebody peeked inside!\n\nWho was it? Find all 3 clues.";
 
     public override string Question => "Who peeked at the present?";
 
     public override string Culprit => PartyPeople.Meera;
 
     public override string SolvedText =>
-        "Correct! It was the birthday girl herself! Meera just couldn't wait, so she tore a tiny corner to peek - " +
-        "and left pink glitter from her pen all over the paper.";
+        "Correct! It was Meera! She couldn't wait, so she peeked. Her pink glitter pen left sparkles on the paper.";
 
     // A wrong answer explains why that person did not do it
     public override string WrongTextFor(string suspectName)
     {
         switch (suspectName)
         {
-            case PartyPeople.Rohan: return "Not Rohan! He only cares about the cake - and there's no pink glitter on him.";
-            case PartyPeople.Mom: return "Not Mom! She wrapped the presents herself, so she already knows what's inside.";
-            case PartyPeople.Dadi: return "Not Dadi! She is a very patient grandma, and she has no glitter pen.";
+            case PartyPeople.Rohan: return "Not Rohan! He only cares about the cake. He has no pink glitter on him.";
+            case PartyPeople.Mom: return "Not Mom! She wrapped the presents, so she knows what's inside.";
+            case PartyPeople.Dadi: return "Not Dadi! She's very patient, and she has no glitter pen.";
             default: return WrongText;
         }
     }
@@ -78,8 +76,8 @@ public class PeekedPresentsPuzzle : PartyPuzzle
         }
 
         ClueBuilder.AddClue(clue.gameObject,
-            "One present has a corner torn open, just enough to peek inside. There is sparkly PINK GLITTER all round the tear!",
-            "Look closely at the presents. Has one been opened a little?");
+            "One present has a torn corner. There's pink glitter around the tear!",
+            "Has a present been opened a little?");
     }
 
     // Clue 2: Meera is holding a sparkly pink glitter pen, and her fingers are covered in glitter
@@ -95,8 +93,8 @@ public class PeekedPresentsPuzzle : PartyPuzzle
         Shapes.Part(PrimitiveType.Sphere, "Pen Star", new Vector3(0f, 0.08f, 0f), new Vector3(0.04f, 0.04f, 0.01f), new Color(1f, 0.85f, 0.3f), pen, false, 0.9f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Meera is holding a sparkly pink glitter pen - and her fingers are covered in the same pink glitter!",
-            "Look at everyone's hands. Who has pink glitter?");
+            "Meera has a pink glitter pen, and pink glitter on her fingers!",
+            "Who has pink glitter?");
     }
 
     // Clue 3: Meera's diary, open on the sofa
@@ -108,7 +106,7 @@ public class PeekedPresentsPuzzle : PartyPuzzle
         SchoolProps.OpenBook(clue, new Vector3(0f, 0.002f, 0f), 90f, new Color(0.95f, 0.45f, 0.7f), lines, 0.016f, new Color(0.75f, 0.15f, 0.5f));
 
         ClueBuilder.AddClue(clue.gameObject,
-            "A pink diary is open on the sofa. It says: \"Today is my BIRTHDAY!! I peeked at ONE present. Just a tiny peek! - Meera\"",
-            "Someone left a book open on the sofa. What does it say?");
+            "A diary on the sofa says: \"I peeked at ONE present. Just a tiny peek! - Meera\"",
+            "What does the book on the sofa say?");
     }
 }

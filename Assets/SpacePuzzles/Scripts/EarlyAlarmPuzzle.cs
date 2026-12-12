@@ -21,25 +21,25 @@ public class EarlyAlarmPuzzle : SpacePuzzle
     public override PuzzleDifficulty Difficulty => PuzzleDifficulty.Hard;
 
     public override string Story =>
-        "The station's wake-up alarm rang at 5:00 instead of 7:00! Now everyone is yawning. Somebody changed the alarm last night.\n\nWho changed it? Find all 5 clues and look carefully at the times!";
+        "The wake-up alarm rang at 5:00 instead of 7:00! Everyone is yawning. Someone changed it last night.\n\nWho " +
+        "did it? Find all 5 clues and check the times!";
 
     public override string Question => "Who changed the wake-up alarm?";
 
     public override string Culprit => SpacePeople.Osei;
 
     public override string SolvedText =>
-        "Correct! Late last night, Dr. Osei saw that the Sun would rise over the Earth at 5:15 - a rare and beautiful sight - and he " +
-        "wanted EVERYONE to see it. So he changed the alarm! He says sorry for the early start... but everyone agrees the sunrise " +
-        "was the most beautiful thing they've ever seen.";
+        "Correct! Dr. Osei saw that the Sun would rise over the Earth at 5:15, and wanted everyone to see it. So he " +
+        "changed the alarm! The sunrise was beautiful.";
 
     // A wrong answer explains why that person did not do it
     public override string WrongTextFor(string suspectName)
     {
         switch (suspectName)
         {
-            case SpacePeople.Rohan: return "Not Rohan! His alarm clock says 5:00 PM - that's for space cricket in the afternoon, not the morning.";
-            case SpacePeople.Asha: return "Not Commander Asha! She was fast asleep at 11:40 pm - and the slippers under the desk aren't hers.";
-            case SpacePeople.Marco: return "Not Chef Marco! He was snoring in his cabin all night. Everybody heard him!";
+            case SpacePeople.Rohan: return "Not Rohan! His alarm says 5:00 PM. That's for space cricket in the afternoon.";
+            case SpacePeople.Asha: return "Not Commander Asha! She was asleep, and the slippers aren't hers.";
+            case SpacePeople.Marco: return "Not Chef Marco! He was snoring all night. Everybody heard him!";
             default: return WrongText;
         }
     }
@@ -84,7 +84,7 @@ public class EarlyAlarmPuzzle : SpacePuzzle
         Transform clue = ClueBuilder.MakeClueArea("Clue - Alarm Log", null, screen, new Vector3(1.3f, 0.8f, 0.3f), Vector3.zero);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "The control desk's screen says: \"WAKE-UP CHANGED 7:00 -> 5:00 at 11:40 pm\". Somebody was at this desk late last night!",
+            "The screen says: \"WAKE-UP CHANGED 7:00 -> 5:00 at 11:40 pm\". Someone was here late last night!",
             "Read the big screen on the control desk.");
     }
 
@@ -96,7 +96,8 @@ public class EarlyAlarmPuzzle : SpacePuzzle
         SchoolProps.Note(clue, new Vector3(0f, 0.006f, 0f), 0f, new Vector2(0.24f, 0.28f), "SKY NOTES 11:30 pm\nSunrise over the\nEarth at 5:15\ntomorrow!! EVERYONE\nmust see it! - Dr. O", 0.017f, SpacePeople.ScienceOrange * 0.8f);
 
         return ClueBuilder.AddClue(clue.gameObject,
-            "Dr. Osei's notebook, written at 11:30 pm: \"Sunrise over the Earth at 5:15 tomorrow!! EVERYONE must see it!\" But he said he was asleep by 10:00...",
+            "Dr. Osei's notebook, at 11:30 pm: \"Sunrise over the Earth at 5:15 tomorrow!! EVERYONE must see it!\" But he " +
+            "said he was asleep by 10:00...",
             "Look on the floor by the telescope.");
     }
 
@@ -114,7 +115,7 @@ public class EarlyAlarmPuzzle : SpacePuzzle
         SchoolProps.Write(label, "OSEI", Vector2.zero, 0.02f, Color.black);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "A pair of fluffy ORANGE SLIPPERS by the control desk - with OSEI written on them! Somebody was here in their slippers... at night.",
+            "Fluffy orange slippers with OSEI on them are by the control desk!",
             "Look on the floor by the commander's chair.");
     }
 
@@ -129,7 +130,7 @@ public class EarlyAlarmPuzzle : SpacePuzzle
         SchoolProps.Write(screen, "ALARM\nSETTINGS\nDr. Osei", Vector2.zero, 0.022f, SpaceProps.ScreenBlue).transform.localPosition += new Vector3(0f, 0f, -0.002f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "A tablet on the commander's chair. Its screen shows \"ALARM SETTINGS - Dr. Osei\"!",
+            "A tablet on the chair shows \"ALARM SETTINGS - Dr. Osei\"!",
             "Look on the commander's chair.");
     }
 
@@ -144,7 +145,8 @@ public class EarlyAlarmPuzzle : SpacePuzzle
         SchoolProps.Note(clue, new Vector3(-0.15f, 0.004f, 0f), 0f, new Vector2(0.14f, 0.1f), "ALARM 5:00 pm\nSPACE CRICKET!", 0.014f, new Color(0.2f, 0.4f, 0.85f));
 
         ClueBuilder.AddClue(clue.gameObject,
-            "In POD 1 - Rohan's pod: an alarm clock with a note: \"ALARM 5:00 pm - SPACE CRICKET!\" A 5:00 alarm... but which 5:00?",
+            "In Rohan's pod: an alarm clock with a note \"ALARM 5:00 pm - SPACE CRICKET!\" Is it 5:00 in the morning or " +
+            "the afternoon?",
             "Look inside the sleeping pods.");
     }
 }

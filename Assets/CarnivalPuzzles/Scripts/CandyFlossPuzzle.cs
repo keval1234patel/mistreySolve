@@ -10,26 +10,25 @@ public class CandyFlossPuzzle : CarnivalPuzzle
     public override string Title => "Who Ate the Candy Floss?";
 
     public override string Story =>
-        "Auntie Rosa made a GIANT candy floss - the biggest ever - as the prize for tonight's Biggest Smile contest. " +
-        "She turned round to fill the sugar jar... and when she looked back, it was gone! Only the empty stand is left.\n\n" +
-        "Who ate the giant candy floss? Find all 3 clues.";
+        "Auntie Rosa made a giant candy floss as the prize for the Biggest Smile contest. She turned round for a " +
+        "moment, and it was gone!\n\nWho ate it? Find all 3 clues.";
 
     public override string Question => "Who ate the giant candy floss?";
 
     public override string Culprit => CarnivalPeople.Dad;
 
     public override string SolvedText =>
-        "Correct! Dad couldn't resist! While Auntie Rosa was filling the sugar jar, he took \"just one tiny taste\"... " +
-        "and then another... and then the whole giant candy floss! The pink fluff in his moustache gave him away.";
+        "Correct! Dad took \"just one tiny taste\"... then another... then he ate the whole thing! The pink fluff in " +
+        "his moustache gave him away.";
 
     // A wrong answer explains why that person did not do it
     public override string WrongTextFor(string suspectName)
     {
         switch (suspectName)
         {
-            case CarnivalPeople.Rosa: return "Not Auntie Rosa! She made it to give away as a prize - and there's no pink fluff on her.";
-            case CarnivalPeople.Meera: return "Not Meera! She wanted to win it fairly in the Biggest Smile contest.";
-            case CarnivalPeople.Bubbles: return "Not Bubbles! His hands were busy twisting balloon dogs.";
+            case CarnivalPeople.Rosa: return "Not Auntie Rosa! She made it to give away. There's no pink fluff on her.";
+            case CarnivalPeople.Meera: return "Not Meera! She wanted to win it fairly.";
+            case CarnivalPeople.Bubbles: return "Not Bubbles! His hands were busy making balloon dogs.";
             default: return WrongText;
         }
     }
@@ -69,8 +68,8 @@ public class CandyFlossPuzzle : CarnivalPuzzle
             Shapes.Part(PrimitiveType.Sphere, "Candy Floss Puff", puffs[i], Vector3.one * (0.022f + (i % 2) * 0.008f), CarnivalProps.CandyPink, clue, false, 0.05f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "There are little puffs of PINK candy floss stuck in Dad's moustache!",
-            "Look closely at everyone's faces. Has anyone got something pink on them?");
+            "There is pink candy floss stuck in Dad's moustache!",
+            "Does anyone have something pink on their face?");
     }
 
     // Clue 2: an empty candy floss stick poking out of Dad's shirt pocket, with a wisp of pink still on it
@@ -83,8 +82,8 @@ public class CandyFlossPuzzle : CarnivalPuzzle
         Shapes.Part(PrimitiveType.Sphere, "Candy Floss Puff", new Vector3(0.025f, 0.14f, -0.005f), Vector3.one * 0.03f, CarnivalProps.CandyPink, clue, false, 0.05f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "An empty candy floss stick is poking out of Dad's shirt pocket - with a little wisp of pink still stuck to the top!",
-            "Check everyone's pockets. Is anything poking out?");
+            "An empty candy floss stick is poking out of Dad's shirt pocket. There's still a bit of pink on it!",
+            "Is anything poking out of someone's pocket?");
     }
 
     // Clue 3: sticky pink fingerprints all over Dad's coffee mug
@@ -100,7 +99,7 @@ public class CandyFlossPuzzle : CarnivalPuzzle
         }
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Dad's coffee mug is covered in sticky PINK fingerprints - as if someone held it with candy floss fingers!",
-            "Look at what people are holding. Is anything sticky?");
+            "Dad's coffee mug has sticky pink fingerprints on it!",
+            "Is anything sticky?");
     }
 }

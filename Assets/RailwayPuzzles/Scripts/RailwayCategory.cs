@@ -20,7 +20,8 @@ public static class RailwayCategory
             BuildPersonForPhoto = RailwayPeople.BuildForPhoto,
             // A bright morning at the station: the steam engine hissing, trains, announcements' chimes and a chugging tune
             Mood = new PlaceMood { SoundTheme = "railway", Outdoors = true, Warmth = 0.05f },
-            Description = "All aboard! At Sunnyvale Junction, whistles vanish, horns toot and goats catch trains. Can you solve every mystery before the train leaves?",
+            Description = "All aboard! At Sunnyvale Junction, whistles vanish, horns toot and goats catch trains. Can you solve every " +
+                "case?",
             BuildPlace = RailwayBuilder.Build,
             Puzzles = new Puzzle[]
             {

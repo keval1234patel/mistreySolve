@@ -1057,8 +1057,8 @@ public class UIManager : MonoBehaviour
 
     // ---------- Detective nickname ----------
     const string NicknameTitle = "What's your detective name?";
-    const string NicknameInfo = "Type a nickname and we will call you Detective (your name). Use a nickname, not your full name. "
-                              + "It stays on this device only. You can skip this and change it later.";
+    const string NicknameInfo = "Type a nickname, not your full name. We'll call you Detective (your name)! "
+                              + "It stays on this device. You can skip this.";
 
     // The small "Change name" / "Add a detective name" button under the welcome line of the first screen
     void DrawChangeNameButton()
@@ -1599,7 +1599,8 @@ public class UIManager : MonoBehaviour
     void DrawStarTotal(PuzzleCategory category, Rect titleLine)
     {
         string text = category.TotalStars + " / " + category.MaxStars;
-        float textWidth = cardTitleText.CalcSize(new GUIContent(text)).x;
+        // A few spare pixels: the style word-wraps, so an exact width can push "60" onto a hidden line
+        float textWidth = cardTitleText.CalcSize(new GUIContent(text)).x + 6f;
         float iconSize = titleLine.height;
         Rect textRect = new Rect(titleLine.xMax - textWidth, titleLine.y, textWidth, titleLine.height);
         Rect iconRect = new Rect(textRect.x - iconSize - 6f, titleLine.y, iconSize, iconSize);
@@ -1861,6 +1862,13 @@ public class UIManager : MonoBehaviour
                 Rect hint = new Rect(w - w * 0.32f, button.yMax + h * 0.01f, w * 0.3f, h * 0.07f);
                 Color hintColor = IsBlinkOn(HintBlinksPerSecond) ? HintBlinkColor : PanelColor;
                 LabelOnPanel(hint, Touch ? "Tap the button above to answer!" : "Press TAB to give answer", hintColor);
+
+                // On a phone the blinking note looks like a button, so tapping it answers too
+                if (Touch)
+                {
+                    IsAButton(hint); // a finger starting on it doesn't walk or look around
+                    if (GUI.Button(hint, GUIContent.none, GUIStyle.none)) OpenAccusePanel(game);
+                }
             }
         }
         else if (game.MouseFree && !Touch) // (a phone has no mouse to free)

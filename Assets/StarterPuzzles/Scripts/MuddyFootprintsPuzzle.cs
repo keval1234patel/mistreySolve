@@ -28,9 +28,8 @@ public class MuddyFootprintsPuzzle : Puzzle
     public override string Title => "The Muddy Footprints";
 
     public override string Story =>
-        "Mom just mopped the kitchen floor until it was shiny clean. 10 minutes later, there are muddy footprints everywhere! " +
-        "Someone came in from the garden with dirty shoes.\n\n" +
-        "Find all 4 clues and figure out who it was. Be careful: not every clue points to the culprit!";
+        "Mom just cleaned the floor. Now there are muddy footprints everywhere!\n\nFind all 4 clues. Careful: not " +
+        "every clue points to the culprit!";
 
     public override string Question => "Who made the muddy footprints?";
 
@@ -40,8 +39,8 @@ public class MuddyFootprintsPuzzle : Puzzle
     public override PuzzleDifficulty Difficulty => PuzzleDifficulty.Medium;
 
     public override string SolvedText =>
-        "Correct! Dad did it. The footprints were as big as a grown-up's shoes, Dad's shoes were covered in fresh mud, " +
-        "and his muddy garden trowel was next to the coffee machine. He said he hadn't been outside - but he was gardening!";
+        "Correct! Dad was gardening. The footprints were grown-up size, his shoes were muddy, and his trowel was by " +
+        "the coffee machine.";
 
     // A wrong answer explains why that person is not the culprit, so the player learns from it
     public override string WrongTextFor(string suspectName)
@@ -49,9 +48,9 @@ public class MuddyFootprintsPuzzle : Puzzle
         switch (suspectName)
         {
             case "Rohan":
-                return "Not Rohan! His stains are green grass, not brown mud - and his shoes are clean. Look again!";
+                return "Not Rohan! His stains are green grass, not brown mud. And his shoes are clean.";
             case "Meera":
-                return "Not Meera! Her shoes are clean, and the footprints are much too big for her. Look again!";
+                return "Not Meera! Her shoes are clean, and the footprints are too big for her.";
             default:
                 return WrongText;
         }
@@ -104,8 +103,8 @@ public class MuddyFootprintsPuzzle : Puzzle
         Shapes.Part(PrimitiveType.Sphere, "Mud on Mat", new Vector3(-2.85f, 0.014f, 4.5f), new Vector3(0.12f, 0.006f, 0.1f), WetMud, trail, false, MudShine);
 
         ClueBuilder.AddClue(trail.gameObject,
-            "Big muddy footprints go from the garden door all the way to the coffee machine. They are as big as a grown-up's shoes - much too big for a child!",
-            "Look down at the floor. Where do the dirty marks start, and where do they end?");
+            "Big muddy footprints go from the garden door to the coffee machine. They're grown-up size!",
+            "Look at the floor. Where do the marks go?");
     }
 
     // One shoe print: a wide front part and a round heel, with a clickable box around it
@@ -135,8 +134,8 @@ public class MuddyFootprintsPuzzle : Puzzle
             new Vector3(0.34f, 0.14f, 0.14f), new Vector3(0f, 0f, 0.07f));
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Rohan has green grass stains on his knees from playing cricket. Hmm... is green grass the same as brown mud? And what about his shoes?",
-            "Someone has been playing outside. Look at their knees - but think carefully!");
+            "Rohan has green grass stains on his knees. But is grass the same as mud? And look at his shoes.",
+            "Look at Rohan's knees, but think carefully!");
     }
 
     // Clue 3: fresh brown mud all over Dad's black shoes, and some fallen off onto the floor
@@ -158,8 +157,8 @@ public class MuddyFootprintsPuzzle : Puzzle
         }
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Dad's black shoes are covered in fresh brown mud. But Dad said he hasn't been outside all day...",
-            "Whoever made the footprints must have dirty shoes. Check everyone's feet.");
+            "Dad's shoes are covered in fresh mud. But he said he hasn't been outside!",
+            "Check everyone's shoes.");
     }
 
     // Clue 4: a garden trowel covered in wet mud, lying on the counter next to the coffee machine
@@ -180,7 +179,7 @@ public class MuddyFootprintsPuzzle : Puzzle
         Shapes.Part(PrimitiveType.Sphere, "Mud on Counter", new Vector3(0.03f, 0.005f, -0.08f), new Vector3(0.04f, 0.01f, 0.035f), WetMud, clue, false, MudShine);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "A garden trowel covered in wet mud is lying right next to the coffee machine. Someone was digging in the garden just now!",
-            "Someone was working in the garden. Did they leave a garden tool somewhere in the kitchen?");
+            "A muddy garden trowel is next to the coffee machine.",
+            "Is there a garden tool in the kitchen?");
     }
 }

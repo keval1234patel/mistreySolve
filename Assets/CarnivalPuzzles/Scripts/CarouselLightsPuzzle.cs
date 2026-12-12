@@ -65,11 +65,9 @@ public class CarouselLightsPuzzle : CarnivalPuzzle
     public override string TaskCounterText => "Bulbs fixed";
 
     public override string Story =>
-        "BANG! The fireworks shook some bulbs right out of the big light board in front of the carousel, and now the carousel " +
-        "won't start. Bubbles found spare bulbs all around the fair... but which colour goes in which gap?\n\n" +
-        "Each row of lights follows its own pattern. Look at the bulbs on both sides of a gap to work out its colour. " +
-        "Click a spare bulb to pick it up, then click the gap where it belongs.\n\n" +
-        "Careful: the two rows have DIFFERENT patterns!";
+        "BANG! The fireworks shook some bulbs out of the light board by the carousel. Now the carousel won't " +
+        "start!\n\nEach row of lights has a pattern. Look at the bulbs on both sides of a gap to work out its colour. " +
+        "Pick up a spare bulb, then click the gap where it goes.\n\nCareful: the two rows have different patterns!";
 
     public override string Question => "Can you light up the carousel?";
 
@@ -77,8 +75,7 @@ public class CarouselLightsPuzzle : CarnivalPuzzle
     public override string Culprit => CarnivalPeople.Mom;
 
     public override string SolvedText =>
-        "Well done! Both patterns are complete, the board is shining, and the carousel is turning again with all its lights " +
-        "chasing round. Rohan is first in the queue - and Bubbles honks his horn for you!";
+        "Well done! The board is shining and the carousel is turning again!";
 
     public override CastSpot[] Cast => new[]
     {
@@ -101,7 +98,7 @@ public class CarouselLightsPuzzle : CarnivalPuzzle
 
         PutBackTask task = new GameObject("Carousel Lights Task").AddComponent<PutBackTask>();
         task.Setup(scene.game.Player.GetComponentInChildren<Camera>().transform);
-        task.pickUpTip = "Which gap needs this colour? Look at the patterns on the light board by the carousel!";
+        task.pickUpTip = "Which gap needs this colour? Look at the patterns on the light board.";
 
         // The light board, with its gaps
         Transform board = BuildBoard();

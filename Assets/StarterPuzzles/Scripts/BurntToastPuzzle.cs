@@ -25,7 +25,8 @@ public class BurntToastPuzzle : Puzzle
     public override string Title => "The Burnt Toast";
 
     public override string Story =>
-        "BEEP! BEEP! The smoke alarm went off! Someone forgot their toast, and now it's burnt black.\n\nWho forgot the toast? Find all 5 clues. Use your notebook (N) to compare them!";
+        "BEEP! BEEP! The smoke alarm went off. Someone forgot the toast, and it's burnt black!\n\nWho forgot it? Find " +
+        "all 5 clues.";
 
     public override string Question => "Who burnt the toast?";
 
@@ -35,8 +36,8 @@ public class BurntToastPuzzle : Puzzle
     public override PuzzleDifficulty Difficulty => PuzzleDifficulty.Hard;
 
     public override string SolvedText =>
-        "Correct! Dad put the toast in at the highest setting, then started reading his newspaper with his coffee - and forgot all about it! " +
-        "Meera heard it happen in that order: the toaster, then the newspaper, then the smoke alarm.";
+        "Correct! Dad put the toast in, then read his newspaper and forgot about it. Meera heard it all: toaster, " +
+        "newspaper, then the alarm.";
 
     // A wrong answer explains why that person is not the culprit
     public override string WrongTextFor(string suspectName)
@@ -44,9 +45,9 @@ public class BurntToastPuzzle : Puzzle
         switch (suspectName)
         {
             case "Meera":
-                return "Not Meera! Her crumbs are from a cereal bar, not toast. Who was reading next to the toaster?";
+                return "Not Meera! Her crumbs are from a cereal bar, not toast.";
             case "Rohan":
-                return "Not Rohan! His sandwich bread was never toasted, and he was outside. Think about what Meera heard, and in what order!";
+                return "Not Rohan! His bread was never toasted, and he was outside. Who was reading by the toaster?";
             default:
                 return WrongText;
         }
@@ -96,7 +97,7 @@ public class BurntToastPuzzle : Puzzle
             Shapes.Part(PrimitiveType.Sphere, "Smoke", new Vector3(0.01f * i, 0.28f + i * 0.08f, 0.02f * (i % 2)), Vector3.one * (0.07f + i * 0.025f), SmokeGrey, clue, false, 0f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "The toaster is still warm, and the dial is turned all the way up to the highest setting! The toast inside is burnt black.",
+            "The toaster is still warm. The dial is turned all the way up!",
             "Start where the smoke came from.");
     }
 
@@ -118,8 +119,8 @@ public class BurntToastPuzzle : Puzzle
         Shapes.Part(PrimitiveType.Cylinder, "Coffee Ring Inside", ring + Vector3.up * 0.0082f, new Vector3(0.07f, 0.0008f, 0.07f), NewspaperGrey, clue, false);
 
         return ClueBuilder.AddClue(clue.gameObject,
-            "A newspaper is open on the counter right next to the toaster, with a brown coffee ring on it. Someone was reading here while the toast was cooking!",
-            "Someone was doing something else while the toast cooked. Look right next to the toaster.");
+            "A newspaper is open next to the toaster. It has a brown coffee ring on it.",
+            "Look right next to the toaster.");
     }
 
     // Clue 3: Dad's coffee mug, with a brown coffee drip round its bottom that makes rings like that
@@ -133,8 +134,8 @@ public class BurntToastPuzzle : Puzzle
         Shapes.Part(PrimitiveType.Cylinder, "Coffee Stain", new Vector3(0f, -0.05f, 0f), new Vector3(0.083f, 0.003f, 0.083f), CoffeeBrown, clue, false, 0.8f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Coffee has dripped down Dad's mug. When he puts it down it leaves a brown ring - exactly the same size as the ring on the newspaper!",
-            "Look at the brown ring. Who carries something that could make a ring like that?");
+            "Dad's coffee mug leaves a brown ring. It's the same size as the ring on the newspaper!",
+            "Who has something that makes a ring like that?");
     }
 
     // Clue 4 (misleading): Meera's plate on the table, with crumbs - from a cereal bar, not toast
@@ -149,8 +150,8 @@ public class BurntToastPuzzle : Puzzle
         Shapes.Part(PrimitiveType.Cube, "Cereal Bar Wrapper", new Vector3(0.12f, 0.004f, -0.06f), new Vector3(0.11f, 0.004f, 0.04f), WrapperPurple, new Vector3(0f, 30f, 0f), clue, false, 0.9f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Meera's plate has crumbs on it... but look at the purple wrapper. They are cereal bar crumbs, not toast!",
-            "Someone has crumbs on their plate. Are they toast crumbs?");
+            "Meera's plate has crumbs on it. But the purple wrapper shows they're from a cereal bar, not toast.",
+            "Are the crumbs on the plate toast crumbs?");
     }
 
     // Clue 5 (misleading): Rohan's jam sandwich by the sink - the bread is soft and white, never toasted
@@ -165,7 +166,7 @@ public class BurntToastPuzzle : Puzzle
         Shapes.Part(PrimitiveType.Cube, "Bread", new Vector3(0f, 0.033f, 0f), new Vector3(0.1f, 0.012f, 0.1f), BreadWhite, new Vector3(0f, 15f, 0f), clue, false);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Rohan's jam sandwich is on a plate by the sink. The bread is soft and white - it was never in the toaster.",
-            "Someone made a sandwich. Was the bread toasted?");
+            "Rohan's jam sandwich is by the sink. The bread is soft and white. It was never toasted.",
+            "Was the sandwich bread toasted?");
     }
 }

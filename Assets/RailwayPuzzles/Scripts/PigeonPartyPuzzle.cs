@@ -20,26 +20,25 @@ public class PigeonPartyPuzzle : RailwayPuzzle
     public override string Title => "The Pigeon Party";
 
     public override string Story =>
-        "Coo, coo, COO! A crowd of pigeons has landed at the bookstall - they're walking all over the comics and pecking at " +
-        "everything! Somebody must have been feeding them.\n\n" +
-        "Who invited the pigeons to a party? Find all 3 clues.";
+        "Coo, coo! Lots of pigeons are walking all over the bookstall! Somebody must have fed them.\n\nWho was it? " +
+        "Find all 3 clues.";
 
     public override string Question => "Who fed the pigeons?";
 
     public override string Culprit => RailwayPeople.Meera;
 
     public override string SolvedText =>
-        "Correct! Meera felt sorry for the hungry pigeons and fed them the crusts of her sandwich - right next to the bookstall! " +
-        "She helps tidy up the comics, and Mr. Bose shows her the right place to feed the birds: on the grass, far from the books.";
+        "Correct! Meera fed her sandwich crusts to the hungry pigeons, right next to the bookstall! She helped tidy up " +
+        "the comics.";
 
     // A wrong answer explains why that person did not do it
     public override string WrongTextFor(string suspectName)
     {
         switch (suspectName)
         {
-            case RailwayPeople.Lata: return "Not Lata! Her samosas are all in their basket - and the crumbs are BREAD crumbs, not samosa crumbs.";
-            case RailwayPeople.Rohan: return "Not Rohan! He's been playing with his cricket bat - and the lunch bag in the bin has someone else's name on it.";
-            case RailwayPeople.Mom: return "Not Mom! She's been checking the timetable - and her hands are clean.";
+            case RailwayPeople.Lata: return "Not Lata! These are bread crumbs, not samosa crumbs.";
+            case RailwayPeople.Rohan: return "Not Rohan! The lunch bag has someone else's name on it.";
+            case RailwayPeople.Mom: return "Not Mom! Her hands are clean.";
             default: return WrongText;
         }
     }
@@ -91,8 +90,8 @@ public class PigeonPartyPuzzle : RailwayPuzzle
         Shapes.Part(PrimitiveType.Cube, "Bread Crust", new Vector3(0.6f, 0.012f, -0.1f), new Vector3(0.12f, 0.015f, 0.025f), new Color(0.7f, 0.45f, 0.2f), new Vector3(0f, 30f, 0f), clue, false, 0.2f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "BREADCRUMBS all over the bookstall - on the counter and all over the floor - and a crust of sandwich bread! Somebody scattered them for the pigeons.",
-            "Look at the bookstall counter, where the pigeons are pecking.");
+            "Bread crumbs and a sandwich crust are all over the bookstall!",
+            "Look at the bookstall counter.");
     }
 
     // Clue 2: a scrunched-up paper lunch bag with MEERA written on it, in the bin by the engine
@@ -107,8 +106,8 @@ public class PigeonPartyPuzzle : RailwayPuzzle
         SchoolProps.Blobs(clue, new Vector3(0f, 0.17f, 0f), new Vector3(0.1f, 0.01f, 0.08f), 6, 0.018f, Crumbs, 0.2f, 73);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "On top of the litter bin: an empty paper LUNCH BAG, full of crumbs, with MEERA written on it in pink!",
-            "Look in the litter bins on the platform.");
+            "An empty lunch bag full of crumbs is on the bin. It says MEERA in pink!",
+            "Look in the litter bins.");
     }
 
     // Clue 3: breadcrumbs stuck all over Meera's hand
@@ -116,7 +115,7 @@ public class PigeonPartyPuzzle : RailwayPuzzle
     {
         Transform clue = MarksOnHand(scene, RailwayPeople.Meera, "Clue - Crumbs on her Hand", Crumbs, 900);
         ClueBuilder.AddClue(clue.gameObject,
-            "Meera's hand is covered in BREADCRUMBS - just like the crumbs the pigeons are pecking!",
+            "Meera's hand is covered in bread crumbs!",
             "Look at everyone's hands.");
     }
 }

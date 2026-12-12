@@ -19,27 +19,25 @@ public class RunawayTrolleyPuzzle : RailwayPuzzle
     public override PuzzleDifficulty Difficulty => PuzzleDifficulty.Medium;
 
     public override string Story =>
-        "CRASH! The luggage trolley rolled all by itself, all the way down the platform - and smashed into the bookstall! " +
-        "There are comics everywhere. Luckily, nobody was hurt.\n\n" +
-        "Who let the trolley run away? Find all 5 clues - and be careful, one clue might trick you!";
+        "CRASH! The luggage trolley rolled down the platform by itself and hit the bookstall! Nobody was hurt.\n\nWho " +
+        "let it roll away? Find all 5 clues. Careful: one is a trick!";
 
     public override string Question => "Who let the trolley run away?";
 
     public override string Culprit => RailwayPeople.Bose;
 
     public override string SolvedText =>
-        "Correct! Mr. Bose moved the luggage trolley at 9:00 to sweep underneath it - and forgot to put the brake back on! When " +
-        "the train puffed, the trolley rolled all the way down the platform and into the bookstall. He picks up every comic, and paints " +
-        "a big sign on the trolley: BRAKE ON!";
+        "Correct! Mr. Bose moved the trolley at 9:00 to sweep under it, and forgot to put the brake back on! He " +
+        "painted a sign on it: BRAKE ON!";
 
     // A wrong answer explains why that person did not do it
     public override string WrongTextFor(string suspectName)
     {
         switch (suspectName)
         {
-            case RailwayPeople.Rohan: return "Not Rohan! His cricket ball rolled onto the trolley AFTER the crash - but the broom and the list of jobs belong to somebody else.";
-            case RailwayPeople.Meera: return "Not Meera! She was reading comics at the bookstall when the trolley crashed into it.";
-            case RailwayPeople.Dad: return "Not Dad! He was reading his newspaper under the clock - and the jobs list isn't in his writing.";
+            case RailwayPeople.Rohan: return "Not Rohan! His ball rolled onto the trolley after the crash.";
+            case RailwayPeople.Meera: return "Not Meera! She was at the bookstall when the trolley hit it.";
+            case RailwayPeople.Dad: return "Not Dad! He was reading under the clock, and the jobs list isn't his.";
             default: return WrongText;
         }
     }
@@ -86,8 +84,8 @@ public class RunawayTrolleyPuzzle : RailwayPuzzle
         SchoolProps.Write(words, "UP = OFF\nDOWN = ON", Vector2.zero, 0.025f, Color.black).transform.localPosition += new Vector3(0f, 0f, -0.002f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "The trolley's red BRAKE lever is pointing UP. The little sign says \"UP = OFF\". Somebody forgot to put the brake on!",
-            "Look at the luggage trolley, by the handle end.");
+            "The trolley's brake lever is up. The sign says \"UP = OFF\". The brake was off!",
+            "Look at the trolley's handle end.");
     }
 
     // Clue 2: a clean, swept patch in the dusty floor where the trolley used to stand, and a broom lying there
@@ -104,8 +102,8 @@ public class RunawayTrolleyPuzzle : RailwayPuzzle
         Shapes.Part(PrimitiveType.Cube, "Broom Bristles", new Vector3(-0.5f, 0.04f, 0.3f), new Vector3(0.12f, 0.08f, 0.3f), new Color(0.8f, 0.7f, 0.45f), clue, false, 0.1f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Where the trolley usually stands, there's a neat SWEPT patch with dust all round it, and a BROOM lying on the floor. Somebody was sweeping under the trolley!",
-            "Look at the place at the west end where the luggage trolley usually stands.");
+            "Where the trolley usually stands, there's a swept patch and a broom. Someone was sweeping under it!",
+            "Look where the trolley usually stands, at the west end.");
     }
 
     // Clue 3: long wheel marks in the dust, rolling away from the swept patch down the platform
@@ -117,8 +115,8 @@ public class RunawayTrolleyPuzzle : RailwayPuzzle
             CarnivalProps.Piece(clue, "Wheel Mark", from - (from + to) / 2f + new Vector3(0f, 0.004f, side * 0.42f), to - (from + to) / 2f + new Vector3(0f, 0.004f, side * 0.42f), 0.04f, Dust * 0.7f, 0.05f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Two long WHEEL MARKS in the dust, side by side, rolling away from the swept patch... all the way down the platform.",
-            "Look at the floor going east from where the trolley usually stands.");
+            "Two wheel marks in the dust roll away from the swept patch, down the platform.",
+            "Look at the floor east of where the trolley stands.");
     }
 
     // Clue 4: Mr. Bose's list of jobs, on the bench at the west end
@@ -129,8 +127,9 @@ public class RunawayTrolleyPuzzle : RailwayPuzzle
         SchoolProps.Note(clue, Vector3.zero, 0f, new Vector2(0.24f, 0.3f), "STATION MASTER'S JOBS\n8:30 open ticket office\n9:00 sweep under the\nluggage trolley\n9:30 polish the clock", 0.016f, new Color(0.1f, 0.2f, 0.5f));
 
         ClueBuilder.AddClue(clue.gameObject,
-            "A list of jobs, signed \"Station Master\": \"8:30 open ticket office. 9:00 sweep under the luggage trolley. 9:30 polish the clock.\"",
-            "Look on the bench at the west end of the platform.");
+            "A list signed \"Station Master\": \"8:30 open ticket office. 9:00 sweep under the luggage trolley. 9:30 " +
+            "polish the clock.\"",
+            "Look on the bench at the west end.");
     }
 
     // Clue 5 (the trick): Rohan's cricket ball, lying on the crashed trolley
@@ -141,7 +140,7 @@ public class RunawayTrolleyPuzzle : RailwayPuzzle
         PeopleBuilder.BuildCricketBall(clue, Vector3.zero);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Rohan's red CRICKET BALL is lying on the crashed trolley! Was Rohan playing with the trolley...? (Or did his ball just roll there AFTER the crash?)",
-            "Look on top of the luggage trolley.");
+            "Rohan's red cricket ball is on the crashed trolley! (Or did it roll there after the crash?)",
+            "Look on top of the trolley.");
     }
 }

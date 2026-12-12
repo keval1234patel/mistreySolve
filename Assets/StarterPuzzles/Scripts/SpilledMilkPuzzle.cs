@@ -39,9 +39,8 @@ public class SpilledMilkPuzzle : Puzzle
     public override string Title => "Who Spilled the Milk?";
 
     public override string Story =>
-        "There is a big puddle of milk in front of the fridge, and the milk carton is lying empty on the floor! " +
-        "Whoever spilled it didn't clean it up - they just walked away.\n\n" +
-        "Find all 4 clues and figure out who spilled it. Look closely at the marks they left behind!";
+        "There's a big puddle of milk by the fridge! Whoever spilled it just walked away.\n\nFind all 4 clues. Look at " +
+        "the marks they left!";
 
     public override string Question => "Who spilled the milk?";
 
@@ -51,8 +50,7 @@ public class SpilledMilkPuzzle : Puzzle
     public override PuzzleDifficulty Difficulty => PuzzleDifficulty.Medium;
 
     public override string SolvedText =>
-        "Correct! Rohan spilled the milk. He left his shoes by the garden door and walked to the fridge in his socks. " +
-        "The wet sock prints led all the way back to him, and his socks were still wet!";
+        "Correct! Rohan walked to the fridge in his socks and spilled the milk. His wet sock prints led back to him!";
 
     // A wrong answer explains why that person is not the culprit
     public override string WrongTextFor(string suspectName)
@@ -60,9 +58,9 @@ public class SpilledMilkPuzzle : Puzzle
         switch (suspectName)
         {
             case "Meera":
-                return "Not Meera! Her cereal bowl is dry - she never got any milk. And the wet prints lead to someone else. Look again!";
+                return "Not Meera! Her cereal is dry. She never got any milk.";
             case "Dad":
-                return "Not Dad! He is wearing shoes, but those prints were made by someone in socks. Look again!";
+                return "Not Dad! He's wearing shoes. The prints were made by socks.";
             default:
                 return WrongText;
         }
@@ -112,8 +110,8 @@ public class SpilledMilkPuzzle : Puzzle
         Shapes.Part(PrimitiveType.Cube, "Carton Top", top, new Vector3(0.09f, 0.04f, 0.06f), Color.white, lying, clue, false, 0.3f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "A big puddle of milk is in front of the fridge, and the milk carton is lying empty on the floor. Someone spilled it and walked away!",
-            "Something white is on the floor near the fridge. What happened there?");
+            "A big puddle of milk is by the fridge, and the carton is empty on the floor.",
+            "Look at the floor near the fridge.");
     }
 
     // Clue 2: a trail of small, wet sock prints from the puddle to Rohan (no shoe shape, no heel)
@@ -146,8 +144,8 @@ public class SpilledMilkPuzzle : Puzzle
         }
 
         ClueBuilder.AddClue(trail.gameObject,
-            "Small wet prints lead away from the milk. They are soft and round, with no heel and no shoe pattern - someone was walking in their socks!",
-            "Look at the wet marks on the floor. Do they look like shoes?");
+            "Small wet prints lead away from the milk. No shoe pattern. Someone was in socks!",
+            "Look at the wet marks. Are they from shoes?");
     }
 
     // How many prints the whole trail will have (used to make the last few smaller)
@@ -196,8 +194,8 @@ public class SpilledMilkPuzzle : Puzzle
         Shapes.Part(PrimitiveType.Cube, "Spoon", new Vector3(0.12f, 0.004f, 0.02f), new Vector3(0.015f, 0.006f, 0.13f), new Color(0.78f, 0.8f, 0.83f), new Vector3(0f, 20f, 0f), clue, false, 0.9f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Meera's cereal bowl is on the table, but the cereal is completely dry - there is no milk in it at all. She never got any milk!",
-            "Someone wanted milk for their breakfast. Did they get any?");
+            "Meera's cereal is completely dry. She never got any milk!",
+            "Did someone get milk for their breakfast?");
     }
 
     // Clue 4: Rohan's white socks are wet and milky underneath
@@ -217,8 +215,8 @@ public class SpilledMilkPuzzle : Puzzle
         }
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Rohan is not wearing shoes - only white socks, and they are wet and milky at the front! His shoes are on the mat by the door.",
-            "Check everyone's feet. Is anyone not wearing shoes?");
+            "Rohan has no shoes on. His white socks are wet with milk! His shoes are by the door.",
+            "Is anyone not wearing shoes?");
     }
 
     // Turn Rohan's shoes into white socks: recolour the shoe parts, and make the soles look like the

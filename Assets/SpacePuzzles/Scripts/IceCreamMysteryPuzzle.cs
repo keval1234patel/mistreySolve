@@ -24,7 +24,8 @@ public class IceCreamMysteryPuzzle : SpacePuzzle
     public override PuzzleDifficulty Difficulty => PuzzleDifficulty.Hard;
 
     public override string Story =>
-        "All the astronaut ice cream has vanished from the freezer! At 11:00 last night, all nine packets were still there.\n\nWho ate the ice cream? Find all 6 clues and check the times. Careful: more than one person may have done it!";
+        "All the astronaut ice cream has vanished! At 11:00 last night, all 9 packets were there.\n\nWho ate it? Find " +
+        "all 6 clues and check the times. More than one person may have done it!";
 
     public override string Question => "Who ate the astronaut ice cream?";
 
@@ -34,9 +35,8 @@ public class IceCreamMysteryPuzzle : SpacePuzzle
     public override bool AskForSeveralCulprits => true;
 
     public override string SolvedText =>
-        "Correct! Commander Asha and Dadi couldn't sleep, so they had a midnight feast by the big window - astronaut ice cream, " +
-        "watching the Earth and telling stories until very late. They say sorry to Chef Marco, and Commander Asha orders a whole " +
-        "new box of ice cream - with an extra packet for every child on the station!";
+        "Correct! Commander Asha and Dadi couldn't sleep. They had a midnight feast by the big window, watching the " +
+        "Earth!";
 
     // A wrong answer explains what is missing or who did not do it
     public override string WrongTextForChoice(string[] chosen)
@@ -44,13 +44,13 @@ public class IceCreamMysteryPuzzle : SpacePuzzle
         bool asha = System.Array.IndexOf(chosen, SpacePeople.Asha) >= 0;
         bool dadi = System.Array.IndexOf(chosen, SpacePeople.Dadi) >= 0;
         if (System.Array.IndexOf(chosen, SpacePeople.Marco) >= 0)
-            return "Not Chef Marco! It's his freezer - he's the one who found the ice cream gone.";
+            return "Not Chef Marco! He found the ice cream gone.";
         if (System.Array.IndexOf(chosen, SpacePeople.Rohan) >= 0)
-            return "Not Rohan! The chocolate on his hand is from his chocolate pudding at breakfast - and he was asleep at 11:30 pm.";
+            return "Not Rohan! The chocolate is from breakfast, and he was asleep at 11:30 pm.";
         if (asha && !dadi)
-            return "You found one of them! But there are TWO spoons by the bench - and whose shawl was left behind?";
+            return "You found one! But there are two spoons. Whose shawl was left behind?";
         if (dadi && !asha)
-            return "You found one of them! But there are TWO spoons by the bench - and whose gold badge is under it?";
+            return "You found one! But there are two spoons. Whose gold badge is under the bench?";
         return WrongText;
     }
 
@@ -97,8 +97,8 @@ public class IceCreamMysteryPuzzle : SpacePuzzle
         SchoolProps.Write(paper, "ICE CREAM\n9:00 pm  9\n11:00 pm  9\n7:00 am  0 !!!\n- Marco", Vector2.zero, 0.025f, new Color(0.7f, 0.1f, 0.1f)).transform.localPosition += new Vector3(0f, 0f, -0.003f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Chef Marco's freezer log: \"ICE CREAM - 9:00 pm: 9. 11:00 pm: 9. 7:00 am: 0!!!\" So it vanished between 11:00 pm and 7:00 am.",
-            "Look at the paper stuck on the freezer door.");
+            "Chef Marco's log: \"9:00 pm: 9. 11:00 pm: 9. 7:00 am: 0!!!\" It vanished between 11:00 pm and 7:00 am.",
+            "Look at the paper on the freezer door.");
     }
 
     // Clue 2: the station's night log on the control screen
@@ -110,7 +110,7 @@ public class IceCreamMysteryPuzzle : SpacePuzzle
         Transform clue = ClueBuilder.MakeClueArea("Clue - Night Log", null, screen, new Vector3(1.3f, 0.8f, 0.3f), Vector3.zero);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "The station's NIGHT LOG on the control screen: \"11:30 pm: Commander + 1 guest at window\". Somebody wasn't asleep at all!",
+            "The night log says: \"11:30 pm: Commander + 1 guest at window\". Somebody wasn't asleep!",
             "Read the big screen on the control desk.");
     }
 
@@ -125,8 +125,8 @@ public class IceCreamMysteryPuzzle : SpacePuzzle
             Shapes.Part(PrimitiveType.Cube, "Spoon Steel", new Vector3(-0.15f + s * 0.35f, 0.02f, 0.18f), new Vector3(0.12f, 0.008f, 0.025f), new Color(0.78f, 0.8f, 0.83f), new Vector3(0f, s * 50f + 10f, 0f), clue, false, 0.9f);
 
         return ClueBuilder.AddClue(clue.gameObject,
-            "By the bench at the big window: NINE empty ice-cream packets... and TWO spoons! Two people had a midnight feast here, watching the Earth.",
-            "Look on the floor in front of the bench by the big window.");
+            "By the window bench: 9 empty ice cream packets and two spoons! Two people had a feast here.",
+            "Look on the floor in front of the window bench.");
     }
 
     // Clue 4: Dadi's cream shawl, left on the bench
@@ -138,7 +138,7 @@ public class IceCreamMysteryPuzzle : SpacePuzzle
         Shapes.Part(PrimitiveType.Cube, "Shawl Border", new Vector3(0f, 0.051f, 0.1f), new Vector3(0.32f, 0.003f, 0.03f), new Color(0.75f, 0.15f, 0.15f), new Vector3(0f, 15f, 0f), clue, false, 0.05f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "A soft CREAM SHAWL with a red border, left on the bench by the window. Who wears a shawl like that...?",
+            "A cream shawl with a red border is on the bench. Who wears a shawl like that?",
             "Look on the bench by the big window.");
     }
 
@@ -153,8 +153,8 @@ public class IceCreamMysteryPuzzle : SpacePuzzle
         SchoolProps.Write(label, "COMMANDER", Vector2.zero, 0.009f, Color.black);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Under the bench: a shiny GOLD BADGE that says COMMANDER! It must have fallen off somebody's jumpsuit.",
-            "Look on the floor under the bench by the big window.");
+            "Under the bench: a gold badge that says COMMANDER!",
+            "Look under the bench by the big window.");
     }
 
     // Clue 6 (the trick): chocolate on Rohan's hand
@@ -162,7 +162,7 @@ public class IceCreamMysteryPuzzle : SpacePuzzle
     {
         Transform clue = MarksOnHand(scene, SpacePeople.Rohan, "Clue - Chocolate Hand", Chocolate, 720);
         ClueBuilder.AddClue(clue.gameObject,
-            "Rohan's fingers are covered in CHOCOLATE! Was it chocolate ice cream...? (The packets by the window were strawberry pink.)",
+            "Rohan's fingers have chocolate on them! (But the ice cream packets were strawberry pink.)",
             "Look at everyone's hands.");
     }
 }

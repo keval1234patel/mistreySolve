@@ -41,10 +41,9 @@ public class BucketTowerPuzzle : BeachPuzzle
     public override string TaskCounterText => "Buckets stacked";
 
     public override string Story =>
-        "Meera built a tower of five sand buckets for the sandcastle contest - the biggest at the bottom, then smaller and " +
-        "smaller up to the tiny one on top. But a big wave came and knocked it over! The buckets rolled all along the beach.\n\n" +
-        "Find all 5 buckets and build the tower again on its board, near the sandcastle contest. Start with the BIGGEST bucket: " +
-        "each bucket must be the biggest one still missing. Click a bucket to pick it up, then click the tower's board.";
+        "A wave knocked over Meera's tower of 5 buckets! They rolled all along the beach.\n\nFind them and build the " +
+        "tower again on its board, near the sandcastles. Start with the biggest. Each time, add the biggest bucket " +
+        "that's still missing.";
 
     public override string Question => "Can you build Meera's bucket tower again?";
 
@@ -52,8 +51,7 @@ public class BucketTowerPuzzle : BeachPuzzle
     public override string Culprit => BeachPeople.Joe;
 
     public override string SolvedText =>
-        "Well done! Biggest at the bottom, smallest on top: Meera's bucket tower is standing tall again! The judges love it - " +
-        "and this time Meera builds it a little further from the waves.";
+        "Well done! Biggest at the bottom, smallest on top. Meera's tower is standing again!";
 
     public override CastSpot[] Cast => new[]
     {
@@ -74,7 +72,7 @@ public class BucketTowerPuzzle : BeachPuzzle
 
         PutBackTask task = new GameObject("Bucket Tower Task").AddComponent<PutBackTask>();
         task.Setup(scene.game.Player.GetComponentInChildren<Camera>().transform);
-        task.pickUpTip = "Is it the biggest bucket that's still missing? Then click the tower's board!";
+        task.pickUpTip = "Is it the biggest bucket still missing? Then click the tower's board.";
 
         PutBackOutline tower = BuildTowerBoard(task);
 
@@ -117,7 +115,7 @@ public class BucketTowerPuzzle : BeachPuzzle
         place.paint = new[] { wood.GetComponent<Renderer>() };
         place.holdingPrompt = "Put {0} on the tower";
         place.emptyHandsPrompt = "Meera's bucket tower";
-        place.emptyHandsText = "This is where Meera's bucket tower stands. Find the buckets - and start with the BIGGEST one!";
+        place.emptyHandsText = "This is where Meera's tower goes. Start with the biggest bucket!";
         place.Setup(new Vector3(0.6f, 0.9f, 0.6f), Vector3.zero);
         return place;
     }

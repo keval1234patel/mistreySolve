@@ -194,12 +194,12 @@ public class GameManager : MonoBehaviour
     // Tip 1: how to think about THIS puzzle (what kind of clues to compare)
     string ThinkingTip()
     {
-        string tip = "Read every clue in your notebook again. For each person ask: COULD they have done it? Cross out anyone who couldn't.";
+        string tip = "Read your clues in the notebook again. For each person, ask: could they have done it?";
         if (System.Text.RegularExpressions.Regex.IsMatch(CurrentPuzzle.Story, @"\d:\d\d"))
-            tip += " Look closely at the TIMES: does anyone say they were somewhere, when a clue shows they weren't?";
+            tip += " Check the times carefully.";
         foreach (SuspectNPC suspect in Suspects)
-            if (suspect.secondLineAfter != null) { tip += " Someone will have MORE to say after you find the right clue - watch for the orange ! above their head."; break; }
-        tip += " Careful: one clue may try to trick you. If a clue points at someone, ask: is there a simple, innocent reason for it?";
+            if (suspect.secondLineAfter != null) { tip += " After the right clue, someone will have more to say. Look for the orange ! above them."; break; }
+        tip += " Careful: one clue may trick you.";
         if (CurrentPuzzle.AskForSeveralCulprits)
             tip += " And remember: " + CurrentPuzzle.Culprits.Length + " people did this together!";
         return tip;

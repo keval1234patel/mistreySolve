@@ -22,7 +22,8 @@ public class LemonadePuzzle : Puzzle
     public override string Title => "Two Suspects, One Truth";
 
     public override string Story =>
-        "Mom's jug of lemonade is empty! Rohan and Meera were the only ones at home. Each says the other one drank it.\n\nOne of them is telling the truth. Find all 5 clues and decide who to believe!";
+        "Mom's lemonade jug is empty! Rohan and Meera were home. Each says the other drank it.\n\nFind all 5 clues. " +
+        "Who is telling the truth?";
 
     public override string Question => "Who drank the lemonade?";
 
@@ -32,8 +33,8 @@ public class LemonadePuzzle : Puzzle
     public override PuzzleDifficulty Difficulty => PuzzleDifficulty.Hard;
 
     public override string SolvedText =>
-        "Correct! Meera drank the lemonade. Her glass by the sofa still had lemonade in it, and a lemon slice fell on the rug where she was reading. " +
-        "Rohan's glass was dry and dusty - he was telling the truth!";
+        "Correct! Meera drank it. Her glass by the sofa still had lemonade in it. Rohan's glass was dry, so he told " +
+        "the truth!";
 
     // A wrong answer explains why that person is not the culprit
     public override string WrongTextFor(string suspectName)
@@ -41,9 +42,9 @@ public class LemonadePuzzle : Puzzle
         switch (suspectName)
         {
             case "Rohan":
-                return "Not Rohan! His glass is dry and dusty, and his fingers are sticky from honey, not lemonade. Whose story do the clues support?";
+                return "Not Rohan! His glass is dry, and his fingers are sticky from honey, not lemonade.";
             case "Dad":
-                return "Not Dad! He only just got home from the shops. It was one of the two people at home.";
+                return "Not Dad! He just got home from the shops.";
             default:
                 return WrongText;
         }
@@ -84,8 +85,8 @@ public class LemonadePuzzle : Puzzle
         LemonSlice(clue, new Vector3(0.025f, 0.248f, -0.02f), new Vector3(0f, 0f, 10f));
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Mom's lemonade jug is completely empty. Only a few lemon slices are left inside.",
-            "Start with the empty jug. Where did the lemonade go?");
+            "The lemonade jug is empty. Only lemon slices are left.",
+            "Start with the empty jug.");
     }
 
     // Clue 2: a glass with a little lemonade left in it, on the sofa arm right where Meera reads
@@ -99,8 +100,8 @@ public class LemonadePuzzle : Puzzle
         LemonSlice(clue, new Vector3(0.035f, 0.115f, 0f), new Vector3(0f, 0f, 70f)); // on the rim
 
         return ClueBuilder.AddClue(clue.gameObject,
-            "A glass with lemonade still in it is on the arm of the sofa - right where Meera was reading her book.",
-            "If someone drank lemonade, they used a glass. Look around the room.");
+            "A glass with some lemonade in it is on the sofa, where Meera was reading.",
+            "Look for a glass.");
     }
 
     // Clue 3: a lemon slice that fell on the rug next to the sofa
@@ -112,8 +113,8 @@ public class LemonadePuzzle : Puzzle
         Shapes.Part(PrimitiveType.Sphere, "Lemonade Drop", new Vector3(0.06f, -0.005f, 0.03f), new Vector3(0.05f, 0.003f, 0.04f), Lemonade, clue, false, GlassShine);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "A lemon slice and a sticky drop of lemonade are on the rug by the sofa. Someone was drinking lemonade here!",
-            "Lemon slices are slippery! Has one fallen somewhere?");
+            "A lemon slice and a sticky drop are on the rug by the sofa.",
+            "Has a lemon slice fallen somewhere?");
     }
 
     // Clue 4: Rohan's glass in the sink - dry, with dust in it: not used today
@@ -127,8 +128,8 @@ public class LemonadePuzzle : Puzzle
         Shapes.Part(PrimitiveType.Cylinder, "Dust", new Vector3(0f, 0.122f, 0f), new Vector3(0.062f, 0.002f, 0.062f), Dust, clue, false, 0f); // dull dust over the top
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Rohan's red-striped cricket club glass is in the sink. It is completely dry, with dust inside - nobody has used it today.",
-            "Is there another glass? Has it been used today?");
+            "Rohan's glass is in the sink. It's dry and dusty. Nobody used it today.",
+            "Is there another glass? Was it used today?");
     }
 
     // Clue 5 (misleading): Rohan's sticky fingers - honey, not lemonade (the honey and his toast are on the counter)
@@ -143,7 +144,7 @@ public class LemonadePuzzle : Puzzle
             Shapes.Part(PrimitiveType.Sphere, "Honey", drip, new Vector3(0.02f, 0.03f, 0.02f), Honey, clue, false, GlassShine);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Rohan's fingers are sticky! But they are sticky with golden honey, not lemonade - and the honey jar is open next to his toast on the counter.",
+            "Rohan's fingers are sticky with honey, not lemonade. The honey jar is next to his toast.",
             "Someone has sticky fingers. Sticky from what?");
     }
 

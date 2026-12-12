@@ -26,21 +26,21 @@ public class DadsRiddleHuntPuzzle : GardenPuzzle
             hint = "The first riddle is on the back doorstep." },
         new Clue { place = "the garden tap", spot = new Vector3(-2.2f, 0.03f, -5.75f), yaw = 70f,
             riddle = "Riddle 2: I'm big and round and orange too - Dad's prize vegetable, growing just for you!",
-            hint = "Riddle 1 means the garden TAP on the house wall. The note is on the ground below it." },
+            hint = "Riddle 1 is the garden tap on the house wall. Look on the ground below it." },
         new Clue { place = "the pumpkin patch", spot = new Vector3(5.75f, 0.06f, 7.45f), yaw = 40f,
             riddle = "Riddle 3: I wear a pointy hat, I never move at all - I guard the tulips by the fence so tall!",
-            hint = "Riddle 2 means the big PUMPKIN in the corner. The note is next to it." },
+            hint = "Riddle 2 is the big pumpkin in the corner. The note is next to it." },
         new Clue { place = "the gnome", spot = new Vector3(6.55f, 0.06f, 4.15f), yaw = 0f,
             riddle = "Riddle 4: I catch the rain that falls on the shed, and keep it for the flowers in every bed!",
-            hint = "Riddle 3 means Mr. Whiskers the GNOME in the tulip bed. The note is beside him." },
+            hint = "Riddle 3 is the gnome in the tulip bed. The note is beside him." },
         new Clue { place = "the water butt", spot = new Vector3(-3.95f, 0.93f, 8.95f), yaw = 60f,
             riddle = "Last riddle: the treasure sleeps under the bush where a kite once got stuck - by the back fence. Good luck!",
-            hint = "Riddle 4 means the WATER BUTT (the rain barrel) behind the shed. The note is on its lid." },
+            hint = "Riddle 4 is the rain barrel behind the shed. The note is on its lid." },
     };
 
     // The treasure: under the bush by the back fence (sticking out at the front, so it can be seen)
     static readonly Vector3 TreasureSpot = GardenBuilder.KiteBush + new Vector3(0.1f, 0f, -0.6f);
-    const string TreasureHint = "The last riddle means the bush by the back (north) fence, to the left of the vegetable bed. The chest is under it.";
+    const string TreasureHint = "The chest is under the bush by the back fence, left of the vegetable bed.";
 
     public override string Title => "Dad's Riddle Hunt";
 
@@ -51,10 +51,8 @@ public class DadsRiddleHuntPuzzle : GardenPuzzle
     public override string TaskCounterText => "Riddles solved";
 
     public override string Story =>
-        "Dad has hidden a surprise somewhere in the garden, with a trail of riddles to lead you to it!\n\n" +
-        "Each riddle describes a thing in the garden without saying its name - think about what it DOES. Go there to find " +
-        "the next riddle, rolled up like a little scroll. The first riddle is on the back doorstep.\n\n" +
-        "Stuck? Read the riddle again (press N for your notebook), or open the Hints.";
+        "Dad hid a surprise in the garden, with a trail of riddles!\n\nEach riddle describes something in the garden. " +
+        "Go there to find the next riddle. The first one is on the back doorstep.";
 
     public override string Question => "Can you solve Dad's riddles?";
 
@@ -62,8 +60,7 @@ public class DadsRiddleHuntPuzzle : GardenPuzzle
     public override string Culprit => "Nobody";
 
     public override string SolvedText =>
-        "You solved every riddle! Under the bush is Dad's surprise: a treasure chest with gold chocolate coins and a brand-new " +
-        "kite for the whole family. Dad says you're the best riddle-solver in the house!";
+        "You solved every riddle! Dad's surprise was chocolate coins and a new kite for the family.";
 
     // Set up the garden for this puzzle
     public override void Build(PuzzleScene scene)

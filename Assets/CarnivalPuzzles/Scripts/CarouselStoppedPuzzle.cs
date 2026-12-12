@@ -13,26 +13,24 @@ public class CarouselStoppedPuzzle : CarnivalPuzzle
     public override string Title => "The Carousel Stopped!";
 
     public override string Story =>
-        "The carousel has stopped right in the middle of a ride, and the painted horses are stuck mid-gallop! " +
-        "Somebody pulled the STOP lever on the control box.\n\n" +
-        "Who stopped the carousel? Find all 3 clues.";
+        "The carousel stopped in the middle of a ride! Somebody pulled the STOP lever.\n\nWho did it? Find all 3 clues.";
 
     public override string Question => "Who stopped the carousel?";
 
     public override string Culprit => CarnivalPeople.Rohan;
 
     public override string SolvedText =>
-        "Correct! Rohan's cricket ball rolled under the control box. When he reached in to get it, he grabbed the lever " +
-        "to pull himself up - CLUNK! - and the carousel stopped. Mr. Singh soon had the horses galloping again.";
+        "Correct! Rohan's ball rolled under the control box. He grabbed the lever to pull himself up, and CLUNK! The " +
+        "carousel stopped.";
 
     // A wrong answer explains why that person did not do it
     public override string WrongTextFor(string suspectName)
     {
         switch (suspectName)
         {
-            case CarnivalPeople.Singh: return "Not Mr. Singh! It's his ride - he'd never stop it in the middle with children on it.";
-            case CarnivalPeople.Meera: return "Not Meera! She was riding on one of the horses when it stopped.";
-            case CarnivalPeople.Dad: return "Not Dad! He was waiting at the mirror maze, holding his coffee.";
+            case CarnivalPeople.Singh: return "Not Mr. Singh! It's his ride. He'd never stop it with children on it.";
+            case CarnivalPeople.Meera: return "Not Meera! She was riding a horse when it stopped.";
+            case CarnivalPeople.Dad: return "Not Dad! He was waiting at the mirror maze.";
             default: return WrongText;
         }
     }
@@ -76,8 +74,8 @@ public class CarouselStoppedPuzzle : CarnivalPuzzle
         PeopleBuilder.BuildCricketBall(clue, new Vector3(0f, 0.036f, 0f));
 
         ClueBuilder.AddClue(clue.gameObject,
-            "A red cricket ball is lying right under the carousel's lever. Who brought a cricket ball to the carnival?",
-            "Look at the ground round the carousel's control box.");
+            "A red cricket ball is under the carousel's lever. Who brought a cricket ball?",
+            "Look at the ground by the carousel's control box.");
     }
 
     // Clue 2: a small, grassy green handprint on the lever (on the lever itself, so it is where the lever is)
@@ -90,8 +88,8 @@ public class CarouselStoppedPuzzle : CarnivalPuzzle
             Shapes.Part(PrimitiveType.Sphere, "Grass Smudge", m, new Vector3(0.025f, 0.03f, 0.025f), GrassStain, clue, false, 0.1f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "There's a small GREEN handprint on the STOP lever - a child's hand, all grassy, as if they'd been playing on the grass.",
-            "Look closely at the carousel's lever. Has somebody touched it?");
+            "There's a small green handprint on the STOP lever. It's a child's hand, green from the grass.",
+            "Has somebody touched the carousel's lever?");
     }
 
     // Clue 3: Rohan's right hand is green with grass
@@ -99,7 +97,7 @@ public class CarouselStoppedPuzzle : CarnivalPuzzle
     {
         Transform clue = MarksOnHand(scene, CarnivalPeople.Rohan, "Clue - Grassy Hand", GrassStain, 300);
         ClueBuilder.AddClue(clue.gameObject,
-            "Rohan's right hand is green with grass stains - just like the handprint on the lever! He's been diving for his cricket ball.",
-            "Look at everyone's hands. Whose hand is green?");
+            "Rohan's hand is green with grass, just like the handprint on the lever!",
+            "Whose hand is green?");
     }
 }

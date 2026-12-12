@@ -16,15 +16,14 @@ public class StrawberryPuzzle : GardenPuzzle
     public override string Title => "Who Picked the Strawberries?";
 
     public override string Story =>
-        "Raju has been growing juicy red strawberries in the vegetable bed. Today they were going to be picked for dessert... " +
-        "but they are all gone!\n\nFind all 3 clues to find out who picked them.";
+        "Raju grew juicy strawberries for dessert. Now they're all gone!\n\nFind all 3 clues. Who picked them?";
 
     public override string Question => "Who picked the strawberries?";
 
     public override string Culprit => "Meera";
 
     public override string SolvedText =>
-        "Correct! Meera picked all the strawberries and ate them by the swing. Her red fingers and the strawberry tops in her basket give her away!";
+        "Correct! Meera picked the strawberries and ate them by the swing. Her red fingers and basket gave her away!";
 
     // A wrong answer explains why that person did not do it
     public override string WrongTextFor(string suspectName)
@@ -63,8 +62,8 @@ public class StrawberryPuzzle : GardenPuzzle
             new Vector3(1.5f, 0.3f, 1.25f), new Vector3(0f, 0.1f, 0f));
 
         ClueBuilder.AddClue(clue.gameObject,
-            "The strawberry plants are empty. Only green leaves are left - every single strawberry has been picked!",
-            "Look at the strawberry plants in the vegetable bed.");
+            "The strawberry plants are empty. Every strawberry has been picked!",
+            "Look at the strawberry plants.");
     }
 
     // Clue 2: Meera's fingers are red and sticky with strawberry juice
@@ -78,7 +77,7 @@ public class StrawberryPuzzle : GardenPuzzle
 
         ClueBuilder.AddClue(clue.gameObject,
             "Meera's fingers are red and sticky with strawberry juice!",
-            "Strawberry juice is very red. Look at everyone's hands.");
+            "Look at everyone's hands.");
     }
 
     // Clue 3: Meera's pink toy basket by the swing, full of green strawberry tops
@@ -104,7 +103,7 @@ public class StrawberryPuzzle : GardenPuzzle
         Shapes.Part(PrimitiveType.Sphere, "Half-eaten Strawberry", new Vector3(0.05f, 0.18f, 0.06f), new Vector3(0.032f, 0.025f, 0.032f), StrawberryRed, clue, false, 0.6f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Meera's pink toy basket is by the swing. Inside are lots of green strawberry tops - the bits you don't eat!",
+            "Meera's basket is by the swing. It's full of green strawberry tops!",
             "Look near the swing.");
     }
 }

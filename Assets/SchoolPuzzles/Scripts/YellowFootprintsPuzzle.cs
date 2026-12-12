@@ -27,16 +27,16 @@ public class YellowFootprintsPuzzle : SchoolPuzzle
     public override string Title => "Yellow Footprints";
 
     public override string Story =>
-        "Bright yellow footprints go all along the school veranda! Gopal had only just swept it, and Mr. Kapoor is NOT happy.\n\n" +
-        "Who made them? Find all 3 clues.";
+        "Bright yellow footprints go all along the clean veranda! Mr. Kapoor is not happy.\n\nWho made them? Find all " +
+        "3 clues.";
 
     public override string Question => "Who made the yellow footprints?";
 
     public override string Culprit => SchoolPeople.Sharma;
 
     public override string SolvedText =>
-        "Correct! Mrs. Sharma carried the paint tins for art class, stepped in the spilled paint without noticing, " +
-        "and walked all the way to the staff room for her tea. Her yellow sandals and her teacup give her away!";
+        "Correct! Mrs. Sharma stepped in spilled paint and walked to the staff room for tea. Her yellow sandals and " +
+        "teacup gave her away!";
 
     // A wrong answer explains why that person did not do it
     public override string WrongTextFor(string suspectName)
@@ -44,8 +44,8 @@ public class YellowFootprintsPuzzle : SchoolPuzzle
         switch (suspectName)
         {
             case SchoolPeople.Priya: return "Not Priya! The footprints are much bigger than a child's shoes.";
-            case SchoolPeople.Aarav: return "Not Aarav! His shoes are dusty, not yellow - and the prints are a grown-up's size.";
-            case SchoolPeople.Gopal: return "Not Gopal! He wears big black boots, but these prints are sandals - and they go to the staff room.";
+            case SchoolPeople.Aarav: return "Not Aarav! His shoes are dusty, not yellow. And the prints are grown-up size.";
+            case SchoolPeople.Gopal: return "Not Gopal! He wears boots, but these prints are from sandals.";
             default: return WrongText;
         }
     }
@@ -115,8 +115,8 @@ public class YellowFootprintsPuzzle : SchoolPuzzle
         }
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Yellow footprints go all along the veranda, from the spilled paint tins right into the staff room. They are a grown-up's size - and the shape of sandals!",
-            "Follow the yellow footprints. Where do they go?");
+            "Yellow footprints go from the spilled paint into the staff room. They're grown-up sandals!",
+            "Follow the yellow footprints.");
     }
 
     // One sandal print: a long sole with a separate round heel, and a small clickable box over it.
@@ -142,8 +142,8 @@ public class YellowFootprintsPuzzle : SchoolPuzzle
         }
 
         ClueBuilder.AddClue(clue.gameObject,
-            "The soles of Mrs. Sharma's sandals are covered in bright yellow paint!",
-            "Check everyone's shoes. Whose soles are yellow?");
+            "Mrs. Sharma's sandals are covered in yellow paint!",
+            "Check everyone's shoes.");
     }
 
     // Clue 3: Mrs. Sharma's teacup on the staff table, with a yellow fingerprint on its handle
@@ -158,7 +158,7 @@ public class YellowFootprintsPuzzle : SchoolPuzzle
         Shapes.Part(PrimitiveType.Sphere, "Paint On Book", new Vector3(-0.05f, 0.015f, 0.15f), new Vector3(0.02f, 0.003f, 0.025f), PaintYellow, clue, false, 0.7f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Mrs. Sharma's teacup is on the staff table. There's a bright yellow fingerprint on its handle - and on the homework book next to it!",
-            "Where do the teachers drink their tea? Look at the cups.");
+            "Mrs. Sharma's teacup has a yellow fingerprint on it!",
+            "Look at the cups on the staff table.");
     }
 }

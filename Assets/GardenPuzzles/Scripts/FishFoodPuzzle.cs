@@ -18,8 +18,8 @@ public class FishFoodPuzzle : GardenPuzzle
     public override string Title => "Who Gave the Fish Too Much Food?";
 
     public override string Story =>
-        "The pond water has gone cloudy, and fish food is floating everywhere! Too much food is bad for fish.\n\n" +
-        "Who fed them too much? Find all 4 clues - and watch out, one of them is a trick!";
+        "The pond water is cloudy, and fish food is floating everywhere! Too much food is bad for fish.\n\nWho did it? " +
+        "Find all 4 clues. One is a trick!";
 
     public override string Question => "Who gave the fish too much food?";
 
@@ -29,17 +29,17 @@ public class FishFoodPuzzle : GardenPuzzle
     public override PuzzleDifficulty Difficulty => PuzzleDifficulty.Medium;
 
     public override string SolvedText =>
-        "Correct! Meera wanted the fish to be happy and fat, so she gave them the whole box. The flakes in her pocket and her drawing give her away! " +
-        "Remember: fish only need one small pinch of food.";
+        "Correct! Meera wanted happy, fat fish, so she gave them the whole box. Remember: fish only need a small pinch " +
+        "of food.";
 
     // A wrong answer explains why that person did not do it
     public override string WrongTextFor(string suspectName)
     {
         switch (suspectName)
         {
-            case "Rohan": return "Not Rohan! His fishing net is dry, with a cobweb on it - he hasn't been near the pond for weeks.";
-            case "Dad": return "Not Dad! He only gave the fish one pinch yesterday. Who has fish food in their pocket?";
-            case "Raju": return "Not Raju! He knows the rule: one pinch a day. Who drew the happy fat fish?";
+            case "Rohan": return "Not Rohan! His fishing net is dry with a cobweb on it. He hasn't been at the pond for weeks.";
+            case "Dad": return "Not Dad! He only gave them one pinch yesterday. Who has fish food in their pocket?";
+            case "Raju": return "Not Raju! He knows fish only need one pinch a day. Who drew the fat fish?";
             default: return WrongText;
         }
     }
@@ -94,7 +94,7 @@ public class FishFoodPuzzle : GardenPuzzle
         Shapes.Part(PrimitiveType.Sphere, "Label Fish", new Vector3(0f, 0.061f, 0f), new Vector3(0.05f, 0.003f, 0.03f), FishOrange, new Vector3(0f, 25f, 0f), clue, false, 0.5f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "The fish food box is lying open on the edge of the pond - and it's completely empty!",
+            "The fish food box is open by the pond. It's empty!",
             "Look around the edge of the pond.");
     }
 
@@ -110,8 +110,8 @@ public class FishFoodPuzzle : GardenPuzzle
         }
 
         ClueBuilder.AddClue(clue.gameObject,
-            "There are little coloured fish food flakes in Meera's hoodie pocket - and some stuck to her hoodie!",
-            "Fish food is made of small, colourful flakes. Has anyone got some on them?");
+            "Meera has fish food flakes in her hoodie pocket!",
+            "Has anyone got fish food on them?");
     }
 
     // Clue 3: Meera's drawing on the bench: a very fat, smiling fish - "Happy fish! By Meera"
@@ -130,8 +130,8 @@ public class FishFoodPuzzle : GardenPuzzle
         Shapes.Part(PrimitiveType.Cube, "Writing", new Vector3(0.02f, 0.006f, -0.11f), new Vector3(0.09f, 0.002f, 0.01f), new Color(0.6f, 0.25f, 0.85f), paper, false);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "A drawing on the bench shows a very fat, smiling fish. Underneath it says 'Happy fish! By Meera'.",
-            "Someone drew a picture. Look at the bench by the pond.");
+            "A drawing on the bench shows a very fat fish. It says 'Happy fish! By Meera'.",
+            "Look at the bench by the pond.");
     }
 
     // Clue 4 (the trick): Rohan's toy fishing net by the pond - dry, dusty and covered in a cobweb
@@ -154,7 +154,7 @@ public class FishFoodPuzzle : GardenPuzzle
         Shapes.Part(PrimitiveType.Cylinder, "Cobweb Ring", new Vector3(0f, 0.98f, 0.012f), new Vector3(0.12f, 0.001f, 0.12f), Cobweb, new Vector3(90f, 0f, 0f), net, false);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Rohan's toy fishing net is by the pond. But it is completely dry, with a cobweb on it - nobody has used it for weeks.",
+            "Rohan's fishing net is by the pond. It's dry with a cobweb on it. Nobody has used it for weeks.",
             "Is there a toy near the pond?");
     }
 }

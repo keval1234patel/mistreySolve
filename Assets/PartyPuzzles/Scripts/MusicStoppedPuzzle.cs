@@ -10,17 +10,15 @@ public class MusicStoppedPuzzle : PartyPuzzle
     public override string Title => "The Music Stopped!";
 
     public override string Story =>
-        "Everyone was playing musical chairs when the music suddenly stopped - right in the middle of the game! " +
-        "Now nobody knows who won.\n\n" +
-        "Who stopped the music? Find all 3 clues.";
+        "The music stopped in the middle of musical chairs! Now nobody knows who won.\n\nWho stopped it? Find all 3 " +
+        "clues.";
 
     public override string Question => "Who stopped the music?";
 
     public override string Culprit => PartyPeople.Dad;
 
     public override string SolvedText =>
-        "Correct! Dad's phone was beeping with a low battery, so he pulled out the speaker's plug to charge it - " +
-        "without noticing the music stopped. Oops, Dad!";
+        "Correct! Dad's phone battery was low, so he unplugged the speaker to charge it. Oops, Dad!";
 
     // A wrong answer explains why that person did not do it
     public override string WrongTextFor(string suspectName)
@@ -28,8 +26,8 @@ public class MusicStoppedPuzzle : PartyPuzzle
         switch (suspectName)
         {
             case PartyPeople.Rohan: return "Not Rohan! He was winning the game - why would he stop the music?";
-            case PartyPeople.Aarav: return "Not Aarav! The phone in the socket isn't his, and he was busy dancing.";
-            case PartyPeople.Meera: return "Not Meera! She heard the phone beeping - she is a helpful witness.";
+            case PartyPeople.Aarav: return "Not Aarav! The phone isn't his, and he was dancing.";
+            case PartyPeople.Meera: return "Not Meera! She heard the phone beeping.";
             default: return WrongText;
         }
     }
@@ -70,8 +68,8 @@ public class MusicStoppedPuzzle : PartyPuzzle
             Shapes.Part(PrimitiveType.Cube, "Plug Pin", new Vector3(pin * 0.01f, 0f, 0.035f), new Vector3(0.005f, 0.012f, 0.02f), new Color(0.85f, 0.7f, 0.3f), new Vector3(0f, 40f, 0f), clue, false, 0.9f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "The music speaker's plug has been pulled out of the wall socket. It's lying on the floor!",
-            "Why would the music stop? Follow the speaker's cable.");
+            "The speaker's plug has been pulled out of the wall!",
+            "Follow the speaker's cable.");
     }
 
     // Clue 2: Dad's phone, charging from the socket where the speaker was plugged in
@@ -94,8 +92,8 @@ public class MusicStoppedPuzzle : PartyPuzzle
         SchoolProps.Write(words, "DAD\n\nCharging\n5%", Vector2.zero, 0.012f, Color.white);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "A phone is charging from the wall socket - the same socket the speaker was using! Its screen says \"DAD - Charging - 5%\".",
-            "What is plugged into the socket now?");
+            "A phone is charging in the speaker's socket. The screen says \"DAD - Charging - 5%\".",
+            "What is plugged in now?");
     }
 
     // Clue 3: Dad's car keys, with his "No. 1 DAD" keyring, on the TV unit right next to the socket
@@ -111,7 +109,7 @@ public class MusicStoppedPuzzle : PartyPuzzle
         SchoolProps.Write(words, "No.1\nDAD", Vector2.zero, 0.011f, Color.white);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Car keys with a \"No. 1 DAD\" keyring are lying on the TV unit, right next to the socket. Someone put them down while plugging something in!",
-            "Who left their keys near the socket?");
+            "Car keys with a \"No. 1 DAD\" keyring are next to the socket.",
+            "Whose keys are near the socket?");
     }
 }

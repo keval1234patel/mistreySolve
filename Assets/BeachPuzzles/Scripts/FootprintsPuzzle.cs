@@ -17,26 +17,25 @@ public class FootprintsPuzzle : BeachPuzzle
     public override PuzzleDifficulty Difficulty => PuzzleDifficulty.Medium;
 
     public override string Story =>
-        "Early this morning, a line of bare footprints walked across the sand... straight into the sea - and never came back! " +
-        "Rohan is sure it was a mermaid.\n\n" +
-        "Who made the footprints? Find all 4 clues - and watch out for a trick!";
+        "This morning, bare footprints walked straight into the sea, and never came back! Rohan thinks it was a " +
+        "mermaid.\n\nWho made them? Find all 4 clues. Careful: one is a trick!";
 
     public override string Question => "Who made the footprints into the sea?";
 
     public override string Culprit => BeachPeople.Kiran;
 
     public override string SolvedText =>
-        "Correct! Every morning Kiran does her lifeguard training: she runs into the sea, swims all the way to the pier, and climbs " +
-        "out up the ladder - so her footprints never came back up the beach! No mermaid... this time.";
+        "Correct! Every morning Kiran swims to the pier and climbs out up the ladder. That's why her footprints never " +
+        "came back!";
 
     // A wrong answer explains why that person did not do it
     public override string WrongTextFor(string suspectName)
     {
         switch (suspectName)
         {
-            case BeachPeople.Pinto: return "Not Captain Pinto! His boot prints go to the water AND come back again - and those footprints are bare feet.";
-            case BeachPeople.Rohan: return "Not Rohan! He thinks it was a mermaid - and those are a grown-up's big bare feet, running.";
-            case BeachPeople.Dad: return "Not Dad! He was asleep under the umbrella, and he never swims before his coffee.";
+            case BeachPeople.Pinto: return "Not Captain Pinto! His boot prints go to the water and come back. These are bare feet.";
+            case BeachPeople.Rohan: return "Not Rohan! These are a grown-up's big bare feet.";
+            case BeachPeople.Dad: return "Not Dad! He was asleep under the umbrella.";
             default: return WrongText;
         }
     }
@@ -73,7 +72,7 @@ public class FootprintsPuzzle : BeachPuzzle
         BeachProps.BareFootPrints(clue, from - (from + to) / 2f, to - (from + to) / 2f, 6, 1.25f, FootInSand);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Big BARE footprints, far apart - someone was RUNNING - go from the lifeguard tower straight into the sea. They never come back out!",
+            "Big bare footprints run from the lifeguard tower into the sea. They never come back out!",
             "Look at the wet sand near the lifeguard tower.");
     }
 
@@ -87,8 +86,8 @@ public class FootprintsPuzzle : BeachPuzzle
             Shapes.Part(PrimitiveType.Sphere, "Water Drip Mark", new Vector3(0.5f - (i % 3) * 0.3f, 0.003f, 1.2f - i * 0.35f), new Vector3(0.06f, 0.003f, 0.05f), WetBoards, clue, false, 0.9f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "WET bare footprints and drips of seawater on the pier boards - coming UP the ladder from the sea and walking back towards the beach!",
-            "Go up the pier. Look at the boards near the ladder.");
+            "Wet bare footprints on the pier! They come up the ladder from the sea.",
+            "Go up the pier. Look near the ladder.");
     }
 
     // Clue 3: a wet LIFEGUARD towel and swimming goggles hanging on the lifeguard tower's ladder
@@ -110,7 +109,7 @@ public class FootprintsPuzzle : BeachPuzzle
         Shapes.Part(PrimitiveType.Cube, "Goggles Strap", new Vector3(0f, 0.7f, -0.06f), new Vector3(0.012f, 0.3f, 0.006f), Color.black, clue, false, 0.4f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "A dripping-wet red towel with LIFEGUARD on it, and a pair of swimming GOGGLES, are hanging on the lifeguard tower's ladder. Somebody has been for a swim!",
+            "A wet LIFEGUARD towel and swimming goggles hang on the lifeguard tower's ladder!",
             "Look at the ladder of the lifeguard tower.");
     }
 
@@ -125,7 +124,7 @@ public class FootprintsPuzzle : BeachPuzzle
         CarnivalProps.FootPrints(clue, water - mid + new Vector3(0.25f, 0f, 0f), down - mid + new Vector3(0.25f, 0f, 0f), 5, 0.32f, 0.13f, FootInSand);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Big RUBBER-BOOT prints go from Captain Pinto's boat down to the water... and then come straight back again. Whoever made these didn't go into the sea!",
+            "Boot prints go from Captain Pinto's boat to the water, then come straight back. He didn't go into the sea!",
             "Look at the sand between Captain Pinto's boat and the water.");
     }
 }

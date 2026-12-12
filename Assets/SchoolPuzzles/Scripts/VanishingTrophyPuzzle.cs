@@ -21,26 +21,25 @@ public class VanishingTrophyPuzzle : SchoolPuzzle
     public override PuzzleDifficulty Difficulty => PuzzleDifficulty.Medium;
 
     public override string Story =>
-        "The shiny cricket trophy has vanished from the trophy cabinet in Mr. Kapoor's office! Sports Day is on Friday, " +
-        "and the winners are supposed to lift it.\n\n" +
-        "Who took it? Find all 4 clues - but be careful, one clue is a trick!";
+        "The cricket trophy has vanished from Mr. Kapoor's trophy cabinet! It's for Sports Day on Friday.\n\nWho took " +
+        "it? Find all 4 clues. Careful: one is a trick!";
 
     public override string Question => "Who took the cricket trophy?";
 
     public override string Culprit => SchoolPeople.Kapoor;
 
     public override string SolvedText =>
-        "Correct! Mr. Kapoor unlocked the cabinet with his own key, took the trophy out and polished it for Sports Day - " +
-        "then he locked it in his desk drawer and forgot all about it. It was on his TO DO list!";
+        "Correct! Mr. Kapoor polished the trophy for Sports Day, locked it in his desk and forgot! It was on his to-do " +
+        "list.";
 
     // A wrong answer explains why that person did not do it
     public override string WrongTextFor(string suspectName)
     {
         switch (suspectName)
         {
-            case SchoolPeople.Aarav: return "Not Aarav! He only pressed his nose against the glass. The cabinet is locked, and he has no key.";
-            case SchoolPeople.Gopal: return "Not Gopal! He was sweeping the veranda, and he saw everyone come out with empty hands.";
-            case SchoolPeople.Sharma: return "Not Mrs. Sharma! She only brought the attendance register. Who has the cabinet key?";
+            case SchoolPeople.Aarav: return "Not Aarav! The cabinet is locked, and he has no key.";
+            case SchoolPeople.Gopal: return "Not Gopal! He saw everyone leave with empty hands.";
+            case SchoolPeople.Sharma: return "Not Mrs. Sharma! Who has the cabinet key?";
             default: return WrongText;
         }
     }
@@ -92,8 +91,8 @@ public class VanishingTrophyPuzzle : SchoolPuzzle
         DustPatch(new Vector3(hole.x, y, (hole.z + Gap + ShelfNorthZ) / 2f), new Vector3(Gap * 2f, ShelfNorthZ - hole.z - Gap));
 
         ClueBuilder.AddClue(clue.gameObject,
-            "The middle shelf of the trophy cabinet is dusty - except for one clean square, exactly where the cricket trophy stood. Someone lifted it out carefully.",
-            "Look closely at the shelves of the trophy cabinet.");
+            "The cabinet shelf is dusty, except for one clean square where the trophy stood.",
+            "Look at the shelves of the trophy cabinet.");
     }
 
     // One flat patch of grey dust (size.x = along X, size.y = along Z)
@@ -121,8 +120,8 @@ public class VanishingTrophyPuzzle : SchoolPuzzle
         Blobs(clue, new Vector3(0.09f, 0.025f, -0.02f), new Vector3(0.09f, 0.008f, 0.08f), 6, 0.018f, SchoolProps.Gold, 0.9f, 71);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "A tin of GOLD SHINE polish and a yellow cloth covered in gold smudges are on Mr. Kapoor's desk. Someone has been polishing something gold!",
-            "What is lying on the principal's desk?");
+            "Gold polish and a cloth with gold smudges are on Mr. Kapoor's desk!",
+            "What is on the principal's desk?");
     }
 
     // Clue 3: Mr. Kapoor's TO DO note on his desk
@@ -134,8 +133,8 @@ public class VanishingTrophyPuzzle : SchoolPuzzle
             "TO DO - TODAY\n\n1. Sign letters\n2. Polish the cricket\n    trophy for Sports Day\n3. Lunch at 1:00\n\n- R. Kapoor", 0.017f, SchoolProps.Ink);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "A note in Mr. Kapoor's handwriting says: \"TO DO - TODAY: Polish the cricket trophy for Sports Day.\"",
-            "Grown-ups write lists so they don't forget things. Look for one!");
+            "Mr. Kapoor's to-do list says: \"Polish the cricket trophy for Sports Day.\"",
+            "Look for a to-do list.");
     }
 
     // Clue 4 (the trick): a child's nose print and hand prints on the cabinet glass - but the cabinet is locked
@@ -156,8 +155,8 @@ public class VanishingTrophyPuzzle : SchoolPuzzle
         }
 
         ClueBuilder.AddClue(clue.gameObject,
-            "There's a small nose print and two small hand prints on the cabinet glass, at a child's height. But the glass doors are locked - and the only key is on Mr. Kapoor's big bunch of keys.",
-            "Someone pressed their face against the glass. Who? And could they open the cabinet?");
+            "There are small hand and nose prints on the cabinet glass. But it's locked, and only Mr. Kapoor has the key.",
+            "Who pressed their face on the glass? Could they open it?");
     }
 
     // One misty smudge on the glass (size.x = across, size.y = up)

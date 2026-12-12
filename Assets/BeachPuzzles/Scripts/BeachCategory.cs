@@ -20,7 +20,7 @@ public static class BeachCategory
             BuildPersonForPhoto = BeachPeople.BuildForPhoto,
             // A sunny summer afternoon: waves, seagulls and a happy island tune (the seagulls are made by BeachMotion)
             Mood = new PlaceMood { SoundTheme = "beach", Outdoors = false, Warmth = 0.05f },
-            Description = "Sun, sand and sandcastles! But on this beach holiday, strange things keep happening. Can you solve every seaside mystery?",
+            Description = "Sun, sand and sandcastles! But strange things keep happening at the beach. Can you solve every case?",
             BuildPlace = BeachBuilder.Build,
             Puzzles = new Puzzle[]
             {

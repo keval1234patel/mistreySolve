@@ -45,10 +45,9 @@ public class PlanetLineUpPuzzle : SpacePuzzle
     public override string TaskCounterText => "Planets in place";
 
     public override string Story =>
-        "Oh no! Dr. Osei's model of the Solar System was knocked over, and all eight planets rolled away across the station!\n\n" +
-        "The planet stands by the big window are numbered 1 to 8. The poster on the wall, to the right of the window, shows the " +
-        "planets in order from the Sun. Every planet has a little name tag: read it, find that planet's number on the poster, and " +
-        "put it on the stand with that number.\n\nClick a planet to pick it up, then click its stand.";
+        "Dr. Osei's model of the planets was knocked over, and all 8 planets rolled away!\n\nThe stands by the big " +
+        "window are numbered 1 to 8. The poster next to the window shows the planets in order from the Sun. Read each " +
+        "planet's name tag, find its number on the poster, and put it on that stand.";
 
     public override string Question => "Can you put the planets in order?";
 
@@ -56,8 +55,7 @@ public class PlanetLineUpPuzzle : SpacePuzzle
     public override string Culprit => "Nobody";
 
     public override string SolvedText =>
-        "Well done! Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus and Neptune are all in a row, in order from the Sun. " +
-        "Dr. Osei says you know the Solar System better than most astronauts!";
+        "Well done! All 8 planets are in order from the Sun!";
 
     public override CastSpot[] Cast => new[]
     {
@@ -81,7 +79,7 @@ public class PlanetLineUpPuzzle : SpacePuzzle
 
         PutBackTask task = new GameObject("Planet Task").AddComponent<PutBackTask>();
         task.Setup(scene.game.Player.GetComponentInChildren<Camera>().transform);
-        task.pickUpTip = "Read the planet's name tag, find its number on the poster - then click the stand with that number!";
+        task.pickUpTip = "Read the planet's name tag and find its number on the poster. Then click that stand.";
 
         Dictionary<PutBackItem, int> numberOf = new Dictionary<PutBackItem, int>();
         for (int i = 0; i < SpaceBuilder.Planets.Length; i++)

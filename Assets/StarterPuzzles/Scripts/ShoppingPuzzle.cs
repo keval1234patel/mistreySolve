@@ -43,10 +43,10 @@ public class ShoppingPuzzle : Puzzle
         new ShoppingThing { thing = Grocery.Milk, position = new Vector3(-2.88f, 0.25f, -3.22f), turn = 160f, place = Place.Fridge, hint = "Milk must stay cold - but not frozen." },
         new ShoppingThing { thing = Grocery.Cheese, position = new Vector3(-2.28f, 0.29f, -3.55f), turn = 165f, place = Place.Fridge, hint = "Cheese goes where the milk goes." },
         new ShoppingThing { thing = Grocery.Eggs, position = new Vector3(-1.95f, 0.05f, -3.8f), turn = 20f, place = Place.Fridge, hint = "Eggs are kept cold, next to the milk and the cheese." },
-        new ShoppingThing { thing = Grocery.IceCream, position = new Vector3(-2.45f, 0.055f, -2.95f), turn = 0f, place = Place.Freezer, hint = "Ice cream must stay FROZEN. Look at the top part of the fridge." },
+        new ShoppingThing { thing = Grocery.IceCream, position = new Vector3(-2.45f, 0.055f, -2.95f), turn = 0f, place = Place.Freezer, hint = "Ice cream must stay frozen. Look at the top of the fridge." },
         new ShoppingThing { thing = Grocery.Apples, position = new Vector3(-2.11f, 0.31f, -3.58f), turn = 0f, place = Place.FruitBowl, hint = "Apples go in the fruit bowl on the counter." },
         new ShoppingThing { thing = Grocery.Bananas, position = new Vector3(-1.85f, 0.04f, -3.3f), turn = 30f, place = Place.FruitBowl, hint = "Bananas go brown in the fridge. Where does fruit live?" },
-        new ShoppingThing { thing = Grocery.Cereal, position = new Vector3(-2.72f, 0.3f, -3.18f), turn = 165f, place = Place.Cupboard, hint = "Cereal is dry food: it goes in the cupboard above the coffee machine." },
+        new ShoppingThing { thing = Grocery.Cereal, position = new Vector3(-2.72f, 0.3f, -3.18f), turn = 165f, place = Place.Cupboard, hint = "Cereal is dry food. It goes in the cupboard above the coffee machine." },
         new ShoppingThing { thing = Grocery.Bread, position = new Vector3(-3.12f, 0.075f, -2.95f), turn = 40f, place = Place.BreadBin, hint = "Bread has its own box on the counter, next to the coffee machine." },
     };
 
@@ -59,11 +59,9 @@ public class ShoppingPuzzle : Puzzle
     public override string TaskCounterText => "Things put away";
 
     public override string Story =>
-        "Dad came home with the weekly shopping, but his phone rang and he left the bags on the kitchen floor. " +
-        "The ice cream is starting to melt!\n\n" +
-        "Put all 8 things away in the right place: the fridge, the freezer, the fruit bowl, the food cupboard or the " +
-        "bread bin. Every place has a label. Click a thing to pick it up, then click the place where it belongs.\n\n" +
-        "Think carefully: not everything that likes the cold goes in the fridge!";
+        "Dad left the shopping bags on the floor. The ice cream is melting!\n\nPut all 8 things in the right place: " +
+        "fridge, freezer, fruit bowl, cupboard or bread bin. Each place has a label.\n\nClick a thing to pick it up, " +
+        "then click where it goes.";
 
     public override string Question => "Can you put all the shopping away?";
 
@@ -71,8 +69,7 @@ public class ShoppingPuzzle : Puzzle
     public override string Culprit => "Dad";
 
     public override string SolvedText =>
-        "Well done! Everything is put away: cold food in the fridge, ice cream in the freezer, fruit in the bowl, " +
-        "dry food in the cupboard and bread in the bread bin. Dad promises to put his phone away next time!";
+        "Well done! Everything is put away in the right place. Thank you!";
 
     // Set up the kitchen for this puzzle
     public override void Build(PuzzleScene scene)

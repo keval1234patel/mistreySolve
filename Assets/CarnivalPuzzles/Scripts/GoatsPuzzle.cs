@@ -22,7 +22,8 @@ public class GoatsPuzzle : CarnivalPuzzle
     public override PuzzleDifficulty Difficulty => PuzzleDifficulty.Hard;
 
     public override string Story =>
-        "The goats have escaped from the petting zoo! Mr. Singh locked the gate at 7:00. At 7:10 the goats were out.\n\nWho let them out? Find all 6 clues and check the times. Careful: more than one person may have done it!";
+        "The goats have escaped from the petting zoo! Mr. Singh locked the gate at 7:00. At 7:10 the goats were " +
+        "out.\n\nWho let them out? Find all 6 clues and check the times. More than one person may have done it!";
 
     public override string Question => "Who let the goats out?";
 
@@ -32,9 +33,8 @@ public class GoatsPuzzle : CarnivalPuzzle
     public override bool AskForSeveralCulprits => true;
 
     public override string SolvedText =>
-        "Correct! Rohan and Meera felt sorry for the goats, so they let them out \"just for 10 minutes\" to see the carnival " +
-        "lights. Meera opened the gate and Rohan led them out with goat food. Now they're helping Mr. Singh round them up - " +
-        "one candy floss at a time!";
+        "Correct! Rohan and Meera let the goats out \"for 10 minutes\" to see the lights. Meera opened the gate and " +
+        "Rohan led them out with goat food.";
 
     // A wrong answer explains what is missing or who did not do it
     public override string WrongTextForChoice(string[] chosen)
@@ -42,13 +42,13 @@ public class GoatsPuzzle : CarnivalPuzzle
         bool rohan = System.Array.IndexOf(chosen, CarnivalPeople.Rohan) >= 0;
         bool meera = System.Array.IndexOf(chosen, CarnivalPeople.Meera) >= 0;
         if (System.Array.IndexOf(chosen, CarnivalPeople.Singh) >= 0)
-            return "Not Mr. Singh! He locked the gate at 7:00 - they're his goats, and he's been chasing them all night.";
+            return "Not Mr. Singh! He locked the gate at 7:00. He's been chasing his goats all night.";
         if (System.Array.IndexOf(chosen, CarnivalPeople.Dad) >= 0)
-            return "Not Dad! A goat ate his candy floss - he was robbed, he didn't help them escape.";
+            return "Not Dad! A goat ate his candy floss. That doesn't mean he let it out.";
         if (rohan && !meera)
-            return "You found one of them! But Rohan had a partner. Read the pinky-promise note again: R + M.";
+            return "You found one! But Rohan had a partner. Read the note again: R + M.";
         if (meera && !rohan)
-            return "You found one of them! But Meera had a partner. Read the pinky-promise note again: R + M.";
+            return "You found one! But Meera had a partner. Read the note again: R + M.";
         return WrongText;
     }
 
@@ -115,8 +115,8 @@ public class GoatsPuzzle : CarnivalPuzzle
         SchoolProps.Write(note, "LOCKED AT 7:00\n- Mr. Singh", Vector2.zero, 0.035f, SchoolProps.Ink);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "The petting zoo gate is WIDE OPEN. A note on it says: \"LOCKED AT 7:00 - Mr. Singh\". So somebody opened it after 7:00.",
-            "Go to the petting zoo. Look at the gate.");
+            "The petting zoo gate is wide open. A note says \"LOCKED AT 7:00\". So someone opened it after 7:00.",
+            "Look at the petting zoo gate.");
     }
 
     // Clue 2: a pink hair tie caught on the gate's latch
@@ -128,8 +128,8 @@ public class GoatsPuzzle : CarnivalPuzzle
         Shapes.Part(PrimitiveType.Cylinder, "Hair Tie Band", new Vector3(0f, -0.02f, 0f), new Vector3(0.05f, 0.006f, 0.05f), HairTiePink, new Vector3(70f, 0f, 0f), clue, false, 0.5f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "A PINK HAIR TIE is caught on the gate's latch - the kind you put round a ponytail. Look at everyone's hair: whose ponytail has lost its tie?",
-            "Look closely at the latch of the petting zoo gate.");
+            "A pink hair tie is caught on the gate's latch. Whose ponytail has lost its tie?",
+            "Look at the latch of the gate.");
     }
 
     // Clue 3: goat food pellets in Rohan's hand
@@ -137,8 +137,8 @@ public class GoatsPuzzle : CarnivalPuzzle
     {
         Transform clue = MarksOnHand(scene, CarnivalPeople.Rohan, "Clue - Goat Food", GoatFood, 400);
         ClueBuilder.AddClue(clue.gameObject,
-            "Rohan's hand is full of brown GOAT FOOD pellets - the kind you hold out to make goats follow you!",
-            "Look at everyone's hands. Is anybody holding something goats like to eat?");
+            "Rohan's hand is full of goat food. Goats follow you when you hold it out!",
+            "Is anybody holding something goats like to eat?");
     }
 
     // Clue 4: a folded note on the hay bale outside the pen: "R + M - free the goats for 10 minutes! Pinky promise - shh!"
@@ -149,8 +149,9 @@ public class GoatsPuzzle : CarnivalPuzzle
         SchoolProps.Note(clue, Vector3.zero, 90f, new Vector2(0.24f, 0.18f), "R + M\nFree the goats\nfor 10 minutes!\nPinky promise\n- shh!", 0.02f, new Color(0.85f, 0.2f, 0.45f));
 
         return ClueBuilder.AddClue(clue.gameObject,
-            "A note on the ground by the gate says: \"R + M - Free the goats for 10 minutes! Pinky promise - shh!\" Two people planned this together!",
-            "Search the ground outside the petting zoo gate.");
+            "A note by the gate says: \"R + M - Free the goats for 10 minutes! Pinky promise - shh!\" Two people planned " +
+            "this!",
+            "Look on the ground outside the gate.");
     }
 
     // Clue 5: the Ferris wheel sign: closed for a safety check from 7:00 to 7:20
@@ -161,8 +162,8 @@ public class GoatsPuzzle : CarnivalPuzzle
         CarnivalProps.SignOnPost(clue, Vector3.zero, Vector3.back, 1.1f, new Vector2(0.9f, 0.5f), "CLOSED for a\nsafety check\n7:00 - 7:20", Color.white, new Color(0.7f, 0.1f, 0.1f), 0.07f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "A sign at the Ferris wheel says it was CLOSED for a safety check from 7:00 to 7:20. Nobody was riding it at 7:00!",
-            "Look for a sign by the Ferris wheel. When was it open?");
+            "A sign says the Ferris wheel was closed from 7:00 to 7:20. Nobody was riding it then!",
+            "Look for a sign by the Ferris wheel.");
     }
 
     // Clue 6 (the trick): a candy floss stick by Dad's feet with big goat bites out of it
@@ -174,7 +175,7 @@ public class GoatsPuzzle : CarnivalPuzzle
             if (i % 2 == 0 && floss.GetChild(i).name == "Candy Floss Puff") floss.GetChild(i).gameObject.SetActive(false); // big bites gone
 
         ClueBuilder.AddClue(clue.gameObject,
-            "By Dad's feet is a candy floss stick with big GOAT-SIZED bites out of it. A goat ate Dad's candy floss - but that doesn't mean Dad let it out!",
-            "Look at the ground round everyone's feet.");
+            "By Dad's feet is a candy floss stick with goat bites in it. A goat ate Dad's candy floss!",
+            "Look at the ground by everyone's feet.");
     }
 }

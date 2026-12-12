@@ -55,11 +55,9 @@ public class PlantingPuzzle : GardenPuzzle
     public override string TaskCounterText => "Flowers planted";
 
     public override string Story =>
-        "Raju got six flower seedlings ready to plant in the new flower bed. Dad offered to carry the tray... then tripped " +
-        "over the garden hose! The little pots rolled all over the garden.\n\n" +
-        "Help Raju plant every flower in its own spot. Each planting hole in the new flower bed (on the lawn, near the patio) " +
-        "has a marker stick with a picture of its flower. Click a pot to pick it up, then click the marker with the same flower.\n\n" +
-        "Look closely: two of the flowers have yellow on them!";
+        "Dad tripped over the hose, and Raju's six flower pots rolled all over the garden!\n\nThe new flower bed is on " +
+        "the lawn near the patio. Each hole has a stick with a flower picture. Pick up a pot, then click the stick " +
+        "with the same flower.\n\nLook closely: two flowers have yellow on them!";
 
     public override string Question => "Can you plant every flower?";
 
@@ -67,8 +65,7 @@ public class PlantingPuzzle : GardenPuzzle
     public override string Culprit => "Dad";
 
     public override string SolvedText =>
-        "Well done, little gardener! All six flowers are planted in their own spots, and the new flower bed looks beautiful. " +
-        "Rohan has the watering can ready - and Dad promises to look where he's walking!";
+        "Well done, little gardener! All six flowers are planted, and the flower bed looks beautiful.";
 
     // Set up the garden for this puzzle
     public override void Build(PuzzleScene scene)

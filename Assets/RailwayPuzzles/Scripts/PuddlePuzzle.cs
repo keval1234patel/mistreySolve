@@ -14,26 +14,25 @@ public class PuddlePuzzle : RailwayPuzzle
     public override string Title => "The Puddle on Platform 1";
 
     public override string Story =>
-        "SPLASH! Somebody left the drinking-water tap running, and a huge puddle is spreading across Platform 1. " +
-        "Lata nearly slipped over with a whole tray of chai!\n\n" +
-        "Who left the tap running? Find all 3 clues.";
+        "SPLASH! Somebody left the water tap running, and a huge puddle is spreading across the platform!\n\nWho did " +
+        "it? Find all 3 clues.";
 
     public override string Question => "Who left the tap running?";
 
     public override string Culprit => RailwayPeople.Fernandes;
 
     public override string SolvedText =>
-        "Correct! Mr. Fernandes filled a bucket with water for Little Star - steam engines are very thirsty - and hurried back " +
-        "to his engine, forgetting to turn off the tap. He mops up the puddle himself, and promises to check every tap twice!";
+        "Correct! Mr. Fernandes filled a bucket for his steam engine and forgot to turn off the tap. He mopped up the " +
+        "puddle himself!";
 
     // A wrong answer explains why that person did not do it
     public override string WrongTextFor(string suspectName)
     {
         switch (suspectName)
         {
-            case RailwayPeople.Mom: return "Not Mom! She filled her water bottle this morning - but the handprint on the tap is black with soot.";
-            case RailwayPeople.Lata: return "Not Lata! She nearly slipped in the puddle - and her hands are clean from washing glasses.";
-            case RailwayPeople.Bose: return "Not Mr. Bose! His white uniform is spotless - not a speck of soot anywhere!";
+            case RailwayPeople.Mom: return "Not Mom! The handprint on the tap is black with soot.";
+            case RailwayPeople.Lata: return "Not Lata! Her hands are clean.";
+            case RailwayPeople.Bose: return "Not Mr. Bose! His white uniform has no soot on it.";
             default: return WrongText;
         }
     }
@@ -83,8 +82,8 @@ public class PuddlePuzzle : RailwayPuzzle
             Shapes.Part(PrimitiveType.Capsule, "Soot Finger", new Vector3(-0.03f + f * 0.02f, 0.06f + (f == 1 || f == 2 ? 0.01f : 0f), -0.002f), new Vector3(0.015f, 0.025f, 0.004f), WetSoot, wall, false, 0.2f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "A BLACK, SOOTY HANDPRINT on the wall right next to the tap - and soot on the tap's handle too. Whoever turned it on had very dirty hands!",
-            "Look closely at the drinking-water tap.");
+            "A black, sooty handprint is next to the tap, and soot is on the handle too!",
+            "Look at the water tap.");
     }
 
     // Clue 2: wet, sooty bootprints from the puddle back towards the engine
@@ -97,7 +96,7 @@ public class PuddlePuzzle : RailwayPuzzle
         ClueBuilder.CoverTrail(clue, new[] { from, to, new Vector3(10.6f, 0f, 1.0f) }, 0.8f); // every part of the trail can be clicked
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Big wet BOOTPRINTS, black with soot, walk out of the puddle... and off along the platform towards the steam engine.",
+            "Wet, sooty boot prints walk from the puddle towards the steam engine.",
             "Look at the floor between the puddle and the engine.");
     }
 
@@ -111,7 +110,7 @@ public class PuddlePuzzle : RailwayPuzzle
         SchoolProps.Write(label, "LITTLE STAR\nNo. 7", Vector2.zero, 0.035f, Color.white);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "A bucket FULL of fresh water next to the steam engine, with \"LITTLE STAR No. 7\" painted on it. Steam engines need lots of water...",
-            "Look on the platform next to the steam engine.");
+            "A full bucket of water says \"LITTLE STAR No. 7\". Steam engines need lots of water...",
+            "Look next to the steam engine.");
     }
 }

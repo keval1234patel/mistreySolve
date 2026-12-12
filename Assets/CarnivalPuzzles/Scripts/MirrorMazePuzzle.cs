@@ -14,26 +14,25 @@ public class MirrorMazePuzzle : CarnivalPuzzle
     public override PuzzleDifficulty Difficulty => PuzzleDifficulty.Medium;
 
     public override string Story =>
-        "Everyone is getting lost in the mirror maze! The arrow signs inside are pointing the WRONG way. " +
-        "Somebody went through the maze and mixed them up.\n\n" +
-        "Who did it? Go inside the maze, find all 4 clues - and watch out for a trick!";
+        "Everyone is getting lost in the mirror maze! Somebody turned the arrow signs the wrong way.\n\nWho did it? Go " +
+        "inside and find all 4 clues. Careful: one is a trick!";
 
     public override string Question => "Who mixed up the signs in the mirror maze?";
 
     public override string Culprit => CarnivalPeople.Rosa;
 
     public override string SolvedText =>
-        "Correct! Auntie Rosa took a short cut through the maze with her big tray of caramel popcorn. Her tray knocked " +
-        "the signs off the walls, so she hung them back up... all pointing the wrong way! Oops! Dadi just got lost in there.";
+        "Correct! Auntie Rosa took a short cut through the maze with her popcorn tray. It knocked the signs down, and " +
+        "she hung them back up the wrong way. Oops!";
 
     // A wrong answer explains why that person did not do it
     public override string WrongTextFor(string suspectName)
     {
         switch (suspectName)
         {
-            case CarnivalPeople.Dadi: return "Not Dadi! She only got lost in the maze and dropped her glasses case. Her hands aren't sticky.";
-            case CarnivalPeople.Rohan: return "Not Rohan! He got lost in the maze too - twice!";
-            case CarnivalPeople.Mom: return "Not Mom! She says the arrows were fine before, and she hasn't been carrying any popcorn.";
+            case CarnivalPeople.Dadi: return "Not Dadi! She only got lost and dropped her glasses case. Her hands aren't sticky.";
+            case CarnivalPeople.Rohan: return "Not Rohan! He got lost in the maze too, twice!";
+            case CarnivalPeople.Mom: return "Not Mom! She wasn't carrying any popcorn.";
             default: return WrongText;
         }
     }
@@ -83,8 +82,8 @@ public class MirrorMazePuzzle : CarnivalPuzzle
         ClueBuilder.CoverTrail(clue, new[] { maze.TransformPoint(new Vector3(0f, 0f, 2.3f)), maze.TransformPoint(new Vector3(0f, 0f, 2.3f - 5 * 0.8f)) }, 0.7f); // every part of the trail can be clicked
 
         ClueBuilder.AddClue(clue.gameObject,
-            "A trail of POPCORN runs along the maze floor, right past the arrow signs. Somebody carrying LOTS of popcorn came through here.",
-            "Look at the floor of the maze, just inside the way in.");
+            "A trail of popcorn runs past the arrow signs. Someone carried lots of popcorn through here.",
+            "Look at the floor, just inside the maze.");
     }
 
     // Clue 2: a pink-and-white striped apron string caught on the corner of the crooked sign
@@ -96,8 +95,8 @@ public class MirrorMazePuzzle : CarnivalPuzzle
             Shapes.Part(PrimitiveType.Cube, "Apron String", new Vector3(0.04f, 0.1f - i * 0.045f, -0.02f), new Vector3(0.03f, 0.046f, 0.006f), i % 2 == 0 ? CarnivalPeople.RosaPink : Color.white, new Vector3(0f, 0f, i * 2f), clue, false, 0.15f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "A STRING with pink and white stripes is caught on the corner of this crooked sign. It looks like it tore off somebody's apron!",
-            "Look at the crooked sign in the middle corridor of the maze. Is anything caught on it?");
+            "A pink and white striped string is caught on this sign. It looks like it came from an apron!",
+            "Look at the crooked sign in the middle corridor.");
     }
 
     // Clue 3: sticky caramel on one of the arrows
@@ -110,8 +109,8 @@ public class MirrorMazePuzzle : CarnivalPuzzle
             Shapes.Part(PrimitiveType.Sphere, "Caramel Smudge", b, new Vector3(0.05f, 0.035f, 0.012f), CarnivalProps.Caramel, clue, false, 0.85f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "This arrow sign is sticky with sweet brown CARAMEL - like the caramel popcorn sold at the fair. Sticky fingers turned it round!",
-            "Look at the sign at the bottom of the middle corridor.");
+            "This sign is sticky with caramel, like the caramel popcorn at the fair!",
+            "Look at the sign at the end of the middle corridor.");
     }
 
     // Clue 4 (the trick): Dadi's empty glasses case on the floor of the last corridor
@@ -121,7 +120,8 @@ public class MirrorMazePuzzle : CarnivalPuzzle
         CarnivalProps.GlassesCase(clue, Vector3.zero, 30f, new Color(0.55f, 0.4f, 0.25f));
 
         ClueBuilder.AddClue(clue.gameObject,
-            "An empty brown GLASSES CASE is lying on the maze floor. It's Dadi's - she dropped it when she got lost in here. But there's no popcorn or caramel on it...",
-            "Look on the floor of the last corridor, near the way out.");
+            "Dadi's glasses case is on the floor. She dropped it when she got lost. But there's no popcorn or caramel on " +
+            "it...",
+            "Look on the floor near the way out.");
     }
 }

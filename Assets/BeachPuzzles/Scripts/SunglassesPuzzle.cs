@@ -16,25 +16,24 @@ public class SunglassesPuzzle : BeachPuzzle
     public override string Title => "Who Buried Dad's Sunglasses?";
 
     public override string Story =>
-        "Dad put his brand-new, super-shiny sunglasses down on his towel for one minute... and now they've vanished!\n\n" +
-        "Who took Dad's sunglasses? Find all 3 clues.";
+        "Dad put his new sunglasses on his towel for one minute, and now they've vanished!\n\nWho took them? Find all " +
+        "3 clues.";
 
     public override string Question => "Who took Dad's sunglasses?";
 
     public override string Culprit => BeachPeople.Meera;
 
     public override string SolvedText =>
-        "Correct! Meera was playing pirates: she buried Dad's sparkly sunglasses as \"treasure\" - and drew a treasure map so Dad " +
-        "could find them! Dad loved the treasure hunt (and he got his sunglasses back, only a little bit sandy).";
+        "Correct! Meera was playing pirates. She buried Dad's sunglasses as treasure and drew him a map!";
 
     // A wrong answer explains why that person did not do it
     public override string WrongTextFor(string suspectName)
     {
         switch (suspectName)
         {
-            case BeachPeople.Dad: return "Not Dad! They're his own new sunglasses - he's been looking for them everywhere.";
-            case BeachPeople.Rohan: return "Not Rohan! He's been playing cricket all afternoon - and that pink spade isn't his.";
-            case BeachPeople.Kiran: return "Not Kiran! She's been up on her tower, keeping everyone safe.";
+            case BeachPeople.Dad: return "Not Dad! They're his own sunglasses.";
+            case BeachPeople.Rohan: return "Not Rohan! He was playing cricket, and the pink spade isn't his.";
+            case BeachPeople.Kiran: return "Not Kiran! She was up on her tower.";
             default: return WrongText;
         }
     }
@@ -75,8 +74,8 @@ public class SunglassesPuzzle : BeachPuzzle
         Shapes.Glow(lens, new Color(0.15f, 0.12f, 0.05f)); // it glints in the sun
 
         ClueBuilder.AddClue(clue.gameObject,
-            "X marks the spot! A big X is drawn in the sand over a little mound - and the arm of a pair of shiny SUNGLASSES is poking out of it!",
-            "Look for something drawn in the sand near the water.");
+            "A big X is drawn in the sand, and a pair of sunglasses is poking out of it!",
+            "Look for a drawing in the sand near the water.");
     }
 
     // Clue 2: a pink toy spade with MEERA written on its handle, left next to the X
@@ -87,8 +86,8 @@ public class SunglassesPuzzle : BeachPuzzle
         BeachProps.Spade(clue, Vector3.zero, 40f, SpadePink, "MEERA", false);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "A pink toy spade is lying near the X. Written on its handle: MEERA.",
-            "Who did the digging? Look on the sand near the X.");
+            "A pink toy spade near the X says MEERA on the handle.",
+            "Who did the digging? Look near the X.");
     }
 
     // Clue 3: the treasure map, held up in Meera's hand: "Dad's sparkly treasure" with an X by the sea
@@ -105,7 +104,7 @@ public class SunglassesPuzzle : BeachPuzzle
         SchoolProps.Line(map, new Vector2(-0.11f, -0.085f), new Vector2(0.11f, -0.085f), 0.008f, new Color(0.3f, 0.6f, 0.9f), 0.001f); // the sea
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Meera is holding a TREASURE MAP! It shows the sea, a big red X, and says: \"Dad's sparkly treasure!\"",
-            "Look at what people are holding in their hands.");
+            "Meera is holding a treasure map! It says \"Dad's sparkly treasure!\"",
+            "What are people holding?");
     }
 }

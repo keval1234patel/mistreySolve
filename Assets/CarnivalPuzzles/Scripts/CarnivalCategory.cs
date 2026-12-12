@@ -19,7 +19,8 @@ public static class CarnivalCategory
             BuildPersonForPhoto = CarnivalPeople.BuildForPhoto,
             // A starry night: carnival music, twinkling bulbs and the cosy glow of the stalls (no birds at night)
             Mood = new PlaceMood { SoundTheme = "carnival", Outdoors = false, Warmth = 0.08f },
-            Description = "The carnival is in town! Rides, candy floss, games and a real clown... but someone keeps causing trouble. Can you solve every carnival caper?",
+            Description = "The carnival is in town! Rides, candy floss, games and a real clown. But someone keeps causing trouble. Can " +
+                "you solve every case?",
             BuildPlace = CarnivalBuilder.Build,
             Puzzles = new Puzzle[]
             {

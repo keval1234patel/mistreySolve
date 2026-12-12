@@ -20,26 +20,25 @@ public class SqueakyCupboardPuzzle : SchoolPuzzle
     public override PuzzleDifficulty Difficulty => PuzzleDifficulty.Medium;
 
     public override string Story =>
-        "Squeak! Squeak! Strange little sounds were coming from the class cupboard. When Mrs. Sharma opened it... " +
-        "a tiny kitten was hiding inside!\n\n" +
-        "Someone brought it to school. Find all 4 clues - but be careful, one clue is a trick!";
+        "Squeak! Squeak! Mrs. Sharma opened the class cupboard and found a tiny kitten inside!\n\nWho hid it there? " +
+        "Find all 4 clues. Careful: one is a trick!";
 
     public override string Question => "Who hid the kitten in the cupboard?";
 
     public override string Culprit => SchoolPeople.Meera;
 
     public override string SolvedText =>
-        "Correct! Meera found the kitten shivering in the rain this morning, hid it in the cupboard and gave it her milk. " +
-        "Mrs. Sharma says the kitten can live with Gopal at the gate - and Meera can visit every day!";
+        "Correct! Meera found the kitten in the rain, hid it in the cupboard and gave it her milk. Now it can live " +
+        "with Gopal, and Meera can visit!";
 
     // A wrong answer explains why that person did not do it
     public override string WrongTextFor(string suspectName)
     {
         switch (suspectName)
         {
-            case SchoolPeople.Aarav: return "Not Aarav! He is scared of cats, and there are no kitten hairs on him.";
-            case SchoolPeople.Gopal: return "Not Gopal! He only came with his torch to find out what was squeaking. Whose clothes have kitten hairs on them?";
-            case SchoolPeople.Sharma: return "Not Mrs. Sharma! She got a big surprise when she opened the cupboard.";
+            case SchoolPeople.Aarav: return "Not Aarav! He's scared of cats, and he has no kitten hairs on him.";
+            case SchoolPeople.Gopal: return "Not Gopal! He brought his torch to find the squeak. Who has kitten hairs on them?";
+            case SchoolPeople.Sharma: return "Not Mrs. Sharma! She got a big surprise.";
             default: return WrongText;
         }
     }
@@ -86,7 +85,7 @@ public class SqueakyCupboardPuzzle : SchoolPuzzle
         SchoolProps.SaucerOfMilk(clue, Vector3.zero);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "There's a saucer of milk inside the cupboard, right next to the kitten. Someone has been looking after it!",
+            "There's a saucer of milk next to the kitten. Someone has been looking after it!",
             "Look inside the open cupboard.");
     }
 
@@ -104,8 +103,8 @@ public class SqueakyCupboardPuzzle : SchoolPuzzle
         Blobs(clue, new Vector3(0f, -0.05f, -0.04f), new Vector3(0.2f, 0.2f, 0.01f), 5, 0.02f, KittenHair, 0.05f, 62); // little fluffy tufts
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Meera's pinafore is covered in little orange hairs - kitten hairs!",
-            "Look closely at everyone's clothes. Can you see any orange hairs?");
+            "Meera's clothes are covered in orange kitten hairs!",
+            "Can you see orange hairs on anyone's clothes?");
     }
 
     // Clue 3: Meera's lunch box, open and empty on her desk, with an empty milk carton beside it
@@ -134,8 +133,8 @@ public class SqueakyCupboardPuzzle : SchoolPuzzle
         SchoolProps.Write(milk, "MILK", Vector2.zero, 0.018f, Color.white);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Meera's lunch box is open on her desk. It's empty - and her milk carton is empty too!",
-            "Check the lunch boxes. Whose milk is all gone?");
+            "Meera's lunch box is open. Her milk is all gone!",
+            "Whose milk is all gone?");
     }
 
     // Clue 4 (the trick): Gopal's torch on the floor in front of the cupboard
@@ -146,7 +145,7 @@ public class SqueakyCupboardPuzzle : SchoolPuzzle
         SchoolProps.Torch(clue, Vector3.zero, -120f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Gopal's big torch is lying on the floor in front of the cupboard. Was Gopal here? (Maybe he came with his torch to find out what was squeaking!)",
-            "Something by the cupboard belongs to a grown-up. Whose is it - and why is it there?");
+            "Gopal's torch is on the floor by the cupboard. Maybe he came to find the squeak?",
+            "Why is a grown-up's torch by the cupboard?");
     }
 }

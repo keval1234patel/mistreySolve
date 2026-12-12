@@ -18,8 +18,8 @@ public class MissingGnomePuzzle : GardenPuzzle
     public override string Title => "The Missing Garden Gnome";
 
     public override string Story =>
-        "Mom's favourite garden gnome, Mr. Whiskers, has disappeared from the flower bed!\n\n" +
-        "Find all 4 clues. Careful - one of the clues is a trick!";
+        "Mom's garden gnome, Mr. Whiskers, has disappeared from the flower bed!\n\nFind all 4 clues. Careful: one is a " +
+        "trick!";
 
     public override string Question => "Who took the gnome?";
 
@@ -29,16 +29,16 @@ public class MissingGnomePuzzle : GardenPuzzle
     public override PuzzleDifficulty Difficulty => PuzzleDifficulty.Medium;
 
     public override string SolvedText =>
-        "Correct! Rohan was playing hide-and-seek with Mr. Whiskers. He carried him behind the shed - that's why his hands are covered in soil from the flower bed!";
+        "Correct! Rohan hid Mr. Whiskers behind the shed for hide-and-seek. That's why his hands are covered in soil!";
 
     // A wrong answer explains why that person did not do it
     public override string WrongTextFor(string suspectName)
     {
         switch (suspectName)
         {
-            case "Raju": return "Not Raju! His wheelbarrow is piled high with leaves - there's no room for a gnome. Whose hands are covered in soil?";
-            case "Meera": return "Not Meera! Her hands are clean. Who said they were counting to one hundred?";
-            case "Dad": return "Not Dad! He wants to help find the gnome. Whose hands are muddy?";
+            case "Raju": return "Not Raju! His wheelbarrow is full of leaves. There's no room for a gnome.";
+            case "Meera": return "Not Meera! Her hands are clean.";
+            case "Dad": return "Not Dad! He wants to find the gnome. Whose hands are muddy?";
             default: return WrongText;
         }
     }
@@ -75,7 +75,7 @@ public class MissingGnomePuzzle : GardenPuzzle
         GroundCircle(clue, new Vector3(0f, 0.004f, 0f), 0.1f, 0.015f, GardenBuilder.WetSoil * 0.7f, 12);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "There is a round, flat mark in the soil where the gnome used to stand. He was picked up, not knocked over.",
+            "There's a flat mark in the soil where the gnome stood. He was picked up, not knocked over.",
             "Look where the gnome used to stand, in the flower bed.");
     }
 
@@ -94,8 +94,8 @@ public class MissingGnomePuzzle : GardenPuzzle
             Shapes.Part(PrimitiveType.Cube, "Card String", new Vector3(side * 0.04f, 0.24f, 0.075f), new Vector3(0.004f, 0.1f, 0.004f), Color.white, new Vector3(0f, 0f, side * 25f), gnome, false);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Mr. Whiskers is hiding behind the shed! A card round his neck says 'HIDE AND SEEK - FIND ME!'",
-            "Gnomes can't walk. Look in good hiding places - like behind something big.");
+            "Mr. Whiskers is behind the shed! A card on him says 'HIDE AND SEEK - FIND ME!'",
+            "Gnomes can't walk. Look behind something big.");
     }
 
     // Clue 3: Rohan's right hand is covered in dark soil from the flower bed
@@ -109,8 +109,8 @@ public class MissingGnomePuzzle : GardenPuzzle
         Blobs(rohan, new Vector3(0.05f, 1.1f, 0.13f), new Vector3(0.16f, 0.1f, 0.01f), 4, 0.04f, Soil, 0.1f, 15);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Rohan's hands are covered in dark soil - the same soil as the flower bed. There's soil on his T-shirt too!",
-            "Picking up a gnome from a flower bed makes your hands dirty. Look at everyone's hands.");
+            "Rohan's hands are covered in soil from the flower bed!",
+            "Look at everyone's hands.");
     }
 
     // Clue 4 (the trick): Raju's wheelbarrow next to the flower bed, piled high with leaves
@@ -124,7 +124,7 @@ public class MissingGnomePuzzle : GardenPuzzle
         GardenBuilder.BuildLeafPile(tray, new Vector3(0f, 0f, 0f), new Vector3(0.55f, 0.4f, 0.75f));
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Raju's wheelbarrow is next to the flower bed. But it is piled high with leaves - there's no room in it for a heavy gnome!",
-            "Is there anything nearby that could carry a gnome?");
+            "Raju's wheelbarrow is full of leaves. No room for a gnome!",
+            "What could carry a gnome?");
     }
 }

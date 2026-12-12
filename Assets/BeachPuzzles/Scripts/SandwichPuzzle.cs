@@ -15,26 +15,25 @@ public class SandwichPuzzle : BeachPuzzle
     public override string Title => "The Seagull Sandwich Mystery";
 
     public override string Story =>
-        "Mom's picnic sandwiches have vanished from the picnic! Everyone is blaming the seagulls... " +
-        "but Mom found something very strange in their place. EEK - WORMS!\n\n" +
-        "Who took the sandwiches? Find all 3 clues.";
+        "Mom's picnic sandwiches have vanished! In their place is a box of... worms!\n\nWho took the sandwiches? Find " +
+        "all 3 clues.";
 
     public override string Question => "Who took Mom's sandwiches?";
 
     public override string Culprit => BeachPeople.Pinto;
 
     public override string SolvedText =>
-        "Correct! Captain Pinto's blue bait box looks just like Mom's blue sandwich box - and he picked up the wrong one! " +
-        "The fish have been eating cheese sandwiches all afternoon. Mom got a fish supper instead, and the seagulls were innocent after all!";
+        "Correct! Captain Pinto's blue bait box looks just like Mom's sandwich box. He took the wrong one! The fish " +
+        "have been eating cheese sandwiches.";
 
     // A wrong answer explains why that person did not do it
     public override string WrongTextFor(string suspectName)
     {
         switch (suspectName)
         {
-            case BeachPeople.Mom: return "Not Mom! They were her own sandwiches - she made them for the whole family.";
-            case BeachPeople.Dadi: return "Not Dadi! She blamed the seagulls - and those rubber-boot prints are much too big for her.";
-            case BeachPeople.Joe: return "Not Uncle Joe! He's been selling ice cream at his van all afternoon.";
+            case BeachPeople.Mom: return "Not Mom! They were her own sandwiches.";
+            case BeachPeople.Dadi: return "Not Dadi! Those boot prints are much too big for her.";
+            case BeachPeople.Joe: return "Not Uncle Joe! He was selling ice cream all afternoon.";
             default: return WrongText;
         }
     }
@@ -76,8 +75,8 @@ public class SandwichPuzzle : BeachPuzzle
         SchoolProps.Write(label, "BAIT - CAPT. PINTO", Vector2.zero, 0.018f, Color.white);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "In place of the sandwiches is a blue box full of wriggly WORMS! On its side: \"BAIT - CAPT. PINTO\". It looks just like Mom's blue sandwich box!",
-            "Look on the picnic towel, where the sandwiches were.");
+            "A blue box of worms says \"BAIT - CAPT. PINTO\". It looks just like Mom's sandwich box!",
+            "Look on the picnic towel.");
     }
 
     // Clue 2: big rubber-boot prints with chunky treads, from the picnic towards the pier
@@ -90,7 +89,7 @@ public class SandwichPuzzle : BeachPuzzle
         ClueBuilder.CoverTrail(clue, new[] { from, to, new Vector3(8.4f, 0f, 6.2f) }, 0.8f); // every part of the trail can be clicked
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Big BOOT prints, with chunky rubber treads, walk away from the picnic... straight towards the pier.",
+            "Big rubber boot prints walk from the picnic towards the pier.",
             "Look at the sand between the picnic and the pier.");
     }
 
@@ -104,7 +103,7 @@ public class SandwichPuzzle : BeachPuzzle
         BeachProps.Sandwich(clue, new Vector3(0.18f, -0.19f, 0.12f), 10f, 1.2f); // one dropped on the deck
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Captain Pinto's bait bucket is full of... cheese and cucumber SANDWICHES! Mom's sandwiches! He's been using them as fishing bait.",
-            "Go up the pier and look at Captain Pinto's things.");
+            "Captain Pinto's bait bucket is full of Mom's sandwiches!",
+            "Go up the pier. Look at Captain Pinto's things.");
     }
 }

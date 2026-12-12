@@ -21,26 +21,25 @@ public class StickyDeskPuzzle : SpacePuzzle
     public override PuzzleDifficulty Difficulty => PuzzleDifficulty.Medium;
 
     public override string Story =>
-        "BEEP! BEEP! BEEP! The control desk's buttons are all STICKY with purple juice - they're stuck down, and Bolt won't stop " +
-        "beeping! Commander Asha has to clean every button before the station can work properly again.\n\n" +
-        "Who spilled juice on the control desk? Find all 5 clues - and be careful, one clue might trick you!";
+        "BEEP! BEEP! The control desk buttons are sticky with purple juice, and Bolt won't stop beeping!\n\nWho " +
+        "spilled the juice? Find all 5 clues. Careful: one is a trick!";
 
     public override string Question => "Who spilled juice on the control desk?";
 
     public override string Culprit => SpacePeople.Mom;
 
     public override string SolvedText =>
-        "Correct! Mom sat at the control desk to write the family's holiday plan - with a plum juice pouch - and knocked it over " +
-        "when the hologram made her jump! She helps Commander Asha clean every single button, and Bolt finally stops beeping.";
+        "Correct! Mom was writing the holiday plan at the desk with a plum juice. The hologram made her jump, and she " +
+        "spilled it! She helped clean every button.";
 
     // A wrong answer explains why that person did not do it
     public override string WrongTextFor(string suspectName)
     {
         switch (suspectName)
         {
-            case SpacePeople.Rohan: return "Not Rohan! His hands are sticky, but with golden HONEY from breakfast - the desk is sticky with PURPLE juice.";
-            case SpacePeople.Asha: return "Not Commander Asha! It's her own desk - she'd never put a drink near the buttons.";
-            case SpacePeople.Dad: return "Not Dad! He only drinks coffee - and the plan on the desk is written in teal ink, not his pen.";
+            case SpacePeople.Rohan: return "Not Rohan! His hands are sticky with golden honey. The desk has purple juice.";
+            case SpacePeople.Asha: return "Not Commander Asha! She'd never put a drink near the buttons.";
+            case SpacePeople.Dad: return "Not Dad! He only drinks coffee, and the plan is in teal ink.";
             default: return WrongText;
         }
     }
@@ -84,7 +83,7 @@ public class StickyDeskPuzzle : SpacePuzzle
         SchoolProps.Blobs(clue, new Vector3(0f, 0.02f, 0f), new Vector3(1.3f, 0.005f, 0.3f), 18, 0.06f, PlumJuice, 0.9f, 601);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Sticky PURPLE JUICE all over the control desk's buttons! It smells of plums. Somebody spilled a whole drink here.",
+            "Sticky purple juice is all over the buttons! It smells of plums.",
             "Look at the buttons on the control desk.");
     }
 
@@ -99,8 +98,8 @@ public class StickyDeskPuzzle : SpacePuzzle
         SchoolProps.Write(label, "PLUM", Vector2.zero, 0.025f, Color.white);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "On the commander's chair: an EMPTY PLUM JUICE POUCH, squashed flat. Somebody was sitting right here with a drink!",
-            "Look on the commander's chair, in front of the control desk.");
+            "An empty plum juice pouch is on the commander's chair!",
+            "Look on the commander's chair.");
     }
 
     // Clue 3: Mom's holiday plan in teal ink, with a purple drip on it
@@ -112,7 +111,7 @@ public class StickyDeskPuzzle : SpacePuzzle
         Shapes.Part(PrimitiveType.Cylinder, "Juice Drip", new Vector3(0.06f, 0.004f, -0.05f), new Vector3(0.05f, 0.002f, 0.045f), PlumJuice, clue, false, 0.9f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "A holiday plan in TEAL ink: \"OUR SPACE HOLIDAY: 1. unpack the pods 2. photo by window...\" There's a purple juice drip right on it!",
+            "A holiday plan in teal ink, with a purple juice drip on it!",
             "Look on the control desk, near the big red lever.");
     }
 
@@ -124,7 +123,7 @@ public class StickyDeskPuzzle : SpacePuzzle
         Shapes.Part(PrimitiveType.Cube, "Teal Thread", new Vector3(0f, -0.05f, -0.01f), new Vector3(0.005f, 0.16f, 0.005f), DupattaTeal, new Vector3(0f, 0f, 20f), clue, false, 0.2f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "A long TEAL thread is caught on the back of the commander's chair - like a thread from a teal scarf or dupatta.",
+            "A teal thread is caught on the chair, like a thread from a teal dupatta.",
             "Look at the back of the commander's chair.");
     }
 
@@ -133,7 +132,7 @@ public class StickyDeskPuzzle : SpacePuzzle
     {
         Transform clue = MarksOnHand(scene, SpacePeople.Rohan, "Clue - Sticky Hands", Honey, 620);
         ClueBuilder.AddClue(clue.gameObject,
-            "Rohan's hands are STICKY! But the sticky stuff is golden and smells of HONEY... not purple plums.",
+            "Rohan's hands are sticky! But it's golden honey, not purple plum juice.",
             "Look at everyone's hands.");
     }
 }

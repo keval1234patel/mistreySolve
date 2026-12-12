@@ -13,24 +13,24 @@ public class RiddleTrailPuzzle : Puzzle
     {
         new TrailProps.Clue { place = "the chair at the table", spot = new Vector3(0f, 0.5f, -0.85f), yaw = 0f,
             riddle = "Riddle 1: I have hands but I can't clap, and a face but I can't smile. Look on the floor right below me!",
-            hint = "The first riddle is on the seat of the chair at the dining table (the one nearest you)." },
+            hint = "The first riddle is on the chair at the table nearest you." },
         new TrailProps.Clue { place = "below the clock", spot = new Vector3(0f, 0f, 4.55f), yaw = 0f,
             riddle = "Riddle 2: I'm full of stories, but I can't say a word. I stand by the window - look on my very top!",
-            hint = "Riddle 1 means the CLOCK on the wall by the garden door. The note is on the floor under it." },
+            hint = "Riddle 1 is the clock by the garden door. Look on the floor under it." },
         new TrailProps.Clue { place = "the top of the bookshelf", spot = new Vector3(4.65f, 1.83f, 1.8f), yaw = 90f,
             riddle = "Riddle 3: I'm cold inside and covered in magnets. Look on the floor at my feet!",
-            hint = "Riddle 2 means the BOOKSHELF by the window. The note is on its top." },
+            hint = "Riddle 2 is the bookshelf. The note is on top." },
         new TrailProps.Clue { place = "the fridge", spot = new Vector3(-3.85f, 0f, -2.6f), yaw = 90f,
             riddle = "Riddle 4: I get hot but I'm not the sun, and pots sit on my four round circles!",
-            hint = "Riddle 3 means the FRIDGE. The note is on the floor in front of it." },
+            hint = "Riddle 3 is the fridge. Look on the floor in front of it." },
         new TrailProps.Clue { place = "the stove", spot = new Vector3(-4.62f, 0.915f, 0.72f), yaw = 90f,
             riddle = "Last riddle: the treasure is where tired feet rest - the softest seat in the house. But look UNDERNEATH it!",
-            hint = "Riddle 4 means the STOVE. The note is next to the red pot." },
+            hint = "Riddle 4 is the stove. The note is next to the red pot." },
     };
 
     // The treasure: under the front of the sofa (half sticking out, so it can be seen)
     static readonly Vector3 TreasureSpot = new Vector3(3.3f, 0f, 4.05f);
-    const string TreasureHint = "The last riddle means the SOFA. The treasure chest is underneath it, at the front.";
+    const string TreasureHint = "The last riddle is the sofa. The treasure is under the front of it.";
 
     public override string Title => "Rohan's Riddle Trail";
 
@@ -41,10 +41,8 @@ public class RiddleTrailPuzzle : Puzzle
     public override string TaskCounterText => "Riddles solved";
 
     public override string Story =>
-        "Rohan has made a riddle trail through the kitchen, with a treasure at the end!\n\n" +
-        "Each riddle describes something in the kitchen without saying its name - think about what it DOES. Then go there " +
-        "to find the next riddle, rolled up like a little scroll. The first riddle is on the chair at the dining table.\n\n" +
-        "Stuck? Read the riddle again (press N for your notebook), or open the Hints.";
+        "Rohan made a riddle trail with a treasure at the end!\n\nEach riddle describes something in the kitchen. Go " +
+        "there to find the next riddle. The first one is on the chair at the table.";
 
     public override string Question => "Can you solve Rohan's riddles?";
 
@@ -52,8 +50,7 @@ public class RiddleTrailPuzzle : Puzzle
     public override string Culprit => "Nobody";
 
     public override string SolvedText =>
-        "You solved every riddle! Under the sofa is Rohan's treasure: his shiny cricket medal and a big bag of sweets to share. " +
-        "Rohan says nobody has ever solved his riddles so fast!";
+        "You solved every riddle! Under the sofa was Rohan's cricket medal and a bag of sweets to share.";
 
     // Set up the kitchen for this puzzle
     public override void Build(PuzzleScene scene)

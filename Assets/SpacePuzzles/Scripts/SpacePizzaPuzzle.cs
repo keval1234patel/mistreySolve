@@ -14,25 +14,24 @@ public class SpacePizzaPuzzle : SpacePuzzle
     public override string Title => "Who Ate the Space Pizza?";
 
     public override string Story =>
-        "Chef Marco made a special SPACE PIZZA for the family's welcome party - and somebody has eaten it! Only the crumbs are left.\n\n" +
-        "Who ate the space pizza? Find all 3 clues.";
+        "Chef Marco made a space pizza for the party, and somebody ate it! Only crumbs are left.\n\nWho ate it? Find " +
+        "all 3 clues.";
 
     public override string Question => "Who ate the space pizza?";
 
     public override string Culprit => SpacePeople.Rohan;
 
     public override string SolvedText =>
-        "Correct! After a game of space cricket, Rohan was SO hungry that he ate the whole space pizza by the window. He says sorry " +
-        "to Chef Marco - and helps him make a brand new one for the party, with extra cheese!";
+        "Correct! After space cricket, Rohan was so hungry he ate the whole pizza! He helped Chef Marco make a new one.";
 
     // A wrong answer explains why that person did not do it
     public override string WrongTextFor(string suspectName)
     {
         switch (suspectName)
         {
-            case SpacePeople.Marco: return "Not Chef Marco! He made the pizza for the party - he's sad it's gone.";
-            case SpacePeople.Dad: return "Not Dad! He's been drinking his coffee - and there's no tomato sauce on his hands.";
-            case SpacePeople.Asha: return "Not Commander Asha! She's been busy at the control desk all morning.";
+            case SpacePeople.Marco: return "Not Chef Marco! He made the pizza for the party.";
+            case SpacePeople.Dad: return "Not Dad! There's no tomato sauce on his hands.";
+            case SpacePeople.Asha: return "Not Commander Asha! She was at the control desk all morning.";
             default: return WrongText;
         }
     }
@@ -72,8 +71,8 @@ public class SpacePizzaPuzzle : SpacePuzzle
         SchoolProps.Note(clue, new Vector3(0f, 0.025f, -0.2f), -90f, new Vector2(0.18f, 0.14f), "PIZZA\nfor the welcome\nparty! - Marco", 0.018f, PizzaLabel);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "On Chef Marco's tray, there's an EMPTY place - and his label: \"PIZZA - for the welcome party! - Marco\". The pizza pouch has gone!",
-            "Look at the tray of food pouches on Chef Marco's counter.");
+            "Chef Marco's label says \"PIZZA - for the welcome party!\" but the pizza is gone!",
+            "Look at the tray on Chef Marco's counter.");
     }
 
     // Clue 2: the empty, torn pizza pouch under the observation bench, with crumbs - next to a cricket ball
@@ -86,8 +85,8 @@ public class SpacePizzaPuzzle : SpacePuzzle
         PeopleBuilder.BuildCricketBall(clue, new Vector3(-0.22f, 0.036f, 0.1f));
 
         ClueBuilder.AddClue(clue.gameObject,
-            "By the observation bench: the EMPTY PIZZA POUCH, torn open and covered in crumbs - and a red CRICKET BALL lying right next to it!",
-            "Look on the floor by the bench in front of the big window.");
+            "By the window bench: the empty pizza pouch, and a red cricket ball next to it!",
+            "Look on the floor by the window bench.");
     }
 
     // Clue 3: tomato sauce on Rohan's hand
@@ -95,7 +94,7 @@ public class SpacePizzaPuzzle : SpacePuzzle
     {
         Transform clue = MarksOnHand(scene, SpacePeople.Rohan, "Clue - Sauce on his Hand", Sauce, 310);
         ClueBuilder.AddClue(clue.gameObject,
-            "Rohan's fingers are covered in red TOMATO SAUCE - pizza sauce!",
+            "Rohan's fingers have red tomato sauce on them. Pizza sauce!",
             "Look at everyone's hands.");
     }
 }

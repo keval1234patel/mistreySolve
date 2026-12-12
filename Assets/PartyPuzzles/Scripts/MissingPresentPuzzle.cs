@@ -17,24 +17,25 @@ public class MissingPresentPuzzle : PartyPuzzle
     public override PuzzleDifficulty Difficulty => PuzzleDifficulty.Hard;
 
     public override string Story =>
-        "Dad's big present for Meera has vanished from the presents table! Meera is nearly crying.\n\nWho took it? Find all 5 clues and look carefully at the times!";
+        "Dad's big present for Meera has vanished from the presents table!\n\nWho took it? Find all 5 clues and look " +
+        "at the times!";
 
     public override string Question => "Who took the special present?";
 
     public override string Culprit => PartyPeople.Dad;
 
     public override string SolvedText =>
-        "Correct! Dad took his own present! Between 5:02 and 5:24 - when he said he was taking photos - he hid it behind " +
-        "the big flower pot outside and drew a treasure map, so Meera could have a birthday treasure hunt!";
+        "Correct! Dad took his own present! He hid it outside and drew a treasure map, so Meera could have a treasure " +
+        "hunt!";
 
     // A wrong answer explains why that person did not do it
     public override string WrongTextFor(string suspectName)
     {
         switch (suspectName)
         {
-            case PartyPeople.Rohan: return "Not Rohan! He only made the table sticky. The present went out of the front door - and the map is in Dad's writing.";
-            case PartyPeople.Meera: return "Not Meera! It's her own present - she's been looking for it everywhere!";
-            case PartyPeople.Mom: return "Not Mom! She counted the presents at 5:00. Look at the times on Dad's camera.";
+            case PartyPeople.Rohan: return "Not Rohan! He only made the table sticky. The map is in Dad's writing.";
+            case PartyPeople.Meera: return "Not Meera! It's her own present.";
+            case PartyPeople.Mom: return "Not Mom! Look at the times on Dad's camera.";
             default: return WrongText;
         }
     }
@@ -78,8 +79,8 @@ public class MissingPresentPuzzle : PartyPuzzle
     {
         Transform clue = PhotoBoard("Clue - Party Photos", new[] { ("4:50", "party"), ("5:00", "presents"), ("5:30", "presents gap"), ("5:40", "party") });
         ClueBuilder.AddClue(clue.gameObject,
-            "The party photos have times on them. At 5:00 the big present is on the presents table - but in the 5:30 photo, it's gone!",
-            "There are photos on the wall by the archway. Look at the times.");
+            "The party photos have times. At 5:00 the big present is there. At 5:30 it's gone!",
+            "Look at the times on the photos by the archway.");
     }
 
     // Clue 2: Dad's camera on the sideboard, showing the times of its photos - with a gap from 5:02 to 5:24
@@ -96,8 +97,8 @@ public class MissingPresentPuzzle : PartyPuzzle
         SchoolProps.Write(words, "DAD'S CAMERA\n4:58  5:00  5:02\n5:24  5:30  5:40", Vector2.zero, 0.009f, Color.white);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Dad's camera shows the times of all its photos: 4:58, 5:00, 5:02... then nothing until 5:24! Dad took NO photos for 22 minutes - just when the present vanished.",
-            "Dad says he was taking photos all the time. Check his camera.");
+            "Dad's camera took photos at 5:00 and 5:02, then nothing until 5:24! That's when the present vanished.",
+            "Dad says he took photos all the time. Check his camera.");
     }
 
     // Clue 3 (the trick): sticky pink icing fingerprints on the edge of the presents table
@@ -109,8 +110,8 @@ public class MissingPresentPuzzle : PartyPuzzle
             Shapes.Part(PrimitiveType.Sphere, "Icing Fingerprint", new Vector3(0.02f, 0.001f, -0.1f + i * 0.06f), new Vector3(0.022f, 0.003f, 0.03f), PartyProps.IcingPink, clue, false, 0.8f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "There are sticky pink icing fingerprints on the edge of the presents table. Somebody with cakey fingers was here...",
-            "Look at the edge of the presents table. Is it sticky?");
+            "There are sticky pink fingerprints on the presents table.",
+            "Is the presents table sticky?");
     }
 
     // Clue 4: the present's gift tag, fallen on the garden path: "To Meera, Love Dad"
@@ -122,8 +123,8 @@ public class MissingPresentPuzzle : PartyPuzzle
         Shapes.Part(PrimitiveType.Cube, "Tag Ribbon", new Vector3(-0.06f, 0.002f, 0.01f), new Vector3(0.06f, 0.002f, 0.008f), new Color(0.85f, 0.1f, 0.2f), new Vector3(0f, 30f, 0f), clue, false);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "A gift tag with a red ribbon is lying in the front garden: \"To Meera, Love, Dad\". It came off Dad's present - so the present went OUTSIDE!",
-            "Has anything been dropped outside the front door?");
+            "A gift tag \"To Meera, Love, Dad\" is in the front garden. The present went outside!",
+            "Look outside the front door.");
     }
 
     // Clue 5: the treasure-hunt map on the presents table, where the big present was, in Dad's writing
@@ -141,7 +142,8 @@ public class MissingPresentPuzzle : PartyPuzzle
         SchoolProps.Line(map, new Vector2(0.09f, -0.07f), new Vector2(0.12f, -0.1f), 0.008f, new Color(0.85f, 0.1f, 0.1f), 0.001f);
 
         return ClueBuilder.AddClue(clue.gameObject,
-            "A treasure map is lying where the big present used to be: \"MEERA'S TREASURE HUNT! Out of the front door, 10 steps to the big pot... Look behind it! - Dad\"",
-            "Something was left where the big present was. Look at the presents table.");
+            "A treasure map is where the present was: \"Out of the front door, 10 steps to the big pot... Look behind it! " +
+            "- Dad\"",
+            "Look at the presents table.");
     }
 }

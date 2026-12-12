@@ -13,26 +13,25 @@ public class VanishingWhistlePuzzle : RailwayPuzzle
     public override string Title => "The Vanishing Whistle";
 
     public override string Story =>
-        "The Sunnyvale Express is ready to leave - but Mr. Bose's whistle has VANISHED! He hung it on its hook while he drank " +
-        "his chai, and now it's gone. Without a whistle, he can't tell the driver it's safe to go.\n\n" +
-        "Who took the whistle? Find all 3 clues.";
+        "The train is ready to leave, but Mr. Bose's whistle has vanished! He can't send the train off without " +
+        "it.\n\nWho took it? Find all 3 clues.";
 
     public override string Question => "Who took Mr. Bose's whistle?";
 
     public override string Culprit => RailwayPeople.Rohan;
 
     public override string SolvedText =>
-        "Correct! Rohan borrowed Mr. Bose's whistle to play station master, wearing a paper cap he folded from a newspaper. " +
-        "He gives it straight back - and Mr. Bose lets him blow it to send the Sunnyvale Express on its way. PHEEEP!";
+        "Correct! Rohan borrowed the whistle to play station master, in a paper cap. He gave it back, and Mr. Bose let " +
+        "him blow it to send the train off. PHEEEP!";
 
     // A wrong answer explains why that person did not do it
     public override string WrongTextFor(string suspectName)
     {
         switch (suspectName)
         {
-            case RailwayPeople.Bose: return "Not Mr. Bose! It's his own whistle - he needs it to send the train off.";
-            case RailwayPeople.Meera: return "Not Meera! She's been reading comics at the bookstall - and the paper cap has an R on it.";
-            case RailwayPeople.Lata: return "Not Lata! She's been busy pouring chai at her stall all morning.";
+            case RailwayPeople.Bose: return "Not Mr. Bose! It's his own whistle.";
+            case RailwayPeople.Meera: return "Not Meera! She was at the bookstall, and the cap has an R on it.";
+            case RailwayPeople.Lata: return "Not Lata! She was busy at her chai stall.";
             default: return WrongText;
         }
     }
@@ -74,8 +73,8 @@ public class VanishingWhistlePuzzle : RailwayPuzzle
         SchoolProps.Write(label, "WHISTLE", Vector2.zero, 0.035f, Color.black);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "The brass hook marked WHISTLE is empty! A tiny RED thread is caught on it - from the whistle's red cord.",
-            "Look at the brass hook next to the station master's door.");
+            "The WHISTLE hook is empty! A tiny red thread from the whistle's cord is caught on it.",
+            "Look at the hook next to the station master's door.");
     }
 
     // Clue 2: a paper station-master cap, folded from a newspaper, with a big R drawn on it, on the bench
@@ -89,7 +88,7 @@ public class VanishingWhistlePuzzle : RailwayPuzzle
         SchoolProps.Write(letter, "R", Vector2.zero, 0.09f, new Color(0.85f, 0.1f, 0.1f));
 
         ClueBuilder.AddClue(clue.gameObject,
-            "A paper STATION MASTER'S CAP, folded from a newspaper, with a big red R drawn on it! Someone has been playing station master.",
+            "A paper station master's cap with a big red R on it! Someone was playing station master.",
             "Look on the bench near the far end of the train.");
     }
 
@@ -103,7 +102,7 @@ public class VanishingWhistlePuzzle : RailwayPuzzle
         Shapes.Part(PrimitiveType.Capsule, "Whistle Metal", new Vector3(0.015f, -0.18f, 0f), new Vector3(0.025f, 0.03f, 0.025f), new Color(0.78f, 0.8f, 0.83f), new Vector3(0f, 0f, 90f), clue, false, 0.9f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "A RED CORD is dangling from Rohan's hand... with a shiny steel WHISTLE on the end of it!",
+            "A red cord is hanging from Rohan's hand, with a whistle on the end!",
             "Look at everyone's hands.");
     }
 }

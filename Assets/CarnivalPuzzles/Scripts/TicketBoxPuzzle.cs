@@ -18,25 +18,25 @@ public class TicketBoxPuzzle : CarnivalPuzzle
     public override PuzzleDifficulty Difficulty => PuzzleDifficulty.Hard;
 
     public override string Story =>
-        "The blue ticket box has vanished from the ticket booth! Mr. Singh went for tea at 6:10. When he came back at 6:30, the box was gone.\n\nWho took the ticket box? Find all 5 clues and look carefully at the times!";
+        "The blue ticket box has vanished! Mr. Singh went for tea at 6:10. When he came back at 6:30, it was " +
+        "gone.\n\nWho took it? Find all 5 clues and check the times!";
 
     public override string Question => "Who took the ticket box?";
 
     public override string Culprit => CarnivalPeople.Dadi;
 
     public override string SolvedText =>
-        "Correct! Dadi found the ticket box left open while Mr. Singh was on his tea break. To keep it safe, she locked it " +
-        "in the lost-and-found cupboard - and then forgot all about it! She couldn't have been on the carousel: it was " +
-        "closed for oiling. Mr. Singh was so grateful, he gave her a free ride!";
+        "Correct! Dadi found the box open at 6:15, so she locked it in the Lost & Found cupboard to keep it safe. Then " +
+        "she forgot! She wasn't on the carousel, because it was closed.";
 
     // A wrong answer explains why that person did not do it
     public override string WrongTextFor(string suspectName)
     {
         switch (suspectName)
         {
-            case CarnivalPeople.Singh: return "Not Mr. Singh! It's his own ticket box - and he was on his tea break.";
-            case CarnivalPeople.Bubbles: return "Not Bubbles! His face-paint fingerprints are from 6:00, when he bought his tickets - before the break.";
-            case CarnivalPeople.Rosa: return "Not Auntie Rosa! She was busy at her stall - and she saw who was at the booth.";
+            case CarnivalPeople.Singh: return "Not Mr. Singh! It's his box, and he was on his tea break.";
+            case CarnivalPeople.Bubbles: return "Not Bubbles! His prints are from 6:00, before the tea break.";
+            case CarnivalPeople.Rosa: return "Not Auntie Rosa! She was busy at her stall.";
             default: return WrongText;
         }
     }
@@ -89,8 +89,8 @@ public class TicketBoxPuzzle : CarnivalPuzzle
         CarnivalProps.Sign(clue, new Vector3(0f, 0.17f, 0f), Vector3.forward, new Vector2(0.4f, 0.28f), "GONE FOR TEA\nat 6:10\nBack at 6:30\n- Mr. Singh", Color.white, new Color(0.6f, 0.1f, 0.1f), 0.035f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "A sign on the ticket booth says: \"GONE FOR TEA at 6:10 - Back at 6:30.\" So the box went missing in those 20 minutes.",
-            "Look at the ticket booth's counter, where the box used to be.");
+            "A sign says \"GONE FOR TEA at 6:10 - Back at 6:30.\" The box vanished in those 20 minutes.",
+            "Look at the ticket booth's counter.");
     }
 
     // Clue 2: the lost-and-found book, open on the counter, with a new line at 6:15 signed "D."
@@ -103,8 +103,9 @@ public class TicketBoxPuzzle : CarnivalPuzzle
         SchoolProps.OpenBook(clue, Vector3.zero, 180f, new Color(0.2f, 0.35f, 0.7f), lines, 0.014f, SchoolProps.Ink, 0.2f, 0.26f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "The lost-and-found book says: \"6:15 - blue box, found OPEN! Locked in the cupboard to keep it safe. - D.\" Someone whose name starts with D put the box away - during the tea break!",
-            "Read the book on the counter of the lost-and-found tent.");
+            "The Lost & Found book says: \"6:15 - blue box, found OPEN! Locked in the cupboard to keep it safe. - D.\" " +
+            "Whose name starts with D?",
+            "Read the book at the Lost & Found tent.");
     }
 
     // Clue 3: a handbag on the bench, with knitting needles, a ball of wool and the cupboard key sticking out of it
@@ -119,8 +120,8 @@ public class TicketBoxPuzzle : CarnivalPuzzle
         CarnivalProps.KeyWithTag(clue, new Vector3(0.12f, 0.005f, 0.1f), 160f, "LOST & FOUND\nCUPBOARD");
 
         return ClueBuilder.AddClue(clue.gameObject,
-            "A brown handbag on the bench, with knitting needles and a ball of dark red wool inside... and a KEY with a tag: \"LOST & FOUND CUPBOARD\"! Who knits?",
-            "Somebody left their handbag on the bench near the carousel. Look inside it.");
+            "A handbag on the bench has knitting and a key marked \"LOST & FOUND CUPBOARD\"! Who knits?",
+            "Look inside the handbag on the bench near the carousel.");
     }
 
     // Clue 4: a sign at the carousel: CLOSED 6:00 - 6:30 for oiling
@@ -131,8 +132,8 @@ public class TicketBoxPuzzle : CarnivalPuzzle
         CarnivalProps.SignOnPost(clue, Vector3.zero, Vector3.right, 1.1f, new Vector2(0.8f, 0.5f), "CAROUSEL CLOSED\n6:00 - 6:30\nfor oiling", Color.white, new Color(0.7f, 0.1f, 0.1f), 0.07f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "A sign at the carousel says it was CLOSED from 6:00 to 6:30 for oiling. Nobody could ride it at 6:15!",
-            "Look for a sign near the carousel. When was it open?");
+            "A sign says the carousel was closed from 6:00 to 6:30. Nobody could ride it at 6:15!",
+            "Look for a sign at the carousel.");
     }
 
     // Clue 5 (the trick): white face-paint fingerprints on the ticket booth's counter
@@ -145,7 +146,7 @@ public class TicketBoxPuzzle : CarnivalPuzzle
             Shapes.Part(PrimitiveType.Sphere, "Paint Fingerprint", new Vector3(-0.08f + i * 0.04f, 0.002f, (i % 2) * 0.025f), new Vector3(0.022f, 0.003f, 0.03f), CarnivalPeople.ClownPaint, clue, false, 0.2f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "White FACE-PAINT fingerprints on the ticket booth counter! Bubbles was here... but the paint is dry and cracked - these prints are old.",
-            "Look closely at the ticket booth's counter. Has anyone left marks on it?");
+            "White face-paint prints on the counter! But the paint is dry and cracked. These prints are old.",
+            "Has anyone left marks on the ticket booth?");
     }
 }

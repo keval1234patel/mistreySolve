@@ -14,26 +14,25 @@ public class MissingChaiPuzzle : RailwayPuzzle
     public override string Title => "The Case of the Missing Chai";
 
     public override string Story =>
-        "Lata poured three fresh glasses of her famous chai and put them on her tray... and when she turned round, they were GONE! " +
-        "Nobody has paid for them.\n\n" +
-        "Who took Lata's chai? Find all 3 clues.";
+        "Lata poured three glasses of chai. When she turned round, they were gone! Nobody paid for them.\n\nWho took " +
+        "them? Find all 3 clues.";
 
     public override string Question => "Who took the three glasses of chai?";
 
     public override string Culprit => RailwayPeople.Dad;
 
     public override string SolvedText =>
-        "Correct! Dad took three glasses of chai to the waiting room - one for him, one for Mom and one for Dadi - and got so busy " +
-        "reading the cricket news that he forgot to pay! He pays Lata straight away... and says her chai is even better than his coffee.";
+        "Correct! Dad took three chais to the waiting room for himself, Mom and Dadi. He was so busy reading the " +
+        "cricket news that he forgot to pay!";
 
     // A wrong answer explains why that person did not do it
     public override string WrongTextFor(string suspectName)
     {
         switch (suspectName)
         {
-            case RailwayPeople.Lata: return "Not Lata! It's her own chai - she's the one who's lost it.";
-            case RailwayPeople.Dadi: return "Not Dadi! The newspaper by the glasses is open at the CRICKET page - and Dadi never reads the cricket news.";
-            case RailwayPeople.Fernandes: return "Not Mr. Fernandes! He's been oiling his engine all morning - and the glasses have no sooty fingerprints.";
+            case RailwayPeople.Lata: return "Not Lata! It's her own chai.";
+            case RailwayPeople.Dadi: return "Not Dadi! The newspaper is open at the cricket page, and Dadi never reads the cricket.";
+            case RailwayPeople.Fernandes: return "Not Mr. Fernandes! The glasses have no sooty fingerprints.";
             default: return WrongText;
         }
     }
@@ -85,8 +84,8 @@ public class MissingChaiPuzzle : RailwayPuzzle
             Shapes.Part(PrimitiveType.Cylinder, "Chai Ring", new Vector3(-0.18f + i * 0.17f, 0.002f, -0.07f), new Vector3(0.055f, 0.002f, 0.055f), RailwayProps.ChaiBrown, clue, false, 0.6f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Three wet brown RINGS on Lata's tray, where three glasses of chai stood. They were picked up while the chai was still hot!",
-            "Look at the tray of glasses on Lata's counter.");
+            "Three wet rings on Lata's tray, where the three chais were.",
+            "Look at the tray on Lata's counter.");
     }
 
     // Clue 2: drips of chai on the platform, going west from the stall towards the waiting room
@@ -106,8 +105,8 @@ public class MissingChaiPuzzle : RailwayPuzzle
             }
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Little drips of CHAI on the platform! They start at Lata's stall and go all the way west... towards the waiting room.",
-            "Look at the floor of the platform, between the chai stall and the ticket office.");
+            "Drips of chai go from Lata's stall towards the waiting room!",
+            "Look at the floor between the chai stall and the ticket office.");
     }
 
     // Clue 3: the three glasses on a waiting-room bench, beside a newspaper open at the cricket page
@@ -121,7 +120,7 @@ public class MissingChaiPuzzle : RailwayPuzzle
         RailwayProps.Newspaper(clue, new Vector3(0.25f, 0.004f, 0f), 0f, "CRICKET: INDIA WIN!");
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Three of Lata's chai glasses on a bench in the waiting room - two empty, one still full! Next to them is a newspaper open at the CRICKET page.",
-            "Look in the waiting room, on the benches.");
+            "Lata's three glasses are on a bench in the waiting room, next to a newspaper open at the cricket page!",
+            "Look on the benches in the waiting room.");
     }
 }

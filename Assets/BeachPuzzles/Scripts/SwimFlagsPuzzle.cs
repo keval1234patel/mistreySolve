@@ -17,26 +17,25 @@ public class SwimFlagsPuzzle : BeachPuzzle
     public override PuzzleDifficulty Difficulty => PuzzleDifficulty.Medium;
 
     public override string Story =>
-        "The red-and-yellow flags show where it's SAFE to swim. Kiran put them by the water this morning - but now they're " +
-        "stuck in the sand next to the family's picnic umbrella!\n\n" +
-        "Who moved the swim flags? Find all 4 clues - and watch out for a trick!";
+        "The red-and-yellow flags show where it's safe to swim. Kiran put them by the water, but now they're by the " +
+        "picnic umbrella!\n\nWho moved them? Find all 4 clues. Careful: one is a trick!";
 
     public override string Question => "Who moved the swim flags?";
 
     public override string Culprit => BeachPeople.Mom;
 
     public override string SolvedText =>
-        "Correct! Mom moved the flags next to the umbrella so Dadi could find the family on the busy beach - she didn't know they " +
-        "show swimmers where it's safe! Kiran put them back by the water, and Mom tied a big red balloon to the umbrella instead.";
+        "Correct! Mom moved the flags so Dadi could find the family. She didn't know they show where it's safe to " +
+        "swim! Kiran put them back.";
 
     // A wrong answer explains why that person did not do it
     public override string WrongTextFor(string suspectName)
     {
         switch (suspectName)
         {
-            case BeachPeople.Meera: return "Not Meera! Her spade is there because she was digging a moat - and those sun-cream handprints are a grown-up's.";
-            case BeachPeople.Kiran: return "Not Kiran! She put the flags by the water to keep everyone safe.";
-            case BeachPeople.Joe: return "Not Uncle Joe! He's been at his van, and his hands smell of ice cream, not sun cream.";
+            case BeachPeople.Meera: return "Not Meera! She was digging a moat. The handprints are a grown-up's.";
+            case BeachPeople.Kiran: return "Not Kiran! She put the flags by the water.";
+            case BeachPeople.Joe: return "Not Uncle Joe! His hands smell of ice cream, not sun cream.";
             default: return WrongText;
         }
     }
@@ -81,8 +80,8 @@ public class SwimFlagsPuzzle : BeachPuzzle
         }
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Two empty HOLES in the wet sand by the water - one each side of the lifeguard tower. This is where the swim flags were standing!",
-            "Look at the sand by the water's edge, near the lifeguard tower.");
+            "Two empty holes by the water, on each side of the lifeguard tower. The flags were here!",
+            "Look at the sand by the water, near the lifeguard tower.");
     }
 
     // Clue 2: a note tucked by the cool box: "Dadi - look for the RED & YELLOW flags! That's where we are. Love, M."
@@ -94,8 +93,8 @@ public class SwimFlagsPuzzle : BeachPuzzle
         BeachProps.Shell(clue, new Vector3(0.08f, 0.006f, -0.07f), new Color(0.95f, 0.85f, 0.8f), 0f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "A note by the cool box: \"Dadi - look for the RED & YELLOW flags! That's where we are. Love, M.\" Somebody wanted Dadi to find the picnic. Who signs their name with M?",
-            "Is there any paper near the picnic cool box?");
+            "A note says: \"Dadi - look for the RED & YELLOW flags! That's where we are. Love, M.\" Who signs with M?",
+            "Is there any paper near the cool box?");
     }
 
     // Clue 3: big white sun-cream handprints on the pole of one of the flags
@@ -108,8 +107,8 @@ public class SwimFlagsPuzzle : BeachPuzzle
                 Shapes.Part(PrimitiveType.Sphere, "Sun Cream Smear", new Vector3(Mathf.Sin(finger * 0.6f) * 0.03f, -0.15f + i * 0.32f + finger * 0.035f, -Mathf.Cos(finger * 0.6f) * 0.03f), new Vector3(0.03f, 0.03f, 0.02f), SunCream, clue, false, 0.6f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Big, white, greasy SUN-CREAM handprints on the flag pole - two whole hands. These are a GROWN-UP's hands, covered in sun cream!",
-            "Look closely at the flag poles by the picnic umbrella.");
+            "Big white sun-cream handprints are on the flag pole. A grown-up's hands!",
+            "Look at the flag poles by the umbrella.");
     }
 
     // Clue 4 (the trick): Meera's pink spade stuck in the sand right next to the other flag
@@ -122,7 +121,7 @@ public class SwimFlagsPuzzle : BeachPuzzle
         Shapes.Part(PrimitiveType.Sphere, "Castle Sand Heap", new Vector3(0.1f, 0.02f, 0.1f), new Vector3(0.3f, 0.08f, 0.25f), BeachProps.SandColor * 0.95f, clue, false, 0.05f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Meera's pink spade is stuck in the sand right next to a flag, by a little heap of dug-up sand. Was Meera here? (She WAS digging a moat by the umbrella...)",
-            "Look round the bottom of the flags. Has anyone left anything there?");
+            "Meera's pink spade is next to a flag. (She was digging a moat here...)",
+            "Has anyone left anything by the flags?");
     }
 }

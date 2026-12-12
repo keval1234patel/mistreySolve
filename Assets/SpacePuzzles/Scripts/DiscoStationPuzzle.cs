@@ -14,27 +14,25 @@ public class DiscoStationPuzzle : SpacePuzzle
     public override string Title => "Disco on the Space Station!";
 
     public override string Story =>
-        "Uh-oh! All the lights on Star Base Seven have suddenly turned PINK and PURPLE, and the control screen says \"PARTY LIGHTS " +
-        "ON!\" The station looks like a disco!\n\n" +
-        "Who switched on the party lights? Find all 3 clues.";
+        "All the lights on the space station have turned pink and purple! The screen says \"PARTY LIGHTS ON!\"\n\nWho " +
+        "switched them on? Find all 3 clues.";
 
     public override string Question => "Who switched on the party lights?";
 
     public override string Culprit => SpacePeople.Dadi;
 
     public override string SolvedText =>
-        "Correct! Dadi wanted a nice cup of tea, so she went to the control desk to find the button that makes tea... and pressed " +
-        "PARTY LIGHTS instead! Everybody laughed, Commander Asha showed her the real tea machine in the galley - and they all " +
-        "had a little dance first.";
+        "Correct! Dadi wanted a cup of tea, so she looked for the tea button. She pressed PARTY LIGHTS by mistake! " +
+        "Everyone had a little dance.";
 
     // A wrong answer explains why that person did not do it
     public override string WrongTextFor(string suspectName)
     {
         switch (suspectName)
         {
-            case SpacePeople.Asha: return "Not Commander Asha! She was at the telescope - and she knows exactly which button is which.";
-            case SpacePeople.Rohan: return "Not Rohan! He'd love a disco, but the glasses case on the desk isn't his - and he can't even make tea.";
-            case SpacePeople.Osei: return "Not Dr. Osei! He was busy in the science lab - and his glasses are on his face.";
+            case SpacePeople.Asha: return "Not Commander Asha! She knows which button is which.";
+            case SpacePeople.Rohan: return "Not Rohan! The glasses case on the desk isn't his.";
+            case SpacePeople.Osei: return "Not Dr. Osei! He was in the science lab, and his glasses are on his face.";
             default: return WrongText;
         }
     }
@@ -81,7 +79,7 @@ public class DiscoStationPuzzle : SpacePuzzle
         SchoolProps.Write(label, "PARTY LIGHTS", Vector2.zero, 0.025f, Color.white);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "The big pink button marked PARTY LIGHTS is pressed right down! Somebody pushed it - probably by mistake.",
+            "The pink PARTY LIGHTS button is pressed down! Probably by mistake.",
             "Look at the buttons on the control desk.");
     }
 
@@ -95,8 +93,8 @@ public class DiscoStationPuzzle : SpacePuzzle
         SchoolProps.Write(label, "DADI", Vector2.zero, 0.025f, Color.white);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "A purple GLASSES CASE on the control desk, with DADI written on it! Somebody took off their glasses to look at the buttons.",
-            "Look on the control desk, at the other end from the buttons.");
+            "A purple glasses case with DADI on it is on the control desk!",
+            "Look at the other end of the control desk.");
     }
 
     // Clue 3: a note in wobbly handwriting: "Which button makes TEA?"
@@ -107,7 +105,7 @@ public class DiscoStationPuzzle : SpacePuzzle
         SchoolProps.Note(clue, Vector3.zero, -90f, new Vector2(0.2f, 0.18f), "Which button\nmakes TEA?\nMilk, 2 sugars", 0.02f, new Color(0.3f, 0.2f, 0.5f));
 
         ClueBuilder.AddClue(clue.gameObject,
-            "A note on the commander's chair, in wobbly handwriting: \"Which button makes TEA? Milk, 2 sugars.\" Somebody was looking for a cup of tea!",
-            "Look on the commander's chair, in front of the control desk.");
+            "A note in wobbly writing: \"Which button makes TEA? Milk, 2 sugars.\" Someone wanted tea!",
+            "Look on the commander's chair.");
     }
 }

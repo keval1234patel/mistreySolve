@@ -16,17 +16,16 @@ public class MrBonesPuzzle : SchoolPuzzle
     public override PuzzleDifficulty Difficulty => PuzzleDifficulty.Medium;
 
     public override string Story =>
-        "Mrs. Sharma got the fright of her life! Mr. Bones, the skeleton from the science lab, is sitting in HER chair " +
-        "in Class 5B - and he is wearing a cap!\n\n" +
-        "Who moved him? Find all 4 clues - but be careful, one clue is a trick!";
+        "Mr. Bones, the skeleton from the science lab, is sitting in Mrs. Sharma's chair. And he's wearing a " +
+        "cap!\n\nWho moved him? Find all 4 clues. Careful: one is a trick!";
 
     public override string Question => "Who moved Mr. Bones?";
 
     public override string Culprit => SchoolPeople.Rohan;
 
     public override string SolvedText =>
-        "Correct! At break, Rohan wheeled Mr. Bones out of the lab, sat him in Mrs. Sharma's chair, borrowed Gopal's cap " +
-        "from its hook and wrote the note with his green pen. He dropped his ID card in the lab!";
+        "Correct! Rohan moved Mr. Bones at break, borrowed Gopal's cap and wrote the note in green pen. He dropped his " +
+        "ID card in the lab!";
 
     // A wrong answer explains why that person did not do it
     public override string WrongTextFor(string suspectName)
@@ -34,8 +33,8 @@ public class MrBonesPuzzle : SchoolPuzzle
         switch (suspectName)
         {
             case SchoolPeople.Meera: return "Not Meera! The note is in green ink, and Meera's fingers are clean.";
-            case SchoolPeople.Gopal: return "Not Gopal! He was at the gate all morning. Someone borrowed his cap from the hook by the lab.";
-            case SchoolPeople.Sharma: return "Not Mrs. Sharma! She got the fright of her life. Who writes in green ink?";
+            case SchoolPeople.Gopal: return "Not Gopal! He was at the gate all morning. Someone borrowed his cap from the hook.";
+            case SchoolPeople.Sharma: return "Not Mrs. Sharma! She got a big fright. Who writes in green ink?";
             default: return WrongText;
         }
     }
@@ -111,8 +110,8 @@ public class MrBonesPuzzle : SchoolPuzzle
         }
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Rohan's school ID card is lying on the lab floor, right next to Mr. Bones' empty stand!",
-            "Go to the science lab. Where does Mr. Bones usually stand?");
+            "Rohan's ID card is on the lab floor, next to Mr. Bones' empty stand!",
+            "Where does Mr. Bones usually stand?");
     }
 
     // Clue 2: the joke note on Mrs. Sharma's desk, written in green ink
@@ -123,8 +122,8 @@ public class MrBonesPuzzle : SchoolPuzzle
         SchoolProps.Note(clue, new Vector3(0f, 0.002f, 0f), -90f, new Vector2(0.2f, 0.15f), "MR. BONES SAYS:\nNO HOMEWORK\nTODAY!\nHA HA HA!", 0.022f, GreenInk);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "A note on Mrs. Sharma's desk says \"MR. BONES SAYS: NO HOMEWORK TODAY! HA HA HA!\" It is written in GREEN ink.",
-            "Read the note on the teacher's desk. What colour is the ink?");
+            "A note says \"MR. BONES SAYS: NO HOMEWORK TODAY!\" It's written in green ink.",
+            "What colour is the ink on the note?");
     }
 
     // Clue 3: a green pen in Rohan's shirt pocket, and green ink all over his fingers
@@ -140,8 +139,8 @@ public class MrBonesPuzzle : SchoolPuzzle
         Blobs(clue, new Vector3(0f, -0.02f, 0f), new Vector3(0.05f, 0.08f, 0.07f), 9, 0.018f, GreenInk, 0.6f, 81);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Rohan has a green pen in his shirt pocket - and green ink all over his fingers!",
-            "Look at everyone's hands and pockets. Who has been using green ink?");
+            "Rohan has a green pen in his pocket, and green ink on his fingers!",
+            "Who has green ink on them?");
     }
 
     // Clue 4 (the trick): Mr. Bones sitting in the teacher's chair, wearing Gopal's watchman cap
@@ -155,7 +154,7 @@ public class MrBonesPuzzle : SchoolPuzzle
 
         Transform clue = ClueBuilder.MakeClueArea("Clue - Gopal's Cap", bones, skullTop + new Vector3(0f, -0.1f, 0.02f), new Vector3(0.32f, 0.34f, 0.32f), Vector3.zero);
         ClueBuilder.AddClue(clue.gameObject,
-            "Mr. Bones is wearing Gopal's watchman cap! But Gopal hangs his cap on the hook by the lab door on hot days - anyone could have borrowed it.",
-            "Whose cap is Mr. Bones wearing? Could somebody else have taken it?");
+            "Mr. Bones is wearing Gopal's cap! But Gopal hangs it by the lab door. Anyone could have taken it.",
+            "Could somebody else have taken the cap?");
     }
 }

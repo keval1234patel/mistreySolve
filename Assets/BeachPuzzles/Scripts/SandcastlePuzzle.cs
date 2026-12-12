@@ -14,26 +14,24 @@ public class SandcastlePuzzle : BeachPuzzle
     public override string Title => "Who Knocked Down the Sandcastle?";
 
     public override string Story =>
-        "Meera spent all morning building the best sandcastle on the beach for the contest - four towers, a moat and a flag! " +
-        "But now it has been knocked flat. Only one tower is still standing.\n\n" +
-        "Who knocked down the sandcastle? Find all 3 clues.";
+        "Meera's sandcastle for the contest has been knocked flat!\n\nWho did it? Find all 3 clues.";
 
     public override string Question => "Who knocked down Meera's sandcastle?";
 
     public override string Culprit => BeachPeople.Dad;
 
     public override string SolvedText =>
-        "Correct! Dad was reading his newspaper as he walked back from the ice-cream van - with his coffee in his other hand - " +
-        "and he walked right through Meera's sandcastle without even noticing! He said sorry and helped her build an even bigger one.";
+        "Correct! Dad was reading his newspaper while walking, with his coffee in his other hand. He walked right " +
+        "through the castle! He helped Meera build a bigger one.";
 
     // A wrong answer explains why that person did not do it
     public override string WrongTextFor(string suspectName)
     {
         switch (suspectName)
         {
-            case BeachPeople.Meera: return "Not Meera! It was her own sandcastle - she spent all morning building it.";
-            case BeachPeople.Kiran: return "Not Kiran! She was up on her lifeguard tower, watching the swimmers.";
-            case BeachPeople.Rohan: return "Not Rohan! His trainers are small - those shoe prints are a grown-up's. And he was playing cricket.";
+            case BeachPeople.Meera: return "Not Meera! It was her own sandcastle.";
+            case BeachPeople.Kiran: return "Not Kiran! She was up on her lifeguard tower.";
+            case BeachPeople.Rohan: return "Not Rohan! Those shoe prints are a grown-up's, and he was playing cricket.";
             default: return WrongText;
         }
     }
@@ -74,8 +72,8 @@ public class SandcastlePuzzle : BeachPuzzle
             Shapes.Part(PrimitiveType.Sphere, "Coffee Drip", d, new Vector3(0.07f, 0.012f, 0.05f), CoffeeBrown, clue, false, 0.7f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "The sandcastle has been squashed flat - and there are brown COFFEE drips splashed all over the sand! Who walks around with a cup of coffee?",
-            "Look closely at what's left of Meera's sandcastle.");
+            "The castle is squashed, and there are coffee drips on the sand! Who walks around with coffee?",
+            "Look at what's left of the sandcastle.");
     }
 
     // Clue 2: a page of the BEACH TIMES newspaper lying next to the ruin
@@ -91,8 +89,8 @@ public class SandcastlePuzzle : BeachPuzzle
         SchoolProps.Circle(paper, new Vector2(0.07f, -0.12f), 0.04f, 0.006f, CoffeeBrown, 14); // a coffee-cup ring on it
 
         ClueBuilder.AddClue(clue.gameObject,
-            "A page of the BEACH TIMES newspaper - open at the cricket scores - is lying in the sand next to the ruin. It has a coffee-cup ring on it!",
-            "Is there anything lying on the sand next to the ruined castle?");
+            "A newspaper page with a coffee-cup ring on it is next to the castle!",
+            "Is anything lying next to the castle?");
     }
 
     // Clue 3: big grown-up shoe prints walking out of the castle towards the picnic umbrella
@@ -103,7 +101,7 @@ public class SandcastlePuzzle : BeachPuzzle
         CarnivalProps.FootPrints(clue, from - (from + to) / 2f, to - (from + to) / 2f, 4, 0.3f, 0.11f, PrintInSand);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "BIG shoe prints walk straight out of the castle - a grown-up's shoes, not bare feet or little trainers. They head towards the picnic umbrella...",
-            "Look at the sand round the castle. Can you see any footprints leaving it?");
+            "Big grown-up shoe prints walk out of the castle, towards the picnic umbrella.",
+            "Can you see footprints leaving the castle?");
     }
 }

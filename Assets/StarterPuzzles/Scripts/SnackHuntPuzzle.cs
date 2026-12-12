@@ -36,10 +36,8 @@ public class SnackHuntPuzzle : Puzzle
     public override string TaskCounterText => "Treasure hunt";
 
     public override string Story =>
-        "Dad has hidden a snack treasure somewhere in the kitchen - and made a treasure hunt to find it!\n\n" +
-        "His first clue is on the dining table. Each clue is a little rolled-up note that tells you where to find the next one. " +
-        "The note you're looking for glows softly.\n\n" +
-        "Follow all the clues to find the treasure!";
+        "Dad hid a snack treasure in the kitchen!\n\nHis first clue is on the dining table. Each clue tells you where " +
+        "the next one is. Look for the glowing notes.";
 
     public override string Question => "Can you find Dad's snack treasure?";
 
@@ -47,8 +45,7 @@ public class SnackHuntPuzzle : Puzzle
     public override string Culprit => "Nobody";
 
     public override string SolvedText =>
-        "You found it! Dad's snack treasure: crunchy crisps, juice boxes and shiny gold chocolate coins - enough for everyone! " +
-        "Rohan and Meera say you're the best treasure hunter in the family.";
+        "You found it! Crisps, juice boxes and chocolate coins, enough for everyone!";
 
     // Set up the kitchen for this puzzle
     public override void Build(PuzzleScene scene)

@@ -33,14 +33,12 @@ public class BeachSeasideHuntPuzzle : BeachPuzzle
     public override bool IsTask => true;
     public override string TaskCounterText => "Treasure hunt";
     public override string Story =>
-        "Ahoy! Old Captain Pinto has buried a little treasure on the beach - and made a treasure hunt to find it.\n\n" +
-        "The first clue is on the family's picnic towel. Each clue is a little rolled-up note that tells you where to find the next " +
-        "one. The note you're looking for glows softly.\n\nFollow all the clues to find the treasure!";
+        "Ahoy! Captain Pinto buried a treasure on the beach!\n\nThe first clue is on the family's picnic towel. Each " +
+        "clue tells you where the next one is. Look for the glowing notes.";
     public override string Question => "Can you find Captain Pinto's treasure?";
     public override string Culprit => "Nobody"; // not a mystery: everyone just smiles at the end
     public override string SolvedText =>
-        "You found it! By the beach huts is Captain Pinto's treasure: gold coins, a shiny shell and a real ship-in-a-bottle! " +
-        "Captain Pinto says you'd make a fine sailor.";
+        "You found it! Gold coins, a shiny shell and a ship in a bottle!";
 
     public override CastSpot[] Cast => new[]
     {
@@ -59,7 +57,7 @@ public class BeachSeasideHuntPuzzle : BeachPuzzle
 
         TrailProps.BuildHunt(scene.game, "Seaside Hunt", true, Clues, "Clue",
             BeachBuilder.HutFront(3) + new Vector3(0f, 0f, 0.65f), 180f, "Captain Pinto's treasure",
-            "The treasure is in front of the colourful beach huts, near the promenade.", AddShipInBottle);
+            "The treasure is in front of the beach huts, near the promenade.", AddShipInBottle);
     }
 
     // A little ship in a bottle and a pink shell
@@ -86,16 +84,16 @@ public class BeachHidingHuntPuzzle : BeachPuzzle
             hint = "The first note is on the judges' table at the sandcastle contest." },
         new TrailProps.Clue { place = "under the umbrella", spot = new Vector3(-10.15f, 0.02f, 7.4f), yaw = 30f,
             riddle = "Note 2: Now look NEXT TO the rock pool by the big rocks!",
-            hint = "UNDER the umbrella means on the sand in its shade. It's the red-and-white one near the rocks, not the family's." },
+            hint = "Look in the shade of the red-and-white umbrella near the rocks." },
         new TrailProps.Clue { place = "next to the rock pool", spot = new Vector3(-13.95f, 0f, 6.4f), yaw = 0f,
             riddle = "Note 3: Next, look NEXT TO the cricket stumps nearest the promenade!",
-            hint = "NEXT TO the rock pool means on the sand beside the little pool of water among the rocks, at the west end of the beach." },
+            hint = "Look beside the little pool among the rocks, at the west end." },
         new TrailProps.Clue { place = "next to the cricket stumps", spot = BeachBuilder.NearStumps + new Vector3(-0.55f, 0f, 0f), yaw = 90f,
             riddle = "Note 4: Look ON the very end of the long pier!",
-            hint = "NEXT TO the cricket stumps means on the sand beside the stumps closest to the promenade, at the east end of the beach." },
+            hint = "Look beside the stumps nearest the promenade, at the east end." },
         new TrailProps.Clue { place = "the end of the pier", spot = new Vector3(BeachBuilder.PierX + 0.6f, BeachBuilder.PierDeckY, 32.5f), yaw = 0f,
             riddle = "Last note: the treasure is hidden BEHIND Uncle Joe's ice-cream van!",
-            hint = "ON the end of the pier means right out at the far end, by its bench. Walk all the way along!" },
+            hint = "Walk to the far end of the pier, by its bench." },
     };
 
     public override string Title => "Kiran's Hiding Spots";
@@ -103,14 +101,12 @@ public class BeachHidingHuntPuzzle : BeachPuzzle
     public override bool IsTask => true;
     public override string TaskCounterText => "Hiding spots found";
     public override string Story =>
-        "Kiran the lifeguard has hidden a treasure along the beach, using hiding words: UNDER, NEXT TO, ON and BEHIND!\n\n" +
-        "Every note tells you a place AND a hiding word, so read carefully. The notes don't glow this time. Her first note is on the " +
-        "judges' table at the sandcastle contest.\n\nFollow all the notes to find the treasure!";
+        "Kiran the lifeguard hid a treasure! Her notes use hiding words: under, next to, on and behind.\n\nRead each " +
+        "note carefully. The notes don't glow this time. Her first note is on the judges' table.";
     public override string Question => "Can you find Kiran's treasure?";
     public override string Culprit => "Nobody"; // not a mystery: everyone just smiles at the end
     public override string SolvedText =>
-        "You found every hiding spot! Behind the van is Kiran's treasure: a real lifeguard whistle, gold coins - and Uncle Joe gives " +
-        "you a free ice cream for being so clever!";
+        "You found every hiding spot! Kiran's treasure: a lifeguard whistle and gold coins!";
 
     public override CastSpot[] Cast => new[]
     {
@@ -129,7 +125,7 @@ public class BeachHidingHuntPuzzle : BeachPuzzle
 
         TrailProps.BuildHunt(scene.game, "Beach Hiding Hunt", false, Clues, "Note",
             BeachBuilder.VanSpot + new Vector3(0f, 0.03f, -1.6f), 0f, "Kiran's treasure",
-            "BEHIND the ice-cream van means on its far side, between the van and the railing. Walk round it!", AddWhistle);
+            "Walk round to the back of the ice-cream van, by the railing.", AddWhistle);
     }
 
     // A red lifeguard whistle on a cord
@@ -151,19 +147,19 @@ public class BeachRiddleHuntPuzzle : BeachPuzzle
     {
         new TrailProps.Clue { place = "the promenade", spot = new Vector3(0.7f, 0.03f, -7.2f), yaw = 0f,
             riddle = "Riddle 1: I sit up high and keep an eye on everyone who swims. Look by my ladder!",
-            hint = "The first riddle is on the promenade, just in front of where you start." },
+            hint = "The first riddle is on the promenade, right in front of you." },
         new TrailProps.Clue { place = "the lifeguard tower", spot = new Vector3(0.55f, 0f, 6.1f), yaw = 0f,
             riddle = "Riddle 2: I tell you when the sea comes in and when it goes out. Look at the foot of my post!",
-            hint = "Riddle 1 means the LIFEGUARD TOWER. The note is on the sand by its ladder." },
+            hint = "Riddle 1 is the lifeguard tower. Look by its ladder." },
         new TrailProps.Clue { place = "the tide board", spot = BeachBuilder.TideBoardFoot + new Vector3(0.3f, 0f, -0.2f), yaw = 0f,
             riddle = "Riddle 3: I have oars but no legs, and I carry a fisherman out to sea. Look beside me!",
-            hint = "Riddle 2 means the TIDE BOARD, next to the lifeguard tower. The note is at the foot of its post." },
+            hint = "Riddle 2 is the tide board. Look at the foot of its post." },
         new TrailProps.Clue { place = "the rowing boat", spot = new Vector3(14.6f, 0f, 8.0f), yaw = 30f,
             riddle = "Riddle 4: I'm a long wooden path that walks out over the waves. Look where I begin!",
-            hint = "Riddle 3 means Captain Pinto's ROWING BOAT. The note is on the sand beside it." },
+            hint = "Riddle 3 is Captain Pinto's rowing boat. Look beside it." },
         new TrailProps.Clue { place = "the pier", spot = new Vector3(BeachBuilder.PierX, 0f, 5.75f), yaw = 90f,
             riddle = "Last riddle: the treasure is where crabs and starfish hide in little pools among the rocks!",
-            hint = "Riddle 4 means the PIER. The note is on the sand where it begins." },
+            hint = "Riddle 4 is the pier. Look where it begins." },
     };
 
     public override string Title => "Uncle Joe's Riddle Trail";
@@ -171,14 +167,12 @@ public class BeachRiddleHuntPuzzle : BeachPuzzle
     public override bool IsTask => true;
     public override string TaskCounterText => "Riddles solved";
     public override string Story =>
-        "Uncle Joe the ice-cream man has made a riddle trail along the beach, with a treasure at the end!\n\n" +
-        "Each riddle describes something at the beach without saying its name - think about what it DOES. Go there to find the next " +
-        "riddle. The first one is on the promenade, right in front of you.\n\nStuck? Read the riddle again (press N), or open the Hints.";
+        "Uncle Joe made a riddle trail with a treasure at the end!\n\nEach riddle describes something at the beach. " +
+        "Think about what it does, then go there to find the next riddle. The first one is right in front of you.";
     public override string Question => "Can you solve Uncle Joe's riddles?";
     public override string Culprit => "Nobody"; // not a mystery: everyone just smiles at the end
     public override string SolvedText =>
-        "You solved every riddle! By the rock pools is Uncle Joe's treasure: gold coins and a golden ice-cream scoop - free ice cream " +
-        "for the whole summer! Uncle Joe says you're the cleverest customer he's ever had.";
+        "You solved every riddle! Uncle Joe's treasure: gold coins and a golden ice-cream scoop!";
 
     public override CastSpot[] Cast => new[]
     {
@@ -197,7 +191,7 @@ public class BeachRiddleHuntPuzzle : BeachPuzzle
 
         TrailProps.BuildHunt(scene.game, "Beach Riddle Hunt", false, Clues, "Riddle",
             new Vector3(-13.7f, 0f, 9.0f), -90f, "Uncle Joe's treasure",
-            "The last riddle means the ROCK POOLS, among the big rocks at the west end of the beach. The treasure is next to them.", AddScoop);
+            "The last riddle is the rock pools, at the west end. The treasure is next to them.", AddScoop);
     }
 
     // A golden ice-cream scoop

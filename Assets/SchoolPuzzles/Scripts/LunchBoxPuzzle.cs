@@ -14,24 +14,22 @@ public class LunchBoxPuzzle : SchoolPuzzle
     public override string Title => "The Missing Lunch Box";
 
     public override string Story =>
-        "It's lunch time, and Rohan's blue lunch box has vanished! Mom packed his favourite laddoos in it. " +
-        "He left it on the bench under the big tree at break time... and now it's gone.\n\n" +
-        "Who took it? Find all 3 clues.";
+        "Rohan left his lunch box on the bench under the big tree. Now it's gone, with his favourite laddoos " +
+        "inside!\n\nWho took it? Find all 3 clues.";
 
     public override string Question => "Who took Rohan's lunch box?";
 
     public override string Culprit => SchoolPeople.Gopal;
 
     public override string SolvedText =>
-        "Correct! Gopal found the lunch box on the bench at 10:30 and kept it safe in his cabin, ready for the Lost & Found. " +
-        "Rohan's laddoos are saved!";
+        "Correct! Gopal found the lunch box at 10:30 and kept it safe in his cabin. Rohan's laddoos are saved!";
 
     // A wrong answer explains why that person did not do it
     public override string WrongTextFor(string suspectName)
     {
         switch (suspectName)
         {
-            case SchoolPeople.Aarav: return "Not Aarav! He is hungry, but the lunch box is in Gopal's cabin - and Gopal wrote down why.";
+            case SchoolPeople.Aarav: return "Not Aarav! The lunch box is in Gopal's cabin, and Gopal wrote down why.";
             case SchoolPeople.Meera: return "Not Meera! She only saw where Rohan left it.";
             case SchoolPeople.Priya: return "Not Priya! She was in the classroom for the whole break.";
             default: return WrongText;
@@ -75,7 +73,7 @@ public class LunchBoxPuzzle : SchoolPuzzle
         SchoolProps.LunchBox(clue, Vector3.zero, 10f, LunchBoxBlue, "ROHAN");
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Rohan's blue lunch box is on the table in the watchman's cabin. It's still closed - the laddoos are safe inside!",
+            "Rohan's blue lunch box is in the watchman's cabin. It's still closed!",
             "Where would someone keep a lost lunch box safe?");
     }
 
@@ -86,8 +84,8 @@ public class LunchBoxPuzzle : SchoolPuzzle
             new Vector3(0.62f, 0.5f, 0.48f), new Vector3(0f, 0.22f, 0f));
 
         ClueBuilder.AddClue(clue.gameObject,
-            "A big box in Gopal's cabin says LOST & FOUND. When children forget things at school, Gopal keeps them safe in here.",
-            "Gopal's cabin has a special box. What is it for?");
+            "Gopal has a LOST & FOUND box. He keeps forgotten things safe in it.",
+            "What is the big box in Gopal's cabin for?");
     }
 
     // Clue 3: Gopal's register, open on his table, saying where the lunch box came from
@@ -108,7 +106,7 @@ public class LunchBoxPuzzle : SchoolPuzzle
         SchoolProps.OpenBook(clue, new Vector3(0f, 0.002f, 0f), 0f, RegisterCover, lines, 0.016f, SchoolProps.Ink);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Gopal's register says: \"10:30 - Blue lunch box found on bench near the big tree. Kept safe in cabin.\"",
-            "Gopal writes everything down. Read his register!");
+            "Gopal's book says: \"10:30 - Blue lunch box found on bench. Kept safe in cabin.\"",
+            "Read Gopal's book!");
     }
 }

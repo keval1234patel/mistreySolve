@@ -18,26 +18,26 @@ public class RobotFootballPuzzle : SpacePuzzle
     public override PuzzleDifficulty Difficulty => PuzzleDifficulty.Medium;
 
     public override string Story =>
-        "Bolt the robot is supposed to be resting on his charging dock - but he's in the middle of the hall, kicking a football round " +
-        "and round, and he won't stop! Somebody has changed his settings.\n\n" +
-        "Who taught Bolt to play football? Find all 5 clues - and be careful, one clue might trick you!";
+        "Bolt the robot should be resting on his dock, but he's kicking a football round and round! Somebody changed " +
+        "his settings.\n\nWho did it? Find all 5 clues. Careful: one is a trick!";
 
     public override string Question => "Who changed Bolt's settings?";
 
     public override string Culprit => SpacePeople.Rohan;
 
     public override string SolvedText =>
-        "Correct! Rohan wanted someone to play football with, so he changed Bolt's settings to FOOTBALL MODE! Dr. Osei puts Bolt " +
-        "back to normal - and then, because Bolt is SO good at football, they all have a match before lunch. Bolt wins 5 - 2!";
+        "Correct! Rohan wanted someone to play football with, so he put Bolt in FOOTBALL MODE! Then they all had a " +
+        "match. Bolt won 5 - 2!";
 
     // A wrong answer explains why that person did not do it
     public override string WrongTextFor(string suspectName)
     {
         switch (suspectName)
         {
-            case SpacePeople.Osei: return "Not Dr. Osei! His toolbox is open because he was mending the telescope - and the football has someone else's name on it.";
-            case SpacePeople.Meera: return "Not Meera! She's been in the space garden - and she'd rather teach Bolt science than football.";
-            case SpacePeople.Marco: return "Not Chef Marco! He's been cooking all morning. Bolt only helps him carry the plates.";
+            case SpacePeople.Osei: return "Not Dr. Osei! His toolbox is open because he was fixing the telescope. The football has someone else's name " +
+                "on it.";
+            case SpacePeople.Meera: return "Not Meera! She was in the space garden.";
+            case SpacePeople.Marco: return "Not Chef Marco! He was cooking all morning.";
             default: return WrongText;
         }
     }
@@ -77,8 +77,8 @@ public class RobotFootballPuzzle : SpacePuzzle
     {
         Transform clue = ClueBuilder.MakeClueArea("Clue - Bolt's Screen", SpaceBuilder.Robot, new Vector3(0f, 0.55f, 0f), new Vector3(0.6f, 0.8f, 0.6f), Vector3.zero);
         ClueBuilder.AddClue(clue.gameObject,
-            "Bolt's face screen says \"FOOTBALL MODE!\" - that's not one of his normal settings. Somebody changed it!",
-            "Look at Bolt the robot's face screen.");
+            "Bolt's screen says \"FOOTBALL MODE!\" That's not normal. Somebody changed it!",
+            "Look at Bolt's face screen.");
     }
 
     // Clue 2: a football next to Bolt, with ROHAN written on it
@@ -92,7 +92,7 @@ public class RobotFootballPuzzle : SpacePuzzle
         SchoolProps.Write(words, "ROHAN", Vector2.zero, 0.035f, new Color(0.1f, 0.2f, 0.7f));
 
         ClueBuilder.AddClue(clue.gameObject,
-            "The football Bolt is kicking has a name written on it in blue pen: ROHAN!",
+            "The football has a name on it: ROHAN!",
             "Look at the football next to Bolt.");
     }
 
@@ -108,7 +108,7 @@ public class RobotFootballPuzzle : SpacePuzzle
         PeopleBuilder.BuildCricketBall(clue, new Vector3(-0.1f, 0.1f, 0.1f));
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Bolt's settings panel is open: \"MODE CHANGED 9:45\". And on his charging pad lies a red CRICKET BALL!",
+            "Bolt's panel says \"MODE CHANGED 9:45\". A red cricket ball is on his charging pad!",
             "Look at Bolt's charging dock.");
     }
 
@@ -122,7 +122,7 @@ public class RobotFootballPuzzle : SpacePuzzle
         SchoolProps.Note(clue, new Vector3(0f, 0.004f, 0f), 0f, new Vector2(0.24f, 0.28f), "HOW TO TEACH\nBOLT FOOTBALL\n1. open the panel\n2. press green 3x\n3. say KICK!", 0.018f, new Color(0.1f, 0.2f, 0.7f));
 
         ClueBuilder.AddClue(clue.gameObject,
-            "In POD 1 - Rohan's pod: a note: \"HOW TO TEACH BOLT FOOTBALL. 1. open the panel. 2. press green 3 times. 3. say KICK!\"",
+            "In Rohan's pod (Pod 1): a note, \"HOW TO TEACH BOLT FOOTBALL\"!",
             "Look inside the sleeping pods.");
     }
 
@@ -134,7 +134,7 @@ public class RobotFootballPuzzle : SpacePuzzle
         CarnivalProps.Toolbox(clue, Vector3.zero, 20f, "DR. OSEI", true);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Dr. Osei's TOOLBOX is lying open near Bolt's dock, with a screwdriver missing! Was he fiddling with Bolt...? (He mends lots of things on the station - like the telescope.)",
-            "Look on the floor near Bolt's charging dock.");
+            "Dr. Osei's toolbox is open near Bolt's dock! (But he fixes lots of things, like the telescope.)",
+            "Look on the floor near Bolt's dock.");
     }
 }

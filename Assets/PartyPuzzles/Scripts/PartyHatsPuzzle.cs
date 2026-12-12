@@ -13,16 +13,14 @@ public class PartyHatsPuzzle : PartyPuzzle
     public override string Title => "Where Did the Party Hats Go?";
 
     public override string Story =>
-        "It's time to put on the party hats! But the little table by the front door is empty - every single hat has vanished!\n\n" +
-        "Who took them? Find all 3 clues.";
+        "It's party hat time! But every hat has vanished from the little table!\n\nWho took them? Find all 3 clues.";
 
     public override string Question => "Who took the party hats?";
 
     public override string Culprit => PartyPeople.Dadi;
 
     public override string SolvedText =>
-        "Correct! The hats' elastic kept snapping, so Dadi took them all to sew on new elastic - and left her glasses " +
-        "on the hat table. Thank you, Dadi! Now nobody's hat will fall off.";
+        "Correct! The elastic kept snapping, so Dadi took the hats to sew on new elastic. Thank you, Dadi!";
 
     // A wrong answer explains why that person did not do it
     public override string WrongTextFor(string suspectName)
@@ -77,8 +75,8 @@ public class PartyHatsPuzzle : PartyPuzzle
         Shapes.Part(PrimitiveType.Cube, "Glasses Bridge", new Vector3(0f, 0.025f, 0f), new Vector3(0.025f, 0.004f, 0.004f), frame, clue, false);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "The hat table is empty - except for a pair of old-fashioned reading glasses! Somebody took off their glasses here.",
-            "Look at the little table where the hats were. What was left behind?");
+            "The hat table is empty, except for a pair of reading glasses!",
+            "What was left on the hat table?");
     }
 
     // Clue 2: Dadi's open sewing box on the coffee table, with a card of new elastic, needles and thread
@@ -98,8 +96,8 @@ public class PartyHatsPuzzle : PartyPuzzle
         Shapes.Part(PrimitiveType.Sphere, "Pin Cushion", new Vector3(-0.1f, 0.1f, 0.06f), new Vector3(0.06f, 0.04f, 0.06f), new Color(0.85f, 0.15f, 0.2f), clue, false, 0.1f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "An open sewing box with \"DADI\" on the lid is on the coffee table. A new card of white elastic has been opened - some of it is cut off!",
-            "Somebody has been sewing. What is open on the coffee table?");
+            "Dadi's sewing box is open. Some new white elastic has been cut off!",
+            "What is open on the coffee table?");
     }
 
     // Clue 3: Dadi's knitting bag on the sofa, with the party hats inside (each with new elastic)
@@ -119,7 +117,7 @@ public class PartyHatsPuzzle : PartyPuzzle
         }
 
         ClueBuilder.AddClue(clue.gameObject,
-            "A knitting bag is on the sofa, next to a ball of wool - and all the party hats are inside it, each with a brand-new white elastic!",
-            "Look on the sofa. What is in the bag?");
+            "A knitting bag on the sofa has all the party hats inside, with new elastic!",
+            "What is in the bag on the sofa?");
     }
 }

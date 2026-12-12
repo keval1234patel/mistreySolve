@@ -25,9 +25,8 @@ public class CookieJarPuzzle : Puzzle
     public override string Title => "The Cookie Jar Thief";
 
     public override string Story =>
-        "Mom baked chocolate-chip cookies and hid the jar on top of the fridge, where the kids can't reach it. " +
-        "Now the jar is open and half of the cookies are gone!\n\n" +
-        "Find all 4 clues and figure out who took them. Think about it: who could reach that high?";
+        "Mom hid the cookie jar on top of the tall fridge. Now half the cookies are gone!\n\nFind all 4 clues. Who " +
+        "could reach that high?";
 
     public override string Question => "Who took the cookies?";
 
@@ -37,8 +36,8 @@ public class CookieJarPuzzle : Puzzle
     public override PuzzleDifficulty Difficulty => PuzzleDifficulty.Medium;
 
     public override string SolvedText =>
-        "Correct! Meera took the cookies. She dragged a chair to the fridge and climbed up - her pink shoes left marks on the seat - " +
-        "and a chocolate-chip cookie was still hiding in her hoodie pocket!";
+        "Correct! Meera stood on a chair to reach the jar. Her pink shoes marked the seat, and a cookie was in her " +
+        "pocket!";
 
     // A wrong answer explains why that person is not the culprit
     public override string WrongTextFor(string suspectName)
@@ -46,9 +45,9 @@ public class CookieJarPuzzle : Puzzle
         switch (suspectName)
         {
             case "Dad":
-                return "Not Dad! His biscuits are plain shop biscuits, not Mom's chocolate-chip cookies. And he is tall - he would not need a chair!";
+                return "Not Dad! His biscuits are plain, not chocolate-chip. And he's tall, so he wouldn't need a chair!";
             case "Rohan":
-                return "Not Rohan! The shoe marks on the chair are pink, but Rohan's shoes are red. Look again!";
+                return "Not Rohan! The marks on the chair are pink. Rohan's shoes are red.";
             default:
                 return WrongText;
         }
@@ -100,8 +99,8 @@ public class CookieJarPuzzle : Puzzle
             Shapes.Part(PrimitiveType.Cube, "Cookie Crumb", crumb, Vector3.one * 0.015f, CookieColor, new Vector3(0f, crumb.x * 200f, 0f), clue, false);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Mom's cookie jar on top of the fridge is open and half empty. They are chocolate-chip cookies. The fridge is very tall - a child could not reach it alone!",
-            "Mom hid the cookies somewhere high. Look up!");
+            "The cookie jar on top of the fridge is open and half empty. A child couldn't reach it alone!",
+            "Look up high!");
     }
 
     // Clue 2: a dining chair dragged to the fridge, with small pink shoe marks on the seat
@@ -122,8 +121,8 @@ public class CookieJarPuzzle : Puzzle
         }
 
         ClueBuilder.AddClue(clue.gameObject,
-            "A chair has been dragged next to the fridge. On the seat there are small shoe marks - pink ones! Someone small stood on it to reach the top.",
-            "How could someone small reach so high? Look for something to stand on.");
+            "A chair has been pulled next to the fridge. There are small pink shoe marks on the seat!",
+            "Look for something to stand on.");
     }
 
     // Clue 3 (misleading): Dad's plate of plain shop biscuits next to his coffee
@@ -143,8 +142,8 @@ public class CookieJarPuzzle : Puzzle
         Shapes.Part(PrimitiveType.Cube, "Packet Label", new Vector3(-0.009f, 0.025f, 0.145f), new Vector3(0.002f, 0.03f, 0.08f), Color.yellow, new Vector3(0f, 20f, 0f), clue, false, 0.5f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Dad has a plate of biscuits next to his coffee. But look closely: they are plain biscuits from a shop packet - no chocolate chips. And Dad is tall: why would he need a chair?",
-            "Someone near the coffee machine is eating a snack. Is it the same as the cookies in the jar?");
+            "Dad is eating plain biscuits with his coffee. No chocolate chips! And Dad is tall.",
+            "Look at the snack next to the coffee machine.");
     }
 
     // Clue 4: a chocolate-chip cookie peeking out of Meera's hoodie pocket, with crumbs around it
@@ -163,8 +162,8 @@ public class CookieJarPuzzle : Puzzle
             Shapes.Part(PrimitiveType.Cube, "Cookie Crumb", crumbs[i], Vector3.one * 0.012f, CookieColor, new Vector3(i * 30f, i * 45f, 0f), clue, false);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "There is a chocolate-chip cookie hiding in Meera's hoodie pocket, and crumbs all around it!",
-            "Where would you hide a cookie? Look at everyone's pockets.");
+            "There's a chocolate-chip cookie in Meera's hoodie pocket!",
+            "Look at everyone's pockets.");
     }
 
     // One round cookie or biscuit (a flat cylinder). withChips adds dark chocolate chips on top.
