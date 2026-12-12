@@ -155,9 +155,14 @@ public static class Shapes
         return m;
     }
 
-    // Grab Unity's built-in default material once (from a temporary cube) and remember it
+    // Get a plain Standard-shader material once and remember it.
+    // It comes from Resources/StandardShader: those small material files make sure Unity puts the
+    // Standard shader into the built game. (The places are built by code, so without them nothing
+    // in the build uses Standard, Unity leaves it out, and on a phone everything turns pink.)
+    // If that file is missing, Unity's built-in default material is used instead (from a temporary cube).
     static Material GetBaseMaterial()
     {
+        if (baseMaterial == null) baseMaterial = Resources.Load<Material>("StandardShader/Standard");
         if (baseMaterial == null)
         {
             GameObject temp = GameObject.CreatePrimitive(PrimitiveType.Cube);

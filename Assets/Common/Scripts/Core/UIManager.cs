@@ -161,6 +161,8 @@ public class UIManager : MonoBehaviour
     string nicknameDraft = "";        // what is typed in the box so far
     bool nicknameBoxNeedsFocus = true; // put the typing cursor in the box when it appears (ready to type)
     const string NicknameFieldName = "NicknameField";
+    bool nicknameBoxTapped;      // the box was tapped, so the phone's keyboard is open (see NicknameKeyboardShowing)
+    bool nicknameKeyboardWasUp;  // the keyboard was open last frame (to scroll to the box once when it opens)
 
     // True while the nickname box is on screen, so typed letters are not taken as shortcuts (like M for music)
     public static bool TypingName { get; private set; }
@@ -905,10 +907,15 @@ public class UIManager : MonoBehaviour
         return new Rect(x, Screen.height * 0.02f, width, height);
     }
 
-    // Where the Hints panel is drawn (left side, under the button)
+    // Where the Hints panel is drawn (left side, just under the top buttons).
+    // On a phone the buttons are taller (finger-sized), so the panel starts lower to stay clear of them;
+    // it then ends a little lower too and is a little wider, so it keeps about the same room for the hints.
     Rect HintsPanelRect()
     {
-        return new Rect(Screen.width * 0.02f, Screen.height * 0.1f, Screen.width * 0.27f, Screen.height * 0.6f);
+        float top = Mathf.Max(Screen.height * 0.1f, HintsButtonRect().yMax + TopBarGap);
+        float bottom = Mathf.Max(Screen.height * 0.7f, Mathf.Min(top + Screen.height * 0.6f, Screen.height * 0.74f));
+        float width = top > Screen.height * 0.1f ? Screen.width * 0.3f : Screen.width * 0.27f;
+        return new Rect(Screen.width * 0.02f, top, width, bottom - top);
     }
 
     // Show a message at the bottom of the screen for a few seconds (a clue, a tip...)
@@ -1069,6 +1076,7 @@ public class UIManager : MonoBehaviour
         changingNickname = true;
         nicknameDraft = PlayerProfile.Nickname;
         nicknameBoxNeedsFocus = true;
+        popupScroll = Vector2.zero; // start at the top of the popup
     }
 
     // Save what was typed (an empty name counts as skipping) and go on to the mysteries
@@ -1100,24 +1108,44 @@ public class UIManager : MonoBehaviour
 
         // Measure every line at the popup's width, then make the popup just tall enough
         const float padding = 25f, gap = 12f;
-        float width = Mathf.Min(Screen.width * 0.6f, Screen.height * 1.1f);
+        // Wide enough on a landscape phone that the title and the help text take fewer lines, so the whole popup fits
+        float width = Mathf.Min(Screen.width * 0.7f, Screen.height * 1.3f);
         float inner = width - padding * 2f;
         string preview = canSave ? "You will be: Detective " + PlayerProfile.Clean(nicknameDraft) : " ";
         float buttonHeight = ButtonHeight(0.07f);
         float fieldHeight = nicknameField.CalcHeight(new GUIContent("Ag"), inner);
         bool showRemove = changingNickname && PlayerProfile.HasNickname;
         int buttonRows = showRemove ? 3 : 2;
-        float height = padding * 2f
-                     + bigText.CalcHeight(new GUIContent(NicknameTitle), inner) + gap
-                     + nicknameInfoText.CalcHeight(new GUIContent(NicknameInfo), inner) + gap
-                     + fieldHeight + gap
-                     + centerText.CalcHeight(new GUIContent(preview), inner) + gap
-                     + buttonRows * (buttonHeight + 8f) + 20f; // a little room under the last button
-        height = Mathf.Min(height, Screen.height * 0.95f);
+        float fieldTop = padding
+                       + bigText.CalcHeight(new GUIContent(NicknameTitle), inner) + gap
+                       + nicknameInfoText.CalcHeight(new GUIContent(NicknameInfo), inner) + gap;
+        float previewBottom = fieldTop + fieldHeight + gap + centerText.CalcHeight(new GUIContent(preview), inner);
+        float height = previewBottom + gap
+                     + buttonRows * (buttonHeight + 8f) + 20f + padding  // a little room under the last button
+                     + buttonRows * 8f + 16f; // the buttons' and labels' own margins (so the last button is not cut off)
 
-        Rect box = new Rect((Screen.width - width) / 2f, (Screen.height - height) / 2f, width, height);
+        // On a phone the keyboard covers more than half of the screen. While it is open the popup only uses
+        // the space above it, and everything in the popup scrolls (drag it with a finger). When the keyboard
+        // first opens, the popup scrolls straight to the typing box, so the player can see the name they type.
+        const float margin = 10f;
+        float visibleBottom = Screen.height;
+        bool keyboardUp = NicknameKeyboardShowing();
+        if (keyboardUp) visibleBottom = Mathf.Max(KeyboardTopInGui(), Screen.height * 0.25f);
+        float visibleHeight = visibleBottom - margin * 2f;
+        if (!keyboardUp) visibleHeight = Screen.height * 0.95f;
+        height = Mathf.Min(height, visibleHeight);
+        float boxY = (visibleBottom - height) / 2f;
+
+        if (keyboardUp && !nicknameKeyboardWasUp)
+            popupScroll.y = Mathf.Max(0f, fieldTop - padding - gap); // the typing box at the top of what shows
+        if (!keyboardUp && nicknameKeyboardWasUp)
+            popupScroll = Vector2.zero; // keyboard closed: show the popup from the top again
+        nicknameKeyboardWasUp = keyboardUp;
+
+        Rect box = new Rect((Screen.width - width) / 2f, boxY, width, height);
         DrawPanel(box);
         GUILayout.BeginArea(Shrink(box, padding));
+        BeginPopupScroll(); // if the popup is taller than the space it has, it scrolls instead of being cut off
         GUILayout.Label(NicknameTitle, bigText);
         GUILayout.Space(gap);
         GUILayout.Label(NicknameInfo, nicknameInfoText);
@@ -1125,6 +1153,9 @@ public class UIManager : MonoBehaviour
 
         GUI.SetNextControlName(NicknameFieldName);
         nicknameDraft = GUILayout.TextField(nicknameDraft, PlayerProfile.MaxLength, nicknameField, GUILayout.Height(fieldHeight));
+        // A tap on the box opens the phone's keyboard (rawType: the box itself has already used the tap)
+        if (e.rawType == EventType.MouseDown && GUILayoutUtility.GetLastRect().Contains(e.mousePosition))
+            nicknameBoxTapped = true;
         if (nicknameBoxNeedsFocus && e.type == EventType.Repaint)
         {
             GUI.FocusControl(NicknameFieldName);
@@ -1152,7 +1183,31 @@ public class UIManager : MonoBehaviour
             PlayerProfile.Skip();
             FinishNickname();
         }
+        GUILayout.Space(20f); // a little room under the last button
+        EndPopupScroll();
         GUILayout.EndArea();
+    }
+
+    // True while the phone's keyboard is (most likely) open for the nickname box.
+    // Some phones never report the keyboard as visible, so a tap on the box also counts, for as long as
+    // the box keeps the typing cursor (pressing Done or Back on the keyboard takes it away).
+    bool NicknameKeyboardShowing()
+    {
+        if (!Touch || !TouchScreenKeyboard.isSupported) return false;
+        bool boxHasCursor = GUI.GetNameOfFocusedControl() == NicknameFieldName;
+        if (!boxHasCursor) nicknameBoxTapped = false;
+        return TouchScreenKeyboard.visible || (nicknameBoxTapped && boxHasCursor);
+    }
+
+    // Where the top of the phone's on-screen keyboard is, in the UI's own coordinates (from the top)
+    float KeyboardTopInGui()
+    {
+        float keyboardHeight = TouchScreenKeyboard.visible ? TouchScreenKeyboard.area.height : 0f;
+        // Some phones don't report the keyboard's size: assume a typical one
+        // (a Pixel's keyboard covers about 63% of the screen in landscape)
+        if (keyboardHeight < 1f) keyboardHeight = Screen.height * (Screen.width > Screen.height ? 0.66f : 0.42f);
+        keyboardHeight = Mathf.Min(keyboardHeight, Screen.height * 0.75f);
+        return ScreenToGui(new Vector2(0f, keyboardHeight)).y; // keyboardHeight pixels up from the bottom
     }
 
     // One clickable card: title, description and progress. Returns true when it is clicked.
