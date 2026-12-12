@@ -151,6 +151,7 @@ public class UIManager : MonoBehaviour
     GUIStyle hintFoundText;              // greyed-out text for hints of clues already found
     GUIStyle cardTitleText, cardDescriptionText, cardProgressText; // text on the category cards
     GUIStyle rowTitleText, rowLockedText, rowLockedCenterText;      // text on the puzzle list rows
+    GUIStyle rowTitleWrapText, rowLockedWrapText;                   // the same, for titles that need two lines
     GUIStyle inlineText;    // one-line bold text used inside rows of icons (never wraps)
     GUIStyle topBarButton;  // the Back / Hints / Story buttons in the top-left corner
     GUIStyle nicknameField; // the box where the detective nickname is typed
@@ -203,6 +204,105 @@ public class UIManager : MonoBehaviour
     {
         float usual = Screen.height * screenFraction;
         return Touch ? Mathf.Max(usual, TapHeight) : usual;
+    }
+
+    // ---------- A group of buttons laid out side by side ----------
+    // One button of a DrawButtonGroup: its words, what it does, and its look (null = the normal button)
+    struct GroupButton
+    {
+        public string label;
+        public System.Action onClick;
+        public GUIStyle style;
+        public GroupButton(string label, System.Action onClick, GUIStyle style = null)
+        { this.label = label; this.onClick = onClick; this.style = style; }
+    }
+
+    const float GroupButtonGap = 10f;      // space between two buttons (pixels)
+    const float GroupButtonPadding = 30f;  // room left round a button's words so they never touch its edges
+
+    // Draws buttons in one row when all their words fit, otherwise in rows of two (4 buttons make a 2 x 2 grid),
+    // otherwise one under another. Held upright (portrait) there are never more than two in a row.
+    // A long label may wrap onto two lines (when the button is tall enough) so the buttons can stay side by side.
+    // Every button keeps its full words, at the normal size: nothing is shrunk or cut off.
+    void DrawButtonGroup(float width, float height, params GroupButton[] buttons)
+    {
+        int count = buttons.Length;
+        if (count == 0) return;
+
+        // How wide each button needs to be: words on one line, and words on two lines
+        float[] oneLine = new float[count], twoLines = new float[count];
+        for (int i = 0; i < count; i++)
+        {
+            GUIStyle style = buttons[i].style ?? GUI.skin.button;
+            oneLine[i] = style.CalcSize(new GUIContent(buttons[i].label)).x + GroupButtonPadding;
+            twoLines[i] = oneLine[i];
+            bool roomForTwoLines = style.lineHeight * 2f + style.padding.vertical <= height;
+            if (roomForTwoLines && buttons[i].label.Contains(" "))
+            {
+                // Half the words on each line, but never narrower than the longest single word
+                float longestWord = 0f;
+                foreach (string word in buttons[i].label.Split(' '))
+                    longestWord = Mathf.Max(longestWord, style.CalcSize(new GUIContent(word)).x);
+                twoLines[i] = Mathf.Min(oneLine[i], Mathf.Max(longestWord, (oneLine[i] - GroupButtonPadding) * 0.6f) + GroupButtonPadding);
+            }
+        }
+
+        // Try everything in one row, then rows of two, then one per row; at each step one line first, then two
+        int perRow = Screen.width >= Screen.height ? count : Mathf.Min(count, 2);
+        float[] needed = oneLine;
+        while (perRow > 1)
+        {
+            if (RowsFit(oneLine, perRow, width)) { needed = oneLine; break; }
+            if (RowsFit(twoLines, perRow, width)) { needed = twoLines; break; }
+            perRow = perRow > 2 ? 2 : 1;
+        }
+        if (perRow == 1) needed = oneLine;
+
+        for (int start = 0; start < count; start += perRow)
+        {
+            int inRow = Mathf.Min(perRow, count - start);
+            float used = GroupButtonGap * (inRow - 1);
+            for (int i = start; i < start + inRow; i++) used += needed[i];
+            float extra = Mathf.Max(0f, width - used) / inRow; // spare room is shared out equally
+
+            if (start > 0) GUILayout.Space(GroupButtonGap);
+            GUILayout.BeginHorizontal();
+            for (int i = start; i < start + inRow; i++)
+            {
+                if (i > start) GUILayout.Space(GroupButtonGap);
+                float buttonWidth = inRow == 1 ? width : Mathf.Floor(needed[i] + extra);
+                GUIStyle style = WrappingCopy(buttons[i].style ?? GUI.skin.button); // wraps only if the words need it
+                if (GUILayout.Button(buttons[i].label, style, GUILayout.Width(buttonWidth), GUILayout.Height(height)))
+                    buttons[i].onClick?.Invoke();
+            }
+            GUILayout.EndHorizontal();
+        }
+    }
+
+    // A copy of a button style whose words wrap onto a new line, made once and kept
+    readonly Dictionary<GUIStyle, GUIStyle> wrappingStyles = new Dictionary<GUIStyle, GUIStyle>();
+    GUIStyle WrappingCopy(GUIStyle style)
+    {
+        if (style.wordWrap) return style;
+        if (!wrappingStyles.TryGetValue(style, out GUIStyle copy) || copy.fontSize != style.fontSize)
+        {
+            copy = new GUIStyle(style) { wordWrap = true };
+            wrappingStyles[style] = copy;
+        }
+        return copy;
+    }
+
+    // True when every row of 'perRow' buttons fits inside 'width'
+    static bool RowsFit(float[] needed, int perRow, float width)
+    {
+        for (int start = 0; start < needed.Length; start += perRow)
+        {
+            int inRow = Mathf.Min(perRow, needed.Length - start);
+            float used = GroupButtonGap * (inRow - 1);
+            for (int i = start; i < start + inRow; i++) used += needed[i];
+            if (used > width) return false;
+        }
+        return true;
     }
 
     // Extra height for buttons laid out by GUILayout (wrapping buttons in the notebook and the Hints panel)
@@ -1023,21 +1123,25 @@ public class UIManager : MonoBehaviour
     // The first screen: one big card per category. Clicking a card opens its puzzle list.
     void DrawCategoryPanel(GameManager game)
     {
-        Rect box = CenteredRect(0.7f, 0.8f);
+        Rect box = MenuPanelRect(0.7f, 0.8f);
         DrawPanel(box);
         Rect area = Shrink(box, 25);
         GUILayout.BeginArea(area);
         GUILayout.Label("Choose your mystery", bigText);
         string welcome = PlayerProfile.HasNickname ? "Welcome, " + PlayerProfile.DetectiveName + "! " : "";
         GUILayout.Label(welcome + "Where do you want to investigate today?", centerText);
-        DrawChangeNameButton();
-        GUILayout.Space(12);
-
-        // A case left half way last time: one big button to carry straight on
+        // A case left half way last time: a button to carry straight on, in the same row as "Change name"
         if (GameManager.TryGetSavedCase(out string savedTitle, out int savedCategory, out int savedPuzzle))
         {
-            if (GUILayout.Button("Continue your case: " + savedTitle, GUILayout.Height(ButtonHeight(0.07f))))
-                game.OpenSavedCase(savedCategory, savedPuzzle);
+            GUILayout.Space(6);
+            DrawButtonGroup(area.width, ButtonHeight(0.06f),
+                new GroupButton("Continue your case: " + savedTitle, () => game.OpenSavedCase(savedCategory, savedPuzzle)),
+                new GroupButton(ChangeNameLabel, StartChangingNickname, topBarButton));
+            GUILayout.Space(12);
+        }
+        else
+        {
+            DrawChangeNameButton();
             GUILayout.Space(12);
         }
 
@@ -1060,10 +1164,12 @@ public class UIManager : MonoBehaviour
     const string NicknameInfo = "Type a nickname, not your full name. We'll call you Detective (your name)! "
                               + "It stays on this device. You can skip this.";
 
+    static string ChangeNameLabel => PlayerProfile.HasNickname ? "Change name" : "Add a detective name";
+
     // The small "Change name" / "Add a detective name" button under the welcome line of the first screen
     void DrawChangeNameButton()
     {
-        string label = PlayerProfile.HasNickname ? "Change name" : "Add a detective name";
+        string label = ChangeNameLabel;
         GUILayout.BeginHorizontal();
         GUILayout.FlexibleSpace();
         if (GUILayout.Button(label, topBarButton, GUILayout.Height(ButtonHeight(0.05f)))) StartChangingNickname();
@@ -1258,7 +1364,7 @@ public class UIManager : MonoBehaviour
     void DrawPuzzleListPanel(GameManager game)
     {
         PuzzleCategory category = game.CurrentCategory;
-        Rect box = CenteredRect(0.8f, 0.85f);
+        Rect box = MenuPanelRect(0.8f, 0.85f);
         DrawPanel(box);
         Rect area = Shrink(box, 25);
         GUILayout.BeginArea(area);
@@ -1277,14 +1383,18 @@ public class UIManager : MonoBehaviour
         RememberListArea(ListPuzzles);
 
         GUILayout.Space(10);
+        // "Continue: (next puzzle)" and "Back to mysteries", side by side when they fit
         float buttonHeight = ButtonHeight(0.07f);
+        var buttons = new List<GroupButton>();
         if (!category.AllSolved)
         {
             // Quick way to carry on with the next new puzzle
             string next = category.Puzzles[category.NextPuzzleIndex].Title;
-            if (GUILayout.Button("Continue: " + next, GUILayout.Height(buttonHeight))) game.PlayPuzzle(category.NextPuzzleIndex);
+            int nextIndex = category.NextPuzzleIndex;
+            buttons.Add(new GroupButton("Continue: " + next, () => game.PlayPuzzle(nextIndex)));
         }
-        BackToCategoriesButton(game, buttonHeight * 0.8f);
+        buttons.Add(new GroupButton("Back to mysteries", game.BackToCategories));
+        DrawButtonGroup(area.width, buttonHeight, buttons.ToArray());
         GUILayout.EndArea();
     }
 
@@ -1292,25 +1402,37 @@ public class UIManager : MonoBehaviour
     void DrawPuzzleRow(GameManager game, PuzzleCategory category, int index, float width)
     {
         float rowHeight = ButtonHeight(PuzzleRowHeight) + (Touch ? 20f : 0f); // its Play button is finger-sized on a phone
-        Rect row = GUILayoutUtility.GetRect(width, rowHeight, GUILayout.Width(width), GUILayout.Height(rowHeight));
-
         bool unlocked = category.IsUnlocked(index);
         bool solved = category.IsSolved(index);
         bool isNext = unlocked && !solved; // the new puzzle waiting to be solved
+
+        // Place everything from the right: button, then stars, then magnifying glasses; the title gets the rest.
+        // Sizes come from the usual row height, so every row's icons line up even when a row grows.
+        float icon = (rowHeight - 20f) * 0.55f;
+        float buttonWidth = (width - 20f) * 0.18f;
+        float titleWidth = (width - 20f) - buttonWidth - 20f - icon * GameManager.MaxStars - 25f - icon * MaxDifficulty - 10f;
+
+        // A title too long for one line (small phones) wraps onto more lines, and the row grows to fit it
+        Puzzle puzzle = category.Puzzles[index];
+        string title = (index + 1) + ".  " + puzzle.Title;
+        GUIStyle titleStyle = unlocked ? rowTitleText : rowLockedText;
+        if (titleStyle.CalcSize(new GUIContent(title)).x > titleWidth)
+        {
+            titleStyle = unlocked ? rowTitleWrapText : rowLockedWrapText;
+            rowHeight = Mathf.Max(rowHeight, titleStyle.CalcHeight(new GUIContent(title), titleWidth) + 24f);
+        }
+
+        Rect row = GUILayoutUtility.GetRect(width, rowHeight, GUILayout.Width(width), GUILayout.Height(rowHeight));
         DrawPanel(row, !unlocked ? LockedRowColor : (isNext ? NextRowColor : CardColor));
 
-        // Place everything from the right: button, then stars, then magnifying glasses; the title gets the rest
         Rect inside = Shrink(row, 10);
-        float icon = inside.height * 0.55f;
         float iconY = inside.center.y - icon / 2f;
-        float buttonWidth = inside.width * 0.18f;
         Rect button = new Rect(inside.xMax - buttonWidth, inside.y, buttonWidth, inside.height);
         float starsX = button.x - 20f - icon * GameManager.MaxStars;
         float glassesX = starsX - 25f - icon * MaxDifficulty;
         Rect titleRect = new Rect(inside.x, inside.y, glassesX - 10f - inside.x, inside.height);
 
-        Puzzle puzzle = category.Puzzles[index];
-        GUI.Label(titleRect, (index + 1) + ".  " + puzzle.Title, unlocked ? rowTitleText : rowLockedText);
+        GUI.Label(titleRect, title, titleStyle);
 
         // Difficulty (magnifying glasses) and best stars, drawn as small pictures
         for (int k = 0; k < MaxDifficulty; k++)
@@ -1358,32 +1480,37 @@ public class UIManager : MonoBehaviour
         GUILayout.Space(10);
         // First time: "Start". Opened again later with P or the Story button: "Continue" (clues found are kept)
         if (greetingText != "") GUILayout.Label(greetingText, centerText); // the words of the last "Say hello"
+
+        // Up to 4 buttons, side by side when they fit (see DrawButtonGroup); the main one comes first
+        var buttons = new List<GroupButton>();
         if (game.CanResume)
         {
             // This case was started before: carry on, or begin again
             int found = game.IsTask ? game.ResumeStepsDone : game.ResumeCluesFound;
             string done = game.IsTask ? (found == 1 ? " step done" : " steps done") : (found == 1 ? " clue found" : " clues found");
             string carryOn = "Continue my case" + (found > 0 ? " (" + found + done + ")" : "");
-            if (GUILayout.Button(carryOn, GUILayout.Height(ButtonHeight(0.07f)))) game.ContinueSavedCase();
-            if (GUILayout.Button("Start again", GUILayout.Height(ButtonHeight(0.05f)))) game.StartCaseAgain();
+            buttons.Add(new GroupButton(carryOn, game.ContinueSavedCase));
+            buttons.Add(new GroupButton("Start again", game.StartCaseAgain));
         }
         else
         {
+            // First time: "Start". Opened again later with P or the Story button: "Continue" (clues found are kept)
             string startLabel = game.HasStarted ? (Touch ? "Continue" : "Continue (P)") : "Start";
-            if (GUILayout.Button(startLabel, GUILayout.Height(ButtonHeight(0.07f)))) game.StartGame();
+            buttons.Add(new GroupButton(startLabel, game.StartGame));
         }
 
         // Phones: once the tutorial has been seen, it can be played again from here
         if (Touch && !game.IsTask && !coachRunning && PlayerPrefs.GetInt(TutorialDoneKey, 0) == 1)
         {
-            if (GUILayout.Button("How to play", GUILayout.Height(ButtonHeight(0.05f))))
+            buttons.Add(new GroupButton("How to play", () =>
             {
                 ReplayTutorial();
                 if (game.CanResume) game.ContinueSavedCase(); // keep the clues already found
                 else game.StartGame();
-            }
+            }));
         }
-        BackToPuzzleListButton(game, ButtonHeight(0.05f));
+        buttons.Add(new GroupButton("Back to puzzle list", game.BackToPuzzleList));
+        DrawButtonGroup(Shrink(box, 25).width, ButtonHeight(0.07f), buttons.ToArray());
         GUILayout.EndArea();
     }
 
@@ -2446,6 +2573,7 @@ public class UIManager : MonoBehaviour
     {
         if (bigText != null && lastScreenHeight == Screen.height && stylesForTouch == Touch) return;
         lastScreenHeight = Screen.height;
+        wrappingStyles.Clear(); // the wrapping copies of the buttons must take the new text size too
         stylesForTouch = Touch;
 
         int baseSize = Mathf.Max(14, Screen.height / 32); // text size grows with the window
@@ -2488,6 +2616,8 @@ public class UIManager : MonoBehaviour
         rowLockedText = new GUIStyle(rowTitleText);
         rowLockedText.normal.textColor = new Color(0.55f, 0.57f, 0.63f);
         rowLockedCenterText = new GUIStyle(rowLockedText) { alignment = TextAnchor.MiddleCenter };
+        rowTitleWrapText = new GUIStyle(rowTitleText) { wordWrap = true };   // long titles on small phones
+        rowLockedWrapText = new GUIStyle(rowLockedText) { wordWrap = true };
         cardProgressText.normal.textColor = new Color(0.6f, 0.95f, 0.6f);
 
         // The message box text: it can show the not-yet-typed letters as see-through
@@ -2598,6 +2728,29 @@ public class UIManager : MonoBehaviour
     {
         float w = Screen.width * widthFraction, h = Screen.height * heightFraction;
         return new Rect((Screen.width - w) / 2, (Screen.height - h) / 2, w, h);
+    }
+
+    // Left edge of the Music / Vibration buttons shown on the menus of a phone (the screen's edge on a computer)
+    float SettingsButtonsLeft()
+    {
+        if (!Touch) return Screen.width;
+        float width = Mathf.Max(topBarButton.CalcSize(new GUIContent("Music: Off")).x,
+                                topBarButton.CalcSize(new GUIContent("Vibration: Off")).x) + TopBarTextPadding;
+        return Screen.width - width - Screen.width * 0.02f;
+    }
+
+    // A menu panel that never sits under the Music / Vibration buttons: in the middle when there is room,
+    // otherwise moved a little to the left, and only made narrower if moving is not enough (small phones)
+    Rect MenuPanelRect(float widthFraction, float heightFraction)
+    {
+        Rect r = CenteredRect(widthFraction, heightFraction);
+        float right = SettingsButtonsLeft() - Screen.width * 0.015f;
+        if (r.xMax > right)
+        {
+            r.x = Mathf.Max(Screen.width * 0.02f, right - r.width);
+            r.width = Mathf.Min(r.width, right - r.x);
+        }
+        return r;
     }
 
     // Shrink a rectangle by some padding on every side
