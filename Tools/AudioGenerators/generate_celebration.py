@@ -1,13 +1,17 @@
 """
 generate_celebration.py
 
-Creates puzzle_solved.wav: a 2-second celebration sound played when the player solves a puzzle.
-It mixes three parts, all built with maths (no recordings needed):
-  1. A happy rising fanfare (C - E - G - high C, then the full chord rings out)
-  2. Two firework "whistles" that shoot up and then go BANG
-  3. Lots of firecracker pops and crackles
+Creates puzzle_solved.wav: the celebration sound played when the player solves a puzzle.
+Everything is built with maths (no recordings needed), in STEREO so the fireworks come from
+the left and the right:
+  1. A happy rising fanfare (C - E - G - high C, then a full chord), soft brass with a little vibrato
+  2. Firework rockets: a rising whistle and "whoosh", then a deep BOOM with a sharp crack
+  3. A shower of tiny sparkle crackles falling after each bang
+  4. A string of firecracker pops (like a "ladi") going off quickly one after another
+  5. A short open-air echo on the fireworks, so they sound outdoors and not like static
 
-The file is saved straight into the Unity project's shared audio folder (Assets/Common/Audio).
+Only numpy is needed. The file is saved straight into the Unity project's shared audio folder
+(Assets/Common/Audio). Run:  python generate_celebration.py
 """
 
 # os builds file paths and creates folders
@@ -36,7 +40,7 @@ OUTPUT_FILE_NAME = "puzzle_solved.wav"
 SAMPLE_RATE = 44100
 
 # Total length of the sound in seconds
-DURATION_SECONDS = 2.0
+DURATION_SECONDS = 2.6
 
 # Same "random" crackers every time the script runs, so the sound does not change
 RANDOM_SEED = 7
@@ -44,49 +48,75 @@ RANDOM_SEED = 7
 # --- Fanfare ---
 # Notes of the rising tune in Hz: C5, E5, G5, C6
 FANFARE_NOTES_HZ = [523.25, 659.25, 783.99, 1046.50]
-# Time between one note and the next (seconds)
-FANFARE_NOTE_GAP = 0.11
-# How long each short note of the tune lasts (seconds)
-FANFARE_NOTE_LENGTH = 0.18
-# When the final chord starts (right after the last note of the tune)
-FANFARE_CHORD_START = FANFARE_NOTE_GAP * len(FANFARE_NOTES_HZ)
-# How fast the final chord fades away (bigger = shorter)
-FANFARE_CHORD_DECAY = 1.6
-# Loudness of the fanfare compared to the other parts (0..1)
-FANFARE_VOLUME = 0.45
+# The final chord: the tune's notes plus a low C4 underneath for a fuller sound
+CHORD_NOTES_HZ = [261.63] + FANFARE_NOTES_HZ
+FANFARE_NOTE_GAP = 0.11        # time between one note and the next (seconds)
+FANFARE_NOTE_LENGTH = 0.2      # how long each short note of the tune lasts (seconds)
+FANFARE_CHORD_START = FANFARE_NOTE_GAP * len(FANFARE_NOTES_HZ)  # right after the last note
+FANFARE_CHORD_DECAY = 1.3      # how fast the final chord fades away (bigger = shorter)
+FANFARE_ATTACK = 0.018         # seconds for a note to swell in (soft, like a real horn)
+BRASS_HARMONICS = 8            # how many overtones make the brass sound
+VIBRATO_HZ = 5.5               # speed of the gentle wobble on the chord
+VIBRATO_DEPTH = 0.004          # size of the wobble (0.4% of the pitch)
+DETUNE = 0.0025                # left and right are tuned a tiny bit apart, so the chord sounds wide
+FANFARE_VOLUME = 0.5
 
-# --- Firework whistles ---
-# Each whistle: start time, how long it rises (seconds), start pitch and end pitch (Hz)
-WHISTLES = [
-    (0.05, 0.35, 900.0, 2600.0),
-    (0.55, 0.30, 1100.0, 3000.0),
+# --- Firework rockets ---
+# Each rocket: launch time, rise time (seconds), whistle start and end pitch (Hz), pan (-1 left .. +1 right)
+ROCKETS = [
+    (0.02, 0.38, 900.0, 2400.0, -0.6),
+    (0.40, 0.32, 1100.0, 2900.0, 0.6),
+    (0.78, 0.30, 1000.0, 2700.0, 0.0),
 ]
-WHISTLE_VOLUME = 0.12
+WHISTLE_VOLUME = 0.07          # the whistle is quiet: it is the bang that matters
+WHOOSH_VOLUME = 0.10           # the airy "fsssh" of the rocket going up
 
-# --- Bangs and crackers ---
-# A big bang at the top of each whistle
-BANG_VOLUME = 0.9
-BANG_LENGTH = 0.25           # seconds the bang's noise lasts
-BANG_DECAY = 25.0            # how fast a bang dies away
-# Small firecracker pops scattered over the sound
-CRACKER_COUNT = 22
-CRACKER_FIRST_TIME = 0.35    # no pops before this time (seconds)
-CRACKER_LAST_TIME = 1.75     # no pops after this time (seconds)
-CRACKER_LENGTH = 0.04        # seconds each pop lasts
-CRACKER_DECAY = 120.0        # pops are very short and sharp
-CRACKER_MIN_VOLUME = 0.25
-CRACKER_MAX_VOLUME = 0.6
-# Fizzy crackle (tiny random clicks) after each bang, like sparkles falling
-CRACKLE_LENGTH = 0.45        # seconds of crackle after a bang
-CRACKLE_CLICKS_PER_SECOND = 260
-CRACKLE_VOLUME = 0.35
+# --- Bangs ---
+BOOM_START_HZ = 110.0          # the deep thump starts here and drops...
+BOOM_END_HZ = 42.0             # ...to here
+BOOM_DECAY = 9.0               # how fast the thump dies away
+BOOM_LENGTH = 0.6              # seconds
+BOOM_VOLUME = 0.8
+CRACK_DECAY = 22.0             # the sharp "crack" on top of the boom
+CRACK_LENGTH = 0.35
+CRACK_VOLUME = 0.55
+CRACK_CUTOFF_HZ = 4500.0       # take the harsh hiss off the crack (above this it is softened)
+
+# --- Sparkle crackle after each bang ---
+SPARKLES_PER_BANG = 90         # how many tiny crackles fall after each bang
+SPARKLE_SPREAD = 0.9           # seconds over which they fall
+SPARKLE_LENGTH = 0.006         # each crackle lasts a few milliseconds
+SPARKLE_VOLUME = 0.22
+SPARKLE_LOW_HZ = 2000.0        # crackles are bright, but not hissy
+SPARKLE_HIGH_HZ = 9000.0
+
+# --- Firecracker string (ladi) ---
+LADI_START = 0.55              # when the string of crackers starts (seconds)
+LADI_END = 1.85                # when it stops
+LADI_MIN_GAP = 0.035           # shortest time between two pops
+LADI_MAX_GAP = 0.11            # longest time between two pops
+POP_LENGTH = 0.05              # each pop lasts this long (seconds)
+POP_DECAY = 70.0               # pops are short and snappy
+POP_LOW_HZ = 700.0             # the "pop" colour: between these pitches
+POP_HIGH_HZ = 3500.0
+POP_THUMP_HZ = 160.0           # a tiny low thump under each pop gives it body
+POP_MIN_VOLUME = 0.25
+POP_MAX_VOLUME = 0.55
+
+# --- Open-air echo (reverb) on the fireworks ---
+REVERB_SECONDS = 0.9           # how long the echo rings
+REVERB_DECAY = 6.0             # how fast it fades
+REVERB_CUTOFF_HZ = 5000.0      # the echo is a bit darker than the bang, like in real life
+REVERB_MIX = 0.35              # how much echo is added
+FANFARE_REVERB_MIX = 0.12      # a little echo on the fanfare too, so it sits in the same place
 
 # --- Final mix ---
-FADE_OUT_SECONDS = 0.15      # smooth fade at the very end so it does not click
-PEAK_VOLUME = 0.9            # loudest point after mixing (kept below 1 so it never distorts)
-MAX_16BIT_SAMPLE = 32767     # largest value a 16-bit audio sample can hold
-BYTES_PER_SAMPLE = 2         # 16-bit audio = 2 bytes per sample
-MONO_CHANNELS = 1            # one channel (Unity plays it in the middle)
+FIREWORKS_LEVEL = 0.75         # fireworks compared to the fanfare (so the tune is always heard)
+FADE_OUT_SECONDS = 0.25        # smooth fade at the very end so it does not click
+PEAK_VOLUME = 0.89             # loudest point after mixing (about -1 dB, so it never distorts)
+MAX_16BIT_SAMPLE = 32767       # largest value a 16-bit audio sample can hold
+BYTES_PER_SAMPLE = 2           # 16-bit audio = 2 bytes per sample
+STEREO_CHANNELS = 2            # left and right
 
 
 # ---------------------------------------------------------------------------
@@ -103,119 +133,184 @@ def to_sample(seconds, total_samples):
     return max(0, min(total_samples, int(seconds * SAMPLE_RATE)))
 
 
-# A bright, brass-like tone: the main note plus a few quieter harmonics (higher copies of it)
-def brassy_tone(frequency, time):
-    return (np.sin(2 * np.pi * frequency * time)
-            + 0.5 * np.sin(2 * np.pi * frequency * 2 * time)
-            + 0.25 * np.sin(2 * np.pi * frequency * 3 * time)
-            + 0.12 * np.sin(2 * np.pi * frequency * 4 * time)) / 1.87  # divide so it stays within -1..1
+# Keep only the pitches between low_hz and high_hz (a "band-pass" filter), using the FFT.
+# low_hz = 0 keeps everything below high_hz (a "low-pass" filter).
+def band_pass(signal, low_hz, high_hz):
+    spectrum = np.fft.rfft(signal)
+    frequencies = np.fft.rfftfreq(len(signal), 1.0 / SAMPLE_RATE)
+    # A soft edge (instead of a hard cut) so the filter does not ring
+    keep = np.clip((frequencies - low_hz * 0.7) / (low_hz * 0.3 + 1e-9), 0.0, 1.0) if low_hz > 0 else np.ones_like(frequencies)
+    keep *= np.clip((high_hz * 1.3 - frequencies) / (high_hz * 0.3), 0.0, 1.0)
+    return np.fft.irfft(spectrum * keep, n=len(signal))
 
 
-# Part 1: the rising fanfare tune and its final ringing chord
+# Put a mono sound at a place between left (-1) and right (+1), keeping the loudness even
+def pan(mono, position):
+    angle = (position + 1.0) * np.pi / 4.0      # -1..+1  ->  0..90 degrees
+    return np.stack([mono * np.cos(angle), mono * np.sin(angle)])
+
+
+# Add a short sound (stereo, shape [2, n]) into the big stereo sound at a time in seconds
+def add_at(target, piece, at_time):
+    start = to_sample(at_time, target.shape[1])
+    end = min(target.shape[1], start + piece.shape[1])
+    if end > start:
+        target[:, start:end] += piece[:, :end - start]
+
+
+# A warm brass note: overtones that get quieter as they go up (like a trumpet or horn).
+# 'frequency' can be a single number or an array (for vibrato).
+def brass_tone(frequency, time):
+    phase = 2 * np.pi * np.cumsum(np.broadcast_to(frequency, time.shape)) / SAMPLE_RATE
+    tone = np.zeros_like(time)
+    for harmonic in range(1, BRASS_HARMONICS + 1):
+        tone += np.sin(harmonic * phase) / (harmonic ** 1.3)
+    return tone / 2.0  # keep it roughly within -1..1
+
+
+# ---------------------------------------------------------------------------
+# The parts of the sound
+# ---------------------------------------------------------------------------
+
+# Part 1: the rising fanfare tune and its final ringing chord (stereo)
 def build_fanfare(time):
-    sound = np.zeros_like(time)
     total = len(time)
+    sound = np.zeros((2, total))
 
-    # The short notes of the tune, one after another
+    # The short notes of the tune, one after another, in the middle
     for index, frequency in enumerate(FANFARE_NOTES_HZ):
         start = to_sample(index * FANFARE_NOTE_GAP, total)
         end = to_sample(index * FANFARE_NOTE_GAP + FANFARE_NOTE_LENGTH, total)
         local_time = time[start:end] - time[start]
-        # Quick attack, then a gentle fade, so each note sounds "plucked" and clear
-        envelope = np.minimum(1.0, local_time / 0.01) * np.exp(-6.0 * local_time)
-        sound[start:end] += brassy_tone(frequency, local_time) * envelope
+        # Soft swell in, then a gentle fade, so each note sounds blown rather than beeped
+        envelope = np.minimum(1.0, local_time / FANFARE_ATTACK) * np.exp(-5.0 * local_time)
+        note = brass_tone(frequency, local_time) * envelope
+        sound[:, start:end] += note
 
-    # The final chord: all four notes together, slowly fading out
+    # The final chord: all notes together with a gentle vibrato, slowly fading out.
+    # Left and right are tuned a hair apart, which makes the chord sound wide and rich.
     start = to_sample(FANFARE_CHORD_START, total)
     local_time = time[start:] - time[start]
-    envelope = np.minimum(1.0, local_time / 0.02) * np.exp(-FANFARE_CHORD_DECAY * local_time)
-    chord = sum(brassy_tone(frequency, local_time) for frequency in FANFARE_NOTES_HZ) / len(FANFARE_NOTES_HZ)
-    sound[start:] += chord * envelope
+    envelope = np.minimum(1.0, local_time / (FANFARE_ATTACK * 2)) * np.exp(-FANFARE_CHORD_DECAY * local_time)
+    wobble = 1.0 + VIBRATO_DEPTH * np.sin(2 * np.pi * VIBRATO_HZ * local_time) * np.minimum(1.0, local_time / 0.3)
+    for side, detune in ((0, 1.0 - DETUNE), (1, 1.0 + DETUNE)):
+        chord = sum(brass_tone(f * detune * wobble, local_time) for f in CHORD_NOTES_HZ) / len(CHORD_NOTES_HZ)
+        sound[side, start:] += chord * envelope * 1.4
 
     return sound * FANFARE_VOLUME
 
 
-# Part 2: firework whistles that rise in pitch. Returns the sound and the time each one ends (where it bangs).
-def build_whistles(time):
-    sound = np.zeros_like(time)
-    total = len(time)
-    bang_times = []
-
-    for start_time, rise_time, start_hz, end_hz in WHISTLES:
-        start = to_sample(start_time, total)
-        end = to_sample(start_time + rise_time, total)
-        local_time = time[start:end] - time[start]
-        # Pitch slides smoothly from start_hz to end_hz; the phase is the running total of the pitch
-        frequency = start_hz + (end_hz - start_hz) * (local_time / rise_time)
-        phase = 2 * np.pi * np.cumsum(frequency) / SAMPLE_RATE
-        # Gets a little louder as it rises
-        envelope = 0.3 + 0.7 * (local_time / rise_time)
-        sound[start:end] += np.sin(phase) * envelope
-        bang_times.append(start_time + rise_time)
-
-    return sound * WHISTLE_VOLUME, bang_times
+# Part 2: one rocket going up: a rising whistle plus an airy whoosh. Returns stereo [2, n].
+def build_rocket(rng, rise_time, start_hz, end_hz, position):
+    samples = int(rise_time * SAMPLE_RATE)
+    local_time = np.arange(samples) / SAMPLE_RATE
+    progress = local_time / rise_time
+    # Whistle: the pitch slides up; the phase is the running total of the pitch
+    frequency = start_hz + (end_hz - start_hz) * progress
+    whistle = np.sin(2 * np.pi * np.cumsum(frequency) / SAMPLE_RATE) * (0.3 + 0.7 * progress) * WHISTLE_VOLUME
+    # Whoosh: soft noise that gets brighter and louder as the rocket climbs
+    whoosh = band_pass(rng.uniform(-1, 1, samples), 1500.0, 7000.0) * progress ** 1.5 * WHOOSH_VOLUME
+    fade_in = np.minimum(1.0, local_time / 0.03)
+    return pan((whistle + whoosh) * fade_in, position)
 
 
-# One burst of noise that dies away quickly (the "crack" of a firework or cracker)
-def add_noise_burst(sound, rng, at_time, length, decay, volume):
-    total = len(sound)
-    start = to_sample(at_time, total)
-    end = to_sample(at_time + length, total)
-    local_time = np.arange(end - start) / SAMPLE_RATE
-    noise = rng.uniform(-1.0, 1.0, end - start)
-    sound[start:end] += noise * np.exp(-decay * local_time) * volume
+# Part 3: one firework bang: a deep falling BOOM, a sharp crack, and a shower of sparkles. Stereo [2, n].
+def build_bang(rng, position):
+    samples = int(max(BOOM_LENGTH, SPARKLE_SPREAD + 0.05) * SAMPLE_RATE)
+    local_time = np.arange(samples) / SAMPLE_RATE
+
+    # Boom: a low tone whose pitch falls quickly, like the thump you feel in your chest
+    boom_frequency = BOOM_END_HZ + (BOOM_START_HZ - BOOM_END_HZ) * np.exp(-12.0 * local_time)
+    boom = np.sin(2 * np.pi * np.cumsum(boom_frequency) / SAMPLE_RATE)
+    boom *= np.minimum(1.0, local_time / 0.003) * np.exp(-BOOM_DECAY * local_time) * BOOM_VOLUME
+
+    # Crack: noise with the harsh top taken off, very fast attack, quick decay
+    crack = band_pass(rng.uniform(-1, 1, samples), 0.0, CRACK_CUTOFF_HZ)
+    crack *= np.minimum(1.0, local_time / 0.001) * np.exp(-CRACK_DECAY * local_time) * CRACK_VOLUME
+
+    stereo = pan(boom + crack, position)
+
+    # Sparkles: many tiny bright crackles, bunched just after the bang and thinning out,
+    # each at its own spot around the bang so the shower spreads out
+    sparkle_samples = int(SPARKLE_LENGTH * SAMPLE_RATE)
+    sparkle_time = np.arange(sparkle_samples) / SAMPLE_RATE
+    for _ in range(SPARKLES_PER_BANG):
+        delay = 0.04 + SPARKLE_SPREAD * rng.random() ** 1.8
+        loudness = SPARKLE_VOLUME * (1.0 - delay / (SPARKLE_SPREAD + 0.05)) * rng.uniform(0.4, 1.0)
+        crackle = band_pass(rng.uniform(-1, 1, sparkle_samples), SPARKLE_LOW_HZ, SPARKLE_HIGH_HZ)
+        crackle *= np.exp(-900.0 * sparkle_time) * loudness
+        spot = np.clip(position + rng.uniform(-0.6, 0.6), -1.0, 1.0)
+        add_at(stereo, pan(crackle, spot), delay)
+
+    return stereo
 
 
-# Fizzy crackle: lots of tiny single-sample clicks that get fewer and quieter over time
-def add_crackle(sound, rng, at_time):
-    total = len(sound)
-    click_count = int(CRACKLE_CLICKS_PER_SECOND * CRACKLE_LENGTH)
-    for _ in range(click_count):
-        # Clicks are bunched near the bang and thin out later
-        delay = CRACKLE_LENGTH * rng.random() ** 2
-        position = to_sample(at_time + delay, total)
-        if position < total:
-            fade = 1.0 - delay / CRACKLE_LENGTH
-            sound[position] += rng.choice([-1.0, 1.0]) * CRACKLE_VOLUME * fade
+# Part 4: a string of firecracker pops going off quickly, all across the stereo field
+def build_ladi(rng, total):
+    sound = np.zeros((2, total))
+    pop_samples = int(POP_LENGTH * SAMPLE_RATE)
+    pop_time = np.arange(pop_samples) / SAMPLE_RATE
 
-
-# Part 3: the big bangs (at the top of each whistle), random cracker pops, and crackles
-def build_crackers(time, bang_times, rng):
-    sound = np.zeros_like(time)
-
-    # A big bang and a shower of crackle at the top of each whistle
-    for bang_time in bang_times:
-        add_noise_burst(sound, rng, bang_time, BANG_LENGTH, BANG_DECAY, BANG_VOLUME)
-        add_crackle(sound, rng, bang_time)
-
-    # Small firecracker pops at random times, each with its own loudness
-    for _ in range(CRACKER_COUNT):
-        pop_time = rng.uniform(CRACKER_FIRST_TIME, CRACKER_LAST_TIME)
-        volume = rng.uniform(CRACKER_MIN_VOLUME, CRACKER_MAX_VOLUME)
-        add_noise_burst(sound, rng, pop_time, CRACKER_LENGTH, CRACKER_DECAY, volume)
+    at_time = LADI_START
+    while at_time < LADI_END:
+        # Each pop: a snappy burst of noise in the "pop" pitch range, plus a tiny low thump for body
+        snap = band_pass(rng.uniform(-1, 1, pop_samples), POP_LOW_HZ, POP_HIGH_HZ)
+        thump = np.sin(2 * np.pi * POP_THUMP_HZ * rng.uniform(0.8, 1.25) * pop_time) * 0.6
+        pop = (snap + thump) * np.minimum(1.0, pop_time / 0.0008) * np.exp(-POP_DECAY * pop_time)
+        # The string gets a little quieter towards its end, like the last crackers fizzling out
+        fizzle = 1.0 - 0.5 * (at_time - LADI_START) / (LADI_END - LADI_START)
+        pop *= rng.uniform(POP_MIN_VOLUME, POP_MAX_VOLUME) * fizzle
+        add_at(sound, pan(pop, rng.uniform(-0.8, 0.8)), at_time)
+        at_time += rng.uniform(LADI_MIN_GAP, LADI_MAX_GAP)
 
     return sound
 
 
-# Mix all parts, make the loudest point PEAK_VOLUME, and fade the very end
-def mix_and_finish(parts, time):
-    mixed = sum(parts)
+# The open-air echo: a fading cloud of soft noise. Mixing a sound through it (convolution)
+# gives that "outdoors" ring after each bang. Left and right get different echoes, for width.
+def build_reverb(rng):
+    samples = int(REVERB_SECONDS * SAMPLE_RATE)
+    local_time = np.arange(samples) / SAMPLE_RATE
+    echo = np.zeros((2, samples))
+    for side in range(2):
+        cloud = band_pass(rng.uniform(-1, 1, samples), 0.0, REVERB_CUTOFF_HZ)
+        echo[side] = cloud * np.exp(-REVERB_DECAY * local_time) * np.minimum(1.0, local_time / 0.01)
+        echo[side] /= np.sqrt(np.sum(echo[side] ** 2))  # same loudness as the dry sound
+    return echo
+
+
+# Run a stereo sound through the echo (fast convolution with the FFT)
+def apply_reverb(sound, echo, mix):
+    total = sound.shape[1]
+    size = total + echo.shape[1]
+    wet = np.zeros_like(sound)
+    for side in range(2):
+        wet[side] = np.fft.irfft(np.fft.rfft(sound[side], size) * np.fft.rfft(echo[side], size), size)[:total]
+    return sound + wet * mix
+
+
+# Mix the fanfare and the fireworks, level it out, and fade the very end
+def mix_and_finish(fanfare, fireworks, time):
+    mixed = fanfare + fireworks * FIREWORKS_LEVEL
+
+    # Gentle limiter: loud peaks (the booms) are rounded off instead of pushing everything else down,
+    # so the fanfare stays clearly audible
+    mixed = np.tanh(mixed * 1.4) / np.tanh(1.4)
     mixed = mixed / np.max(np.abs(mixed)) * PEAK_VOLUME
 
-    # Linear fade-out over the last FADE_OUT_SECONDS
-    fade_start = DURATION_SECONDS - FADE_OUT_SECONDS
+    # Smooth fade-out over the last FADE_OUT_SECONDS
     fade = np.clip((DURATION_SECONDS - time) / FADE_OUT_SECONDS, 0.0, 1.0)
-    mixed = np.where(time > fade_start, mixed * fade, mixed)
-    return mixed
+    return mixed * fade
 
 
-# Save the sound as a mono 16-bit .wav file. Returns the file path.
+# Save the sound as a stereo 16-bit .wav file. Returns the file path.
 def save_wav(sound):
     os.makedirs(OUTPUT_FOLDER, exist_ok=True)  # no error if the folder already exists
     output_path = os.path.join(OUTPUT_FOLDER, OUTPUT_FILE_NAME)
-    samples = (sound * MAX_16BIT_SAMPLE).astype("<i2")  # "<i2" = little-endian 16-bit, what .wav expects
+    # .wav stores stereo as left, right, left, right... ("<i2" = little-endian 16-bit)
+    samples = (sound.T * MAX_16BIT_SAMPLE).astype("<i2")
     with wave.open(output_path, "wb") as wav_file:
-        wav_file.setnchannels(MONO_CHANNELS)
+        wav_file.setnchannels(STEREO_CHANNELS)
         wav_file.setsampwidth(BYTES_PER_SAMPLE)
         wav_file.setframerate(SAMPLE_RATE)
         wav_file.writeframes(samples.tobytes())
@@ -228,14 +323,25 @@ def save_wav(sound):
 
 # Build every part, mix them and save the file
 def main():
-    rng = np.random.default_rng(RANDOM_SEED)  # random numbers for the noise and cracker times
+    rng = np.random.default_rng(RANDOM_SEED)  # random numbers for the noise, timings and positions
     time = make_time_axis()
+    total = len(time)
 
     fanfare = build_fanfare(time)
-    whistles, bang_times = build_whistles(time)
-    crackers = build_crackers(time, bang_times, rng)
 
-    sound = mix_and_finish([fanfare, whistles, crackers], time)
+    # Fireworks: each rocket rises, then bangs with sparkles; the cracker string pops in between
+    fireworks = np.zeros((2, total))
+    for launch, rise_time, start_hz, end_hz, position in ROCKETS:
+        add_at(fireworks, build_rocket(rng, rise_time, start_hz, end_hz, position), launch)
+        add_at(fireworks, build_bang(rng, position), launch + rise_time)
+    fireworks += build_ladi(rng, total)
+
+    # The echo makes the fireworks sound outdoors; a touch of it on the fanfare puts it in the same place
+    echo = build_reverb(rng)
+    fireworks = apply_reverb(fireworks, echo, REVERB_MIX)
+    fanfare = apply_reverb(fanfare, echo, FANFARE_REVERB_MIX)
+
+    sound = mix_and_finish(fanfare, fireworks, time)
     try:
         print("Created", save_wav(sound))
     except OSError as error:
