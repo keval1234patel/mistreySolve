@@ -14,16 +14,24 @@ using UnityEngine;
 // offer the video (the normal "costs 1 star" help is still there).
 public class RewardedAds : MonoBehaviour
 {
-    // Google's TEST ad unit for rewarded ads: it always gives a test ad, and tapping it is safe.
-    // Before the game goes on the Play Store, put the real rewarded ad unit ID from the AdMob website here
-    // (and the real App ID in Assets/GoogleMobileAds/Resources/GoogleMobileAdsSettings.asset).
+    // The game's real rewarded ad unit ("Rewarded_FreeSparkle" on the AdMob website).
+    // (The app's AdMob App ID is in Assets/GoogleMobileAds/Resources/GoogleMobileAdsSettings.asset.)
+    // iOS uses Google's test unit until the game has an iOS app in AdMob.
 #if UNITY_ANDROID
-    const string AdUnitId = "ca-app-pub-3940256099942544/5224354917";
+    const string AdUnitId = "ca-app-pub-5321762912679333/3914079177";
 #elif UNITY_IOS
     const string AdUnitId = "ca-app-pub-3940256099942544/1712485313";
 #else
     const string AdUnitId = "unused";
 #endif
+
+    // Phones that always get TEST ads, even with the real ad unit, so the developer can tap them safely
+    // (tapping your own real ads can get the AdMob account suspended). Add a phone's ID from its log:
+    // look for "Use RequestConfiguration.Builder().setTestDeviceIds(...)" in adb logcat.
+    static readonly System.Collections.Generic.List<string> TestDeviceIds = new System.Collections.Generic.List<string>
+    {
+        "3D1AF44BB5D27883D812EE6C046A4AC5", // developer's Pixel 7a
+    };
 
     // How long to wait before trying again after an ad failed to load (seconds)
     const float RetryDelay = 30f;
@@ -57,6 +65,7 @@ public class RewardedAds : MonoBehaviour
         {
             AgeRestrictedTreatment = GoogleMobileAds.Api.AgeRestrictedTreatment.Child,
             MaxAdContentRating = MaxAdContentRating.G,
+            TestDeviceIds = TestDeviceIds,
         });
 
         MobileAds.Initialize(status => OnMainThread(() =>

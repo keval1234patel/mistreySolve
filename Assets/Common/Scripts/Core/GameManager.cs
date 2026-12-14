@@ -57,14 +57,52 @@ public class GameManager : MonoBehaviour
     public AudioClip puzzleSolvedClip;
 
     // ---------- Stars (the reward for solving a puzzle well) ----------
-    // 3 stars = no hints and no wrong answers. Using hints costs 1 star, and so does each wrong answer
-    // and each detective tip after the first (free) one, and each clue the game finds for the player.
+    // 3 stars = no hints and no wrong answers. Reading the hints costs 1 star (once: after that every hint is
+    // free), and so does each wrong answer, each detective tip after the first (free) one, and each clue the
+    // game helps with. Opening the Hints panel just to look costs nothing.
     // Solving a puzzle always earns at least 1 star.
     public const int MaxStars = 3;
     const int LeastStars = 1;
 
-    // True once the player has opened the Hints panel in this puzzle
+    // True once the player has paid a star to read the hints in this puzzle (then every hint is shown)
     public bool HintsUsed { get; private set; }
+
+    // ---------- Hints read one at a time ----------
+    // The hints are covered until the player asks for one. The first one costs a star, or a short video.
+    // After a star has been paid, every hint is shown. A hint read with a video costs nothing.
+    readonly HashSet<int> hintsShownFree = new HashSet<int>(); // hints read with a video (their number in the list)
+
+    // True if hint number i (as listed in the Hints panel) can be read
+    public bool IsHintShown(int i) => HintsUsed || hintsShownFree.Contains(i);
+
+    // Show hint number i: with a star (free = false: then every hint is shown) or with a video (free = true)
+    public void ShowHint(int i, bool free)
+    {
+        if (free) hintsShownFree.Add(i);
+        else HintsUsed = true;
+    }
+
+    // ---------- Free help with a short video (an ad) ----------
+    // Wherever help costs a star, the player may watch a short video instead and get it free.
+    // At most 3 videos in each mystery, and none in the very first one (the tutorial case).
+    public const int MaxHelpVideos = 3;
+    int helpVideosWatched;
+
+    // How many free videos are left in this puzzle
+    public int HelpVideosLeft
+    {
+        get
+        {
+            bool firstCase = CurrentCategory == PuzzleLibrary.Categories[0] && PuzzleIndex == 0;
+            return firstCase ? 0 : Mathf.Max(0, MaxHelpVideos - helpVideosWatched);
+        }
+    }
+
+    // True if a free video can be offered right now (one is loaded, so never offline, and some are left)
+    public bool CanWatchHelpVideo => HelpVideosLeft > 0 && RewardedAds.IsReady;
+
+    // Called when a video was watched to the end (its help is then given free)
+    public void OnHelpVideoWatched() => helpVideosWatched++;
 
     // How many times the player picked the wrong suspect in this puzzle
     public int WrongAnswers { get; private set; }
@@ -77,7 +115,7 @@ public class GameManager : MonoBehaviour
 
     // Stars the player can still get if they solve it right now (shown in the Hints panel).
     // Detective tips: the first is free, and each one after it costs a star.
-    public int StarsStillPossible => Mathf.Max(LeastStars, MaxStars - (HintsUsed ? 1 : 0) - WrongAnswers - Mathf.Max(0, TipsUsed - FreeTips) - CluesRevealed);
+    public int StarsStillPossible => Mathf.Max(LeastStars, MaxStars - (HintsUsed ? 1 : 0) - WrongAnswers - Mathf.Max(0, TipsUsed - FreeTips - tipsByVideo) - CluesRevealed - helpedSteps.Count);
 
     // ---------- Help with one clue: "make it sparkle" (Hints panel) and "show me" (notebook), for mysteries ----------
     // The hints come in steps: 1 = read the hint (Hints panel), 2 = make the next clue sparkle, so the player sees
@@ -106,6 +144,67 @@ public class GameManager : MonoBehaviour
         ClueSparkle.Begin(SparklingClue);
     }
 
+    // ---------- "Make it sparkle" for task puzzles ----------
+    // Like a mystery's clues, the next unfinished task step can sparkle (an item to put back, a hiding place, the
+    // next treasure-hunt note...). Each step that sparkles costs 1 star, once, unless a video paid for it.
+    readonly HashSet<TaskStep> helpedSteps = new HashSet<TaskStep>();
+    readonly Dictionary<TaskStep, StepPlace> stepPlaces = new Dictionary<TaskStep, StepPlace>();
+
+    // The task step sparkling right now (null if none)
+    public TaskStep SparklingStep { get; private set; }
+
+    // Where the sparkling step is right now (null if none, or it can't be seen right now)
+    public Vector3? SparklingStepPlace => SparklingStep != null && !SparklingStep.IsDone ? PlaceOf(SparklingStep)?.Now() : null;
+
+    // The place of a step in the world, worked out once (null if the step has nothing in the world to show)
+    StepPlace PlaceOf(TaskStep step)
+    {
+        if (!stepPlaces.TryGetValue(step, out StepPlace place))
+        {
+            place = StepPlace.For(step);
+            stepPlaces[step] = place;
+        }
+        return place;
+    }
+
+    // The step to sparkle next: the one for the item in the player's hand, or else the first unfinished step whose
+    // place can be seen now (null if there is none)
+    public TaskStep NextStepToSparkle
+    {
+        get
+        {
+            if (!IsTask) return null;
+            foreach (TaskStep step in taskSteps)
+                if (!step.IsDone && PlaceOf(step) != null && PlaceOf(step).IsHeld && PlaceOf(step).Now().HasValue) return step;
+            foreach (TaskStep step in taskSteps)
+                if (!step.IsDone && PlaceOf(step) != null && PlaceOf(step).Now().HasValue) return step;
+            return null;
+        }
+    }
+
+    // True if the next step to sparkle already cost its star (it sparkled before), so sparkling it again is free
+    public bool NextStepAlreadyHelped
+    {
+        get
+        {
+            TaskStep step = NextStepToSparkle;
+            return step != null && helpedSteps.Contains(step);
+        }
+    }
+
+    // True if the Hints panel can offer to make a task step sparkle (a task with a step to show, and none sparkling now)
+    public bool CanSparkleNextStep => IsTask && State == GameState.Playing && !SparklingStepPlace.HasValue && NextStepToSparkle != null;
+
+    // Make the next task step sparkle. free = the player watched a video for it, so it costs no star.
+    public void SparkleNextStep(bool free = false)
+    {
+        if (!CanSparkleNextStep) return;
+        TaskStep step = NextStepToSparkle;
+        SparklingStep = step;
+        if (!free) helpedSteps.Add(step);
+        TaskSparkle.Begin(step, PlaceOf(step));
+    }
+
     // The next clue the player hasn't found yet (null when every clue is found)
     public ClueObject NextMissingClue
     {
@@ -117,12 +216,13 @@ public class GameManager : MonoBehaviour
         }
     }
 
-    // Find the next missing clue for the player: it counts as found, and they read it (and where it was)
-    public void RevealNextClue()
+    // Find the next missing clue for the player: it counts as found, and they read it (and where it was).
+    // free = the player watched a video for it, so it costs no star.
+    public void RevealNextClue(bool free = false)
     {
         ClueObject clue = NextMissingClue;
         if (clue == null || IsTask) return;
-        helpedClues.Add(clue); // costs a star, unless it already sparkled
+        if (!free) helpedClues.Add(clue); // costs a star, unless it already sparkled
         clue.Interact(); // exactly as if the player had clicked it: it counts, and its words are shown
         string message = clue.clueText + "\n(Found for you! Where it was: " + clue.hintText + ")";
         if (clue.askAgainSuspect != null && clue.askAgainSuspect.HasNewLineWaiting) // this clue unlocks someone's new line
@@ -175,6 +275,7 @@ public class GameManager : MonoBehaviour
     public const int MaxTips = 3;
     const int FreeTips = 1;
     public int TipsUsed { get; private set; }
+    int tipsByVideo; // tips that would have cost a star but were given for a video
     readonly List<string> tipsGiven = new List<string>();
     public IReadOnlyList<string> TipsGiven => tipsGiven;
 
@@ -184,10 +285,12 @@ public class GameManager : MonoBehaviour
     // True if the next tip is still free
     public bool NextTipIsFree => TipsUsed < FreeTips;
 
-    // Give the next tip (and remember it, so the notebook can show it again)
-    public void UseNextTip()
+    // Give the next tip (and remember it, so the notebook can show it again).
+    // free = the player watched a video for it, so it costs no star.
+    public void UseNextTip(bool free = false)
     {
         if (!HasTips || TipsUsed >= MaxTips) return;
+        if (free && !NextTipIsFree) tipsByVideo++;
         TipsUsed++;
         tipsGiven.Add(TipsUsed == 1 ? ThinkingTip() : ClearOneInnocent());
     }
@@ -431,10 +534,10 @@ public class GameManager : MonoBehaviour
         ApplyCursor(free);
     }
 
-    // Called by UIManager when the Hints panel is opened (costs 1 star, however many times it is opened)
+    // Called by UIManager when the Hints panel is opened. Just looking is free: the hints are covered until
+    // the player asks for one (see ShowHint).
     public void OnHintsOpened()
     {
-        HintsUsed = true;
     }
 
     // Called by SuspectNPC when someone says something: remember it for the notebook (once per line)
@@ -587,8 +690,12 @@ public class GameManager : MonoBehaviour
         public List<string> stepNames = new List<string>();   // task puzzles: every step, in order (to check it is the same puzzle)
         public List<int> doneSteps = new List<int>();         // ...and the steps done, in the order they were done
         public List<int> helpedClues = new List<int>();
+        public List<int> helpedSteps = new List<int>();       // task steps that sparkled for a star
         public List<string> statements = new List<string>();
         public bool hintsUsed;
+        public List<int> hintsShownFree = new List<int>(); // hints read with a video
+        public int helpVideosWatched;                      // so leaving and coming back doesn't give more videos
+        public int tipsByVideo;
         public int wrongAnswers;
         public int tipsUsed;
         public List<string> tips = new List<string>();
@@ -688,7 +795,8 @@ public class GameManager : MonoBehaviour
     void SaveCaseForLater()
     {
         if (CurrentPuzzle == null || !CanBeSavedForLater || !HasStarted || State == GameState.Solved) return;
-        bool somethingDone = CluesFound > 0 || statements.Count > 0 || HintsUsed || WrongAnswers > 0 || TipsUsed > 0 || stepsDoneInOrder.Count > 0;
+        bool somethingDone = CluesFound > 0 || statements.Count > 0 || HintsUsed || WrongAnswers > 0 || TipsUsed > 0 || stepsDoneInOrder.Count > 0
+                             || hintsShownFree.Count > 0 || helpVideosWatched > 0 || helpedSteps.Count > 0;
         if (!somethingDone) return;
 
         SavedCase saved = new SavedCase
@@ -697,9 +805,12 @@ public class GameManager : MonoBehaviour
             puzzleIndex = PuzzleIndex,
             puzzleTitle = CurrentPuzzle.Title,
             hintsUsed = HintsUsed,
+            helpVideosWatched = helpVideosWatched,
+            tipsByVideo = tipsByVideo,
             wrongAnswers = WrongAnswers,
             tipsUsed = TipsUsed,
         };
+        saved.hintsShownFree.AddRange(hintsShownFree);
         for (int i = 0; i < clues.Count; i++)
         {
             saved.clueNames.Add(clues[i].name);
@@ -707,6 +818,8 @@ public class GameManager : MonoBehaviour
             if (helpedClues.Contains(clues[i])) saved.helpedClues.Add(i);
         }
         foreach (TaskStep step in taskSteps) saved.stepNames.Add(step.name);
+        for (int i = 0; i < taskSteps.Count; i++)
+            if (helpedSteps.Contains(taskSteps[i])) saved.helpedSteps.Add(i);
         foreach (TaskStep step in stepsDoneInOrder) saved.doneSteps.Add(taskSteps.IndexOf(step));
         saved.statements.AddRange(statements);
         saved.tips.AddRange(tipsGiven);
@@ -740,9 +853,15 @@ public class GameManager : MonoBehaviour
             }
             foreach (int i in savedCase.helpedClues)
                 if (i >= 0 && i < clues.Count) helpedClues.Add(clues[i]);
+            if (savedCase.helpedSteps != null)
+                foreach (int i in savedCase.helpedSteps)
+                    if (i >= 0 && i < taskSteps.Count) helpedSteps.Add(taskSteps[i]);
             foreach (string said in savedCase.statements)
                 if (!statements.Contains(said)) statements.Add(said);
             HintsUsed = savedCase.hintsUsed;
+            if (savedCase.hintsShownFree != null) foreach (int i in savedCase.hintsShownFree) hintsShownFree.Add(i);
+            helpVideosWatched = savedCase.helpVideosWatched;
+            tipsByVideo = savedCase.tipsByVideo;
             WrongAnswers = savedCase.wrongAnswers;
             TipsUsed = savedCase.tipsUsed;
             tipsGiven.AddRange(savedCase.tips);

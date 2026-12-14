@@ -340,6 +340,25 @@ public class UIManager : MonoBehaviour
     void IsAButton(Rect r)
     {
         if (Touch && Event.current.type == EventType.Repaint) buttonAreasNext.Add(r);
+        IsOnTopOfTheView(r);
+    }
+
+    // ---------- Where buttons and panels sit over the 3D view (name tags are not drawn there) ----------
+    readonly List<Rect> overlayAreas = new List<Rect>();      // last frame's (UI coordinates)
+    readonly List<Rect> overlayAreasNext = new List<Rect>();  // being collected while this frame is drawn
+
+    // Remember that a button, counter, message or panel is drawn here, so no name tag shows under or over it
+    void IsOnTopOfTheView(Rect r)
+    {
+        if (Event.current.type == EventType.Repaint) overlayAreasNext.Add(r);
+    }
+
+    // True if a name tag at this place would touch a button or panel (from the last frame)
+    bool TouchesOverlay(Rect r)
+    {
+        foreach (Rect area in overlayAreas)
+            if (area.Overlaps(r)) return true;
+        return false;
     }
 
     // True if a point on the screen (pixels, from the bottom-left) is on one of the buttons
@@ -645,7 +664,7 @@ public class UIManager : MonoBehaviour
             case CoachStep.Talk: return "Tap a person to walk up to them and talk.\nListen carefully: someone may not tell the truth!";
             case CoachStep.Clue: return "Look for things that seem out of place.\nTap one to walk over and inspect it.";
             case CoachStep.Notebook: return "Great find! Tap Notebook to read your clues and what people said.";
-            case CoachStep.Hints: return "Stuck? Tap Hints for help. Each hint costs a star, so try on your own first.\nYour case is saved if you leave, so you can continue later.";
+            case CoachStep.Hints: return "Stuck? Tap Hints for help. Reading a hint costs a star, so try on your own first.\nYour case is saved if you leave, so you can continue later.";
         }
         return "";
     }
@@ -686,14 +705,18 @@ public class UIManager : MonoBehaviour
             DrawSolidRect(new Rect(ring.xMax - t, ring.y, t, ring.height), CoachRingColor);
         }
 
-        // The coach box, below the top buttons and between the left and right controls
+        // The coach box, on the left under the top buttons and above the joystick. It stays out of the middle
+        // of the screen, where the person or clue the player is looking at (or talking to) is.
+        // (It ends where the message box starts, so the two never overlap.)
         string text = CoachText(coachStep);
-        float boxWidth = w * 0.48f;
+        float boxLeft = w * 0.02f;
+        float boxWidth = w * 0.25f;
         float pad = 12f;
         float textHeight = centerText.CalcHeight(new GUIContent(text), boxWidth - pad * 2f); // grow to fit the words
         float buttonHeight = TapHeight * 0.8f;
         float boxHeight = pad + textHeight + pad + buttonHeight + pad;
-        Rect box = new Rect(w * 0.25f, h * 0.17f, boxWidth, boxHeight);
+        float boxTop = Mathf.Max(h * 0.17f, NotebookButtonRect().yMax + TopBarGap);
+        Rect box = new Rect(boxLeft, boxTop, boxWidth, boxHeight);
         IsAButton(box); // fingers on the box don't walk or look
         DrawPanel(box);
         GUI.Label(new Rect(box.x + pad, box.y + pad, box.width - pad * 2f, textHeight), text, centerText);
@@ -993,7 +1016,8 @@ public class UIManager : MonoBehaviour
     // Where the notebook panel is drawn (right side, below the answer button and the "Press TAB" sign)
     Rect NotebookPanelRect()
     {
-        return new Rect(Screen.width * 0.69f, Screen.height * 0.2f, Screen.width * 0.29f, Screen.height * 0.52f);
+        // When there is more to read, the panel grows down, then its list scrolls
+        return GrowToFit(FitNotebook, new Rect(Screen.width * 0.69f, Screen.height * 0.2f, Screen.width * 0.29f, Screen.height * 0.52f), Screen.height * 0.76f, false);
     }
 
     // A top-bar button starting at x, wide enough for its text
@@ -1015,7 +1039,8 @@ public class UIManager : MonoBehaviour
         float top = Mathf.Max(Screen.height * 0.1f, HintsButtonRect().yMax + TopBarGap);
         float bottom = Mathf.Max(Screen.height * 0.7f, Mathf.Min(top + Screen.height * 0.6f, Screen.height * 0.74f));
         float width = top > Screen.height * 0.1f ? Screen.width * 0.3f : Screen.width * 0.27f;
-        return new Rect(Screen.width * 0.02f, top, width, bottom - top);
+        // When the hints need more room, the panel grows down (the joystick is hidden while it is open)
+        return GrowToFit(FitHints, new Rect(Screen.width * 0.02f, top, width, bottom - top), Screen.height * 0.96f - top, false);
     }
 
     // Show a message at the bottom of the screen for a few seconds (a clue, a tip...)
@@ -1053,7 +1078,7 @@ public class UIManager : MonoBehaviour
             GUIUtility.hotControl = 0;
             Event.current.Use();
         }
-        if (Event.current.type == EventType.Repaint) buttonAreasNext.Clear();
+        if (Event.current.type == EventType.Repaint) { buttonAreasNext.Clear(); overlayAreasNext.Clear(); }
 
         DrawScreens(game);
         DrawFpsCounter(); // hidden unless switched on (3 taps at the top middle)
@@ -1070,6 +1095,8 @@ public class UIManager : MonoBehaviour
         {
             buttonAreas.Clear();
             buttonAreas.AddRange(buttonAreasNext);
+            overlayAreas.Clear();
+            overlayAreas.AddRange(overlayAreasNext);
         }
         GUI.matrix = matrixBefore;
     }
@@ -1080,7 +1107,11 @@ public class UIManager : MonoBehaviour
         // A different popup starts scrolled back to the top
         if (game.State != popupScrollState || confirmLeave != popupScrollLeaveBox)
         {
+            // A new screen: forget the last "Say hello" words, so the in-game Story panel does not show old ones
+            if (game.State != popupScrollState) greetingText = "";
             popupScroll = Vector2.zero;
+            fitExtra.Clear(); // every popup measures again how tall it must be
+            scrollPopupToEndFrames = 0;
             popupScrollState = game.State;
             popupScrollLeaveBox = confirmLeave;
         }
@@ -1119,11 +1150,14 @@ public class UIManager : MonoBehaviour
 
     // Space kept free on the right of the category cards for the scrollbar (pixels)
     const float CategoryScrollbarRoom = 22f;
+    // Bottom of the title, welcome line and buttons in the first screen (measured each frame it is drawn)
+    float categoryHeaderBottom;
 
     // The first screen: one big card per category. Clicking a card opens its puzzle list.
     void DrawCategoryPanel(GameManager game)
     {
-        Rect box = MenuPanelRect(0.7f, 0.8f);
+        // Tall (95% of the screen) so at least two whole category cards show on a landscape phone
+        Rect box = MenuPanelRect(0.7f, 0.95f);
         DrawPanel(box);
         Rect area = Shrink(box, 25);
         GUILayout.BeginArea(area);
@@ -1145,17 +1179,23 @@ public class UIManager : MonoBehaviour
             GUILayout.Space(12);
         }
 
-        // The cards scroll when there are too many to fit (leave room on the right for the scrollbar)
-        BeginPopupScroll();
+        // Where the part above the cards ends (measured when drawn; used next frame)
+        if (Event.current.type == EventType.Repaint) categoryHeaderBottom = GUILayoutUtility.GetLastRect().yMax;
+
+        // The cards scroll when there are too many to fit (leave room on the right for the scrollbar).
+        // The list is never taller than the room left in the popup, so it can scroll all the way to its end.
+        float listRoom = area.height - categoryHeaderBottom - 4f;
+        if (categoryHeaderBottom > 0f && listRoom > 50f) BeginPopupScroll(GUILayout.MaxHeight(listRoom));
+        else BeginPopupScroll();
         for (int i = 0; i < PuzzleLibrary.Categories.Length; i++)
         {
             if (DrawCategoryCard(PuzzleLibrary.Categories[i], area.width - CategoryScrollbarRoom)) game.ChooseCategory(i);
             GUILayout.Space(12);
         }
+        // At the end of the list (not a fixed footer), so the cards get that room
+        GUILayout.Label("More places to investigate are coming soon!", hintFoundText);
         EndPopupScroll();
 
-        GUILayout.FlexibleSpace();
-        GUILayout.Label("More places to investigate are coming soon!", hintFoundText);
         GUILayout.EndArea();
     }
 
@@ -1636,9 +1676,9 @@ public class UIManager : MonoBehaviour
 
     // Start the scrolling part of a popup: everything until EndPopupScroll() scrolls with the mouse
     // wheel (or the scroll bar) when it is taller than the popup. Only an up/down bar is shown.
-    void BeginPopupScroll()
+    void BeginPopupScroll(params GUILayoutOption[] options)
     {
-        popupScroll = GUILayout.BeginScrollView(ScrollWithFinger(ListPopup, popupScroll), false, false, GUIStyle.none, GUI.skin.verticalScrollbar);
+        popupScroll = GUILayout.BeginScrollView(ScrollWithFinger(ListPopup, popupScroll), false, false, GUIStyle.none, GUI.skin.verticalScrollbar, options);
     }
 
     // End the scrolling part of a popup (the buttons drawn after it always stay visible)
@@ -1646,6 +1686,69 @@ public class UIManager : MonoBehaviour
     {
         GUILayout.EndScrollView();
         RememberListArea(ListPopup);
+    }
+
+    // ---------- Panels that grow to fit their words ----------
+    // A panel with a scrolling part can be drawn a little taller, by as much as its words need, so nothing is
+    // hidden below the bottom edge. Each frame it measures how much was missing and grows by that on the next
+    // frame (never past a set height: after that, its words scroll as before).
+    readonly Dictionary<string, float> fitExtra = new Dictionary<string, float>();    // how much taller each panel is drawn now
+    readonly Dictionary<string, float> fitMostExtra = new Dictionary<string, float>(); // the most it may grow
+    float fitContentHeight;        // height of the words inside the scrolling part, measured by EndFitContent
+    int scrollPopupToEndFrames;    // > 0: keep the answer panel scrolled to its end (to show why an answer was wrong)
+    const float FitShrinkSlack = 30f; // only shrink back when this much room is spare, so the size does not flicker
+    const float FitMarginRoom = 10f;  // the last button's outer margin is not in the measured height: room for it
+
+    // The panel's rectangle, made taller by what it was missing, up to maxHeight.
+    // centred: it grows up and down evenly; otherwise it keeps its top and grows downward.
+    Rect GrowToFit(string key, Rect box, float maxHeight, bool centred)
+    {
+        float most = Mathf.Max(0f, maxHeight - box.height);
+        fitMostExtra[key] = most;
+        fitExtra.TryGetValue(key, out float extra);
+        extra = Mathf.Min(extra, most);
+        box.height += extra;
+        if (centred) box.y -= extra / 2f;
+        return box;
+    }
+
+    // Put these around everything inside a scrolling part, to measure how tall it is
+    void BeginFitContent() => GUILayout.BeginVertical();
+    void EndFitContent()
+    {
+        GUILayout.EndVertical();
+        if (Event.current.type == EventType.Repaint) fitContentHeight = GUILayoutUtility.GetLastRect().height;
+    }
+
+    // Call just after the scroll view ends: compares the words' height with the room shown, and remembers
+    // how much taller the panel must be next frame
+    void MeasureFit(string key)
+    {
+        if (Event.current.type != EventType.Repaint) return;
+        float shown = GUILayoutUtility.GetLastRect().height;
+        float missing = fitContentHeight + FitMarginRoom - shown;
+        fitExtra.TryGetValue(key, out float extra);
+        fitMostExtra.TryGetValue(key, out float most);
+        if (missing > 0.5f || missing < -FitShrinkSlack) extra = Mathf.Clamp(extra + missing, 0f, most);
+        fitExtra[key] = extra;
+
+        // After a wrong answer, show the end of the answer panel (who protested and why), even if it still scrolls
+        if (key == FitAccuse && scrollPopupToEndFrames > 0)
+        {
+            popupScroll.y = Mathf.Max(0f, fitContentHeight - shown);
+            scrollPopupToEndFrames--;
+        }
+    }
+
+    const string FitHints = "hints", FitNotebook = "notebook", FitAccuse = "accuse", FitSolved = "solved";
+
+    // A button whose words wrap, tall enough for all its lines (inside a scrolling list GUILayout can guess one line too few)
+    GUILayoutOption[] WrapButtonSize(string label, float width)
+    {
+        // Measured a little narrower than the button, so a line that only just fits is not missed
+        float height = wrapButton.CalcHeight(new GUIContent(label), width - 20f);
+        if (Touch) height = Mathf.Max(height, TapHeight);
+        return new[] { GUILayout.MinHeight(height) };
     }
 
     // A centred row like "Difficulty: [glass][faint][faint] Easy"
@@ -2029,7 +2132,7 @@ public class UIManager : MonoBehaviour
         notebookScroll = GUILayout.BeginScrollView(ScrollWithFinger(ListNotebook, notebookScroll), false, false, GUIStyle.none, GUI.skin.verticalScrollbar);
         // Everything inside is kept to the panel's width (minus room for the scrollbar), so long lines wrap
         // onto the next line instead of being cut off on the right
-        GUILayout.BeginVertical(GUILayout.Width(box.width - 30f - NotebookScrollbarRoom));
+        GUILayout.BeginVertical(GUILayout.Width(NotebookTextWidth()));
 
         if (game.IsTask) DrawTaskInNotebook(game);
         else
@@ -2052,7 +2155,9 @@ public class UIManager : MonoBehaviour
         if (game.Statements.Count == 0) GUILayout.Label("(talk to the suspects)", hintFoundText);
 
         GUILayout.EndVertical();
+        if (Event.current.type == EventType.Repaint) fitContentHeight = GUILayoutUtility.GetLastRect().height;
         GUILayout.EndScrollView();
+        MeasureFit(FitNotebook);
         RememberListArea(ListNotebook);
         GUILayout.Label(TouchInput.Words("Press N or click outside to close."), hintFoundText);
         GUILayout.EndArea();
@@ -2075,6 +2180,9 @@ public class UIManager : MonoBehaviour
     // ---------- Suspect checklist and detective tips (in the notebook) ----------
     const string MarkNotThem = "X  NOT THEM", MarkMaybe = "!  MAYBE!", MarkNotSure = "?";   // what the box next to a name says
     const float NotebookScrollbarRoom = 22f; // space kept free on the right of the notebook for its scrollbar (pixels)
+
+    // How wide the notebook's words and buttons are (the panel, minus its padding and the scrollbar's room)
+    float NotebookTextWidth() => NotebookPanelRect().width - 30f - NotebookScrollbarRoom;
 
     // The suspect checklist: one row per suspect, with a box to click (not sure -> NOT THEM -> MAYBE!).
     // Someone the game has cleared (after a wrong answer or a detective tip) is crossed out, with the reason.
@@ -2109,7 +2217,9 @@ public class UIManager : MonoBehaviour
         string label = game.NextClueAlreadyHelped
             ? "Still can't find the sparkling clue? Show me it (free - its star is already spent)"
             : "Can't find a clue, even with its hint? Show me the next one (costs 1 star)";
-        if (GUILayout.Button(label, wrapButton, TapSize()))
+        if (!game.NextClueAlreadyHelped)
+            OfferVideo(game, "Watch a short video: show me the next clue for FREE", NotebookTextWidth(), () => game.RevealNextClue(free: true));
+        if (GUILayout.Button(label, wrapButton, WrapButtonSize(label, NotebookTextWidth())))
             game.RevealNextClue();
         GUILayout.Label("You can earn up to " + game.StarsStillPossible + " stars right now.", hintFoundText);
     }
@@ -2129,7 +2239,9 @@ public class UIManager : MonoBehaviour
         string label = game.NextTipIsFree
             ? "Stuck? Get a detective tip (free)"
             : "Still stuck? Get a stronger tip (costs 1 star)";
-        if (GUILayout.Button(label, wrapButton, TapSize())) game.UseNextTip();
+        if (!game.NextTipIsFree)
+            OfferVideo(game, "Watch a short video: get a stronger tip for FREE", NotebookTextWidth(), () => game.UseNextTip(free: true));
+        if (GUILayout.Button(label, wrapButton, WrapButtonSize(label, NotebookTextWidth()))) game.UseNextTip();
         if (!game.NextTipIsFree)
             GUILayout.Label("You can earn up to " + game.StarsStillPossible + " stars right now.", hintFoundText);
     }
@@ -2217,37 +2329,36 @@ public class UIManager : MonoBehaviour
         DrawPanel(box);
         GUILayout.BeginArea(Shrink(box, 15));
         GUILayout.Label("Hints", centerText);
-        GUILayout.Label("Hints used: you can now earn up to " + game.StarsStillPossible + " stars.", hintFoundText);
+        GUILayout.Label("You can earn up to " + game.StarsStillPossible + " stars right now.", hintFoundText);
+        if (game.CanWatchHelpVideo)
+            GUILayout.Label("Free videos left in this case: " + game.HelpVideosLeft, hintFoundText);
         GUILayout.Space(8);
 
         // The hints scroll when there are many (drag the scrollbar or use the mouse wheel)
         hintsScroll = GUILayout.BeginScrollView(ScrollWithFinger(ListHints, hintsScroll), false, false, GUIStyle.none, GUI.skin.verticalScrollbar);
+        BeginFitContent();
 
         // One hint per clue (or per task step), numbered in the order the puzzle added them.
         // Found clues and done steps are marked and greyed out, so the player knows what is left.
+        // A hint not read yet is covered: the first covered one offers to read it (1 star, or a video).
+        float buttonWidth = box.width - 30f - NotebookScrollbarRoom;
+        bool offeredRead = false;
         if (game.IsTask)
         {
             for (int i = 0; i < game.TaskSteps.Count; i++)
-            {
-                TaskStep step = game.TaskSteps[i];
-                GUILayout.Label((i + 1) + ". " + TouchInput.Words(step.hint) + (step.IsDone ? "  (done)" : ""), step.IsDone ? hintFoundText : normalText);
-                GUILayout.Space(6);
-            }
+                DrawHintEntry(game, i, game.TaskSteps[i].hint, game.TaskSteps[i].IsDone, "done", ref offeredRead, buttonWidth);
+            DrawTaskSparkleStep(game, buttonWidth);
         }
         else
         {
             for (int i = 0; i < game.Clues.Count; i++)
-            {
-                ClueObject clue = game.Clues[i];
-                GUIStyle style = clue.IsFound ? hintFoundText : normalText;
-                string status = clue.IsFound ? "  (found)" : "";
-                GUILayout.Label((i + 1) + ". " + TouchInput.Words(clue.hintText) + status, style);
-                GUILayout.Space(6);
-            }
-            DrawSparkleStep(game);
+                DrawHintEntry(game, i, game.Clues[i].hintText, game.Clues[i].IsFound, "found", ref offeredRead, buttonWidth);
+            DrawSparkleStep(game, buttonWidth);
         }
 
+        EndFitContent();
         GUILayout.EndScrollView();
+        MeasureFit(FitHints);
         RememberListArea(ListHints);
         GUILayout.Label(TouchInput.Words(game.IsTask
             ? "Read a hint, then press H or click outside to close it and carry on!"
@@ -2255,9 +2366,49 @@ public class UIManager : MonoBehaviour
         GUILayout.EndArea();
     }
 
+    // One hint in the Hints panel. A hint already read (or whose clue is found) shows its words. A covered hint
+    // shows only its number; the first covered one has the buttons to read it: 1 star (after that every hint
+    // is shown), or a short video (just this hint, free).
+    void DrawHintEntry(GameManager game, int i, string hint, bool done, string doneWord, ref bool offeredRead, float buttonWidth)
+    {
+        int number = i + 1;
+        if (done || game.IsHintShown(i))
+        {
+            GUILayout.Label(number + ". " + TouchInput.Words(hint) + (done ? "  (" + doneWord + ")" : ""), done ? hintFoundText : normalText);
+        }
+        else if (offeredRead)
+        {
+            GUILayout.Label(number + ". (hidden)", hintFoundText);
+        }
+        else
+        {
+            offeredRead = true;
+            GUILayout.Label(number + ". Hint " + number + " is hidden.", hintFoundText);
+            OfferVideo(game, "Watch a short video: read hint " + number + " for FREE", buttonWidth, () => game.ShowHint(i, free: true));
+            string starLabel = "Read hint " + number + " (costs 1 star, then all hints are free)";
+            if (GUILayout.Button(starLabel, wrapButton, WrapButtonSize(starLabel, buttonWidth))) game.ShowHint(i, free: false);
+        }
+        GUILayout.Space(6);
+    }
+
+    // A "watch a short video" button for help that would cost a star. It shows only when a video is loaded
+    // (so never offline) and this case still has free videos left. give runs only if the video was watched
+    // to the end; the star button next to it always stays, so watching is never needed.
+    void OfferVideo(GameManager game, string label, float width, System.Action give)
+    {
+        if (!game.CanWatchHelpVideo) return;
+        if (GUILayout.Button(label, wrapButton, WrapButtonSize(label, width)))
+            RewardedAds.Show(() =>
+            {
+                game.OnHelpVideoWatched();
+                give();
+            });
+        GUILayout.Space(6);
+    }
+
     // Step 2 of the hints (mysteries): make the next missing clue sparkle, so the player sees where it is but
     // still walks there and finds it. Costs 1 star; the panel closes so they can go and look straight away.
-    void DrawSparkleStep(GameManager game)
+    void DrawSparkleStep(GameManager game, float buttonWidth)
     {
         if (game.NextMissingClue == null) return;
         GUILayout.Space(6);
@@ -2266,35 +2417,76 @@ public class UIManager : MonoBehaviour
             GUILayout.Label("A clue is sparkling right now - go and find it!", normalText);
             return;
         }
-        // A free way: watch a short video (only offered when one is loaded, so never offline)
-        if (RewardedAds.IsReady)
+        // A free way: watch a short video
+        OfferVideo(game, "Watch a short video: make the next clue SPARKLE for FREE", buttonWidth, () =>
         {
-            if (GUILayout.Button("Watch a short video: make the next clue SPARKLE for FREE", wrapButton, TapSize()))
-                RewardedAds.Show(() =>
-                {
-                    // Only if the video was watched to the end, and the clue still needs finding
-                    if (!game.CanSparkleNextClue) return;
-                    game.SparkleNextClue(free: true);
-                    CloseHints(game);
-                });
-            GUILayout.Space(6);
-        }
-        if (GUILayout.Button("Still can't find it? Make the next clue SPARKLE (costs 1 star)", wrapButton, TapSize()))
+            if (!game.CanSparkleNextClue) return; // the clue still needs finding
+            game.SparkleNextClue(free: true);
+            CloseHints(game);
+        });
+        const string starLabel = "Still can't find it? Make the next clue SPARKLE (costs 1 star)";
+        if (GUILayout.Button(starLabel, wrapButton, WrapButtonSize(starLabel, buttonWidth)))
         {
             game.SparkleNextClue();
             CloseHints(game);
         }
     }
 
-    // While a clue sparkles and it is not on screen, a sign at the edge of the screen shows which way to turn
+    // The same for task puzzles: make the next unfinished step sparkle (the next item to put back, or the place of
+    // the item in your hand, the next hiding place or treasure-hunt note...). Costs 1 star, or a video.
+    void DrawTaskSparkleStep(GameManager game, float buttonWidth)
+    {
+        if (game.SparklingStepPlace.HasValue)
+        {
+            GUILayout.Space(6);
+            GUILayout.Label("Something is sparkling right now - go and look!", normalText);
+            return;
+        }
+        if (!game.CanSparkleNextStep) return; // nothing to show right now
+        GUILayout.Space(6);
+        if (game.NextStepAlreadyHelped)
+        {
+            // Its star is already spent (it sparkled before, then the player left and came back): free again
+            const string againLabel = "Make it SPARKLE again (free - its star is already spent)";
+            if (GUILayout.Button(againLabel, wrapButton, WrapButtonSize(againLabel, buttonWidth)))
+            {
+                game.SparkleNextStep();
+                CloseHints(game);
+            }
+            return;
+        }
+        OfferVideo(game, "Watch a short video: make the next one SPARKLE for FREE", buttonWidth, () =>
+        {
+            if (!game.CanSparkleNextStep) return;
+            game.SparkleNextStep(free: true);
+            CloseHints(game);
+        });
+        const string starLabel = "Still can't find it? Make the next one SPARKLE (costs 1 star)";
+        if (GUILayout.Button(starLabel, wrapButton, WrapButtonSize(starLabel, buttonWidth)))
+        {
+            game.SparkleNextStep();
+            CloseHints(game);
+        }
+    }
+
+    // Where the sparkles are now (a mystery's clue or a task step), or null if nothing is sparkling
+    static Vector3? SparklePlace(GameManager game)
+    {
+        if (game.IsTask) return game.SparklingStepPlace;
+        ClueObject clue = game.SparklingClue;
+        return clue != null && !clue.IsFound ? ClueSparkle.CentreOf(clue) : (Vector3?)null;
+    }
+
+    // While something sparkles and it is not on screen, a sign at the edge of the screen shows which way to turn
     void DrawSparkleArrow(GameManager game)
     {
-        ClueObject clue = game.SparklingClue;
-        if (clue == null || clue.IsFound || game.Player == null) return;
+        if (game.Player == null) return;
+        Vector3? place = SparklePlace(game);
+        if (!place.HasValue) return;
         Camera cam = game.Player.GetComponentInChildren<Camera>();
         if (cam == null) return;
 
-        Vector3 view = cam.WorldToViewportPoint(ClueSparkle.CentreOf(clue));
+        Vector3 view = cam.WorldToViewportPoint(place.Value);
         bool onScreen = view.z > 0f && view.x > 0.05f && view.x < 0.95f && view.y > 0.05f && view.y < 0.95f;
         if (onScreen) return; // the sparkles are in view: no sign needed
 
@@ -2367,10 +2559,12 @@ public class UIManager : MonoBehaviour
     // Panel with one button per suspect
     void DrawAccusePanel(GameManager game)
     {
-        Rect box = CenteredRect(AccusePanelWidth, 0.8f);
+        // Grows taller (staying centred) when a "Not quite!" message needs the room
+        Rect box = GrowToFit(FitAccuse, CenteredRect(AccusePanelWidth, 0.8f), Screen.height * 0.96f, true);
         DrawPanel(box);
         GUILayout.BeginArea(Shrink(box, 25));
         BeginPopupScroll(); // a long "Not quite!" message scrolls instead of being cut off
+        BeginFitContent();
         GUILayout.Label(game.CurrentPuzzle.QuestionForPlayer, bigText);
         GUILayout.Space(10);
 
@@ -2405,7 +2599,9 @@ public class UIManager : MonoBehaviour
         GUILayout.Space(10);
         DrawProtest(game);
         GUILayout.Label(accuseResult, popupCenterText);
+        EndFitContent();
         EndPopupScroll();
+        MeasureFit(FitAccuse);
         GUILayout.Space(10);
         if (GUILayout.Button("Back to the " + game.CurrentCategory.PlaceName, GUILayout.Height(Touch ? buttonHeight : buttonHeight * 0.8f))) game.CloseAccusation();
         GUILayout.EndArea();
@@ -2418,6 +2614,7 @@ public class UIManager : MonoBehaviour
         accuseResult = correct ? "" : game.CurrentPuzzle.WrongTextForChoice(chosen);
         accuseProtester = null;
         if (correct) return;
+        scrollPopupToEndFrames = 10; // show the reason, even if the panel still has to scroll
 
         // Someone picked who didn't do it speaks up (with their face photo), and is crossed out in the notebook
         List<string> innocent = new List<string>();
@@ -2476,13 +2673,17 @@ public class UIManager : MonoBehaviour
         GUILayout.EndHorizontal();
     }
 
+    // Where the "You solved it" panel is: centred, a little taller when its words need the room
+    Rect SolvedPanelRect() => GrowToFit(FitSolved, CenteredRect(0.7f, 0.85f), Screen.height * 0.96f, true);
+
     // "You solved it" panel, with a button to the next puzzle (or to play everything again)
     void DrawSolvedPanel(GameManager game)
     {
-        Rect box = CenteredRect(0.7f, 0.85f);
+        Rect box = SolvedPanelRect();
         DrawPanel(box);
         GUILayout.BeginArea(Shrink(box, 25));
         BeginPopupScroll(); // a long ending scrolls instead of being cut off
+        BeginFitContent();
         GUILayout.Label(game.CurrentPuzzle.SolvedTitle, bigText);
         DrawStarRow(game.StarsEarned, Screen.height * 0.07f); // big stars: what the player earned
         if (PlayerProfile.HasNickname) GUILayout.Label("Well done, " + PlayerProfile.DetectiveName + "!", labelText);
@@ -2493,7 +2694,9 @@ public class UIManager : MonoBehaviour
         GUILayout.Label(game.HasNextPuzzle
             ? "Your progress is saved."
             : "That was the last puzzle here - you solved them all! New mysteries are coming soon.", centerText);
+        EndFitContent();
         EndPopupScroll();
+        MeasureFit(FitSolved);
         GUILayout.Space(10);
 
         float buttonHeight = ButtonHeight(0.07f);
@@ -2515,7 +2718,7 @@ public class UIManager : MonoBehaviour
         if (landed >= 1f) size = 1f + Mathf.Sin(Mathf.Min(age - StampLandSeconds, 0.25f) * Mathf.PI * 4f) * 0.04f * (1f - Mathf.Clamp01((age - StampLandSeconds) / 0.25f)); // a tiny bounce
         float alpha = Mathf.Clamp01(landed * 2f);
 
-        Rect panel = CenteredRect(0.7f, 0.85f);
+        Rect panel = SolvedPanelRect();
         string words = GameManager.Instance != null && GameManager.Instance.CurrentPuzzle != null ? GameManager.Instance.CurrentPuzzle.StampText : "CASE CLOSED";
         Vector2 stampSize = stampText.CalcSize(new GUIContent(words)) + new Vector2(30f, 14f);
         Rect stamp = new Rect(panel.xMax - stampSize.x - Screen.width * 0.01f, panel.y + Screen.height * 0.015f, stampSize.x, stampSize.y);
@@ -2560,6 +2763,10 @@ public class UIManager : MonoBehaviour
             Vector2 onGui = ScreenToGui(screenPos);
             Rect rect = new Rect(onGui.x - textSize.x / 2f - NameTagPadding, onGui.y - textSize.y / 2f, textSize.x + NameTagPadding * 2f, textSize.y);
             Rect backing = new Rect(rect.x, rect.y - 2f, rect.width, rect.height + 4f); // dark backing behind the name
+
+            // A name that would sit under (or over) a button, the clue counter, a message or a panel is not
+            // shown: up close the person is right in front of the player, and the "Tap to talk" prompt names them
+            if (TouchesOverlay(backing)) continue;
             DrawSolidRect(backing, PanelColor);
             GUI.Label(rect, suspect.suspectName, nameTagText);
 
@@ -2691,6 +2898,7 @@ public class UIManager : MonoBehaviour
     // Same panel, but with a chosen inside colour (used for the blinking hint)
     void DrawPanel(Rect r, Color inside)
     {
+        IsOnTopOfTheView(r);                                      // no name tags under or over it
         DrawSolidRect(r, PanelBorderColor);                       // border first...
         DrawSolidRect(Shrink(r, PanelBorder), inside);            // ...then the inside on top
     }

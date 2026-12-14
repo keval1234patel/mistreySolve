@@ -20,7 +20,7 @@ public class LoadingScreen : MonoBehaviour
     {
         "Talk to everyone - someone may not be telling the truth!",
         "The Notebook keeps every clue you find and everything people said.",
-        "Each hint costs a star, so try on your own first!",
+        "Reading a hint costs a star, so try on your own first!",
         "Leave a case any time - your clues are kept for later.",
         "Look closely: clues can be small, high up or low down.",
     };
