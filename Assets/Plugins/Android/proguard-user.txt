@@ -1,0 +1,10 @@
+# Extra R8 (minify) rules for the release build.
+
+# Google Mobile Ads Unity plugin: Unity calls this Java code by name, so it must not be removed or renamed.
+-keep class com.google.unity.** { *; }
+-keep public class com.google.android.gms.ads.** { public *; }
+-keep public class com.google.ads.** { public *; }
+
+# The plugin also has code for Google's optional "Next-Gen" ads SDK, which this game does not use.
+# Its classes are not in the build, so tell R8 not to stop on them.
+-dontwarn com.google.android.libraries.ads.mobile.sdk.**

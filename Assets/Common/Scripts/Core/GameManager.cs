@@ -96,12 +96,13 @@ public class GameManager : MonoBehaviour
     // True if the Hints panel can offer to make a clue sparkle (a mystery with a clue left, and none sparkling now)
     public bool CanSparkleNextClue => !IsTask && NextMissingClue != null && (SparklingClue == null || SparklingClue.IsFound);
 
-    // Make the next missing clue sparkle (step 2 of the hints)
-    public void SparkleNextClue()
+    // Make the next missing clue sparkle (step 2 of the hints).
+    // free = the player watched a video for it, so it costs no star.
+    public void SparkleNextClue(bool free = false)
     {
         if (!CanSparkleNextClue) return;
         SparklingClue = NextMissingClue;
-        helpedClues.Add(SparklingClue);
+        if (!free) helpedClues.Add(SparklingClue);
         ClueSparkle.Begin(SparklingClue);
     }
 

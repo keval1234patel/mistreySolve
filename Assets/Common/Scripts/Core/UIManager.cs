@@ -1979,9 +1979,20 @@ public class UIManager : MonoBehaviour
         // Accuse button once every clue is found
         if (game.AllCluesFound)
         {
-            Rect button = new Rect(w - w * 0.27f, h * 0.02f, w * 0.25f, ButtonHeight(0.08f));
+            // Wide enough for the whole question: it grows to the left (up to the clue counter), and a
+            // question that is still too long wraps onto two lines, with the button growing taller
+            GUIContent question = new GUIContent(game.CurrentPuzzle.QuestionForPlayer);
+            GUIStyle answerStyle = WrappingCopy(GUI.skin.button);
+            float rightEdge = w * 0.98f;
+            bool counterOnTopRow = counter.y <= h * 0.02f + 0.5f;
+            float leftLimit = (counterOnTopRow ? counter.xMax : topBarEnd) + TopBarGap;
+            float minWidth = w * 0.25f;
+            float maxWidth = Mathf.Max(minWidth, rightEdge - leftLimit);
+            float width = Mathf.Min(Mathf.Max(GUI.skin.button.CalcSize(question).x + TopBarTextPadding, minWidth), maxWidth);
+            float height = Mathf.Max(ButtonHeight(0.08f), answerStyle.CalcHeight(question, width) + 8f);
+            Rect button = new Rect(rightEdge - width, h * 0.02f, width, height);
             IsAButton(button);
-            if (GUI.Button(button, game.CurrentPuzzle.QuestionForPlayer)) OpenAccusePanel(game);
+            if (GUI.Button(button, question, answerStyle)) OpenAccusePanel(game);
 
             // Blinking hint so the player notices how to give their answer (Tab, or the button on a phone)
             if (!game.MouseFree)
@@ -2254,6 +2265,19 @@ public class UIManager : MonoBehaviour
         {
             GUILayout.Label("A clue is sparkling right now - go and find it!", normalText);
             return;
+        }
+        // A free way: watch a short video (only offered when one is loaded, so never offline)
+        if (RewardedAds.IsReady)
+        {
+            if (GUILayout.Button("Watch a short video: make the next clue SPARKLE for FREE", wrapButton, TapSize()))
+                RewardedAds.Show(() =>
+                {
+                    // Only if the video was watched to the end, and the clue still needs finding
+                    if (!game.CanSparkleNextClue) return;
+                    game.SparkleNextClue(free: true);
+                    CloseHints(game);
+                });
+            GUILayout.Space(6);
         }
         if (GUILayout.Button("Still can't find it? Make the next clue SPARKLE (costs 1 star)", wrapButton, TapSize()))
         {

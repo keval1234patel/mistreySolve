@@ -3,7 +3,7 @@ using UnityEditor;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
 
-// Menu: Tools > Case Closed > Build Test APK
+// Menu: Tools > Junior Detective > Build Test APK
 // Builds an .apk that can be copied to a phone and installed by tapping it (for testing).
 // The store build stays an App Bundle (.aab): this only switches to .apk for this one build, then puts it back.
 // Needs Android Build Support. Editor only: this file is not part of the game.
@@ -16,7 +16,7 @@ using UnityEngine;
 public static class TestApkBuilder
 {
     const string OutputFolder = "E:/Builds";
-    const string ApkName = "CaseClosed.apk";
+    const string ApkName = "JuniorDetective.apk";
 
     const string RequestFile = "Temp/BuildTestApk.request";
     const string ResultFile = "Temp/BuildTestApk.result";
@@ -30,7 +30,7 @@ public static class TestApkBuilder
         EditorApplication.update += WatchForRequest;
     }
 
-    [MenuItem("Tools/Case Closed/Build Test APK")]
+    [MenuItem("Tools/Junior Detective/Build Test APK")]
     public static void BuildTestApk() // public so it can also run from the command line (-executeMethod)
     {
         Build(revealWhenDone: !Application.isBatchMode);

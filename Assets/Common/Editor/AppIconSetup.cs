@@ -3,7 +3,7 @@ using UnityEditor;
 using UnityEditor.Build;
 using UnityEngine;
 
-// Puts the "Case Closed" icons (Assets/Common/Icons, drawn by Tools/Icons/make_icons.py) into the Player Settings,
+// Puts the "Junior Detective" icons (Assets/Common/Icons, drawn by Tools/Icons/make_icons.py) into the Player Settings,
 // so nobody has to set them by hand:
 //   - the main icon (every platform)
 //   - Android: the adaptive icon (navy back layer + magnifier front layer), the round icon and the old-style icon
@@ -20,7 +20,7 @@ static class AppIconSetup
         EditorApplication.delayCall += Apply; // after the Editor has finished loading
     }
 
-    [MenuItem("Tools/Case Closed/Set App Icons")]
+    [MenuItem("Tools/Junior Detective/Set App Icons")]
     static void ApplyFromMenu() => Apply();
 
     static void Apply()
@@ -54,6 +54,6 @@ static class AppIconSetup
         foreach (PlatformIcon icon in icons)
             for (int i = 0; i < layers.Length && i < icon.maxLayerCount; i++) icon.SetTexture(layers[i], i);
         PlayerSettings.SetPlatformIcons(NamedBuildTarget.Android, kind, icons);
-        Debug.Log("Case Closed: Android " + kindName + " icon set.");
+        Debug.Log("Junior Detective: Android " + kindName + " icon set.");
     }
 }
