@@ -2425,8 +2425,8 @@ public class UIManager : MonoBehaviour
         GUILayout.Space(6);
     }
 
-    // Step 2 of the hints (mysteries): make the next missing clue sparkle, so the player sees where it is but
-    // still walks there and finds it. Costs 1 star; the panel closes so they can go and look straight away.
+    // Step 2 of the hints (mysteries): make the next missing clue sparkle. Costs 1 star; the panel closes and the
+    // player is walked over to it and turned to face it, but they still tap it themselves to find it.
     void DrawSparkleStep(GameManager game, float buttonWidth)
     {
         if (game.NextMissingClue == null) return;
@@ -2442,12 +2442,14 @@ public class UIManager : MonoBehaviour
             if (!game.CanSparkleNextClue) return; // the clue still needs finding
             game.SparkleNextClue(free: true);
             CloseHints(game);
+            TakePlayerToSparkle(game);
         });
         const string starLabel = "Still can't find it? Make the next clue SPARKLE (costs 1 star)";
         if (GUILayout.Button(starLabel, wrapButton, WrapButtonSize(starLabel, buttonWidth)))
         {
             game.SparkleNextClue();
             CloseHints(game);
+            TakePlayerToSparkle(game);
         }
     }
 
@@ -2471,6 +2473,7 @@ public class UIManager : MonoBehaviour
             {
                 game.SparkleNextStep();
                 CloseHints(game);
+                TakePlayerToSparkle(game);
             }
             return;
         }
@@ -2479,13 +2482,25 @@ public class UIManager : MonoBehaviour
             if (!game.CanSparkleNextStep) return;
             game.SparkleNextStep(free: true);
             CloseHints(game);
+            TakePlayerToSparkle(game);
         });
         const string starLabel = "Still can't find it? Make the next one SPARKLE (costs 1 star)";
         if (GUILayout.Button(starLabel, wrapButton, WrapButtonSize(starLabel, buttonWidth)))
         {
             game.SparkleNextStep();
             CloseHints(game);
+            TakePlayerToSparkle(game);
         }
+    }
+
+    // After a SPARKLE: the player walks to the sparkling clue by themselves and turns to look at it, so it is easy
+    // to spot. They still tap it themselves to find it.
+    static void TakePlayerToSparkle(GameManager game)
+    {
+        Vector3? place = SparklePlace(game);
+        if (!place.HasValue || game.Player == null) return;
+        SuspectNPC wearer = !game.IsTask && game.SparklingClue != null ? game.SparklingClue.GetComponentInParent<SuspectNPC>() : null;
+        game.Player.GoToSparkle(place.Value, wearer); // a clue on someone: walk up to that person
     }
 
     // Where the sparkles are now (a mystery's clue or a task step), or null if nothing is sparkling

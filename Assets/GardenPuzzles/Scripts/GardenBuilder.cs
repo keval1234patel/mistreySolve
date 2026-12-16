@@ -55,7 +55,7 @@ public static class GardenBuilder
 
     // Suspects' spots (they all turn to face the player's start)
     static readonly Vector3 RohanSpot = new Vector3(-0.9f, 0f, 1.6f);
-    static readonly Vector3 MeeraSpot = new Vector3(1.8f, 0f, 0.8f);
+    static readonly Vector3 MeeraSpot = new Vector3(2.7f, 0f, 0.9f);   // by the swing; at 1.8,0.8 she stood right in front of Raju and hid his name label
     static readonly Vector3 DadSpot = new Vector3(-1.8f, 0f, -3.0f);
     static readonly Vector3 RajuSpot = new Vector3(3.4f, 0f, 5.4f);
 

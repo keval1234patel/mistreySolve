@@ -1,23 +1,23 @@
 # ninja log v5
-7285	12276	8191293865287024	GameActivity/CMakeFiles/game.dir/UGAInputKeyEvent.cpp.o	d46b16885c514611
-42	7285	8191293814964701	GameActivity/CMakeFiles/game.dir/UGAEntry.cpp.o	61e5b955290044b8
-8377	9310	8191293833928943	E:/2026/Unity/SolveMistery/New Unity Project/Library/Bee/Android/Prj/IL2CPP/Gradle/unityLibrary/build/intermediates/cxx/RelWithDebInfo/6k3d142v/obj/arm64-v8a/libswappywrapper.so	fd81ebfc3def50c5
-172	7388	8191293815685235	GameActivity/CMakeFiles/game.dir/UGAInputMotionEvent.cpp.o	2a5ff58a9e914372
-156	7739	8191293819531471	GameActivity/CMakeFiles/game.dir/UGADebug.cpp.o	48a9b4a9f78fd807
-57	7346	8191293815267154	GameActivity/CMakeFiles/game.dir/UGAConfiguration.cpp.o	603e7c660a91e45e
-7346	12614	8191293868877747	GameActivity/CMakeFiles/game.dir/UGASoftKeyboard.cpp.o	d269959fc19d5595
-7389	8376	8191293825587976	FramePacing/CMakeFiles/swappywrapper.dir/UnitySwappyWrapper.cpp.o	34b03fc3e1ae0304
-23	9516	8191293836507683	GameActivity/CMakeFiles/game.dir/UGAApplication.cpp.o	c8721b72fba1c96d
-187	8971	8191293831960411	GameActivity/CMakeFiles/game.dir/UGAInput.cpp.o	99b3dc54c5c73120
-12615	12891	8191293871644101	E:/2026/Unity/SolveMistery/New Unity Project/Library/Bee/Android/Prj/IL2CPP/Gradle/unityLibrary/build/intermediates/cxx/RelWithDebInfo/6k3d142v/obj/arm64-v8a/libgame.so	9333954f4a097aec
-36	6151	8191297527734989	GameActivity/CMakeFiles/game.dir/UGAEntry.cpp.o	61e5b955290044b8
-15	6173	8191297529279596	GameActivity/CMakeFiles/game.dir/UGAConfiguration.cpp.o	603e7c660a91e45e
-176	6192	8191297527574435	GameActivity/CMakeFiles/game.dir/UGAInputKeyEvent.cpp.o	d46b16885c514611
-83	6376	8191297531730257	GameActivity/CMakeFiles/game.dir/UGADebug.cpp.o	48a9b4a9f78fd807
-6193	6865	8191297536411608	FramePacing/CMakeFiles/swappywrapper.dir/UnitySwappyWrapper.cpp.o	34b03fc3e1ae0304
-191	7635	8191297544226782	GameActivity/CMakeFiles/game.dir/UGAInput.cpp.o	99b3dc54c5c73120
-51	7997	8191297548078374	GameActivity/CMakeFiles/game.dir/UGAApplication.cpp.o	c8721b72fba1c96d
-6866	8057	8191297547904612	E:/2026/Unity/SolveMistery/New Unity Project/Library/Bee/Android/Prj/IL2CPP/Gradle/unityLibrary/build/intermediates/cxx/RelWithDebInfo/6k3d142v/obj/arm64-v8a/libswappywrapper.so	fd81ebfc3def50c5
-6153	9873	8191297567118734	GameActivity/CMakeFiles/game.dir/UGAInputMotionEvent.cpp.o	2a5ff58a9e914372
-6173	10030	8191297568681404	GameActivity/CMakeFiles/game.dir/UGASoftKeyboard.cpp.o	d269959fc19d5595
-10030	10241	8191297570888954	E:/2026/Unity/SolveMistery/New Unity Project/Library/Bee/Android/Prj/IL2CPP/Gradle/unityLibrary/build/intermediates/cxx/RelWithDebInfo/6k3d142v/obj/arm64-v8a/libgame.so	9333954f4a097aec
+212	6845	8191373626957323	GameActivity/CMakeFiles/game.dir/UGAInputKeyEvent.cpp.o	d46b16885c514611
+7796	9007	8191373648538893	E:/2026/Unity/SolveMistery/New Unity Project/Library/Bee/Android/Prj/IL2CPP/Gradle/unityLibrary/build/intermediates/cxx/RelWithDebInfo/6k3d142v/obj/arm64-v8a/libswappywrapper.so	fd81ebfc3def50c5
+111	6890	8191373627097016	GameActivity/CMakeFiles/game.dir/UGAEntry.cpp.o	61e5b955290044b8
+98	7098	8191373629200656	GameActivity/CMakeFiles/game.dir/UGADebug.cpp.o	48a9b4a9f78fd807
+6846	10929	8191373668635229	GameActivity/CMakeFiles/game.dir/UGAInputMotionEvent.cpp.o	2a5ff58a9e914372
+6891	11022	8191373669593934	GameActivity/CMakeFiles/game.dir/UGASoftKeyboard.cpp.o	d269959fc19d5595
+52	6964	8191373628017361	GameActivity/CMakeFiles/game.dir/UGAConfiguration.cpp.o	603e7c660a91e45e
+6965	7796	8191373635844613	FramePacing/CMakeFiles/swappywrapper.dir/UnitySwappyWrapper.cpp.o	34b03fc3e1ae0304
+81	8928	8191373648361793	GameActivity/CMakeFiles/game.dir/UGAApplication.cpp.o	c8721b72fba1c96d
+228	8344	8191373641980552	GameActivity/CMakeFiles/game.dir/UGAInput.cpp.o	99b3dc54c5c73120
+11023	11220	8191373671584029	E:/2026/Unity/SolveMistery/New Unity Project/Library/Bee/Android/Prj/IL2CPP/Gradle/unityLibrary/build/intermediates/cxx/RelWithDebInfo/6k3d142v/obj/arm64-v8a/libgame.so	9333954f4a097aec
+112	9002	8191398897701410	GameActivity/CMakeFiles/game.dir/UGAConfiguration.cpp.o	603e7c660a91e45e
+126	9030	8191398897952146	GameActivity/CMakeFiles/game.dir/UGAEntry.cpp.o	61e5b955290044b8
+153	9157	8191398897106734	GameActivity/CMakeFiles/game.dir/UGAInputKeyEvent.cpp.o	d46b16885c514611
+75	9299	8191398900569901	GameActivity/CMakeFiles/game.dir/UGADebug.cpp.o	48a9b4a9f78fd807
+9158	10231	8191398909950982	FramePacing/CMakeFiles/swappywrapper.dir/UnitySwappyWrapper.cpp.o	34b03fc3e1ae0304
+169	10553	8191398913305825	GameActivity/CMakeFiles/game.dir/UGAInput.cpp.o	99b3dc54c5c73120
+140	11226	8191398920156903	GameActivity/CMakeFiles/game.dir/UGAApplication.cpp.o	c8721b72fba1c96d
+10232	11885	8191398921997254	E:/2026/Unity/SolveMistery/New Unity Project/Library/Bee/Android/Prj/IL2CPP/Gradle/unityLibrary/build/intermediates/cxx/RelWithDebInfo/6k3d142v/obj/arm64-v8a/libswappywrapper.so	fd81ebfc3def50c5
+9003	14048	8191398948767423	GameActivity/CMakeFiles/game.dir/UGAInputMotionEvent.cpp.o	2a5ff58a9e914372
+9094	14368	8191398951920280	GameActivity/CMakeFiles/game.dir/UGASoftKeyboard.cpp.o	d269959fc19d5595
+14369	14644	8191398954748086	E:/2026/Unity/SolveMistery/New Unity Project/Library/Bee/Android/Prj/IL2CPP/Gradle/unityLibrary/build/intermediates/cxx/RelWithDebInfo/6k3d142v/obj/arm64-v8a/libgame.so	9333954f4a097aec

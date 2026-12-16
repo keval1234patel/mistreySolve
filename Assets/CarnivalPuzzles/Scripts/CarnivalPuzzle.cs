@@ -15,7 +15,9 @@ public abstract class CarnivalPuzzle : CastPuzzle
     protected static readonly Vector3 AtTicketBooth = new Vector3(-2.6f, 0f, -12.0f);
     protected static readonly Vector3 AtLostAndFound = new Vector3(2.6f, 0f, -12.0f);
     protected static readonly Vector3 AtRosasStall = new Vector3(-3.1f, 0f, -5.0f);
-    protected static readonly Vector3 BesideRosasStall = new Vector3(-3.0f, 0f, -8.7f);  // just south of her counter
+    // South of her counter, on the near side of the litter bin (-2.7, -9.8) and the lamp post, so neither hides her
+    // from the arch. At (-3.0, -8.7) she stood right behind the bin.
+    protected static readonly Vector3 BesideRosasStall = new Vector3(-2.3f, 0f, -10.5f);
     protected static readonly Vector3 AtBalloonCart = new Vector3(-2.7f, 0f, -2.9f);
     protected static readonly Vector3 AtRingToss = new Vector3(3.2f, 0f, -8.2f);
     protected static readonly Vector3 AtStriker = new Vector3(2.6f, 0f, -5.9f);

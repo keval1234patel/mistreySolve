@@ -98,7 +98,7 @@ public class PlayerController : MonoBehaviour
         if (!game.CanPlayerAct)
         {
             CurrentTarget = null;
-            if (walking) { walking = false; walkFor = null; WalkMarker.Hide(); } // a panel opened: stop walking
+            if (walking) { walking = false; walkFor = null; lookAtSparkleWhenDone = false; WalkMarker.Hide(); } // a panel opened: stop walking
             return;
         }
 
@@ -197,6 +197,7 @@ public class PlayerController : MonoBehaviour
     void StartWalk(Vector3 target, float stopDistance, Interactable thing, Vector3 thingPoint)
     {
         walking = true;
+        lookAtSparkleWhenDone = false; // a new walk (GoToSparkle sets it again after this)
         walkTarget = target;
         walkStopDistance = stopDistance;
         walkFor = thing;
@@ -257,6 +258,32 @@ public class PlayerController : MonoBehaviour
         return heading.normalized * Mathf.Clamp(left + 0.3f, 0.35f, 1f);
     }
 
+    // ---------- The hints' SPARKLE: take the player to the sparkling clue ----------
+    // The player walks there by themselves (round the furniture, like a tap-to-walk), then turns to look at it.
+    // They still tap the clue themselves, so it is a hint and not "find it for me".
+    const float AlreadyNearSparkle = 2f;      // this close (metres): just turn to look, no walk
+    bool lookAtSparkleWhenDone;               // the walk is to a sparkle: turn to look at it at the end
+    Vector3 sparklePoint;
+
+    // point = the middle of the sparkling thing. person = the person it is on (a clue on someone), or null.
+    public void GoToSparkle(Vector3 point, SuspectNPC person)
+    {
+        if (controller == null) return;
+        Vector3 standAt = person != null ? person.transform.position : point;
+        Vector3 flat = standAt - transform.position;
+        flat.y = 0f;
+        if (flat.magnitude <= AlreadyNearSparkle)
+        {
+            walking = false;
+            WalkMarker.Hide();
+            StartCloseUp(point, false); // close already: just turn to it
+            return;
+        }
+        StartWalk(standAt, person != null ? StopNearPerson : StopNearThing, null, point);
+        lookAtSparkleWhenDone = true;
+        sparklePoint = point;
+    }
+
     // The walk is over: talk to the person / inspect the thing that was tapped (if it was a person or thing)
     void EndWalk()
     {
@@ -264,6 +291,12 @@ public class PlayerController : MonoBehaviour
         WalkMarker.Hide();
         Interactable thing = walkFor;
         walkFor = null;
+        if (lookAtSparkleWhenDone)
+        {
+            lookAtSparkleWhenDone = false;
+            StartCloseUp(sparklePoint, false); // there (or as near as the floor goes): look at the sparkles
+            return;
+        }
         if (thing == null || GameManager.Instance == null) return;
 
         // A person: talk to them when near enough (they don't have to be exactly in the middle of the screen)
@@ -402,7 +435,7 @@ public class PlayerController : MonoBehaviour
         }
 
         Vector3 move;
-        if (input.sqrMagnitude > 0.01f && walking) { walking = false; walkFor = null; WalkMarker.Hide(); } // the player takes over
+        if (input.sqrMagnitude > 0.01f && walking) { walking = false; walkFor = null; lookAtSparkleWhenDone = false; WalkMarker.Hide(); } // the player takes over
         if (walking) move = WalkStep() * moveSpeed; // phone: walking by themselves to a tapped spot
         else move = transform.TransformDirection(Vector3.ClampMagnitude(input, 1f)) * moveSpeed;
 

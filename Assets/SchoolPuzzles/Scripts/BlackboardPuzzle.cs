@@ -46,7 +46,7 @@ public class BlackboardPuzzle : SchoolPuzzle
     {
         new CastSpot(SchoolPeople.Priya, new Vector3(-8.6f, F, SchoolBuilder.SouthAisleStandZ)),
         new CastSpot(SchoolPeople.Rohan, new Vector3(-6.0f, F, SchoolBuilder.NorthAisleStandZ)),
-        new CastSpot(SchoolPeople.Meera, new Vector3(-7.1f, F, SchoolBuilder.SouthAisleStandZ)),
+        new CastSpot(SchoolPeople.Meera, new Vector3(-8.6f, F, SchoolBuilder.NorthAisleStandZ)), // not in Priya's aisle, or she hides Priya from the door
         new CastSpot(SchoolPeople.Aarav, new Vector3(-3.9f, F, 9.0f)),
     };
 

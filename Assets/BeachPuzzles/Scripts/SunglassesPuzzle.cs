@@ -68,14 +68,39 @@ public class SunglassesPuzzle : BeachPuzzle
         Strip(clue, new Vector3(-0.45f, 0.004f, -0.45f), new Vector3(0.45f, 0.004f, 0.45f), 0.07f, 0.008f, DugSand);
         Strip(clue, new Vector3(-0.45f, 0.004f, 0.45f), new Vector3(0.45f, 0.004f, -0.45f), 0.07f, 0.008f, DugSand);
         Shapes.Part(PrimitiveType.Sphere, "Castle Sand Heap", new Vector3(0f, 0f, 0f), new Vector3(0.35f, 0.12f, 0.35f), BeachProps.SandColor * 0.96f, clue, false, 0.05f);
-        // The arm and a corner of a lens of the sunglasses, sticking out of the mound
-        Shapes.Part(PrimitiveType.Cube, "Sun Glasses Arm", new Vector3(0.1f, 0.06f, 0.05f), new Vector3(0.12f, 0.008f, 0.008f), Color.black, new Vector3(0f, 30f, 25f), clue, false, 0.9f);
-        GameObject lens = Shapes.Part(PrimitiveType.Sphere, "Sun Glasses Lens", new Vector3(0.04f, 0.05f, 0.08f), new Vector3(0.05f, 0.03f, 0.012f), new Color(0.15f, 0.12f, 0.2f), new Vector3(30f, 20f, 0f), clue, false, 0.98f);
-        Shapes.Glow(lens, new Color(0.15f, 0.12f, 0.05f)); // it glints in the sun
+        BuildBuriedSunglasses(clue);
 
         ClueBuilder.AddClue(clue.gameObject,
             "A big X is drawn in the sand, and a pair of sunglasses is poking out of it!",
             "Look for a drawing in the sand near the water.");
+    }
+
+    // Dad's sunglasses, half buried in the top of the mound: the front sticks up out of the sand, leaning back a little
+    // and facing the way the player comes from (south), so both lenses and the bright red frame are easy to see.
+    // A bit bigger than real ones (lenses 7 cm wide) so they stand out on a phone.
+    static readonly Color FrameRed = new Color(0.9f, 0.12f, 0.12f);
+    static readonly Color LensDark = new Color(0.06f, 0.06f, 0.12f);
+
+    static void BuildBuriedSunglasses(Transform clue)
+    {
+        Transform glasses = new GameObject("Sun Glasses").transform;
+        glasses.SetParent(clue, false);
+        glasses.localPosition = new Vector3(0f, 0.075f, -0.05f);   // the bottom of the lenses is in the sand
+        glasses.localRotation = Quaternion.Euler(25f, 10f, 0f);    // leaning back, front facing south
+
+        for (int side = -1; side <= 1; side += 2)
+        {
+            float x = side * 0.045f;
+            // Red frame round each lens (a little bigger than the lens, just behind it)
+            Shapes.Part(PrimitiveType.Sphere, "Sun Glasses Frame", new Vector3(x, 0f, 0.004f), new Vector3(0.082f, 0.064f, 0.01f), FrameRed, glasses, false, 0.7f);
+            // The dark lens, glinting in the sun, with a white shine
+            GameObject lens = Shapes.Part(PrimitiveType.Sphere, "Sun Glasses Lens", new Vector3(x, 0f, -0.002f), new Vector3(0.07f, 0.052f, 0.01f), LensDark, glasses, false, 0.98f);
+            Shapes.Glow(lens, new Color(0.08f, 0.08f, 0.12f));
+            Shapes.Part(PrimitiveType.Sphere, "Sun Glasses Shine", new Vector3(x - 0.014f, 0.012f, -0.008f), new Vector3(0.02f, 0.01f, 0.003f), Color.white, new Vector3(0f, 0f, 20f), glasses, false, 0.9f);
+            // An arm going back down into the sand
+            Shapes.Part(PrimitiveType.Cube, "Sun Glasses Arm", new Vector3(side * 0.085f, 0.01f, 0.06f), new Vector3(0.008f, 0.008f, 0.12f), FrameRed, glasses, false, 0.7f);
+        }
+        Shapes.Part(PrimitiveType.Cube, "Sun Glasses Bridge", new Vector3(0f, 0.014f, 0.002f), new Vector3(0.024f, 0.01f, 0.01f), FrameRed, glasses, false, 0.7f);
     }
 
     // Clue 2: a pink toy spade with MEERA written on its handle, left next to the X
