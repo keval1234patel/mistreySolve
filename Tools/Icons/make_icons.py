@@ -1,4 +1,4 @@
-# Draws the "Case Closed" app icon and splash logo in plain colours (no pictures or textures), like the game:
+# Draws the "Junior Detective" app icon and splash logo in plain colours (no pictures or textures), like the game:
 # a dark navy background and a gold magnifying glass with a white "?" in its lens.
 #
 #   python make_icons.py

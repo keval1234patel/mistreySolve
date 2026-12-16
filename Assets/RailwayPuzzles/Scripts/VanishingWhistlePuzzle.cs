@@ -8,7 +8,7 @@ public class VanishingWhistlePuzzle : RailwayPuzzle
 {
     protected override string VoiceFolder => "VanishingWhistle/";
 
-    static readonly Color PaperGrey = new Color(0.9f, 0.9f, 0.86f);
+    static readonly Color CapNavy = new Color(0.14f, 0.2f, 0.45f); // the paper cap's card
 
     public override string Title => "The Vanishing Whistle";
 
@@ -77,14 +77,28 @@ public class VanishingWhistlePuzzle : RailwayPuzzle
             "Look at the hook next to the station master's door.");
     }
 
-    // Clue 2: a paper station-master cap, folded from a newspaper, with a big R drawn on it, on the bench
+    // Clue 2: a home-made station-master's cap, cut and glued from coloured card, with a big red R on its badge,
+    // on the bench. A copy of Mr. Bose's real cap (black with a gold band): a navy crown (so it shows up on the dark
+    // bench) with a wide flat top, a gold band, a black peak
+    // and a round white badge on the front. The front faces the platform and the way the player comes (north-east).
     static void BuildPaperCapClue()
     {
         Vector3 seat = RailwayBuilder.PlatformBenches[0] + new Vector3(0.2f, RailwayBuilder.BenchSeatY, 0f);
         Transform clue = ClueBuilder.MakeClueArea("Clue - Paper Cap", null, seat, new Vector3(0.5f, 0.35f, 0.45f), new Vector3(0f, 0.12f, 0f));
-        for (int side = -1; side <= 1; side += 2) // two triangles of folded newspaper, leaning together
-            Shapes.Part(PrimitiveType.Cube, "Paper Cap Paper", new Vector3(0f, 0.09f, side * 0.04f), new Vector3(0.3f, 0.18f, 0.004f), PaperGrey, new Vector3(side * 18f, 0f, 0f), clue, false, 0.1f);
-        Transform letter = SchoolProps.OnSurface(clue, "Cap Letter", new Vector3(0f, 0.1f, -0.075f), Vector3.back);
+
+        Transform cap = new GameObject("Paper Cap").transform;
+        cap.SetParent(clue, false);
+        cap.localRotation = Quaternion.Euler(0f, 45f, 0f); // its front (+Z) looks north-east
+
+        // ("Paper" in every name keeps the plain card colours, with no surface pattern)
+        Shapes.Part(PrimitiveType.Cylinder, "Paper Cap Crown Paper", new Vector3(0f, 0.07f, 0f), new Vector3(0.24f, 0.05f, 0.24f), CapNavy, cap, false, 0.15f);
+        Shapes.Part(PrimitiveType.Cylinder, "Paper Cap Top Paper", new Vector3(0f, 0.125f, 0f), new Vector3(0.28f, 0.012f, 0.28f), CapNavy * 1.15f, cap, false, 0.15f);
+        Shapes.Part(PrimitiveType.Cylinder, "Paper Cap Band Paper", new Vector3(0f, 0.035f, 0f), new Vector3(0.247f, 0.022f, 0.247f), new Color(0.95f, 0.75f, 0.2f), cap, false, 0.2f);
+        Shapes.Part(PrimitiveType.Cylinder, "Paper Cap Peak Paper", new Vector3(0f, 0.026f, 0.12f), new Vector3(0.2f, 0.006f, 0.15f), new Color(0.08f, 0.08f, 0.1f), new Vector3(12f, 0f, 0f), cap, false, 0.5f);
+
+        // The round white badge on the front, with the big red R
+        Shapes.Part(PrimitiveType.Cylinder, "Paper Cap Badge Paper", new Vector3(0f, 0.075f, 0.121f), new Vector3(0.1f, 0.002f, 0.1f), Color.white, new Vector3(90f, 0f, 0f), cap, false, 0.2f);
+        Transform letter = SchoolProps.OnSurface(cap, "Cap Letter", new Vector3(0f, 0.075f, 0.124f), Vector3.forward);
         SchoolProps.Write(letter, "R", Vector2.zero, 0.09f, new Color(0.85f, 0.1f, 0.1f));
 
         ClueBuilder.AddClue(clue.gameObject,

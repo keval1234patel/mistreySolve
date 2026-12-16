@@ -270,26 +270,77 @@ public static class FindGameProps
         Shapes.Glow(screen, new Color(0.15f, 0.45f, 0.2f));
     }
 
-    // A yellow rubber duck. yaw = which way its beak points (0 = north, +Z; 180 = south, towards the usual player start)
-    public static void RubberDuck(Vector3 spot, float yaw = 180f)
+    // A classic yellow rubber duck: round body, raised tail, round head, wide orange beak, black eyes and wings.
+    // yaw = which way its beak points (0 = north, +Z; 180 = south, towards the usual player start).
+    // size 1 = about 15 cm wide and 17 cm tall.
+    public static void RubberDuck(Vector3 spot, float yaw = 180f, float size = 1f)
     {
         Color yellow = new Color(1f, 0.85f, 0.15f);
+        Color wingYellow = new Color(0.95f, 0.72f, 0.1f);
+        Color orange = new Color(1f, 0.5f, 0.1f);
+        Color black = new Color(0.08f, 0.08f, 0.1f);
         Transform duck = new GameObject("Rubber Duck").transform;
         duck.SetPositionAndRotation(spot, Quaternion.Euler(0f, yaw, 0f));
-        Shapes.Part(PrimitiveType.Sphere, "Rubber Duck Paint", new Vector3(0f, 0.035f, 0f), new Vector3(0.1f, 0.07f, 0.12f), yellow, duck, false, 0.7f);
-        Shapes.Part(PrimitiveType.Sphere, "Rubber Duck Paint", new Vector3(0f, 0.095f, 0.035f), Vector3.one * 0.06f, yellow, duck, false, 0.7f);
-        Shapes.Part(PrimitiveType.Cube, "Duck Beak Paint", new Vector3(0f, 0.09f, 0.07f), new Vector3(0.03f, 0.012f, 0.03f), new Color(1f, 0.5f, 0.1f), duck, false, 0.5f);
+        duck.localScale = Vector3.one * size;
+        Shapes.Part(PrimitiveType.Sphere, "Rubber Duck Body Paint", new Vector3(0f, 0.05f, 0f), new Vector3(0.13f, 0.09f, 0.16f), yellow, duck, false, 0.7f);
+        Shapes.Part(PrimitiveType.Sphere, "Rubber Duck Tail Paint", new Vector3(0f, 0.08f, -0.07f), new Vector3(0.06f, 0.07f, 0.05f), yellow, new Vector3(-30f, 0f, 0f), duck, false, 0.7f);
+        Shapes.Part(PrimitiveType.Sphere, "Rubber Duck Head Paint", new Vector3(0f, 0.125f, 0.045f), Vector3.one * 0.085f, yellow, duck, false, 0.7f);
+        Shapes.Part(PrimitiveType.Sphere, "Rubber Duck Beak Paint", new Vector3(0f, 0.115f, 0.093f), new Vector3(0.06f, 0.022f, 0.05f), orange, duck, false, 0.6f);
+        for (int side = -1; side <= 1; side += 2)
+        {
+            Shapes.Part(PrimitiveType.Sphere, "Rubber Duck Wing Paint", new Vector3(side * 0.06f, 0.06f, -0.01f), new Vector3(0.02f, 0.05f, 0.09f), wingYellow, new Vector3(-10f, 0f, 0f), duck, false, 0.7f);
+            Shapes.Part(PrimitiveType.Sphere, "Rubber Duck Eye Paint", new Vector3(side * 0.026f, 0.142f, 0.076f), Vector3.one * 0.018f, black, duck, false, 0.9f);
+            Shapes.Part(PrimitiveType.Sphere, "Rubber Duck Eye Shine Paint", new Vector3(side * 0.023f, 0.147f, 0.084f), Vector3.one * 0.006f, Color.white, duck, false, 0.9f);
+        }
     }
 
-    // A red alarm clock with two bells on top, standing on its feet (its face looks along yaw)
-    public static void AlarmClock(Vector3 spot, float yaw)
+    // A classic red alarm clock: round body on two feet, a white face with hour marks and two black hands,
+    // and two shiny bells on top with the little hammer between them. Its face looks along yaw.
+    // size 1 = about 15 cm wide and 23 cm tall.
+    public static void AlarmClock(Vector3 spot, float yaw, float size = 1f)
     {
+        Color red = new Color(0.85f, 0.15f, 0.15f);
+        Color bell = new Color(0.95f, 0.8f, 0.3f);
+        Color black = new Color(0.08f, 0.08f, 0.1f);
         Transform clock = new GameObject("Alarm Clock").transform;
         clock.SetPositionAndRotation(spot, Quaternion.Euler(0f, yaw, 0f));
-        Shapes.Part(PrimitiveType.Cylinder, "Alarm Clock Paint", new Vector3(0f, 0.07f, 0f), new Vector3(0.11f, 0.02f, 0.11f), new Color(0.85f, 0.15f, 0.15f), new Vector3(90f, 0f, 0f), clock, false, 0.6f);
-        Shapes.Part(PrimitiveType.Cylinder, "Alarm Clock Face", new Vector3(0f, 0.07f, 0.021f), new Vector3(0.09f, 0.002f, 0.09f), Color.white, new Vector3(90f, 0f, 0f), clock, false, 0.4f);
+        clock.localScale = Vector3.one * size;
+
+        const float centreY = 0.105f;
+        const float faceZ = 0.032f; // just in front of the body
+        Shapes.Part(PrimitiveType.Cylinder, "Alarm Clock Body Paint", new Vector3(0f, centreY, 0f), new Vector3(0.15f, 0.03f, 0.15f), red, new Vector3(90f, 0f, 0f), clock, false, 0.6f);
+        Shapes.Part(PrimitiveType.Cylinder, "Alarm Clock Face Paint", new Vector3(0f, centreY, faceZ), new Vector3(0.125f, 0.002f, 0.125f), Color.white, new Vector3(90f, 0f, 0f), clock, false, 0.4f);
+
+        // Hour marks at 12, 3, 6 and 9
+        for (int i = 0; i < 4; i++)
+        {
+            float a = i * Mathf.PI / 2f;
+            Vector3 mark = new Vector3(-Mathf.Sin(a) * 0.048f, centreY + Mathf.Cos(a) * 0.048f, faceZ + 0.002f);
+            Shapes.Part(PrimitiveType.Cube, "Alarm Clock Mark Paint", mark, new Vector3(0.01f, 0.01f, 0.002f), black, new Vector3(0f, 0f, -i * 90f), clock, false, 0.4f);
+        }
+
+        // The hands: the short one points to 10, the long one to 2 (the classic clock picture)
+        ClockHand(clock, centreY, faceZ + 0.003f, 300f, 0.03f, 0.009f, black);  // hour hand, towards 10
+        ClockHand(clock, centreY, faceZ + 0.004f, 60f, 0.045f, 0.007f, black);  // minute hand, towards 2
+        Shapes.Part(PrimitiveType.Cylinder, "Alarm Clock Pin Paint", new Vector3(0f, centreY, faceZ + 0.005f), new Vector3(0.012f, 0.002f, 0.012f), red, new Vector3(90f, 0f, 0f), clock, false, 0.6f);
+
+        // Two bells tilted outwards, and the hammer between them
         for (int side = -1; side <= 1; side += 2)
-            Shapes.Part(PrimitiveType.Sphere, "Alarm Clock Bell Paint", new Vector3(side * 0.04f, 0.135f, 0f), Vector3.one * 0.035f, new Color(0.9f, 0.8f, 0.3f), clock, false, 0.8f);
+        {
+            Shapes.Part(PrimitiveType.Sphere, "Alarm Clock Bell Paint", new Vector3(side * 0.05f, 0.19f, -0.005f), new Vector3(0.06f, 0.045f, 0.06f), bell, new Vector3(0f, 0f, -side * 30f), clock, false, 0.85f);
+            Shapes.Part(PrimitiveType.Sphere, "Alarm Clock Foot Paint", new Vector3(side * 0.045f, 0.022f, 0f), new Vector3(0.03f, 0.03f, 0.03f), black, clock, false, 0.5f);
+        }
+        Shapes.Part(PrimitiveType.Cylinder, "Alarm Clock Hammer Paint", new Vector3(0f, 0.195f, -0.005f), new Vector3(0.006f, 0.02f, 0.006f), black, clock, false, 0.5f);
+        Shapes.Part(PrimitiveType.Sphere, "Alarm Clock Hammer Paint", new Vector3(0f, 0.218f, -0.005f), Vector3.one * 0.016f, bell, clock, false, 0.85f);
+    }
+
+    // One clock hand, from the centre of the face out towards a clock angle (0 = 12 o'clock, 90 = 3, clockwise
+    // as seen by someone looking at the face: their right is the clock's -X)
+    static void ClockHand(Transform clock, float centreY, float z, float angle, float length, float width, Color color)
+    {
+        float a = angle * Mathf.Deg2Rad;
+        Vector3 middle = new Vector3(-Mathf.Sin(a) * length / 2f, centreY + Mathf.Cos(a) * length / 2f, z);
+        Shapes.Part(PrimitiveType.Cube, "Alarm Clock Hand Paint", middle, new Vector3(width, length, 0.002f), color, new Vector3(0f, 0f, angle), clock, false, 0.4f);
     }
 
     // A white football with black patches (returns it, so it can be picked up or hidden)

@@ -239,7 +239,6 @@ public class GardenWhatChangedPuzzle : GardenPuzzle
 public class GardenSoundsPuzzle : GardenPuzzle
 {
     protected override string VoiceFolder => "GardenSounds/";
-    static readonly Color DuckYellow = new Color(1f, 0.85f, 0.15f);
     static readonly Color FrogGreen = new Color(0.3f, 0.65f, 0.2f);
 
     public override string Title => "Sound Detective";
@@ -278,9 +277,7 @@ public class GardenSoundsPuzzle : GardenPuzzle
 
         // 3. Rohan's squeaky toy duck, floating in the bird bath
         Vector3 duck = new Vector3(1.7f, 0.86f, 4.4f);
-        Shapes.Part(PrimitiveType.Sphere, "Rubber Duck Paint", duck + new Vector3(0f, 0.03f, 0f), new Vector3(0.1f, 0.07f, 0.12f), DuckYellow, null, false, 0.7f);
-        Shapes.Part(PrimitiveType.Sphere, "Rubber Duck Paint", duck + new Vector3(0f, 0.09f, -0.035f), Vector3.one * 0.06f, DuckYellow, null, false, 0.7f);
-        Shapes.Part(PrimitiveType.Cube, "Duck Beak Paint", duck + new Vector3(0f, 0.085f, -0.07f), new Vector3(0.03f, 0.012f, 0.03f), new Color(1f, 0.5f, 0.1f), null, false, 0.5f);
+        FindGameProps.RubberDuck(duck + new Vector3(0f, -0.005f, 0f), 180f); // floating, beak towards the player start
         hunt.AddSound(Sound(scene.game, "the squeaky duck", duck + new Vector3(0f, 0.05f, 0f), new Vector3(0.65f, 0.4f, 0.65f), "Found it: Rohan's squeaky toy duck, having a bath in the bird bath!",
             "The squeaking comes from the bird bath on the lawn."), Load("squeak"), "something squeaking");
 

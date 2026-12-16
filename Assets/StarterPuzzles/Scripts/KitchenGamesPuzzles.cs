@@ -235,21 +235,18 @@ public class SoundDetectivePuzzle : Puzzle
         hunt.AddSound(Sound(scene.game, "the dripping tap", tap, new Vector3(0.5f, 0.45f, 0.7f), "Found it: the kitchen tap, going drip... drip... drip!",
             "The dripping comes from the kitchen sink, on the counter."), Load("drip"), "something dripping");
 
-        // 3. An alarm clock ticking under the sofa
-        Vector3 clock = new Vector3(3.9f, 0f, 4.35f);
-        Shapes.Part(PrimitiveType.Cylinder, "Alarm Clock Paint", clock + new Vector3(0f, 0.07f, 0f), new Vector3(0.11f, 0.02f, 0.11f), new Color(0.85f, 0.15f, 0.15f), new Vector3(90f, 0f, 0f), null, false, 0.6f);
-        Shapes.Part(PrimitiveType.Cylinder, "Alarm Clock Face", clock + new Vector3(0f, 0.07f, -0.021f), new Vector3(0.09f, 0.002f, 0.09f), Color.white, new Vector3(90f, 0f, 0f), null, false, 0.4f);
-        for (int side = -1; side <= 1; side += 2)
-            Shapes.Part(PrimitiveType.Sphere, "Alarm Clock Bell Paint", clock + new Vector3(side * 0.04f, 0.135f, 0f), Vector3.one * 0.035f, new Color(0.9f, 0.8f, 0.3f), null, false, 0.8f);
-        hunt.AddSound(Sound(scene.game, "the ticking clock", clock + new Vector3(0f, 0.1f, -0.1f), new Vector3(0.45f, 0.3f, 0.45f), "Found it: an alarm clock, hiding under the sofa!",
+        // 3. An alarm clock ticking under the sofa (just behind its front edge, face out, so it can be seen
+        //    when you look low down; the gap under the sofa is 32 cm and the clock is 28 cm tall)
+        Vector3 clock = new Vector3(3.9f, 0f, 4.13f);
+        FindGameProps.AlarmClock(clock, 180f, 1.2f);
+        hunt.AddSound(Sound(scene.game, "the ticking clock", clock + new Vector3(0f, 0.13f, -0.08f), new Vector3(0.45f, 0.3f, 0.45f), "Found it: an alarm clock, hiding under the sofa!",
             "The ticking comes from the living corner - look low down, under the sofa."), Load("tick"), "something ticking");
 
-        // 4. Rohan's squeaky toy duck in the plant pot
-        Vector3 duck = new Vector3(4.4f, 0.4f, -4.4f);
-        Shapes.Part(PrimitiveType.Sphere, "Rubber Duck Paint", duck + new Vector3(0f, 0.04f, 0f), new Vector3(0.1f, 0.07f, 0.12f), new Color(1f, 0.85f, 0.15f), null, false, 0.7f);
-        Shapes.Part(PrimitiveType.Sphere, "Rubber Duck Paint", duck + new Vector3(0f, 0.1f, -0.035f), Vector3.one * 0.06f, new Color(1f, 0.85f, 0.15f), null, false, 0.7f);
-        Shapes.Part(PrimitiveType.Cube, "Duck Beak Paint", duck + new Vector3(0f, 0.095f, -0.07f), new Vector3(0.03f, 0.012f, 0.03f), new Color(1f, 0.5f, 0.1f), null, false, 0.5f);
-        hunt.AddSound(Sound(scene.game, "the squeaky duck", duck + new Vector3(0f, 0.15f, 0f), new Vector3(0.5f, 0.5f, 0.5f), "Found it: Rohan's squeaky toy duck, in the plant pot!",
+        // 4. Rohan's squeaky toy duck in the plant pot: on the soil at the room side of the pot, between the
+        //    leaves, looking out into the room (in the middle of the pot the leaves would hide it)
+        Vector3 duck = new Vector3(4.27f, 0.4f, -4.31f);
+        FindGameProps.RubberDuck(duck, -45f, 1.2f);
+        hunt.AddSound(Sound(scene.game, "the squeaky duck", duck + new Vector3(0f, 0.12f, 0f), new Vector3(0.5f, 0.5f, 0.5f), "Found it: Rohan's squeaky toy duck, in the plant pot!",
             "The squeaking comes from the corner by the window - look in the big plant pot."), Load("squeak"), "something squeaking");
     }
 

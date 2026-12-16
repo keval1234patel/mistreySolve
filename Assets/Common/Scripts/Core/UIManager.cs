@@ -164,6 +164,7 @@ public class UIManager : MonoBehaviour
     const string NicknameFieldName = "NicknameField";
     bool nicknameBoxTapped;      // the box was tapped, so the phone's keyboard is open (see NicknameKeyboardShowing)
     bool nicknameKeyboardWasUp;  // the keyboard was open last frame (to scroll to the box once when it opens)
+    TextEditor nicknameEditor;   // Unity's editor for the name box: it holds the phone keyboard it opened (closed in FinishNickname)
 
     // True while the nickname box is on screen, so typed letters are not taken as shortcuts (like M for music)
     public static bool TypingName { get; private set; }
@@ -1237,6 +1238,21 @@ public class UIManager : MonoBehaviour
         changingNickname = false;
         nicknameDraft = "";
         GUI.FocusControl(null);
+        HideNicknameKeyboard();
+    }
+
+    // Close the phone keyboard that the name box opened, so the category list underneath can be seen.
+    // (Taking the cursor away from the box does not close it by itself.)
+    void HideNicknameKeyboard()
+    {
+        if (nicknameEditor != null && nicknameEditor.keyboardOnScreen != null)
+        {
+            nicknameEditor.keyboardOnScreen.active = false;
+            nicknameEditor.keyboardOnScreen = null;
+        }
+        nicknameEditor = null;
+        nicknameBoxTapped = false;
+        nicknameKeyboardWasUp = false;
     }
 
     // The popup that asks for the nickname. It is sized to fit its text, so nothing is ever cut off.
@@ -1299,6 +1315,9 @@ public class UIManager : MonoBehaviour
 
         GUI.SetNextControlName(NicknameFieldName);
         nicknameDraft = GUILayout.TextField(nicknameDraft, PlayerProfile.MaxLength, nicknameField, GUILayout.Height(fieldHeight));
+        // Remember Unity's editor for this box (it holds the phone keyboard), so the keyboard can be closed later
+        if (GUI.GetNameOfFocusedControl() == NicknameFieldName && GUIUtility.keyboardControl != 0)
+            nicknameEditor = (TextEditor)GUIUtility.GetStateObject(typeof(TextEditor), GUIUtility.keyboardControl);
         // A tap on the box opens the phone's keyboard (rawType: the box itself has already used the tap)
         if (e.rawType == EventType.MouseDown && GUILayoutUtility.GetLastRect().Contains(e.mousePosition))
             nicknameBoxTapped = true;

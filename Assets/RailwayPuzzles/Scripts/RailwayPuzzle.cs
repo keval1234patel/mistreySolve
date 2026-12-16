@@ -21,7 +21,10 @@ public abstract class RailwayPuzzle : CastPuzzle
     protected static readonly Vector3 AtEngineCab = new Vector3(5.2f, 0f, 1.0f);
     protected static readonly Vector3 AtEngineFront = new Vector3(11.5f, 0f, 1.0f);
     protected static readonly Vector3 AtCarriageDoor = new Vector3(-2.2f, 0f, 1.0f);
-    protected static readonly Vector3 AtCarriageS2 = new Vector3(-12.5f, 0f, 0.6f);
+    // Beside the litter bin at (-12.6, 0.45), not behind it: the player walks up the platform from the east, so
+    // standing on the bin's line hid the person's legs and hand behind it (and the bin was clicked instead).
+    // Also clear of the canopy pillar at (-12, 0.9).
+    protected static readonly Vector3 AtCarriageS2 = new Vector3(-13.2f, 0f, -0.4f);
     protected static readonly Vector3 AtTrolley = new Vector3(-15.2f, 0f, -3.3f);
     protected static readonly Vector3 AtWaterTap = new Vector3(17.2f, 0f, -4.4f);
     protected static readonly Vector3 AtEastEnd = new Vector3(19.5f, 0f, -1.5f);
