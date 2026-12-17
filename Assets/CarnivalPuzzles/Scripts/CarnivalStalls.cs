@@ -331,9 +331,10 @@ public static partial class CarnivalBuilder
                 CarnivalProps.TossBottle(RingTossBottles, new Vector3(-1.05f + i * 0.35f, y, z), glass[(i + step) % 3], false);
         }
 
-        // Rings ready to throw, in a pile on the counter
+        // Rings ready to throw, laid out in two rows of three on the counter, none on top of another, so all 6 can be
+        // counted (the Crack the Code puzzle asks how many there are)
         for (int i = 0; i < 6; i++)
-            CarnivalProps.TossRing(s, CounterSpot(s, -1.1f + (i % 3) * 0.22f) + new Vector3(0f, 0.01f + (i / 3) * 0.015f, 0f), 0.09f, CarnivalProps.FairColors[i % 6], new Vector3(0f, i * 25f, 0f));
+            CarnivalProps.TossRing(s, CounterSpot(s, -1.1f + (i % 3) * 0.22f) + new Vector3(0f, 0.01f, i / 3 == 0 ? -0.11f : 0.11f), 0.09f, CarnivalProps.FairColors[i % 6], new Vector3(0f, i * 25f, 0f));
 
         // The prizes on a shelf at the back: little teddies and balls
         Shapes.Part(PrimitiveType.Cube, "Shelf", new Vector3(0f, 1.6f, back + 0.2f), new Vector3(RingTossWidth - 0.3f, 0.04f, 0.32f), Wood, s, false, 0.3f);

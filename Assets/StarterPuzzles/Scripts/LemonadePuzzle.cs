@@ -15,7 +15,8 @@ public class LemonadePuzzle : Puzzle
     static readonly Color LemonYellow = new Color(1f, 0.88f, 0.15f);
     static readonly Color LemonPith = new Color(1f, 0.97f, 0.8f);          // the pale inside of a lemon slice
     static readonly Color Dust = new Color(0.6f, 0.58f, 0.55f);
-    static readonly Color Honey = new Color(0.9f, 0.6f, 0.1f);
+    static readonly Color Honey = new Color(1f, 0.72f, 0.1f);           // bright golden, so it shows on skin
+    static readonly Color LemonFlesh = new Color(1f, 0.93f, 0.5f);       // the juicy yellow inside of a big slice
     static readonly Color ToastBrown = new Color(0.8f, 0.55f, 0.25f);
     const float GlassShine = 0.9f;
 
@@ -64,7 +65,7 @@ public class LemonadePuzzle : Puzzle
         // The 5 clues (the Hints panel lists them in this order)
         BuildEmptyJugClue(new Vector3(0.2f, KitchenBuilder.TableHeight, 0.15f));
         ClueObject meerasGlass = BuildMeerasGlassClue(new Vector3(2.25f, 0.85f, 4.2f)); // on the sofa arm, where she reads
-        BuildLemonSliceClue(new Vector3(2.8f, 0.02f, 3.85f));                          // on the rug by the sofa
+        BuildLemonSliceClue(new Vector3(2.8f, 0.012f, 3.93f));                         // on the red border of the rug by the sofa
         BuildRohansGlassClue(new Vector3(-4.55f, 0.91f, 2.1f));                         // in the sink
         BuildStickyFingersClue(scene.rohan.transform, scene.rohanRightPalm);            // misleading
 
@@ -109,8 +110,13 @@ public class LemonadePuzzle : Puzzle
     {
         Transform clue = ClueBuilder.MakeClueArea("Clue - Lemon Slice", null, position,
             new Vector3(0.2f, 0.06f, 0.2f), new Vector3(0f, 0.02f, 0f));
-        LemonSlice(clue, Vector3.zero, Vector3.zero);
-        Shapes.Part(PrimitiveType.Sphere, "Lemonade Drop", new Vector3(0.06f, -0.005f, 0.03f), new Vector3(0.05f, 0.003f, 0.04f), Lemonade, clue, false, GlassShine);
+        // A big, bright slice on the dark red border, so it stands out (a small pale one vanished on the cream rug)
+        Shapes.Part(PrimitiveType.Cylinder, "Lemon Slice", new Vector3(0f, 0.003f, 0f), new Vector3(0.09f, 0.004f, 0.09f), LemonYellow, clue, false, 0.5f);
+        Shapes.Part(PrimitiveType.Cylinder, "Lemon Inside", new Vector3(0f, 0.005f, 0f), new Vector3(0.074f, 0.003f, 0.074f), LemonFlesh, clue, false, 0.6f);
+        for (int i = 0; i < 4; i++) // the white lines between the segments
+            Shapes.Part(PrimitiveType.Cube, "Lemon Segment Line", new Vector3(0f, 0.0085f, 0f), new Vector3(0.07f, 0.001f, 0.004f), LemonPith, new Vector3(0f, i * 45f, 0f), clue, false, 0.5f);
+        // The sticky lemonade drop next to it
+        Shapes.Part(PrimitiveType.Sphere, "Lemonade Drop", new Vector3(0.08f, 0.002f, -0.02f), new Vector3(0.08f, 0.004f, 0.05f), Lemonade, clue, false, GlassShine);
 
         ClueBuilder.AddClue(clue.gameObject,
             "A lemon slice and a sticky drop are on the rug by the sofa.",
@@ -136,12 +142,18 @@ public class LemonadePuzzle : Puzzle
     static void BuildStickyFingersClue(Transform rohan, Vector3 rightPalm)
     {
         Transform clue = ClueBuilder.MakeClueArea("Clue - Sticky Fingers", rohan, rightPalm,
-            new Vector3(0.12f, 0.16f, 0.14f), new Vector3(0f, -0.02f, 0.03f));
+            new Vector3(0.12f, 0.2f, 0.14f), new Vector3(0f, -0.04f, 0.03f));
 
         // Golden honey drips on his fingers
         Vector3[] drips = { new Vector3(0f, -0.04f, 0.02f), new Vector3(0.01f, -0.06f, 0f), new Vector3(-0.01f, -0.05f, -0.015f) };
         foreach (Vector3 drip in drips)
-            Shapes.Part(PrimitiveType.Sphere, "Honey", drip, new Vector3(0.02f, 0.03f, 0.02f), Honey, clue, false, GlassShine);
+        {
+            GameObject drop = Shapes.Part(PrimitiveType.Sphere, "Honey", drip, new Vector3(0.03f, 0.04f, 0.03f), Honey, clue, false, GlassShine);
+            Shapes.Glow(drop, new Color(0.25f, 0.15f, 0f)); // a golden shine, so it shows against his skin
+        }
+        // A long honey drip running down from his fingers
+        Shapes.Part(PrimitiveType.Cylinder, "Honey Drip", new Vector3(0.005f, -0.085f, 0.005f), new Vector3(0.012f, 0.03f, 0.012f), Honey, clue, false, GlassShine);
+        Shapes.Part(PrimitiveType.Sphere, "Honey Drip End", new Vector3(0.005f, -0.115f, 0.005f), Vector3.one * 0.018f, Honey, clue, false, GlassShine);
 
         ClueBuilder.AddClue(clue.gameObject,
             "Rohan's fingers are sticky with honey, not lemonade. The honey jar is next to his toast.",

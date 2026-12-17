@@ -112,8 +112,9 @@ public class VanishingWhistlePuzzle : RailwayPuzzle
         Vector3 palm = RightPalm(scene, RailwayPeople.Rohan);
         Transform clue = ClueOnPerson(scene, RailwayPeople.Rohan, "Clue - Red Cord", palm + new Vector3(0f, -0.08f, 0.02f), new Vector3(0.22f, 0.3f, 0.22f));
         for (int i = 0; i < 3; i++)
-            Shapes.Part(PrimitiveType.Cube, "Whistle Cord", new Vector3(0.01f * i, -0.04f - i * 0.05f, 0f), new Vector3(0.006f, 0.06f, 0.006f), RailwayPeople.WhistleCordRed, new Vector3(0f, 0f, i * 15f - 10f), clue, false);
-        Shapes.Part(PrimitiveType.Capsule, "Whistle Metal", new Vector3(0.015f, -0.18f, 0f), new Vector3(0.025f, 0.03f, 0.025f), new Color(0.78f, 0.8f, 0.83f), new Vector3(0f, 0f, 90f), clue, false, 0.9f);
+            Shapes.Part(PrimitiveType.Cube, "Whistle Cord", new Vector3(0.01f * i, -0.04f - i * 0.05f, 0f), new Vector3(0.013f, 0.065f, 0.013f), RailwayPeople.WhistleCordRed, new Vector3(0f, 0f, i * 15f - 10f), clue, false);
+        GameObject whistle = Shapes.Part(PrimitiveType.Capsule, "Whistle Metal", new Vector3(0.015f, -0.19f, 0f), new Vector3(0.042f, 0.05f, 0.042f), new Color(0.85f, 0.87f, 0.9f), new Vector3(0f, 0f, 90f), clue, false, 0.9f);
+        Shapes.Glow(whistle, new Color(0.15f, 0.15f, 0.15f)); // shiny metal, so it catches the eye
 
         ClueBuilder.AddClue(clue.gameObject,
             "A red cord is hanging from Rohan's hand, with a whistle on the end!",

@@ -75,7 +75,11 @@ public class RunawayBalloonsPuzzle : CarnivalPuzzle
     static void BuildScissorsClue(Transform cart)
     {
         Transform clue = ClueBuilder.MakeClueArea("Clue - Sewing Scissors", cart, new Vector3(0.25f, 1.0f, 0.12f), new Vector3(0.35f, 0.15f, 0.3f), new Vector3(0f, 0.05f, 0f));
-        CarnivalProps.Scissors(clue, new Vector3(0f, 0.002f, 0f), 35f, ShawlRed);
+        Transform big = new GameObject("Scissors Holder").transform; // 1.8x real size, so they show up on a phone
+        big.SetParent(clue, false);
+        big.localPosition = new Vector3(0f, 0.002f, 0f);
+        big.localScale = Vector3.one * 1.8f;
+        CarnivalProps.Scissors(big, Vector3.zero, 35f, ShawlRed);
         Shapes.Part(PrimitiveType.Cube, "Balloon String", new Vector3(-0.08f, 0.003f, -0.04f), new Vector3(0.12f, 0.004f, 0.004f), Color.white, new Vector3(0f, 20f, 0f), clue, false);
 
         ClueBuilder.AddClue(clue.gameObject,

@@ -128,10 +128,10 @@ public class DugHolesPuzzle : GardenPuzzle
         // A wandering line of paw prints: a pad and four little toes each
         for (int i = 0; i < 9; i++)
         {
-            Vector3 paw = new Vector3(-0.7f + i * 0.18f, 0.007f, (i % 2) * 0.07f - 0.035f + Mathf.Sin(i * 0.8f) * 0.05f);
-            Shapes.Part(PrimitiveType.Cylinder, "Paw Pad", paw, new Vector3(0.03f, 0.002f, 0.026f), PawBrown, clue, false);
+            Vector3 paw = new Vector3(-0.72f + i * 0.18f, 0.007f, (i % 2) * 0.07f - 0.035f + Mathf.Sin(i * 0.8f) * 0.05f);
+            Shapes.Part(PrimitiveType.Cylinder, "Paw Pad", paw, new Vector3(0.06f, 0.002f, 0.052f), PawBrown, clue, false); // big enough to see on a phone
             for (int t = 0; t < 4; t++)
-                Shapes.Part(PrimitiveType.Cylinder, "Paw Toe", paw + new Vector3(0.025f, 0f, -0.022f + t * 0.015f), new Vector3(0.011f, 0.002f, 0.011f), PawBrown, clue, false);
+                Shapes.Part(PrimitiveType.Cylinder, "Paw Toe", paw + new Vector3(0.05f, 0f, -0.042f + t * 0.028f), new Vector3(0.022f, 0.002f, 0.022f), PawBrown, clue, false);
         }
 
         ClueBuilder.AddClue(clue.gameObject,

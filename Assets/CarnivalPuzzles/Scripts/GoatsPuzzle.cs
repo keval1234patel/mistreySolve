@@ -14,7 +14,7 @@ public class GoatsPuzzle : CarnivalPuzzle
 {
     protected override string VoiceFolder => "Goats/";
 
-    static readonly Color GoatFood = new Color(0.55f, 0.38f, 0.2f);
+    static readonly Color GoatFood = new Color(0.42f, 0.65f, 0.18f);   // green pellets, so they show on his hand
     static readonly Color HairTiePink = new Color(0.95f, 0.3f, 0.5f);
 
     public override string Title => "Who Let the Goats Out?";
@@ -124,8 +124,8 @@ public class GoatsPuzzle : CarnivalPuzzle
     {
         // (on the gate itself, next to its latch, so it swung open with the gate)
         Transform clue = ClueBuilder.MakeClueArea("Clue - Pink Hair Tie", CarnivalBuilder.PenGate, CarnivalBuilder.PenGateLatchOnGate + new Vector3(-0.05f, 0f, -0.08f), new Vector3(0.35f, 0.3f, 0.35f), Vector3.zero);
-        Shapes.Part(PrimitiveType.Sphere, "Hair Tie", Vector3.zero, Vector3.one * 0.05f, HairTiePink, clue, false, 0.5f);
-        Shapes.Part(PrimitiveType.Cylinder, "Hair Tie Band", new Vector3(0f, -0.02f, 0f), new Vector3(0.05f, 0.006f, 0.05f), HairTiePink, new Vector3(70f, 0f, 0f), clue, false, 0.5f);
+        Shapes.Part(PrimitiveType.Sphere, "Hair Tie", Vector3.zero, Vector3.one * 0.08f, HairTiePink, clue, false, 0.5f);
+        Shapes.Part(PrimitiveType.Cylinder, "Hair Tie Band", new Vector3(0f, -0.035f, 0f), new Vector3(0.08f, 0.01f, 0.08f), HairTiePink, new Vector3(70f, 0f, 0f), clue, false, 0.5f);
 
         ClueBuilder.AddClue(clue.gameObject,
             "A pink hair tie is caught on the gate's latch. Whose ponytail has lost its tie?",

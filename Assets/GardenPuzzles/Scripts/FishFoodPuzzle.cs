@@ -103,10 +103,10 @@ public class FishFoodPuzzle : GardenPuzzle
     {
         Transform clue = ClueBuilder.MakeClueArea("Clue - Flakes in Pocket", meera, PeopleBuilder.MeeraPocket,
             new Vector3(0.28f, 0.18f, 0.12f), new Vector3(0f, 0f, 0.04f));
-        for (int i = 0; i < 14; i++)
+        for (int i = 0; i < 18; i++)
         {
-            Vector3 spot = new Vector3(-0.1f + (i % 7) * 0.033f, 0.055f - (i / 7) * 0.08f + (i % 3) * 0.006f, 0.012f);
-            Shapes.Part(PrimitiveType.Cube, "Flake", spot, new Vector3(0.014f, 0.012f, 0.004f), FlakeColors[i % FlakeColors.Length], new Vector3(0f, 0f, i * 31f), clue, false, 0.3f);
+            Vector3 spot = new Vector3(-0.11f + (i % 9) * 0.027f, 0.06f - (i / 9) * 0.07f + (i % 3) * 0.008f, 0.012f);
+            Shapes.Part(PrimitiveType.Cube, "Flake", spot, new Vector3(0.026f, 0.022f, 0.004f), FlakeColors[i % FlakeColors.Length], new Vector3(0f, 0f, i * 31f), clue, false, 0.3f);
         }
 
         ClueBuilder.AddClue(clue.gameObject,

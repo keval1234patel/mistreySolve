@@ -65,7 +65,7 @@ public class CandyFlossPuzzle : CarnivalPuzzle
         Transform clue = ClueBuilder.MakeClueArea("Clue - Fluff in Moustache", head, new Vector3(0f, 0.08f, 0.13f), new Vector3(0.22f, 0.14f, 0.12f), new Vector3(0f, 0f, 0.02f));
         Vector3[] puffs = { new Vector3(-0.035f, 0f, 0f), new Vector3(0.025f, 0.004f, 0.002f), new Vector3(0.045f, -0.006f, -0.004f), new Vector3(-0.012f, -0.012f, 0.004f) };
         for (int i = 0; i < puffs.Length; i++)
-            Shapes.Part(PrimitiveType.Sphere, "Candy Floss Puff", puffs[i], Vector3.one * (0.022f + (i % 2) * 0.008f), CarnivalProps.CandyPink, clue, false, 0.05f);
+            Shapes.Part(PrimitiveType.Sphere, "Candy Floss Puff", puffs[i], Vector3.one * (0.036f + (i % 2) * 0.01f), CarnivalProps.CandyPink, clue, false, 0.05f);
 
         ClueBuilder.AddClue(clue.gameObject,
             "There is pink candy floss stuck in Dad's moustache!",
@@ -95,7 +95,7 @@ public class CandyFlossPuzzle : CarnivalPuzzle
         {
             float angle = (i * 50f - 100f) * Mathf.Deg2Rad; // round the front of the mug
             Vector3 spot = new Vector3(Mathf.Sin(angle) * 0.041f, -0.02f + (i % 2) * 0.03f, Mathf.Cos(angle) * 0.041f);
-            Shapes.Part(PrimitiveType.Sphere, "Sticky Fingerprint", spot, new Vector3(0.016f, 0.022f, 0.016f), CarnivalProps.CandyPink * 0.95f, clue, false, 0.7f);
+            Shapes.Part(PrimitiveType.Sphere, "Sticky Fingerprint", spot, new Vector3(0.028f, 0.036f, 0.022f), new Color(1f, 0.35f, 0.65f), clue, false, 0.7f);
         }
 
         ClueBuilder.AddClue(clue.gameObject,

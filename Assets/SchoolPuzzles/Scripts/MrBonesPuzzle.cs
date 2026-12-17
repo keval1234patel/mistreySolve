@@ -131,12 +131,12 @@ public class MrBonesPuzzle : SchoolPuzzle
     {
         SuspectNPC rohan = Person(scene, SchoolPeople.Rohan);
         Vector3 pocket = new Vector3(0.09f, 1.36f, 0.125f);
-        Shapes.Part(PrimitiveType.Cylinder, "Green Pen", pocket + new Vector3(0f, 0.02f, 0f), new Vector3(0.014f, 0.05f, 0.014f), GreenInk, rohan.transform, false, 0.6f);
+        Shapes.Part(PrimitiveType.Cylinder, "Green Pen", pocket + new Vector3(0f, 0.025f, 0f), new Vector3(0.022f, 0.06f, 0.022f), GreenInk, rohan.transform, false, 0.6f);
         Shapes.Part(PrimitiveType.Cube, "Pen Clip", pocket + new Vector3(0f, 0.05f, 0.008f), new Vector3(0.004f, 0.03f, 0.003f), new Color(0.8f, 0.8f, 0.8f), rohan.transform, false, 0.9f);
 
         Vector3 palm = RightPalm(scene, SchoolPeople.Rohan);
         Transform clue = ClueOnPerson(scene, SchoolPeople.Rohan, "Clue - Green Fingers", palm + new Vector3(0f, -0.03f, 0.03f), new Vector3(0.14f, 0.2f, 0.2f));
-        Blobs(clue, new Vector3(0f, -0.02f, 0f), new Vector3(0.05f, 0.08f, 0.07f), 9, 0.018f, GreenInk, 0.6f, 81);
+        Blobs(clue, new Vector3(0f, -0.02f, 0f), new Vector3(0.05f, 0.08f, 0.07f), 13, 0.03f, GreenInk, 0.6f, 81);
 
         ClueBuilder.AddClue(clue.gameObject,
             "Rohan has a green pen in his pocket, and green ink on his fingers!",

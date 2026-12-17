@@ -143,7 +143,7 @@ public class TicketBoxPuzzle : CarnivalPuzzle
         Vector3 spot = CarnivalBuilder.CounterSpot(booth, -0.15f) + new Vector3(0f, 0.002f, 0.12f);
         Transform clue = ClueBuilder.MakeClueArea("Clue - Face Paint Fingerprints", booth, spot, new Vector3(0.35f, 0.1f, 0.3f), new Vector3(0f, 0.03f, 0f));
         for (int i = 0; i < 5; i++)
-            Shapes.Part(PrimitiveType.Sphere, "Paint Fingerprint", new Vector3(-0.08f + i * 0.04f, 0.002f, (i % 2) * 0.025f), new Vector3(0.022f, 0.003f, 0.03f), CarnivalPeople.ClownPaint, clue, false, 0.2f);
+            Shapes.Part(PrimitiveType.Sphere, "Paint Fingerprint", new Vector3(-0.1f + i * 0.05f, 0.002f, (i % 2) * 0.035f), new Vector3(0.038f, 0.003f, 0.05f), CarnivalPeople.ClownPaint, clue, false, 0.2f);
 
         ClueBuilder.AddClue(clue.gameObject,
             "White face-paint prints on the counter! But the paint is dry and cracked. These prints are old.",

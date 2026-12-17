@@ -78,7 +78,8 @@ public class WhoTootedPuzzle : RailwayPuzzle
         Transform cord = RailwayBuilder.HornCord;
         Transform clue = ClueBuilder.MakeClueArea("Clue - Wool on the Horn Cord", cord, new Vector3(0f, -0.75f, 0f), new Vector3(0.3f, 0.4f, 0.3f), Vector3.zero);
         for (int i = 0; i < 4; i++)
-            Shapes.Part(PrimitiveType.Cube, "Wool Thread", new Vector3(-0.02f + i * 0.015f, -0.08f - i * 0.01f, 0.02f), new Vector3(0.004f, 0.07f, 0.004f), ShawlCream, new Vector3(0f, 0f, -20f + i * 15f), clue, false, 0.1f);
+            Shapes.Part(PrimitiveType.Cube, "Wool Thread", new Vector3(-0.03f + i * 0.02f, -0.1f - i * 0.012f, 0.02f), new Vector3(0.01f, 0.12f, 0.01f), ShawlCream, new Vector3(0f, 0f, -20f + i * 15f), clue, false, 0.1f);
+        Shapes.Part(PrimitiveType.Sphere, "Wool Tuft", new Vector3(0f, -0.03f, 0.02f), new Vector3(0.07f, 0.06f, 0.05f), ShawlCream, clue, false, 0.05f); // a fluffy tuft caught on the cord
 
         ClueBuilder.AddClue(clue.gameObject,
             "Soft cream wool threads are caught on the horn cord, like threads from a shawl!",

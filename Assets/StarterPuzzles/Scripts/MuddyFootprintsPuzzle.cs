@@ -13,6 +13,7 @@ public class MuddyFootprintsPuzzle : Puzzle
 
     // Colours used in this puzzle
     static readonly Color WetMud = new Color(0.28f, 0.18f, 0.09f);       // dark brown, wet garden mud
+    static readonly Color ShoeMud = new Color(0.55f, 0.37f, 0.18f);      // lighter brown mud, so it shows on Dad's black shoes
     static readonly Color TrowelSteel = new Color(0.72f, 0.74f, 0.78f);  // shiny metal blade
     static readonly Color TrowelHandle = new Color(0.2f, 0.55f, 0.25f);  // green garden-tool handle
     const float MudShine = 0.6f; // wet mud is a little shiny
@@ -150,10 +151,14 @@ public class MuddyFootprintsPuzzle : Puzzle
         for (int side = -1; side <= 1; side += 2)
         {
             float x = side * 0.1f; // each foot is 10 cm from the middle
-            Shapes.Part(PrimitiveType.Sphere, "Mud on Toe", floor + new Vector3(x, 0.075f, 0.11f), new Vector3(0.1f, 0.04f, 0.08f), WetMud, clue, false, MudShine);
-            Shapes.Part(PrimitiveType.Cube, "Mud on Sole", floor + new Vector3(x, 0.015f, 0.14f), new Vector3(0.13f, 0.02f, 0.06f), WetMud, clue, false, MudShine);
-            Shapes.Part(PrimitiveType.Sphere, "Mud Splash", floor + new Vector3(x + side * 0.055f, 0.05f, 0f), new Vector3(0.02f, 0.045f, 0.09f), WetMud, clue, false, MudShine);
-            Shapes.Part(PrimitiveType.Sphere, "Mud on Floor", floor + new Vector3(side * 0.13f, 0.004f, 0.21f), new Vector3(0.08f, 0.008f, 0.06f), WetMud, clue, false, MudShine);
+            // Big lumps of light brown mud over the toe and along the sole, and splashes up the sides
+            Shapes.Part(PrimitiveType.Sphere, "Mud on Toe", floor + new Vector3(x, 0.08f, 0.11f), new Vector3(0.12f, 0.055f, 0.1f), ShoeMud, clue, false, MudShine);
+            Shapes.Part(PrimitiveType.Sphere, "Mud Lump", floor + new Vector3(x - side * 0.02f, 0.1f, 0.05f), new Vector3(0.06f, 0.04f, 0.06f), ShoeMud, clue, false, MudShine);
+            Shapes.Part(PrimitiveType.Cube, "Mud on Sole", floor + new Vector3(x, 0.015f, 0.14f), new Vector3(0.14f, 0.03f, 0.07f), ShoeMud, clue, false, MudShine);
+            Shapes.Part(PrimitiveType.Sphere, "Mud Splash", floor + new Vector3(x + side * 0.058f, 0.06f, 0f), new Vector3(0.025f, 0.06f, 0.12f), ShoeMud, clue, false, MudShine);
+            // Mud fallen off onto the floor in front of each shoe
+            Shapes.Part(PrimitiveType.Sphere, "Mud on Floor", floor + new Vector3(side * 0.13f, 0.004f, 0.22f), new Vector3(0.12f, 0.01f, 0.09f), WetMud, clue, false, MudShine);
+            Shapes.Part(PrimitiveType.Sphere, "Mud on Floor", floor + new Vector3(side * 0.05f, 0.004f, 0.27f), new Vector3(0.06f, 0.008f, 0.05f), WetMud, clue, false, MudShine);
         }
 
         ClueBuilder.AddClue(clue.gameObject,

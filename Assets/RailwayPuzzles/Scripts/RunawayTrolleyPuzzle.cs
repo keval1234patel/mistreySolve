@@ -112,7 +112,7 @@ public class RunawayTrolleyPuzzle : RailwayPuzzle
         Vector3 from = RailwayBuilder.TrolleySpot + new Vector3(1.0f, 0f, 0f), to = new Vector3(-9f, 0f, -2.6f);
         Transform clue = ClueBuilder.MakeClueArea("Clue - Wheel Marks", null, (from + to) / 2f, new Vector3(6.4f, 0.2f, 1.4f), new Vector3(0f, 0.05f, 0f));
         for (int side = -1; side <= 1; side += 2)
-            CarnivalProps.Piece(clue, "Wheel Mark", from - (from + to) / 2f + new Vector3(0f, 0.004f, side * 0.42f), to - (from + to) / 2f + new Vector3(0f, 0.004f, side * 0.42f), 0.04f, Dust * 0.7f, 0.05f);
+            CarnivalProps.Piece(clue, "Wheel Mark", from - (from + to) / 2f + new Vector3(0f, 0.004f, side * 0.42f), to - (from + to) / 2f + new Vector3(0f, 0.004f, side * 0.42f), 0.07f, Dust * 0.42f, 0.05f); // dark and wide enough to see on the grey platform
 
         ClueBuilder.AddClue(clue.gameObject,
             "Two wheel marks in the dust roll away from the swept patch, down the platform.",

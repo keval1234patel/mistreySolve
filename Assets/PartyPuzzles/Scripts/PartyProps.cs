@@ -140,9 +140,9 @@ public static class PartyProps
         for (int i = 0; i < 5; i++)
         {
             Vector3 dir = Quaternion.Euler(0f, i * 72f + 36f, 0f) * Vector3.forward;
-            Vector3 candle = dir * Radius * 0.45f + Vector3.up * (top + 0.035f);
-            Shapes.Part(PrimitiveType.Cylinder, "Candle", candle, new Vector3(0.012f, 0.035f, 0.012f), PartyColors[i % PartyColors.Length], cake, false, 0.4f);
-            Shapes.Part(PrimitiveType.Cylinder, "Candle Wick", candle + Vector3.up * 0.04f, new Vector3(0.002f, 0.006f, 0.002f), Black, cake, false);
+            Vector3 candle = dir * Radius * 0.55f + Vector3.up * (top + 0.045f);
+            Shapes.Part(PrimitiveType.Cylinder, "Candle", candle, new Vector3(0.022f, 0.045f, 0.022f), PartyColors[i % PartyColors.Length], cake, false, 0.4f);
+            Shapes.Part(PrimitiveType.Cylinder, "Candle Wick", candle + Vector3.up * 0.05f, new Vector3(0.004f, 0.008f, 0.004f), Black, cake, false);
         }
         Transform name = SchoolProps.FlatOn(cake, "Cake Name", new Vector3(0f, top + 0.003f, 0.03f), 0f);
         SchoolProps.Write(name, "MEERA", Vector2.zero, 0.04f, new Color(0.85f, 0.15f, 0.4f));

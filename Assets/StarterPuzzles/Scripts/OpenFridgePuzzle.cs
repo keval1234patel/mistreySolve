@@ -165,7 +165,18 @@ public class OpenFridgePuzzle : Puzzle
         Shapes.Part(PrimitiveType.Cube, "School Bag", new Vector3(0f, 0.14f, 0f), new Vector3(0.16f, 0.26f, 0.3f), BagNavy, clue, false, 0.2f);
         Shapes.Part(PrimitiveType.Cube, "Bag Pocket", new Vector3(0.085f, 0.09f, 0f), new Vector3(0.02f, 0.11f, 0.2f), BagNavy * 0.8f, clue, false, 0.2f);
         Shapes.Part(PrimitiveType.Cube, "Bag Strap", new Vector3(-0.05f, 0.29f, 0f), new Vector3(0.02f, 0.04f, 0.2f), Color.black, clue, false);
-        Shapes.Part(PrimitiveType.Cube, "Bus Ticket", new Vector3(0.02f, 0.29f, 0.06f), new Vector3(0.003f, 0.06f, 0.08f), TicketPaper, new Vector3(0f, 0f, -10f), clue, false);
+        // The bus ticket, big and standing up out of the bag, with "BUS 2:45" printed on both sides
+        Transform ticket = new GameObject("Bus Ticket").transform;
+        ticket.SetParent(clue, false);
+        ticket.localPosition = new Vector3(0.02f, 0.32f, 0.05f);
+        ticket.localRotation = Quaternion.Euler(0f, 0f, -12f);
+        Shapes.Part(PrimitiveType.Cube, "Bus Ticket Paper", Vector3.zero, new Vector3(0.003f, 0.09f, 0.12f), TicketPaper, ticket, false);
+        for (int side = -1; side <= 1; side += 2)
+        {
+            Transform face = SchoolProps.OnSurface(ticket, "Bus Ticket Writing", new Vector3(side * 0.0016f, 0f, 0f), side * Vector3.right);
+            SchoolProps.Write(face, "BUS", new Vector2(0f, 0.022f), 0.024f, new Color(0.15f, 0.25f, 0.6f));
+            SchoolProps.Write(face, "2:45", new Vector2(0f, -0.014f), 0.036f, new Color(0.8f, 0.1f, 0.1f));
+        }
 
         return ClueBuilder.AddClue(clue.gameObject,
             "Rohan's bus ticket says 2:45. That bus gets home at 3:00!",

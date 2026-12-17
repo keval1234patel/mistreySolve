@@ -98,9 +98,9 @@ public class SqueakyCupboardPuzzle : SchoolPuzzle
         {
             Vector3 spot = new Vector3(((float)random.NextDouble() - 0.5f) * 0.24f, ((float)random.NextDouble() - 0.5f) * 0.28f, -0.045f);
             float twist = (float)random.NextDouble() * 180f;
-            Shapes.Part(PrimitiveType.Cube, "Kitten Hair", spot, new Vector3(0.004f, 0.03f, 0.003f), KittenHair, new Vector3(0f, 0f, twist), clue, false);
+            Shapes.Part(PrimitiveType.Cube, "Kitten Hair", spot, new Vector3(0.007f, 0.045f, 0.004f), KittenHair, new Vector3(0f, 0f, twist), clue, false);
         }
-        Blobs(clue, new Vector3(0f, -0.05f, -0.04f), new Vector3(0.2f, 0.2f, 0.01f), 5, 0.02f, KittenHair, 0.05f, 62); // little fluffy tufts
+        Blobs(clue, new Vector3(0f, -0.05f, -0.04f), new Vector3(0.2f, 0.2f, 0.01f), 7, 0.035f, KittenHair, 0.05f, 62); // little fluffy tufts
 
         ClueBuilder.AddClue(clue.gameObject,
             "Meera's clothes are covered in orange kitten hairs!",

@@ -67,8 +67,8 @@ public class WhistlePuzzle : BeachPuzzle
     {
         Transform clue = ClueBuilder.MakeClueArea("Clue - Whistle on the Stumps", null, BeachBuilder.NearStumps, new Vector3(0.6f, 0.9f, 0.4f), new Vector3(0f, 0.45f, 0f));
         for (int side = -1; side <= 1; side += 2) // the cord looped over the middle stump
-            Shapes.Part(PrimitiveType.Cube, "Whistle Cord", new Vector3(side * 0.03f, 0.6f, -0.04f), new Vector3(0.006f, 0.25f, 0.004f), CordBlue, new Vector3(0f, 0f, side * 10f), clue, false);
-        Shapes.Part(PrimitiveType.Capsule, "Whistle", new Vector3(0f, 0.47f, -0.05f), new Vector3(0.035f, 0.04f, 0.035f), CordBlue, new Vector3(0f, 0f, 90f), clue, false, 0.7f);
+            Shapes.Part(PrimitiveType.Cube, "Whistle Cord", new Vector3(side * 0.035f, 0.6f, -0.04f), new Vector3(0.012f, 0.25f, 0.008f), CordBlue, new Vector3(0f, 0f, side * 10f), clue, false);
+        Shapes.Part(PrimitiveType.Capsule, "Whistle", new Vector3(0f, 0.46f, -0.05f), new Vector3(0.06f, 0.065f, 0.06f), CordBlue, new Vector3(0f, 0f, 90f), clue, false, 0.7f);
 
         ClueBuilder.AddClue(clue.gameObject,
             "The lifeguard's blue whistle is hanging on the cricket stumps!",
@@ -94,8 +94,8 @@ public class WhistlePuzzle : BeachPuzzle
         Transform bat = Person(scene, BeachPeople.Rohan).transform.Find("Cricket Bat");
         Transform parent = bat != null ? bat : Person(scene, BeachPeople.Rohan).transform;
         Transform clue = ClueBuilder.MakeClueArea("Clue - Cord on the Bat", parent, new Vector3(0f, 0.72f, 0f), new Vector3(0.18f, 0.3f, 0.18f), Vector3.zero);
-        for (int i = 0; i < 4; i++)
-            Shapes.Part(PrimitiveType.Cylinder, "Whistle Cord", new Vector3(0f, -0.06f + i * 0.03f, 0f), new Vector3(0.042f, 0.004f, 0.042f), CordBlue, new Vector3(i * 6f, 0f, 0f), clue, false);
+        for (int i = 0; i < 6; i++)
+            Shapes.Part(PrimitiveType.Cylinder, "Whistle Cord", new Vector3(0f, -0.08f + i * 0.028f, 0f), new Vector3(0.05f, 0.009f, 0.05f), CordBlue, new Vector3(i * 6f, 0f, 0f), clue, false);
 
         ClueBuilder.AddClue(clue.gameObject,
             "Blue whistle cord is wound round Rohan's cricket bat!",

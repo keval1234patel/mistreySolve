@@ -163,12 +163,15 @@ public class MeltedIceCreamPuzzle : PartyPuzzle
     }
 
     // Clue 4 (the trick): Aarav has a chocolate ice-cream moustache
+    static readonly Color MoustacheChocolate = new Color(0.2f, 0.09f, 0.03f); // very dark and shiny, so it shows on his skin
+
     static void BuildMoustacheClue(PuzzleScene scene)
     {
         SuspectNPC aarav = Person(scene, PartyPeople.Aarav);
         Transform clue = ClueBuilder.MakeClueArea("Clue - Ice Cream Moustache", aarav.head, new Vector3(0f, 0.07f, 0.13f), new Vector3(0.16f, 0.09f, 0.1f), Vector3.zero);
         for (int side = -1; side <= 1; side += 2)
-            Shapes.Part(PrimitiveType.Sphere, "Ice Cream Smear", new Vector3(side * 0.025f, 0.012f, -0.01f), new Vector3(0.05f, 0.018f, 0.015f), Chocolate, new Vector3(0f, 0f, side * -10f), clue, false, 0.8f);
+            Shapes.Part(PrimitiveType.Sphere, "Ice Cream Smear", new Vector3(side * 0.03f, 0.012f, -0.008f), new Vector3(0.07f, 0.028f, 0.018f), MoustacheChocolate, new Vector3(0f, 0f, side * -12f), clue, false, 0.95f);
+        Shapes.Part(PrimitiveType.Sphere, "Ice Cream Drip", new Vector3(0.015f, -0.045f, -0.012f), new Vector3(0.025f, 0.035f, 0.012f), MoustacheChocolate, clue, false, 0.95f); // a drip on his chin
 
         ClueBuilder.AddClue(clue.gameObject,
             "Aarav has a chocolate ice cream moustache! But eating one ice cream isn't the same as taking the ice packs.",

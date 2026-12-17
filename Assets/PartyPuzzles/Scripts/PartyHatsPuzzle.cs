@@ -68,11 +68,12 @@ public class PartyHatsPuzzle : PartyPuzzle
         Color frame = new Color(0.55f, 0.4f, 0.25f);
         for (int side = -1; side <= 1; side += 2)
         {
-            Transform lens = SchoolProps.OnSurface(clue, "Glasses Lens", new Vector3(side * 0.04f, 0.022f, 0f), Vector3.back);
-            SchoolProps.Circle(lens, Vector2.zero, 0.022f, 0.005f, frame, 14);
-            Shapes.Part(PrimitiveType.Cube, "Glasses Arm", new Vector3(side * 0.065f, 0.006f, 0.06f), new Vector3(0.004f, 0.004f, 0.12f), frame, clue, false);
+            Transform lens = SchoolProps.OnSurface(clue, "Glasses Lens", new Vector3(side * 0.05f, 0.032f, 0f), Vector3.back);
+            SchoolProps.Circle(lens, Vector2.zero, 0.03f, 0.01f, frame, 16);
+            Shapes.Part(PrimitiveType.Cylinder, "Glasses Glass", new Vector3(0f, 0f, 0.001f), new Vector3(0.058f, 0.001f, 0.058f), new Color(0.6f, 0.8f, 0.95f), new Vector3(90f, 0f, 0f), lens, false, 0.95f); // shiny blue-tinted lens
+            Shapes.Part(PrimitiveType.Cube, "Glasses Arm", new Vector3(side * 0.085f, 0.008f, 0.06f), new Vector3(0.008f, 0.008f, 0.13f), frame, clue, false);
         }
-        Shapes.Part(PrimitiveType.Cube, "Glasses Bridge", new Vector3(0f, 0.025f, 0f), new Vector3(0.025f, 0.004f, 0.004f), frame, clue, false);
+        Shapes.Part(PrimitiveType.Cube, "Glasses Bridge", new Vector3(0f, 0.04f, 0f), new Vector3(0.025f, 0.008f, 0.008f), frame, clue, false);
 
         ClueBuilder.AddClue(clue.gameObject,
             "The hat table is empty, except for a pair of reading glasses!",

@@ -120,7 +120,9 @@ public class StickyDeskPuzzle : SpacePuzzle
     {
         Vector3 spot = SpaceBuilder.CaptainChair + new Vector3(0.2f, 1.1f, -0.29f);
         Transform clue = ClueBuilder.MakeClueArea("Clue - Teal Thread", null, spot, new Vector3(0.35f, 0.35f, 0.2f), Vector3.zero);
-        Shapes.Part(PrimitiveType.Cube, "Teal Thread", new Vector3(0f, -0.05f, -0.01f), new Vector3(0.005f, 0.16f, 0.005f), DupattaTeal, new Vector3(0f, 0f, 20f), clue, false, 0.2f);
+        for (int i = 0; i < 3; i++)
+            Shapes.Part(PrimitiveType.Cube, "Teal Thread", new Vector3(-0.015f + i * 0.015f, -0.08f, -0.01f), new Vector3(0.01f, 0.2f, 0.01f), DupattaTeal, new Vector3(0f, 0f, 12f + i * 8f), clue, false, 0.2f);
+        Shapes.Part(PrimitiveType.Cube, "Teal Cloth Scrap", new Vector3(0f, 0.03f, -0.012f), new Vector3(0.07f, 0.05f, 0.004f), DupattaTeal, new Vector3(0f, 0f, 15f), clue, false, 0.2f); // torn off the dupatta
 
         ClueBuilder.AddClue(clue.gameObject,
             "A teal thread is caught on the chair, like a thread from a teal dupatta.",

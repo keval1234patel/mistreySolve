@@ -97,12 +97,19 @@ public class KitchenMixUpPuzzle : Puzzle
     static void BuildSaltShakerClue(Vector3 position)
     {
         Transform clue = ClueBuilder.MakeClueArea("Clue - Salt Shaker", null, position,
-            new Vector3(0.18f, 0.2f, 0.18f), new Vector3(0f, 0.07f, 0f));
-
-        Shapes.Part(PrimitiveType.Cylinder, "Salt Shaker", new Vector3(0f, 0.05f, 0f), new Vector3(0.045f, 0.05f, 0.045f), ShakerGlass, clue, false, 0.9f);
-        Shapes.Part(PrimitiveType.Sphere, "Shaker Top", new Vector3(0f, 0.105f, 0f), new Vector3(0.045f, 0.025f, 0.045f), new Color(0.78f, 0.8f, 0.83f), clue, false, 0.9f);
-        for (int i = 0; i < 7; i++) // big sugar crystals spilled round it
-            Shapes.Part(PrimitiveType.Cube, "Sugar Crystal", new Vector3(0.04f + (i % 3) * 0.015f, 0.004f, -0.04f + i * 0.012f), Vector3.one * 0.008f, SugarSparkle, new Vector3(i * 30f, i * 45f, 0f), clue, false, 0.95f);
+            new Vector3(0.22f, 0.24f, 0.22f), new Vector3(0f, 0.09f, 0f));
+        // A bigger glass shaker, with the sparkly sugar crystals showing inside its bottom half
+        Shapes.Part(PrimitiveType.Cylinder, "Salt Shaker", new Vector3(0f, 0.065f, 0f), new Vector3(0.06f, 0.065f, 0.06f), ShakerGlass, clue, false, 0.9f);
+        GameObject inside = Shapes.Part(PrimitiveType.Cylinder, "Sugar Inside", new Vector3(0f, 0.04f, 0f), new Vector3(0.0615f, 0.038f, 0.0615f), SugarSparkle, clue, false, 0.95f);
+        Shapes.Glow(inside, new Color(0.12f, 0.12f, 0.14f));
+        for (int i = 0; i < 10; i++) // big crystals pressed against the glass
+        {
+            Quaternion around = Quaternion.Euler(0f, i * 36f, 0f);
+            Shapes.Part(PrimitiveType.Cube, "Sugar Crystal", around * new Vector3(0f, 0.012f + (i % 3) * 0.022f, 0.031f), Vector3.one * 0.011f, Color.white, new Vector3(i * 30f, i * 36f + 45f, 0f), clue, false, 0.95f);
+        }
+        Shapes.Part(PrimitiveType.Sphere, "Shaker Top", new Vector3(0f, 0.135f, 0f), new Vector3(0.06f, 0.032f, 0.06f), new Color(0.78f, 0.8f, 0.83f), clue, false, 0.9f);
+        for (int i = 0; i < 8; i++) // big sugar crystals spilled round it
+            Shapes.Part(PrimitiveType.Cube, "Sugar Crystal", new Vector3(0.05f + (i % 3) * 0.02f, 0.006f, -0.05f + i * 0.015f), Vector3.one * 0.013f, SugarSparkle, new Vector3(i * 30f, i * 45f, 0f), clue, false, 0.95f);
 
         ClueBuilder.AddClue(clue.gameObject,
             "The salt shaker has big sparkly crystals. That's sugar!",
@@ -134,8 +141,9 @@ public class KitchenMixUpPuzzle : Puzzle
             new Vector3(0.08f, 0.16f, 0.16f), new Vector3(0.04f, 0f, 0f));
 
         Shapes.Part(PrimitiveType.Cube, "Sticky Note", Vector3.zero, new Vector3(0.004f, 0.12f, 0.12f), NoteYellow, clue, false);
-        for (int line = 0; line < 3; line++) // purple "writing"
-            Shapes.Part(PrimitiveType.Cube, "Writing", new Vector3(0.003f, 0.03f - line * 0.03f, 0f), new Vector3(0.002f, 0.012f, 0.08f - line * 0.015f), GlitterPurple, clue, false, 0.9f);
+        // "PRANK DAY! HA HA!" in purple glitter pen
+        Transform writing = SchoolProps.OnSurface(clue, "Note Writing", new Vector3(0.0022f, 0f, 0f), Vector3.right);
+        SchoolProps.Write(writing, "PRANK\nDAY!\nHA HA!", Vector2.zero, 0.024f, GlitterPurple);
 
         ClueBuilder.AddClue(clue.gameObject,
             "A note on the fridge says 'PRANK DAY! HA HA!' in purple glitter pen.",

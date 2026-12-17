@@ -85,7 +85,8 @@ public class CarouselStoppedPuzzle : CarnivalPuzzle
         Transform clue = ClueBuilder.MakeClueArea("Clue - Grassy Handprint", lever, new Vector3(0.02f, 0.3f, 0f), new Vector3(0.2f, 0.3f, 0.2f), Vector3.zero);
         Vector3[] marks = { new Vector3(0.03f, 0.08f, 0.03f), new Vector3(0.035f, 0.06f, -0.02f), new Vector3(-0.01f, 0.1f, 0.035f), new Vector3(0.04f, 0.0f, 0f), new Vector3(0.025f, -0.06f, 0.01f) };
         foreach (Vector3 m in marks)
-            Shapes.Part(PrimitiveType.Sphere, "Grass Smudge", m, new Vector3(0.025f, 0.03f, 0.025f), GrassStain, clue, false, 0.1f);
+            Shapes.Part(PrimitiveType.Sphere, "Grass Smudge", m, new Vector3(0.042f, 0.05f, 0.042f), GrassStain, clue, false, 0.1f);
+        Shapes.Part(PrimitiveType.Sphere, "Grass Palm", new Vector3(0.03f, 0.03f, 0.01f), new Vector3(0.06f, 0.07f, 0.05f), GrassStain, clue, false, 0.1f);
 
         ClueBuilder.AddClue(clue.gameObject,
             "There's a small green handprint on the STOP lever. It's a child's hand, green from the grass.",

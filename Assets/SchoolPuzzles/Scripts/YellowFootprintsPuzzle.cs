@@ -152,10 +152,10 @@ public class YellowFootprintsPuzzle : SchoolPuzzle
         Vector3 spot = SchoolBuilder.StaffTableTop + new Vector3(0.45f, 0f, -0.85f);
         Transform clue = ClueBuilder.MakeClueArea("Clue - Teacup", null, spot, new Vector3(0.3f, 0.18f, 0.3f), new Vector3(0f, 0.06f, 0f));
         SchoolProps.Teacup(clue, Vector3.zero, new Color(0.95f, 0.92f, 0.85f));
-        Shapes.Part(PrimitiveType.Sphere, "Yellow Fingerprint", new Vector3(0.055f, 0.05f, 0f), new Vector3(0.012f, 0.022f, 0.02f), PaintYellow, clue, false, 0.7f);
-        Shapes.Part(PrimitiveType.Sphere, "Yellow Smudge", new Vector3(0.03f, 0.06f, -0.03f), new Vector3(0.018f, 0.016f, 0.005f), PaintYellow, clue, false, 0.7f);
+        Shapes.Part(PrimitiveType.Sphere, "Yellow Fingerprint", new Vector3(0.057f, 0.045f, 0f), new Vector3(0.016f, 0.042f, 0.036f), PaintYellow, clue, false, 0.7f);
+        Shapes.Part(PrimitiveType.Sphere, "Yellow Smudge", new Vector3(0.03f, 0.058f, -0.035f), new Vector3(0.034f, 0.03f, 0.008f), PaintYellow, clue, false, 0.7f);
         SchoolProps.ClosedBook(clue, new Vector3(-0.08f, 0f, 0.2f), 90f, new Color(0.85f, 0.45f, 0.1f), "5B HOMEWORK");
-        Shapes.Part(PrimitiveType.Sphere, "Paint On Book", new Vector3(-0.05f, 0.015f, 0.15f), new Vector3(0.02f, 0.003f, 0.025f), PaintYellow, clue, false, 0.7f);
+        Shapes.Part(PrimitiveType.Sphere, "Paint On Book", new Vector3(-0.05f, 0.015f, 0.15f), new Vector3(0.035f, 0.003f, 0.045f), PaintYellow, clue, false, 0.7f);
 
         ClueBuilder.AddClue(clue.gameObject,
             "Mrs. Sharma's teacup has a yellow fingerprint on it!",

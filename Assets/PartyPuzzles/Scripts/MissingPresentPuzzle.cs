@@ -105,9 +105,9 @@ public class MissingPresentPuzzle : PartyPuzzle
     static void BuildStickyTableClue()
     {
         Vector3 spot = PartyBuilder.PresentsTableTop + new Vector3(-0.34f, 0.002f, 0.1f);
-        Transform clue = ClueBuilder.MakeClueArea("Clue - Sticky Fingerprints", null, spot, new Vector3(0.18f, 0.1f, 0.35f), new Vector3(0f, 0.02f, 0f));
-        for (int i = 0; i < 4; i++)
-            Shapes.Part(PrimitiveType.Sphere, "Icing Fingerprint", new Vector3(0.02f, 0.001f, -0.1f + i * 0.06f), new Vector3(0.022f, 0.003f, 0.03f), PartyProps.IcingPink, clue, false, 0.8f);
+        Transform clue = ClueBuilder.MakeClueArea("Clue - Sticky Fingerprints", null, spot, new Vector3(0.22f, 0.1f, 0.42f), new Vector3(0.02f, 0.02f, 0f));
+        for (int i = 0; i < 6; i++)
+            Shapes.Part(PrimitiveType.Sphere, "Icing Fingerprint", new Vector3(0.02f + (i % 2) * 0.03f, 0.001f, -0.13f + i * 0.05f), new Vector3(0.04f, 0.003f, 0.05f), new Color(1f, 0.35f, 0.65f), clue, false, 0.8f);
 
         ClueBuilder.AddClue(clue.gameObject,
             "There are sticky pink fingerprints on the presents table.",

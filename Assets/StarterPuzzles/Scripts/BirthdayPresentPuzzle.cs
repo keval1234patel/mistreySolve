@@ -61,7 +61,7 @@ public class BirthdayPresentPuzzle : Puzzle
 
         // The 5 clues (the Hints panel lists them in this order)
         BuildCraftBoxClue(new Vector3(0.45f, KitchenBuilder.TableHeight, -0.15f)); // on the dining table
-        BuildPaperScrapsClue(new Vector3(3f, 0.02f, 3.8f));                       // on the rug by the sofa
+        BuildPaperScrapsClue(new Vector3(3f, 0.016f, 3.67f));                     // on the cream middle of the rug by the sofa
         BuildCalendarClue(new Vector3(1.3f, 1.55f, 4.87f));                       // on the north wall
         BuildTapeClue(scene.meera.transform);
         ClueObject present = BuildPresentClue(new Vector3(3.3f, 0.66f, 4.55f));   // between the sofa cushions
@@ -96,16 +96,20 @@ public class BirthdayPresentPuzzle : Puzzle
     // Clue 2: little scraps of red-and-gold wrapping paper and a curl of ribbon on the rug
     static void BuildPaperScrapsClue(Vector3 position)
     {
+        // On the cream middle of the rug (red scraps on its red border could not be seen), big enough for a phone
         Transform clue = ClueBuilder.MakeClueArea("Clue - Paper Scraps", null, position,
-            new Vector3(0.5f, 0.06f, 0.4f), new Vector3(0f, 0.02f, 0f));
+            new Vector3(0.7f, 0.06f, 0.34f), new Vector3(0f, 0.02f, 0f));
 
-        for (int i = 0; i < 7; i++)
+        for (int i = 0; i < 8; i++)
         {
-            Vector3 scrap = new Vector3(-0.18f + i * 0.06f, 0f, 0.1f - (i % 3) * 0.08f);
-            Color c = (i % 3 == 0) ? PaperGold : PaperRed;
-            Shapes.Part(PrimitiveType.Cube, "Paper Scrap", scrap, new Vector3(0.04f + (i % 2) * 0.02f, 0.002f, 0.03f), c, new Vector3(0f, i * 37f, 0f), clue, false, 0.6f);
+            Vector3 scrap = new Vector3(-0.27f + i * 0.077f, 0f, 0.08f - (i % 3) * 0.07f);
+            Color c = (i % 2 == 0) ? PaperGold : PaperRed;
+            Shapes.Part(PrimitiveType.Cube, "Paper Scrap", scrap, new Vector3(0.07f + (i % 2) * 0.03f, 0.002f, 0.05f), c, new Vector3(0f, i * 37f, 0f), clue, false, 0.6f);
         }
-        Shapes.Part(PrimitiveType.Cylinder, "Ribbon Curl", new Vector3(0.12f, 0.005f, -0.1f), new Vector3(0.05f, 0.004f, 0.05f), RibbonBlue, clue, false, 0.6f);
+        // A curl of blue ribbon: a ring with a loose end
+        Shapes.Part(PrimitiveType.Cylinder, "Ribbon Curl", new Vector3(0.2f, 0.003f, -0.1f), new Vector3(0.09f, 0.002f, 0.09f), RibbonBlue, clue, false, 0.6f);
+        Shapes.Part(PrimitiveType.Cylinder, "Ribbon Curl Middle", new Vector3(0.2f, 0.004f, -0.1f), new Vector3(0.06f, 0.002f, 0.06f), new Color(0.92f, 0.85f, 0.7f), clue, false);
+        Shapes.Part(PrimitiveType.Cube, "Ribbon End", new Vector3(0.12f, 0.003f, -0.12f), new Vector3(0.1f, 0.002f, 0.018f), RibbonBlue, new Vector3(0f, 15f, 0f), clue, false, 0.6f);
 
         ClueBuilder.AddClue(clue.gameObject,
             "Scraps of shiny red-and-gold paper and blue ribbon are on the rug. Someone was wrapping here!",
@@ -131,8 +135,11 @@ public class BirthdayPresentPuzzle : Puzzle
                 Shapes.Part(PrimitiveType.Cube, "Day", day, new Vector3(0.045f, 0.04f, 0.002f), GridGrey, clue, false);
             }
         Vector3 circled = new Vector3(-0.13f + 3 * 0.065f, 0.09f - 2 * 0.06f, -0.008f);
-        Shapes.Part(PrimitiveType.Cylinder, "Red Circle", circled, new Vector3(0.07f, 0.001f, 0.06f), CalendarRed, new Vector3(90f, 0f, 0f), clue, false);
-        Shapes.Part(PrimitiveType.Cylinder, "Inside Circle", circled + new Vector3(0f, 0f, -0.001f), new Vector3(0.055f, 0.001f, 0.045f), Color.white, new Vector3(90f, 0f, 0f), clue, false);
+        // A thick red circle round the day, and "Dad's birthday!" written in red under the days
+        Shapes.Part(PrimitiveType.Cylinder, "Red Circle", circled, new Vector3(0.08f, 0.001f, 0.068f), CalendarRed, new Vector3(90f, 0f, 0f), clue, false);
+        Shapes.Part(PrimitiveType.Cylinder, "Inside Circle", circled + new Vector3(0f, 0f, -0.001f), new Vector3(0.05f, 0.001f, 0.038f), Color.white, new Vector3(90f, 0f, 0f), clue, false);
+        Transform writing = SchoolProps.OnSurface(clue, "Calendar Writing", new Vector3(0f, 0f, -0.006f), Vector3.back);
+        SchoolProps.Write(writing, "Dad's birthday!", new Vector2(0f, -0.195f), 0.034f, CalendarRed);
 
         ClueBuilder.AddClue(clue.gameObject,
             "On the calendar, tomorrow is circled in red: 'Dad's birthday!'",
@@ -145,8 +152,9 @@ public class BirthdayPresentPuzzle : Puzzle
         Transform clue = ClueBuilder.MakeClueArea("Clue - Tape on Hoodie", meera, new Vector3(0.09f, 1.32f, 0.125f),
             new Vector3(0.14f, 0.12f, 0.08f), new Vector3(0f, 0f, 0.04f));
 
-        Shapes.Part(PrimitiveType.Cube, "Sticky Tape", Vector3.zero, new Vector3(0.06f, 0.02f, 0.004f), TapeClear, new Vector3(0f, 0f, 20f), clue, false, 0.95f);
-        Shapes.Part(PrimitiveType.Cube, "Paper Bit", new Vector3(0.01f, 0.003f, 0.003f), new Vector3(0.018f, 0.014f, 0.002f), PaperRed, new Vector3(0f, 0f, 35f), clue, false, 0.6f);
+        Shapes.Part(PrimitiveType.Cube, "Sticky Tape", Vector3.zero, new Vector3(0.1f, 0.035f, 0.004f), TapeClear, new Vector3(0f, 0f, 20f), clue, false, 0.95f);
+        Shapes.Part(PrimitiveType.Cube, "Paper Bit", new Vector3(0.012f, 0.004f, 0.003f), new Vector3(0.036f, 0.026f, 0.002f), PaperRed, new Vector3(0f, 0f, 35f), clue, false, 0.6f);
+        Shapes.Part(PrimitiveType.Sphere, "Gold Star", new Vector3(0.012f, 0.004f, 0.0045f), new Vector3(0.012f, 0.012f, 0.001f), PaperGold, clue, false, 0.8f);
 
         ClueBuilder.AddClue(clue.gameObject,
             "Sticky tape is stuck to Meera's hoodie, with a bit of shiny red paper on it!",
@@ -163,7 +171,10 @@ public class BirthdayPresentPuzzle : Puzzle
         Shapes.Part(PrimitiveType.Cube, "Ribbon", Vector3.zero, new Vector3(0.03f, 0.182f, 0.162f), RibbonBlue, clue, false, 0.6f);
         Shapes.Part(PrimitiveType.Cube, "Ribbon", Vector3.zero, new Vector3(0.222f, 0.182f, 0.03f), RibbonBlue, clue, false, 0.6f);
         Shapes.Part(PrimitiveType.Sphere, "Bow", new Vector3(0f, 0.1f, 0f), new Vector3(0.08f, 0.04f, 0.05f), RibbonBlue, clue, false, 0.6f);
-        Shapes.Part(PrimitiveType.Cube, "Gift Tag", new Vector3(0.07f, 0.03f, -0.082f), new Vector3(0.05f, 0.03f, 0.002f), Color.white, new Vector3(0f, 0f, -10f), clue, false);
+        // The gift tag, big enough to read: "To Dad, love Meera"
+        Shapes.Part(PrimitiveType.Cube, "Gift Tag", new Vector3(0.065f, 0.03f, -0.083f), new Vector3(0.09f, 0.055f, 0.002f), Color.white, clue, false);
+        Transform tag = SchoolProps.OnSurface(clue, "Gift Tag Writing", new Vector3(0.065f, 0.03f, -0.084f), Vector3.back);
+        SchoolProps.Write(tag, "To Dad,\nlove Meera", Vector2.zero, 0.014f, SchoolProps.Ink);
         for (int i = 0; i < 4; i++) // gold stars on the paper
             Shapes.Part(PrimitiveType.Sphere, "Gold Star", new Vector3(-0.07f + (i % 2) * 0.12f, -0.05f + (i / 2) * 0.09f, -0.081f), new Vector3(0.025f, 0.025f, 0.002f), PaperGold, clue, false, 0.8f);
 

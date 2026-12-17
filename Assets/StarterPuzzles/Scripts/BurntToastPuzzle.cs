@@ -16,6 +16,7 @@ public class BurntToastPuzzle : Puzzle
     static readonly Color NewspaperGrey = new Color(0.9f, 0.9f, 0.86f);
     static readonly Color PrintGrey = new Color(0.45f, 0.45f, 0.45f);        // lines of newspaper text
     static readonly Color CoffeeBrown = new Color(0.35f, 0.2f, 0.1f);
+    static readonly Color CoffeeStain = new Color(0.27f, 0.13f, 0.05f);     // a dark ring, easy to see on paper and on the white mug
     static readonly Color BreadWhite = new Color(0.97f, 0.93f, 0.82f);
     static readonly Color JamRed = new Color(0.75f, 0.08f, 0.15f);
     static readonly Color CerealBarCrumb = new Color(0.8f, 0.62f, 0.35f);
@@ -115,8 +116,11 @@ public class BurntToastPuzzle : Puzzle
 
         // A brown coffee ring: a brown circle with a paper-coloured circle on top, so only the edge shows
         Vector3 ring = new Vector3(0.1f, 0f, 0.05f);
-        Shapes.Part(PrimitiveType.Cylinder, "Coffee Ring", ring + Vector3.up * 0.007f, new Vector3(0.085f, 0.0008f, 0.085f), CoffeeBrown, clue, false);
-        Shapes.Part(PrimitiveType.Cylinder, "Coffee Ring Inside", ring + Vector3.up * 0.0082f, new Vector3(0.07f, 0.0008f, 0.07f), NewspaperGrey, clue, false);
+        // A thick dark ring, as wide as the bottom of Dad's mug (8 cm), with two drips next to it
+        Shapes.Part(PrimitiveType.Cylinder, "Coffee Ring", ring + Vector3.up * 0.007f, new Vector3(0.1f, 0.0008f, 0.1f), CoffeeStain, clue, false);
+        Shapes.Part(PrimitiveType.Cylinder, "Coffee Ring Inside", ring + Vector3.up * 0.0082f, new Vector3(0.066f, 0.0008f, 0.066f), NewspaperGrey, clue, false);
+        Shapes.Part(PrimitiveType.Cylinder, "Coffee Drip", ring + new Vector3(-0.07f, 0.007f, -0.035f), new Vector3(0.022f, 0.0008f, 0.018f), CoffeeStain, clue, false);
+        Shapes.Part(PrimitiveType.Cylinder, "Coffee Drip", ring + new Vector3(-0.045f, 0.007f, -0.06f), new Vector3(0.012f, 0.0008f, 0.012f), CoffeeStain, clue, false);
 
         return ClueBuilder.AddClue(clue.gameObject,
             "A newspaper is open next to the toaster. It has a brown coffee ring on it.",
@@ -130,8 +134,15 @@ public class BurntToastPuzzle : Puzzle
             new Vector3(0.16f, 0.16f, 0.16f), Vector3.zero);
 
         // A coffee drip running down the side to the bottom of the mug
-        Shapes.Part(PrimitiveType.Cube, "Coffee Drip", new Vector3(0f, -0.01f, 0.041f), new Vector3(0.01f, 0.06f, 0.003f), CoffeeBrown, clue, false, 0.8f);
-        Shapes.Part(PrimitiveType.Cylinder, "Coffee Stain", new Vector3(0f, -0.05f, 0f), new Vector3(0.083f, 0.003f, 0.083f), CoffeeBrown, clue, false, 0.8f);
+        // The white mug is 8 cm wide and 10 cm tall, centred on this clue. A dark brown stain band round its
+        // bottom (the part that makes the ring), wide coffee drips running down its sides, and coffee inside.
+        Shapes.Part(PrimitiveType.Cylinder, "Coffee Stain", new Vector3(0f, -0.042f, 0f), new Vector3(0.084f, 0.009f, 0.084f), CoffeeStain, clue, false, 0.8f);
+        Shapes.Part(PrimitiveType.Cylinder, "Coffee Inside", new Vector3(0f, 0.046f, 0f), new Vector3(0.07f, 0.004f, 0.07f), CoffeeStain, clue, false, 0.9f);
+        for (int i = 0; i < 3; i++) // drips on the front and both sides, so one always faces the player
+        {
+            Quaternion around = Quaternion.Euler(0f, i * 90f - 90f, 0f);
+            Shapes.Part(PrimitiveType.Cube, "Coffee Drip", around * new Vector3(0f, -0.005f, 0.0405f), new Vector3(0.016f, 0.07f, 0.003f), CoffeeStain, around.eulerAngles, clue, false, 0.8f);
+        }
 
         ClueBuilder.AddClue(clue.gameObject,
             "Dad's coffee mug leaves a brown ring. It's the same size as the ring on the newspaper!",

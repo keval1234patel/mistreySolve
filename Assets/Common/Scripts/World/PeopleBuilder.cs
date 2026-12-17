@@ -28,7 +28,7 @@ public static class PeopleBuilder
 
         // Grass stains on his knees from playing cricket outside
         for (int side = -1; side <= 1; side += 2)
-            Shapes.Part(PrimitiveType.Sphere, "Grass Stain", new Vector3(side * 0.1f, 0.5f, 0.065f), new Vector3(0.07f, 0.06f, 0.02f), new Color(0.3f, 0.55f, 0.2f), t, false);
+            Shapes.Part(PrimitiveType.Sphere, "Grass Stain", new Vector3(side * 0.1f, 0.5f, 0.065f), new Vector3(0.09f, 0.08f, 0.024f), new Color(0.3f, 0.6f, 0.2f), t, false);
 
         // His fingers hold the bat handle; the toe of the bat rests on the floor
         if (withBat)

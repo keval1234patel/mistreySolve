@@ -11,7 +11,8 @@ public class SpilledMilkPuzzle : Puzzle
     const string VoiceFolder = "SpilledMilk/";
 
     // Colours used in this puzzle
-    static readonly Color MilkColor = new Color(0.97f, 0.97f, 0.94f);       // creamy white milk
+    static readonly Color MilkColor = new Color(0.93f, 0.96f, 1f);          // bluish white milk, so it shows on the cream tiles
+    static readonly Color MilkEdge = new Color(0.62f, 0.68f, 0.78f);        // a darker wet edge round the puddle
     static readonly Color WetPrintColor = new Color(0.55f, 0.58f, 0.63f);   // wet marks look darker and shiny on the tiles
     static readonly Color SockWhite = new Color(0.95f, 0.95f, 0.95f);       // Rohan's clean white socks
     static readonly Color WetSock = new Color(0.68f, 0.7f, 0.74f);          // the wet, milky bottom of his socks
@@ -96,7 +97,9 @@ public class SpilledMilkPuzzle : Puzzle
             new Vector3(0.9f, 0.15f, 0.7f), new Vector3(0f, 0.05f, 0f));
 
         // The puddle, with a few splashes around its edge
-        Shapes.Part(PrimitiveType.Sphere, "Milk Puddle", new Vector3(0f, FloorLift, 0f), new Vector3(0.7f, 0.004f, 0.5f), MilkColor, clue, false, WetShine);
+        // A darker wet rim just under the edge, then the milk itself on top
+        Shapes.Part(PrimitiveType.Sphere, "Milk Puddle Edge", new Vector3(0f, FloorLift, 0f), new Vector3(0.76f, 0.004f, 0.56f), MilkEdge, clue, false, WetShine);
+        Shapes.Part(PrimitiveType.Sphere, "Milk Puddle", new Vector3(0f, FloorLift + 0.0012f, 0f), new Vector3(0.7f, 0.004f, 0.5f), MilkColor, clue, false, WetShine);
         Vector3[] splashes = { new Vector3(0.4f, FloorLift, 0.15f), new Vector3(-0.35f, FloorLift, -0.2f), new Vector3(0.2f, FloorLift, -0.3f), new Vector3(-0.1f, FloorLift, 0.3f) };
         foreach (Vector3 splash in splashes)
             Shapes.Part(PrimitiveType.Sphere, "Milk Splash", splash, new Vector3(0.08f, 0.004f, 0.06f), MilkColor, clue, false, WetShine);

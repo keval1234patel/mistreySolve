@@ -15,7 +15,7 @@ public class RideTicketsPuzzle : CarnivalPuzzle
     static readonly Color BoxRed = new Color(0.8f, 0.15f, 0.18f);
     static readonly Color LampRed = new Color(1f, 0.15f, 0.1f);
     static readonly Color LampGreen = new Color(0.2f, 1f, 0.3f);
-    const float TicketGap = 0.06f;   // tickets in a bundle are laid out side by side, so they can be counted
+    const float TicketGap = 0.075f;   // tickets in a bundle are laid out side by side, so they can be counted
 
     // Each ride: its name, how many tickets it needs, where its ticket box stands and which way the box faces
     struct Ride

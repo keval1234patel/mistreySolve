@@ -85,16 +85,21 @@ public class OpenShedPuzzle : GardenPuzzle
     {
         Transform door = GardenBuilder.ShedDoor;
         Transform clue = ClueBuilder.MakeClueArea("Clue - Key in the Lock", door, GardenBuilder.ShedLockLocal,
-            new Vector3(0.22f, 0.3f, 0.2f), new Vector3(0f, -0.05f, -0.06f));
+            new Vector3(0.3f, 0.45f, 0.3f), new Vector3(0f, -0.1f, -0.1f));
 
+        // The key and its ring are built 1.7x real size, so they show up on a phone
+        Transform keys = new GameObject("Key and Ring").transform;
+        keys.SetParent(clue, false);
+        keys.localScale = Vector3.one * 1.7f;
         // Key sticking out of the lock (towards the outside of the door, which is local -Z)
-        Shapes.Part(PrimitiveType.Cube, "Key", new Vector3(0f, 0f, -0.03f), new Vector3(0.008f, 0.012f, 0.05f), KeySilver, clue, false, 0.85f);
-        Shapes.Part(PrimitiveType.Cylinder, "Key Bow", new Vector3(0f, 0f, -0.065f), new Vector3(0.035f, 0.004f, 0.035f), KeySilver, new Vector3(0f, 0f, 90f), clue, false, 0.85f);
+        Shapes.Part(PrimitiveType.Cube, "Key", new Vector3(0f, 0f, -0.03f), new Vector3(0.008f, 0.012f, 0.05f), KeySilver, keys, false, 0.85f);
+        Shapes.Part(PrimitiveType.Cylinder, "Key Bow", new Vector3(0f, 0f, -0.065f), new Vector3(0.035f, 0.004f, 0.035f), KeySilver, new Vector3(0f, 0f, 90f), keys, false, 0.85f);
 
         // The key ring hanging down, with a tiny garden spade on it
-        Shapes.Part(PrimitiveType.Cylinder, "Key Ring", new Vector3(0f, -0.04f, -0.075f), new Vector3(0.045f, 0.003f, 0.045f), KeySilver, new Vector3(0f, 0f, 90f), clue, false, 0.85f);
-        Shapes.Part(PrimitiveType.Cube, "Spade Charm Blade", new Vector3(0f, -0.11f, -0.075f), new Vector3(0.005f, 0.05f, 0.035f), KeySilver, clue, false, 0.9f);
-        Shapes.Part(PrimitiveType.Cube, "Spade Charm Handle", new Vector3(0f, -0.07f, -0.075f), new Vector3(0.005f, 0.04f, 0.008f), new Color(0.55f, 0.35f, 0.2f), clue, false, 0.5f);
+        Shapes.Part(PrimitiveType.Cylinder, "Key Ring", new Vector3(0f, -0.04f, -0.075f), new Vector3(0.045f, 0.003f, 0.045f), KeySilver, new Vector3(0f, 0f, 90f), keys, false, 0.85f);
+        Shapes.Part(PrimitiveType.Cube, "Spade Charm Blade", new Vector3(0f, -0.11f, -0.075f), new Vector3(0.005f, 0.05f, 0.035f), KeySilver, keys, false, 0.9f);
+        Shapes.Part(PrimitiveType.Cube, "Spade Charm Handle", new Vector3(0f, -0.07f, -0.075f), new Vector3(0.005f, 0.04f, 0.008f), new Color(0.55f, 0.35f, 0.2f), keys, false, 0.5f);
+        Shapes.Part(PrimitiveType.Cube, "Key Tag", new Vector3(0f, -0.06f, -0.085f), new Vector3(0.003f, 0.03f, 0.022f), new Color(0.9f, 0.12f, 0.12f), keys, false, 0.5f); // bright red tag
 
         ClueBuilder.AddClue(clue.gameObject,
             "The shed key is still in the lock! Its key ring has a tiny spade on it, a gardener's key ring.",
