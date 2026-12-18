@@ -18,7 +18,7 @@ public class RewardedAds : MonoBehaviour
     // (The app's AdMob App ID is in Assets/GoogleMobileAds/Resources/GoogleMobileAdsSettings.asset.)
     // iOS uses Google's test unit until the game has an iOS app in AdMob.
 #if UNITY_ANDROID
-    const string AdUnitId = "ca-app-pub-5321762912679333/3914079177";
+    const string AdUnitId = "ca-app-pub-6205686888994759/4777225394";
 #elif UNITY_IOS
     const string AdUnitId = "ca-app-pub-3940256099942544/1712485313";
 #else
