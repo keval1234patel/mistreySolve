@@ -49,7 +49,7 @@ public class MissingBananasPuzzle : ZooPuzzle
         Say(Person(scene, ZooPeople.Tara), "tara", "My banana bucket is empty! The monkeys will be so hungry. Who took the bananas?");
         Say(Person(scene, ZooPeople.Leo), "leo", "Bananas? I've been busy giving zoo tours all morning. Phew, I'm tired!");
         Say(Person(scene, ZooPeople.Rohan), "rohan", "The monkeys keep looking at me. I don't have any bananas, I promise!");
-        Say(Person(scene, ZooPeople.Dadi), "dadi", "I've been watching the ducks, beta. They are so sweet!");
+        Say(Person(scene, ZooPeople.Dadi), "dadi", "I've been watching the ducks, dear. They are so sweet!");
 
         // The 3 clues (the Hints panel lists them in this order)
         BuildBucketClue();

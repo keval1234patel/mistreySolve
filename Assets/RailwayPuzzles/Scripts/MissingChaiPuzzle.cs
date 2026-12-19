@@ -1,8 +1,8 @@
 using UnityEngine;
 
-// Railway puzzle 3 (easy): Lata poured three glasses of chai - and they vanished from her tray before anyone paid!
+// Railway puzzle 3 (easy): Lata poured three glasses of tea - and they vanished from her tray before anyone paid!
 // Dad took them to the waiting room for the family (one for him, one for Mom, one for Dadi) and forgot to pay.
-// Three clues: three wet rings on Lata's tray where the glasses stood, drips of chai on the platform going west to
+// Three clues: three wet rings on Lata's tray where the glasses stood, drips of tea on the platform going west to
 // the waiting room, and the three glasses on a waiting-room bench, next to a newspaper open at the cricket page.
 public class MissingChaiPuzzle : RailwayPuzzle
 {
@@ -11,13 +11,13 @@ public class MissingChaiPuzzle : RailwayPuzzle
     // The three glasses that went missing (out of the six on Lata's tray)
     const int MissingGlasses = 3;
 
-    public override string Title => "The Case of the Missing Chai";
+    public override string Title => "The Case of the Missing Tea";
 
     public override string Story =>
-        "Lata poured three glasses of chai. When she turned round, they were gone! Nobody paid for them.\n\nWho took " +
+        "Lata poured three glasses of tea. When she turned round, they were gone! Nobody paid for them.\n\nWho took " +
         "them? Find all 3 clues.";
 
-    public override string Question => "Who took the three glasses of chai?";
+    public override string Question => "Who took the three glasses of tea?";
 
     public override string Culprit => RailwayPeople.Dad;
 
@@ -30,7 +30,7 @@ public class MissingChaiPuzzle : RailwayPuzzle
     {
         switch (suspectName)
         {
-            case RailwayPeople.Lata: return "Not Lata! It's her own chai.";
+            case RailwayPeople.Lata: return "Not Lata! It's her own tea.";
             case RailwayPeople.Dadi: return "Not Dadi! The newspaper is open at the cricket page, and Dadi never reads the cricket.";
             case RailwayPeople.Fernandes: return "Not Mr. Fernandes! The glasses have no sooty fingerprints.";
             default: return WrongText;
@@ -52,9 +52,9 @@ public class MissingChaiPuzzle : RailwayPuzzle
         HideGlasses();
 
         // What each person says (in RailwayPuzzles/Resources/MissingChai)
-        Say(Person(scene, RailwayPeople.Dad), "dad", "Chai? Me? You know I only drink coffee. Mostly. Usually.");
+        Say(Person(scene, RailwayPeople.Dad), "dad", "Tea? Me? You know I only drink coffee. Mostly. Usually.");
         Say(Person(scene, RailwayPeople.Lata), "lata", "I poured three glasses, turned round to get the samosas, and whoosh - they were gone!");
-        Say(Person(scene, RailwayPeople.Dadi), "dadi", "I would love a glass of Lata's chai. Nobody has brought me one yet!");
+        Say(Person(scene, RailwayPeople.Dadi), "dadi", "I would love a glass of Lata's tea. Nobody has brought me one yet!");
         Say(Person(scene, RailwayPeople.Fernandes), "fernandes", "I've been busy oiling Little Star all morning. Look at my hands!");
 
         // The 3 clues (the Hints panel lists them in this order)
@@ -63,7 +63,7 @@ public class MissingChaiPuzzle : RailwayPuzzle
         BuildGlassesClue();
     }
 
-    // Take the first three chai glasses off Lata's tray
+    // Take the first three tea glasses off Lata's tray
     static void HideGlasses()
     {
         int hidden = 0;
@@ -88,7 +88,7 @@ public class MissingChaiPuzzle : RailwayPuzzle
             "Look at the tray on Lata's counter.");
     }
 
-    // Clue 2: drips of chai on the platform, going west from the stall towards the waiting room
+    // Clue 2: drips of tea on the platform, going west from the stall towards the waiting room
     static void BuildDripsClue()
     {
         // Along the platform in front of the building, then in through the open front of the waiting room
@@ -105,8 +105,8 @@ public class MissingChaiPuzzle : RailwayPuzzle
             }
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Drips of chai go from Lata's stall towards the waiting room!",
-            "Look at the floor between the chai stall and the ticket office.");
+            "Drips of tea go from Lata's stall towards the waiting room!",
+            "Look at the floor between the tea stall and the ticket office.");
     }
 
     // Clue 3: the three glasses on a waiting-room bench, beside a newspaper open at the cricket page

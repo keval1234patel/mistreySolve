@@ -85,7 +85,7 @@ public class ParcelSortPuzzle : RailwayPuzzle
         // What each person says (in RailwayPuzzles/Resources/ParcelSort)
         Say(Person(scene, RailwayPeople.Bose), "bose", "Read the town on each parcel, then find the hamper with that town on its sign. Every parcel must reach the right town!");
         Say(Person(scene, RailwayPeople.Meera), "meera", "Coral Cove sounds like the seaside. But check the signs to be sure!");
-        Say(Person(scene, RailwayPeople.Dadi), "dadi", "Read slowly, beta. The town's name is on the label on top of each parcel.");
+        Say(Person(scene, RailwayPeople.Dadi), "dadi", "Read slowly, dear. The town's name is on the label on top of each parcel.");
         Say(Person(scene, RailwayPeople.Lata), "lata", "I saw a parcel by the steam engine, and another one in the waiting room!");
 
         PutBackTask task = new GameObject("Parcel Sort Task").AddComponent<PutBackTask>();

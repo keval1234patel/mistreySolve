@@ -44,7 +44,7 @@ public class SpaceHelperPuzzle : SpacePuzzle
         Say(asha, "asha", "Could you bring me my mission tablet, please? I left it on the floor by the telescope.");
         Say(osei, "osei", "I need my safety goggles! I left them on a shelf in the space garden.");
         Say(marco, "marco", "My recipe book! I left it on the mission table. I can't cook lunch without it!");
-        Say(dadi, "dadi", "Beta, could you fetch my knitting? I left it in sleeping pod number 3.");
+        Say(dadi, "dadi", "Dear, could you fetch my knitting? I left it in sleeping pod number 3.");
 
         PutBackTask task = FindGames.NewDeliveryTask(scene.game);
         PutBackOutline toAsha = FindGames.DeliveryReceiver(task, asha, RightPalm(scene, SpacePeople.Asha), "Commander Asha");
@@ -59,7 +59,7 @@ public class SpaceHelperPuzzle : SpacePuzzle
         FindGames.AddDelivery(scene.game, task, FindGameProps.Book(SpaceBuilder.MissionTableTop + new Vector3(0.5f, 0f, -0.45f), 30f, new Color(0.85f, 0.3f, 0.2f), "Delivery - recipe book"), "the recipe book", new Vector3(0.28f, 0.1f, 0.22f),
             toMarco, marco, "My recipe book! Now I can make my famous space curry. Grazie!", "The recipe book is on the round mission table.");
         FindGames.AddDelivery(scene.game, task, BuildKnitting(SpaceBuilder.PodMattress(2) + new Vector3(0.3f, 0f, 0.35f)), "the knitting", new Vector3(0.3f, 0.15f, 0.25f),
-            toDadi, dadi, "My knitting! I'm making a scarf with stars on it. Thank you, beta!", "Dadi's knitting is in sleeping pod 3.");
+            toDadi, dadi, "My knitting! I'm making a scarf with stars on it. Thank you, dear!", "Dadi's knitting is in sleeping pod 3.");
     }
 
     // Commander Asha's mission tablet, lying on the floor, its screen glowing

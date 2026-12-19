@@ -2,11 +2,11 @@ using UnityEngine;
 
 // Railway puzzle 20 (hard, TWO culprits): Lata made 20 samosas for the passengers' breakfast - and while she fetched the
 // milk, 16 of them vanished! Mr. Fernandes invited Dad up into the engine cab to see Little Star, and the two of them
-// shared a feast of samosas and chai. Six clues:
+// shared a feast of samosas and tea. Six clues:
 //   1. Lata's notebook: "9:30 made 20 samosas / 9:45 went for milk / 10:00 only 4 LEFT!" (times)
 //   2. black, sooty fingerprints on the white cloth of the samosa basket (Mr. Fernandes)
-//   3. a trail of samosa crumbs from the chai stall along the platform to the engine's cab
-//   4. in the cab window: two empty chai glasses and a plate of samosa crumbs (two people ate there)
+//   3. a trail of samosa crumbs from the tea stall along the platform to the engine's cab
+//   4. in the cab window: two empty tea glasses and a plate of samosa crumbs (two people ate there)
 //   5. Dad's newspaper, open at the cricket page, on the driver's seat in the cab
 //   6. the trick: Rohan's fingers are red - but it's ketchup, from his sandwich
 // "Ask again": once the plate in the cab is found, Mr. Fernandes owns up for both of them.
@@ -48,9 +48,9 @@ public class MissingSamosasPuzzle : RailwayPuzzle
         if (System.Array.IndexOf(chosen, RailwayPeople.Rohan) >= 0)
             return "Not Rohan! His red fingers are ketchup. Samosa crumbs are golden.";
         if (fernandes && !dad)
-            return "You found one! But there are two chai glasses in the cab. Whose newspaper is on the seat?";
+            return "You found one! But there are two tea glasses in the cab. Whose newspaper is on the seat?";
         if (dad && !fernandes)
-            return "You found one! But there are two chai glasses in the cab. Whose sooty prints are on the basket?";
+            return "You found one! But there are two tea glasses in the cab. Whose sooty prints are on the basket?";
         return WrongText;
     }
 
@@ -113,7 +113,7 @@ public class MissingSamosasPuzzle : RailwayPuzzle
             "Look at Lata's samosa basket.");
     }
 
-    // Clue 3: a trail of golden samosa crumbs from the chai stall to the steam engine's cab
+    // Clue 3: a trail of golden samosa crumbs from the tea stall to the steam engine's cab
     static void BuildCrumbTrailClue()
     {
         Vector3 from = new Vector3(7.8f, 0.006f, -3.9f), to = new Vector3(5.4f, 0.006f, 1.5f);
@@ -127,10 +127,10 @@ public class MissingSamosasPuzzle : RailwayPuzzle
 
         ClueBuilder.AddClue(clue.gameObject,
             "Golden samosa crumbs go from Lata's stall to the steam engine's cab!",
-            "Look at the floor between the chai stall and the engine.");
+            "Look at the floor between the tea stall and the engine.");
     }
 
-    // Clue 4: two empty chai glasses and a plate covered in samosa crumbs, on the sill of the cab window
+    // Clue 4: two empty tea glasses and a plate covered in samosa crumbs, on the sill of the cab window
     static ClueObject BuildCabPlateClue()
     {
         Transform clue = ClueBuilder.MakeClueArea("Clue - Plate in the Cab", null, RailwayBuilder.CabSill + new Vector3(0.1f, 0.02f, 0f), new Vector3(0.9f, 0.3f, 0.35f), new Vector3(0f, 0.08f, 0f));
@@ -140,7 +140,7 @@ public class MissingSamosasPuzzle : RailwayPuzzle
         RailwayProps.ChaiGlass(clue, new Vector3(0.32f, 0.002f, 0.02f), false);
 
         return ClueBuilder.AddClue(clue.gameObject,
-            "In the cab window: a plate of samosa crumbs and two empty chai glasses. Two people had a feast!",
+            "In the cab window: a plate of samosa crumbs and two empty tea glasses. Two people had a feast!",
             "Look through the engine cab's window.");
     }
 

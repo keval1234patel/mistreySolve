@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // Railway puzzle 18 (hard): the big station clock is 20 minutes FAST! Everybody rushed onto the platform far too early,
-// and Lata ran out of chai. Mom moved it forward, because the family is ALWAYS late - she wanted them all ready for
+// and Lata ran out of tea. Mom moved it forward, because the family is ALWAYS late - she wanted them all ready for
 // the 11:00 train in good time. Five clues:
 //   1. Mr. Bose's log book: "9:00 clock checked - right. 10:00 clock 20 minutes FAST!" (times)
 //   2. Mr. Bose's own pocket watch says 10:20, but the big clock says 10:40 (times)
@@ -39,7 +39,7 @@ public class ClockRanFastPuzzle : RailwayPuzzle
         {
             case RailwayPeople.Bose: return "Not Mr. Bose! He found the clock was wrong. His own watch shows the right time.";
             case RailwayPeople.Rohan: return "Not Rohan! His toy watch is an hour behind, not 20 minutes fast. And he can't reach the clock.";
-            case RailwayPeople.Lata: return "Not Lata! She ran out of chai because everyone came early.";
+            case RailwayPeople.Lata: return "Not Lata! She ran out of tea because everyone came early.";
             default: return WrongText;
         }
     }
@@ -63,7 +63,7 @@ public class ClockRanFastPuzzle : RailwayPuzzle
         Say(mom, "mom", "I've been here in the waiting room since 9:30, counting our bags. Isn't it lovely to be early for once?");
         Say(Person(scene, RailwayPeople.Bose), "bose", "At 9:00 my clock was perfect. At 10:00 it was 20 minutes fast! Somebody has been fiddling with it.");
         Say(Person(scene, RailwayPeople.Rohan), "rohan", "My watch says 9:20. Is that wrong? I never know how to set it.");
-        Say(Person(scene, RailwayPeople.Lata), "lata", "Everyone came running for the train so early, I sold all my chai! At about 9:45 I saw somebody on a ladder under the clock, but the steam was in my eyes.");
+        Say(Person(scene, RailwayPeople.Lata), "lata", "Everyone came running for the train so early, I sold all my tea! At about 9:45 I saw somebody on a ladder under the clock, but the steam was in my eyes.");
 
         // The 5 clues (the Hints panel lists them in this order)
         BuildLogBookClue();

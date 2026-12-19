@@ -37,7 +37,7 @@ public class CarnivalFunHuntPuzzle : CarnivalPuzzle
         Say(Person(scene, CarnivalPeople.Bubbles), "bubbles", "Honk honk! I hid a treasure! The first clue is on the Lost and Found counter.");
         Say(Person(scene, CarnivalPeople.Rohan), "rohan", "A treasure hunt at the fair? This is the best night ever!");
         Say(Person(scene, CarnivalPeople.Meera), "meera", "The note you need glows a little. Look carefully!");
-        Say(Person(scene, CarnivalPeople.Dadi), "dadi", "Read each clue slowly, beta. It tells you where to go next.");
+        Say(Person(scene, CarnivalPeople.Dadi), "dadi", "Read each clue slowly, dear. It tells you where to go next.");
 
         TrailProps.Clue[] clues =
         {
@@ -164,7 +164,7 @@ public class CarnivalRiddleHuntPuzzle : CarnivalPuzzle
         Say(Person(scene, CarnivalPeople.Rosa), "rosa", "Riddle time, sweetie! My first riddle is on my counter, next to the candy floss.");
         Say(Person(scene, CarnivalPeople.Singh), "singh", "Think about what each ride DOES, and you'll find it.");
         Say(Person(scene, CarnivalPeople.Dad), "dad", "If you get stuck, your notebook keeps every riddle you've found.");
-        Say(Person(scene, CarnivalPeople.Dadi), "dadi", "Ooh, riddles! Read every word, beta - they're all hints.");
+        Say(Person(scene, CarnivalPeople.Dadi), "dadi", "Ooh, riddles! Read every word, dear - they're all hints.");
 
         TrailProps.Clue[] clues =
         {

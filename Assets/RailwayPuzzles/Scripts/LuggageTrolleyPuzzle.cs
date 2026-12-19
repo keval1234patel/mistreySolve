@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // Railway puzzle 2: "All Aboard the Luggage Trolley!" - an easy task puzzle (not a mystery): matching colours.
-// The family's four bags got spread all over the platform while everyone bought tickets and chai. Mr. Bose's luggage
+// The family's four bags got spread all over the platform while everyone bought tickets and tea. Mr. Bose's luggage
 // trolley has four painted squares - red, blue, green and yellow - and every bag has a luggage tag of one of those
 // colours. The player finds each bag and puts it on the square that matches its tag.
 // Nobody did anything wrong, so nobody blushes: everyone just smiles at the end.
@@ -32,7 +32,7 @@ public class LuggageTrolleyPuzzle : RailwayPuzzle
         new Bag { name = "Mom's blue suitcase", colour = new Color(0.12f, 0.25f, 0.7f), tagName = "BLUE", tag = new Color(0.2f, 0.4f, 0.95f),
             size = new Vector3(0.5f, 0.4f, 0.22f), spot = new Vector3(-2.4f, 0f, -5.3f), yaw = -15f, hint = "Mom's blue suitcase is by the ticket office window." },
         new Bag { name = "Dadi's green bag", colour = new Color(0.1f, 0.5f, 0.2f), tagName = "GREEN", tag = new Color(0.2f, 0.75f, 0.3f),
-            size = new Vector3(0.45f, 0.32f, 0.25f), spot = new Vector3(6.0f, 0f, -3.5f), yaw = 30f, hint = "Dadi's green bag is next to Lata's chai stall." },
+            size = new Vector3(0.45f, 0.32f, 0.25f), spot = new Vector3(6.0f, 0f, -3.5f), yaw = 30f, hint = "Dadi's green bag is next to Lata's tea stall." },
         new Bag { name = "the children's yellow backpack", colour = new Color(0.85f, 0.65f, 0.05f), tagName = "YELLOW", tag = new Color(1f, 0.85f, 0.15f),
             size = new Vector3(0.36f, 0.42f, 0.2f), spot = new Vector3(14.6f, 0f, -3.8f), yaw = -40f, hint = "The children's yellow backpack is in front of the bookstall." },
     };
@@ -71,7 +71,7 @@ public class LuggageTrolleyPuzzle : RailwayPuzzle
         Say(Person(scene, RailwayPeople.Bose), "bose", "Every bag has a coloured tag. Put each one on the square of the same colour, and my trolley is ready!");
         Say(Person(scene, RailwayPeople.Dad), "dad", "I put my suitcase down somewhere to read the cricket news. Now where was it?");
         Say(Person(scene, RailwayPeople.Mom), "mom", "Four bags, four colours! Look at the little tag on each bag.");
-        Say(Person(scene, RailwayPeople.Dadi), "dadi", "My bag is the green one, beta. Green bag, green tag, green square!");
+        Say(Person(scene, RailwayPeople.Dadi), "dadi", "My bag is the green one, dear. Green bag, green tag, green square!");
 
         PutBackTask task = new GameObject("Luggage Trolley Task").AddComponent<PutBackTask>();
         task.Setup(scene.game.Player.GetComponentInChildren<Camera>().transform);

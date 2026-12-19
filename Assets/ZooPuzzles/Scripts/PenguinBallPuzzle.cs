@@ -51,7 +51,7 @@ public class PenguinBallPuzzle : ZooPuzzle
         Say(Person(scene, ZooPeople.Meera), "meera", "Penguins are my favourite animal! I've been drawing pictures of them all day.");
         Say(Person(scene, ZooPeople.Rohan), "rohan", "I've been at the snack kiosk. I had popcorn AND ice cream!");
         Say(Person(scene, ZooPeople.Tara), "tara", "The penguins love their blue ball. They'll be so sad without it!");
-        Say(Person(scene, ZooPeople.Dadi), "dadi", "A ball? I haven't seen any ball, beta. Only ducks!");
+        Say(Person(scene, ZooPeople.Dadi), "dadi", "A ball? I haven't seen any ball, dear. Only ducks!");
 
         // The 3 clues (the Hints panel lists them in this order)
         BuildToyBoxClue();

@@ -70,7 +70,7 @@ public class BackToRoomsPuzzle : MuseumPuzzle
         Say(Person(scene, MuseumPeople.Nina), "nina", "Can you help me? These treasures are on my trolley, but they belong in different rooms. Read the signs!");
         Say(Person(scene, MuseumPeople.Iyer), "iyer", "Every treasure has its own home in the museum. The signs on the stands will help you.");
         Say(Person(scene, MuseumPeople.Rohan), "rohan", "The cat statue goes in Egypt, I think. Cats were very special there!");
-        Say(Person(scene, MuseumPeople.Dadi), "dadi", "Take your time, beta. One treasure at a time.");
+        Say(Person(scene, MuseumPeople.Dadi), "dadi", "Take your time, dear. One treasure at a time.");
 
         PutBackTask task = new GameObject("Treasure Task").AddComponent<PutBackTask>();
         task.Setup(scene.game.Player.GetComponentInChildren<Camera>().transform);

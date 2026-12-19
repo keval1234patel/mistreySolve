@@ -31,7 +31,7 @@ public class VanishingWhistlePuzzle : RailwayPuzzle
         {
             case RailwayPeople.Bose: return "Not Mr. Bose! It's his own whistle.";
             case RailwayPeople.Meera: return "Not Meera! She was at the bookstall, and the cap has an R on it.";
-            case RailwayPeople.Lata: return "Not Lata! She was busy at her chai stall.";
+            case RailwayPeople.Lata: return "Not Lata! She was busy at her tea stall.";
             default: return WrongText;
         }
     }
@@ -53,10 +53,10 @@ public class VanishingWhistlePuzzle : RailwayPuzzle
         if (whistle != null) whistle.gameObject.SetActive(false);
 
         // What each person says (in RailwayPuzzles/Resources/VanishingWhistle)
-        Say(bose, "bose", "My whistle! I hung it on its hook while I drank my chai, and now it's gone. The train can't leave without it!");
+        Say(bose, "bose", "My whistle! I hung it on its hook while I drank my tea, and now it's gone. The train can't leave without it!");
         Say(Person(scene, RailwayPeople.Rohan), "rohan", "Whistle? What whistle? I've just been playing trains. All by myself.");
         Say(Person(scene, RailwayPeople.Meera), "meera", "I've been reading comics at the bookstall. Rohan was playing station master again, though.");
-        Say(Person(scene, RailwayPeople.Lata), "lata", "Mr. Bose always hangs his whistle on that hook when he has his chai. Every single day!");
+        Say(Person(scene, RailwayPeople.Lata), "lata", "Mr. Bose always hangs his whistle on that hook when he has his tea. Every single day!");
 
         // The 3 clues (the Hints panel lists them in this order)
         BuildEmptyHookClue();

@@ -68,7 +68,7 @@ public class BucketTowerPuzzle : BeachPuzzle
         Say(Person(scene, BeachPeople.Meera), "meera", "My bucket tower for the contest! The biggest bucket goes at the bottom, then smaller and smaller.");
         Say(Person(scene, BeachPeople.Rohan), "rohan", "A big wave came and WHOOSH - the buckets rolled everywhere!");
         Say(Person(scene, BeachPeople.Kiran), "kiran", "I saw a bucket float over to the pier!");
-        Say(Person(scene, BeachPeople.Dadi), "dadi", "Start with the biggest one, beta. Then the next biggest.");
+        Say(Person(scene, BeachPeople.Dadi), "dadi", "Start with the biggest one, dear. Then the next biggest.");
 
         PutBackTask task = new GameObject("Bucket Tower Task").AddComponent<PutBackTask>();
         task.Setup(scene.game.Player.GetComponentInChildren<Camera>().transform);

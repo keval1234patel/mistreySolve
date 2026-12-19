@@ -22,11 +22,11 @@ public class StationHuntPuzzle : RailwayPuzzle
             riddle = "Clue 2: Now go to the window where people buy their TICKETS!",
             hint = "Clue 2 is on the red weighing machine, on the step where you stand." },
         new TrailProps.Clue { place = "the ticket window", spot = RailwayBuilder.TicketLedgeTop + new Vector3(0.3f, 0.002f, 0f), yaw = 0f,
-            riddle = "Clue 3: Next, find Lata's CHAI stall!",
+            riddle = "Clue 3: Next, find Lata's TEA stall!",
             hint = "Clue 3 is on the little shelf under the ticket window." },
-        new TrailProps.Clue { place = "the chai counter", spot = RailwayBuilder.ChaiCounterTop + new Vector3(0.65f, 0.002f, 0.15f), yaw = 0f,
+        new TrailProps.Clue { place = "the tea counter", spot = RailwayBuilder.ChaiCounterTop + new Vector3(0.65f, 0.002f, 0.15f), yaw = 0f,
             riddle = "Last clue: the treasure is next to the red FIRE buckets!",
-            hint = "Clue 4 is on Lata's chai counter." },
+            hint = "Clue 4 is on Lata's tea counter." },
     };
 
     public override string Title => "Mr. Bose's Station Hunt";
@@ -53,7 +53,7 @@ public class StationHuntPuzzle : RailwayPuzzle
         Say(Person(scene, RailwayPeople.Bose), "bose", "The train is a little late, so I made a treasure hunt! The first clue is on the bench near the clock.");
         Say(Person(scene, RailwayPeople.Rohan), "rohan", "A treasure hunt at a railway station? Brilliant!");
         Say(Person(scene, RailwayPeople.Meera), "meera", "The note you need glows a little. Look carefully!");
-        Say(Person(scene, RailwayPeople.Dadi), "dadi", "Read each clue slowly, beta. It tells you where to go next.");
+        Say(Person(scene, RailwayPeople.Dadi), "dadi", "Read each clue slowly, dear. It tells you where to go next.");
 
         TrailProps.BuildHunt(scene.game, "Station Hunt", true, Clues, "Clue",
             RailwayBuilder.FireBucketsSpot + new Vector3(0f, 0f, 1.05f), 180f, "Mr. Bose's treasure",
@@ -86,9 +86,9 @@ public class StationHidingHuntPuzzle : RailwayPuzzle
             riddle = "Note 2: Now look NEXT TO the luggage trolley, on the side nearest the train!",
             hint = "Look on the floor under the middle bench in the waiting room." },
         new TrailProps.Clue { place = "next to the trolley", spot = RailwayBuilder.TrolleySpot + new Vector3(0.2f, 0.005f, 0.85f), yaw = 0f,
-            riddle = "Note 3: Next, look ON Lata's chai counter!",
+            riddle = "Note 3: Next, look ON Lata's tea counter!",
             hint = "Look on the floor beside the trolley, on the train side, at the west end." },
-        new TrailProps.Clue { place = "on the chai counter", spot = RailwayBuilder.ChaiCounterTop + new Vector3(0.65f, 0.002f, 0.15f), yaw = 0f,
+        new TrailProps.Clue { place = "on the tea counter", spot = RailwayBuilder.ChaiCounterTop + new Vector3(0.65f, 0.002f, 0.15f), yaw = 0f,
             riddle = "Note 4: Look IN FRONT OF the steam engine, under its big lamp!",
             hint = "Look on top of Lata's counter, next to the samosas." },
         new TrailProps.Clue { place = "in front of the engine", spot = new Vector3(12.6f, 0.005f, 1.45f), yaw = 0f,
@@ -106,7 +106,7 @@ public class StationHidingHuntPuzzle : RailwayPuzzle
     public override string Question => "Can you find Lata's treasure?";
     public override string Culprit => "Nobody"; // not a mystery: everyone just smiles at the end
     public override string SolvedText =>
-        "You found every hiding spot! Lata's treasure: her special biscuits, a brass bell and free chai for everyone!";
+        "You found every hiding spot! Lata's treasure: her special biscuits, a brass bell and free tea for everyone!";
 
     public override CastSpot[] Cast => new[]
     {

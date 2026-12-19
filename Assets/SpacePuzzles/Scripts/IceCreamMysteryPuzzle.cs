@@ -71,7 +71,7 @@ public class IceCreamMysteryPuzzle : SpacePuzzle
         // What each person says (in SpacePuzzles/Resources/IceCreamMystery)
         SuspectNPC asha = Person(scene, SpacePeople.Asha);
         Say(asha, "asha", "I went to bed at 10:00, as always. A commander needs her sleep!");
-        Say(Person(scene, SpacePeople.Dadi), "dadi", "I slept like a baby, beta. Space beds are very comfy. Yawn!");
+        Say(Person(scene, SpacePeople.Dadi), "dadi", "I slept like a baby, dear. Space beds are very comfy. Yawn!");
         Say(Person(scene, SpacePeople.Marco), "marco", "All nine ice creams were there at 11:00 last night. Now - nothing! Not even one!");
         Say(Person(scene, SpacePeople.Rohan), "rohan", "I had chocolate pudding for breakfast. Not ice cream! I wish it was ice cream.");
 

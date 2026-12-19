@@ -6,8 +6,8 @@ using UnityEngine;
 //   and the three people who work at the station:
 //   Mr. Bose, the station master: a smart white uniform with brass buttons, a black cap with a gold band, round
 //     glasses, a neat grey moustache, a whistle on a red cord, and his rolled-up green flag;
-//   Lata, who runs the chai stall: a bright marigold sari with a red border, green bangles, a red bindi, her hair in
-//     a bun, and her big steel kettle of chai;
+//   Lata, who runs the tea stall: a bright marigold sari with a red border, green bangles, a red bindi, her hair in
+//     a bun, and her big steel kettle of tea;
 //   Mr. Fernandes, the engine driver: blue overalls, a red neckerchief, a blue cap with driving goggles on it,
 //     a smudge of soot on his cheek, an oily rag in his pocket, and his long-spouted oil can.
 // Each railway puzzle picks four of them and says where they stand.
@@ -125,9 +125,9 @@ public static class RailwayPeople
         return bose;
     }
 
-    // ================= Lata, the chai seller =================
+    // ================= Lata, the tea seller =================
 
-    // Lata: warm, chatty and quick, and her chai is the best in town. A bright marigold sari with a red border and the
+    // Lata: warm, chatty and quick, and her tea is the best in town. A bright marigold sari with a red border and the
     // loose end (pallu) over her shoulder, green glass bangles, a red bindi, her hair in a bun, and her big steel kettle.
     static SuspectNPC BuildLata(Vector3 position, Vector3 lookAt, out Vector3 rightPalm)
     {
@@ -167,7 +167,7 @@ public static class RailwayPeople
         Shapes.Part(PrimitiveType.Sphere, "Bindi", new Vector3(0f, 0.2f, 0.128f), Vector3.one * 0.016f, new Color(0.85f, 0.05f, 0.1f), lata.head, false, 0.6f);
         Shapes.Part(PrimitiveType.Sphere, "Hair Bun", new Vector3(0f, 0.16f, -0.13f), new Vector3(0.12f, 0.11f, 0.1f), style.hair, lata.head, false, 0.3f);
 
-        // Her big steel kettle of chai, in her left hand
+        // Her big steel kettle of tea, in her left hand
         Shapes.Part(PrimitiveType.Cylinder, "Kettle Steel", leftPalm + new Vector3(0f, -0.08f, 0.08f), new Vector3(0.14f, 0.08f, 0.14f), Steel, t, false, 0.9f);
         Shapes.Part(PrimitiveType.Sphere, "Kettle Lid Steel", leftPalm + new Vector3(0f, 0.0f, 0.08f), new Vector3(0.1f, 0.04f, 0.1f), Steel, t, false, 0.9f);
         Shapes.Part(PrimitiveType.Cylinder, "Kettle Spout Steel", leftPalm + new Vector3(0f, -0.06f, 0.18f), new Vector3(0.02f, 0.06f, 0.02f), Steel, new Vector3(50f, 0f, 0f), t, false, 0.9f);

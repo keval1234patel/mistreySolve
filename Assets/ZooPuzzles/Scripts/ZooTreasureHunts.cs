@@ -53,7 +53,7 @@ public class ZooHuntPuzzle : ZooPuzzle
         Say(Person(scene, ZooPeople.Leo), "leo", "Welcome to the zoo! I hid a treasure for you. The first clue is on the bench by the fountain.");
         Say(Person(scene, ZooPeople.Rohan), "rohan", "A treasure hunt at the zoo? Yes! Let's go!");
         Say(Person(scene, ZooPeople.Meera), "meera", "The note you need glows a little. Look carefully!");
-        Say(Person(scene, ZooPeople.Dadi), "dadi", "Read each clue slowly, beta. It tells you where to go next.");
+        Say(Person(scene, ZooPeople.Dadi), "dadi", "Read each clue slowly, dear. It tells you where to go next.");
 
         TrailProps.BuildHunt(scene.game, "Zoo Hunt", true, Clues, "Clue",
             new Vector3(12.9f, 0f, 6.9f), -90f, "Leo's treasure",

@@ -40,7 +40,7 @@ public class CarnivalHelperPuzzle : CarnivalPuzzle
     {
         SuspectNPC dadi = Person(scene, CarnivalPeople.Dadi), mom = Person(scene, CarnivalPeople.Mom);
         SuspectNPC meera = Person(scene, CarnivalPeople.Meera), rohan = Person(scene, CarnivalPeople.Rohan);
-        Say(dadi, "dadi", "Beta, I'm feeling cold. I left my shawl on the bench near the carousel. Could you fetch it?");
+        Say(dadi, "dadi", "Dear, I'm feeling cold. I left my shawl on the bench near the carousel. Could you fetch it?");
         Say(mom, "mom", "I've lost my purse! Maybe someone took it to the Lost and Found counter.");
         Say(meera, "meera", "I won a teddy at the ring toss, but I forgot to take it! It's on their counter.");
         Say(rohan, "rohan", "My cricket ball rolled away! I think it's next to the bin near the Ferris wheel.");
@@ -52,7 +52,7 @@ public class CarnivalHelperPuzzle : CarnivalPuzzle
         PutBackOutline toRohan = FindGames.DeliveryReceiver(task, rohan, RightPalm(scene, CarnivalPeople.Rohan), "Rohan");
 
         FindGames.AddDelivery(scene.game, task, BuildShawl(new Vector3(-2.8f, 0.47f, 4.6f)), "the shawl", new Vector3(0.36f, 0.1f, 0.3f),
-            toDadi, dadi, "My warm shawl! Thank you, beta. You are so kind!", "Dadi's shawl is on the bench near the carousel.");
+            toDadi, dadi, "My warm shawl! Thank you, dear. You are so kind!", "Dadi's shawl is on the bench near the carousel.");
         FindGames.AddDelivery(scene.game, task, BuildPurse(CarnivalBuilder.LostAndFound.TransformPoint(CarnivalBuilder.CounterSpot(CarnivalBuilder.LostAndFound, 0.5f))), "the purse", new Vector3(0.24f, 0.18f, 0.16f),
             toMom, mom, "My purse! The Lost and Found really works! Thank you!", "Mom's purse is on the Lost & Found counter, near the entrance.");
         FindGames.AddDelivery(scene.game, task, BuildTeddy(CarnivalBuilder.RingToss.TransformPoint(CarnivalBuilder.CounterSpot(CarnivalBuilder.RingToss, 0.6f))), "the teddy", new Vector3(0.22f, 0.3f, 0.22f),

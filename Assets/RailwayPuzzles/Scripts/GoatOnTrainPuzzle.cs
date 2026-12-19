@@ -1,10 +1,10 @@
 using UnityEngine;
 
 // Railway puzzle 12 (medium): there's a GOAT standing in the train's open doorway, munching a newspaper! Lata's goat
-// Rani follows her to work every day; Lata tied her to the chai stall, but Rani chewed through the rope. Five clues:
+// Rani follows her to work every day; Lata tied her to the tea stall, but Rani chewed through the rope. Five clues:
 //   1. the goat's collar: a brass bell and a tag that says RANI
-//   2. a rope tied to the side of Lata's chai stall, its other end chewed through
-//   3. little hoof prints going from the chai stall to the train door
+//   2. a rope tied to the side of Lata's tea stall, its other end chewed through
+//   3. little hoof prints going from the tea stall to the train door
 //   4. a tin feeding bowl with hay in it and RANI painted on it, next to the stall
 //   5. the trick: Dad's newspaper has a big bite out of it (the goat bit it - Dad didn't bring her)
 public class GoatOnTrainPuzzle : RailwayPuzzle
@@ -39,7 +39,7 @@ public class GoatOnTrainPuzzle : RailwayPuzzle
         {
             case RailwayPeople.Dad: return "Not Dad! The goat bit his newspaper, but he didn't bring her.";
             case RailwayPeople.Bose: return "Not Mr. Bose! He'd never let a goat on his train.";
-            case RailwayPeople.Meera: return "Not Meera! She came with the family. The goat's bowl and rope are at the chai stall.";
+            case RailwayPeople.Meera: return "Not Meera! She came with the family. The goat's bowl and rope are at the tea stall.";
             default: return WrongText;
         }
     }
@@ -87,7 +87,7 @@ public class GoatOnTrainPuzzle : RailwayPuzzle
             "Look at the goat in the train's doorway.");
     }
 
-    // Clue 2: a rope tied to the side of Lata's chai stall, its other end chewed through
+    // Clue 2: a rope tied to the side of Lata's tea stall, its other end chewed through
     static void BuildRopeClue()
     {
         Vector3 post = new Vector3(6.45f, 0f, -4.75f);
@@ -99,11 +99,11 @@ public class GoatOnTrainPuzzle : RailwayPuzzle
             Shapes.Part(PrimitiveType.Cube, "Frayed Rope", new Vector3(-0.38f + i * 0.015f, 0.02f, 0.32f + i * 0.01f), new Vector3(0.004f, 0.004f, 0.06f), Rope, new Vector3(0f, -30f + i * 20f, 0f), clue, false, 0.1f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "A rope is tied to Lata's chai stall. The other end has been chewed through!",
-            "Look at the sides of Lata's chai stall.");
+            "A rope is tied to Lata's tea stall. The other end has been chewed through!",
+            "Look at the sides of Lata's tea stall.");
     }
 
-    // Clue 3: little hoof prints from the chai stall all the way to the train door
+    // Clue 3: little hoof prints from the tea stall all the way to the train door
     static void BuildHoofprintsClue()
     {
         Vector3 from = new Vector3(6.0f, 0.006f, -4.3f), to = new Vector3(-0.9f, 0.006f, 1.6f);
@@ -121,8 +121,8 @@ public class GoatOnTrainPuzzle : RailwayPuzzle
         }
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Little goat hoof prints go from Lata's chai stall to the train's door.",
-            "Look at the floor between the chai stall and the train.");
+            "Little goat hoof prints go from Lata's tea stall to the train's door.",
+            "Look at the floor between the tea stall and the train.");
     }
 
     // Clue 4: a tin feeding bowl with hay in it and RANI painted on it, beside the stall
@@ -136,8 +136,8 @@ public class GoatOnTrainPuzzle : RailwayPuzzle
         SchoolProps.Write(words, "RANI", Vector2.zero, 0.04f, new Color(0.8f, 0.15f, 0.15f));
 
         ClueBuilder.AddClue(clue.gameObject,
-            "A feeding bowl of hay with \"RANI\" on it is next to Lata's chai stall!",
-            "Look on the floor beside Lata's chai stall.");
+            "A feeding bowl of hay with \"RANI\" on it is next to Lata's tea stall!",
+            "Look on the floor beside Lata's tea stall.");
     }
 
     // Clue 5 (the trick): Dad's newspaper on the bench, with a big ragged bite out of it

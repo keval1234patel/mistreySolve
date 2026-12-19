@@ -8,7 +8,7 @@ using UnityEngine.Rendering;
 //          pillars, the big station clock hanging in the middle, name boards, benches, bins and lamps
 //   The station building (south, z = -6 to -12), from west to east: the parcel office, the waiting room (open, with
 //          benches and a ceiling fan), the ticket office, the DEPARTURES board, the station master's office, Lata's
-//          chai stall, the bookstall, and the drinking-water tap with the red fire buckets
+//          tea stall, the bookstall, and the drinking-water tap with the red fire buckets
 //   The tracks (north, below the platform): the Sunnyvale Express on track 1 - two maroon carriages, a coal tender
 //          and "Little Star", a shiny old steam engine - and track 2, then fields, a water tower and green hills
 // Steam puffs from the engine, pigeons peck about and the waiting-room fan turns (RailwayMotion).

@@ -55,7 +55,7 @@ public class StationHelperPuzzle : RailwayPuzzle
         FindGames.AddDelivery(scene.game, task, BuildTicketPunch(RailwayBuilder.TicketLedgeTop + new Vector3(0.35f, 0.01f, 0f)), "the ticket punch", new Vector3(0.2f, 0.1f, 0.14f),
             toBose, bose, "My ticket punch! Now I can check everyone's tickets. Thank you!", "The ticket punch is on the shelf under the ticket window.");
         FindGames.AddDelivery(scene.game, task, BuildTeaTin(RailwayBuilder.WaitingBenches[0] + new Vector3(0.3f, RailwayBuilder.BenchSeatY, 0.05f)), "the tin of tea", new Vector3(0.18f, 0.22f, 0.18f),
-            toLata, lata, "My tea leaves! Now I can make more chai for everyone. Thank you!", "Lata's tea is on a bench in the waiting room.");
+            toLata, lata, "My tea leaves! Now I can make more tea for everyone. Thank you!", "Lata's tea is on a bench in the waiting room.");
         FindGames.AddDelivery(scene.game, task, FindGameProps.WaterBottle(new Vector3(RailwayBuilder.WaterTap.x + 0.6f, 0f, -5.5f), new Color(0.1f, 0.55f, 0.55f), "Delivery - water bottle"), "the water bottle", new Vector3(0.14f, 0.28f, 0.14f),
             toMom, mom, "My water bottle! Just what I need for the journey. Thank you!", "Mom's bottle is by the water tap, at the east end.");
         GameObject ball = new GameObject("Delivery - cricket ball");
@@ -94,13 +94,13 @@ public class StationHelperPuzzle : RailwayPuzzle
 
 // Railway puzzle 7: "Hide and Seek" - the train is late, so Mr. Bose is playing hide and seek - but he can't find
 // Rohan, Meera and Dad. Something gives each of them away: Rohan's cricket bat pokes up behind the suitcases on the
-// luggage trolley, the top of Meera's head peeks over Lata's chai counter, and Dad is much wider than the iron pillar
+// luggage trolley, the top of Meera's head peeks over Lata's tea counter, and Dad is much wider than the iron pillar
 // he's hiding behind. Their names are hidden until they are found.
 public class StationHideSeekPuzzle : RailwayPuzzle
 {
     protected override string VoiceFolder => "StationHideSeek/";
     static readonly Vector3 RohanSpot = RailwayBuilder.TrolleySpot + new Vector3(0.1f, -0.42f, -0.85f);   // crouching behind the trolley
-    static readonly Vector3 MeeraSpot = new Vector3(7.3f, -0.3f, -5.45f);                               // crouching behind the chai counter
+    static readonly Vector3 MeeraSpot = new Vector3(7.3f, -0.3f, -5.45f);                               // crouching behind the tea counter
     static readonly Vector3 DadSpot = new Vector3(6f, 0f, 1.38f);                                       // behind an iron pillar
 
     public override string Title => "Hide and Seek";
@@ -112,7 +112,7 @@ public class StationHideSeekPuzzle : RailwayPuzzle
     public override string Question => "Can you find everyone?";
     public override string Culprit => "Nobody";
     public override string SolvedText =>
-        "Found you all! Rohan was behind the trolley, Meera was behind the chai counter, and Dad was (nearly) behind a " +
+        "Found you all! Rohan was behind the trolley, Meera was behind the tea counter, and Dad was (nearly) behind a " +
         "pillar!";
 
     public override CastSpot[] Cast => new[]
@@ -140,8 +140,8 @@ public class StationHideSeekPuzzle : RailwayPuzzle
                 FindGames.Step(scene.game, "Rohan", "Look at the luggage trolley. Is a cricket bat poking up?")));
 
         FindGames.Hide(scene.game, Person(scene, RailwayPeople.Meera), MeeraSpot, 0f,
-            FindSpot.Create("Meera behind the counter", new Vector3(7.3f, 0.9f, -5.1f), new Vector3(1.2f, 1.0f, 1.1f), "", "Found Meera behind Lata's chai counter!",
-                FindGames.Step(scene.game, "Meera", "Look at the chai stall. Can you see the top of a head?")));
+            FindSpot.Create("Meera behind the counter", new Vector3(7.3f, 0.9f, -5.1f), new Vector3(1.2f, 1.0f, 1.1f), "", "Found Meera behind Lata's tea counter!",
+                FindGames.Step(scene.game, "Meera", "Look at the tea stall. Can you see the top of a head?")));
 
         FindGames.Hide(scene.game, Person(scene, RailwayPeople.Dad), DadSpot, 180f,
             FindSpot.Create("Dad behind the pillar", DadSpot + new Vector3(0f, 0.95f, -0.2f), new Vector3(0.9f, 1.9f, 1.0f), "", "Found Dad behind the iron pillar!",

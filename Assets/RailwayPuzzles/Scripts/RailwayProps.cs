@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // RailwayProps builds the small things found round the railway station, made from simple shapes, so the station
-// and its puzzles look the same everywhere: suitcases, parcels, mail bags, glasses of chai, samosas, pigeons,
+// and its puzzles look the same everywhere: suitcases, parcels, mail bags, glasses of tea, samosas, pigeons,
 // the station master's whistle, lumps of coal and station signs.
 public static class RailwayProps
 {
@@ -77,7 +77,7 @@ public static class RailwayProps
         return bag;
     }
 
-    // A small glass of milky chai ("cutting chai"). full = with chai in it, or an empty glass with a brown ring.
+    // A small glass of milky tea ("cutting tea"). full = with tea in it, or an empty glass with a brown ring.
     public static Transform ChaiGlass(Transform parent, Vector3 position, bool full)
     {
         Transform glass = new GameObject("Chai Glass").transform;

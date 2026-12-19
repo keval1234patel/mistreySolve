@@ -51,7 +51,7 @@ public class DuckBreadPuzzle : ZooPuzzle
         CarnivalProps.SignOnPost(null, new Vector3(11.2f, 0f, 3.6f), Vector3.back, 0.9f, new Vector2(1.3f, 0.5f), "PLEASE DON'T FEED\nTHE DUCKS BREAD!", Color.white, new Color(0.8f, 0.15f, 0.15f), 0.1f);
 
         // What each person says (in ZooPuzzles/Resources/DuckBread)
-        Say(Person(scene, ZooPeople.Dadi), "dadi", "I've been knitting by the fountain all morning, beta. Very quiet and peaceful.");
+        Say(Person(scene, ZooPeople.Dadi), "dadi", "I've been knitting by the fountain all morning, dear. Very quiet and peaceful.");
         Say(Person(scene, ZooPeople.Meera), "meera", "Poor ducks! Bread is bad for them. Keeper Tara says they should eat duck food.");
         Say(Person(scene, ZooPeople.Gupta), "gupta", "I've been in my gift shop all morning. Lots of visitors today!");
         Say(Person(scene, ZooPeople.Dad), "dad", "The ducks don't look very happy. I'd share my coffee, but ducks don't drink coffee.");

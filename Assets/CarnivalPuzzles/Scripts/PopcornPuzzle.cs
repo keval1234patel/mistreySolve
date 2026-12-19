@@ -114,11 +114,11 @@ public class PopcornPuzzle : CarnivalPuzzle
     // Clue 3: greasy butter spots on Mom's pink dupatta
     static void BuildButterClue(PuzzleScene scene)
     {
-        Transform clue = ClueOnPerson(scene, CarnivalPeople.Mom, "Clue - Butter on Dupatta", new Vector3(0.14f, 1.15f, 0.15f), new Vector3(0.2f, 0.32f, 0.1f));
+        Transform clue = ClueOnPerson(scene, CarnivalPeople.Mom, "Clue - Butter on Scarf", new Vector3(0.14f, 1.15f, 0.15f), new Vector3(0.2f, 0.32f, 0.1f));
         Blobs(clue, new Vector3(0f, 0f, -0.015f), new Vector3(0.06f, 0.22f, 0.004f), 9, 0.045f, CarnivalProps.Butter, 0.8f, 37);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "There are butter spots on Mom's pink dupatta. Popcorn butter!",
+            "There are butter spots on Mom's pink scarf. Popcorn butter!",
             "Has anybody been splashed with butter?");
     }
 }

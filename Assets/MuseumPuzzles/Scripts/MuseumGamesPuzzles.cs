@@ -58,7 +58,7 @@ public class MuseumHelperPuzzle : MuseumPuzzle
         FindGames.AddDelivery(scene.game, task, BuildFlag(OnBench(MuseumBuilder.GalleryBench, new Vector3(0f, 0f, 0.3f))), "the tour flag", new Vector3(0.5f, 0.25f, 0.5f),
             toNina, nina, "My tour flag! Now my visitors can find me. Thank you!", "Nina's tour flag is on the bench in the art gallery.");
         FindGames.AddDelivery(scene.game, task, BuildGlasses(MuseumBuilder.MeteoriteTop + new Vector3(0.25f, 0.005f, -0.25f)), "the glasses", new Vector3(0.3f, 0.2f, 0.3f),
-            toDadi, dadi, "My glasses! Now I can read all the signs. Thank you, beta!", "Dadi's glasses are on the meteorite's plinth.");
+            toDadi, dadi, "My glasses! Now I can read all the signs. Thank you, dear!", "Dadi's glasses are on the meteorite's plinth.");
     }
 
     // Mr. Das's big black torch

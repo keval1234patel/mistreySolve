@@ -91,7 +91,7 @@ public class CarouselLightsPuzzle : CarnivalPuzzle
         // What each person says (in CarnivalPuzzles/Resources/CarouselLights)
         Say(Person(scene, CarnivalPeople.Bubbles), "bubbles", "Red, yellow, blue... red, yellow, blue! Can you see the pattern?");
         Say(Person(scene, CarnivalPeople.Rohan), "rohan", "Can we ride the carousel when it's fixed?");
-        Say(Person(scene, CarnivalPeople.Dadi), "dadi", "Ooh, look carefully at the colours on both sides of each gap, beta.");
+        Say(Person(scene, CarnivalPeople.Dadi), "dadi", "Ooh, look carefully at the colours on both sides of each gap, dear.");
         Say(Person(scene, CarnivalPeople.Singh), "singh", "The fireworks shook the bulbs right out of the carousel's light board! The carousel won't start without them.");
 
         CarnivalBuilder.Motion.carouselRunning = false; // it waits for its lights

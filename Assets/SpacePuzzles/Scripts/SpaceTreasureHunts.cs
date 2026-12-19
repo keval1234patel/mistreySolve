@@ -53,7 +53,7 @@ public class SpaceHuntPuzzle : SpacePuzzle
         Say(Person(scene, SpacePeople.Asha), "asha", "Welcome aboard! I hid a treasure for you. The first clue is on the bench by the big window.");
         Say(Person(scene, SpacePeople.Rohan), "rohan", "A treasure hunt in SPACE? This is the best day ever!");
         Say(Person(scene, SpacePeople.Meera), "meera", "The note you need glows a little. Look carefully!");
-        Say(Person(scene, SpacePeople.Dadi), "dadi", "Read each clue slowly, beta. It tells you where to go next.");
+        Say(Person(scene, SpacePeople.Dadi), "dadi", "Read each clue slowly, dear. It tells you where to go next.");
 
         TrailProps.BuildHunt(scene.game, "Space Hunt", true, Clues, "Clue",
             new Vector3(SpaceBuilder.RobotHome.x, 0f, SpaceBuilder.RobotHome.z - 1.1f), 180f, "Commander Asha's treasure",

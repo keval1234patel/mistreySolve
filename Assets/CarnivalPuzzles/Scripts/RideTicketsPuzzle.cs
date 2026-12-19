@@ -84,7 +84,7 @@ public class RideTicketsPuzzle : CarnivalPuzzle
         Say(Person(scene, CarnivalPeople.Singh), "singh", "Oh dear, I dropped my whole ticket bag! Every ride needs the right number of tickets before it can open.");
         Say(Person(scene, CarnivalPeople.Bubbles), "bubbles", "Honk honk! Count carefully - one, two, three!");
         Say(Person(scene, CarnivalPeople.Rohan), "rohan", "I want to go on the Ferris wheel! It needs FIVE tickets!");
-        Say(Person(scene, CarnivalPeople.Dadi), "dadi", "Look at the big number on each ticket box, beta.");
+        Say(Person(scene, CarnivalPeople.Dadi), "dadi", "Look at the big number on each ticket box, dear.");
 
         // The big rides wait until they have their tickets
         CarnivalBuilder.Motion.wheelRunning = false;

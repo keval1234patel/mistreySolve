@@ -1,6 +1,6 @@
 // The seventh category: mysteries at Sunnyvale Junction, a busy little railway station with an old steam engine.
 // Eight people are at the station (the family: Rohan, Meera, Dad, Mom and Dadi, and the people who work there:
-// Mr. Bose the station master, Lata who runs the chai stall, and Mr. Fernandes the engine driver), and each puzzle
+// Mr. Bose the station master, Lata who runs the tea stall, and Mr. Fernandes the engine driver), and each puzzle
 // picks its own four suspects.
 // 20 puzzles: mysteries and other kinds of game take turns, in the same order of kinds as the kitchen
 // (put it back, treasure hunts, delivery helper, hide and seek, what changed?, sound detective, crack the code),

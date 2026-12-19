@@ -56,7 +56,7 @@ public class MummyScarfPuzzle : MuseumPuzzle
         // What each person says (in MuseumPuzzles/Resources/MummyScarf)
         SuspectNPC dadi = Person(scene, MuseumPeople.Dadi);
         Say(Person(scene, MuseumPeople.Iyer), "iyer", "Look at the mummy case! Somebody wrapped a woolly scarf around it. Who did this?");
-        Say(dadi, "dadi", "A scarf? Hmm. I've been sitting here, resting my legs. This museum is very big, beta!");
+        Say(dadi, "dadi", "A scarf? Hmm. I've been sitting here, resting my legs. This museum is very big, dear!");
         Say(Person(scene, MuseumPeople.Mom), "mom", "I have a scarf too, but mine is red and silky. Isn't it pretty?");
         Say(Person(scene, MuseumPeople.Nina), "nina", "The mummy case is thousands of years old. We must never touch it!");
 

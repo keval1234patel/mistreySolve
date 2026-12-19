@@ -53,7 +53,7 @@ public class PuddlePuzzle : RailwayPuzzle
         // What each person says (in RailwayPuzzles/Resources/Puddle)
         Say(Person(scene, RailwayPeople.Fernandes), "fernandes", "A puddle? I've been right here by my engine. Little Star needs lots of looking after!");
         Say(Person(scene, RailwayPeople.Mom), "mom", "I filled my water bottle at that tap this morning. I'm sure I turned it off!");
-        Say(Person(scene, RailwayPeople.Lata), "lata", "I nearly slipped with a whole tray of chai! Who left that tap running?");
+        Say(Person(scene, RailwayPeople.Lata), "lata", "I nearly slipped with a whole tray of tea! Who left that tap running?");
         Say(Person(scene, RailwayPeople.Bose), "bose", "Water all over my platform! Somebody could slip and hurt themselves.");
 
         // The 3 clues (the Hints panel lists them in this order)

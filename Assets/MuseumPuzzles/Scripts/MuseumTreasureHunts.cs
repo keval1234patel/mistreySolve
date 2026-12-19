@@ -53,7 +53,7 @@ public class MuseumHuntPuzzle : MuseumPuzzle
         Say(Person(scene, MuseumPeople.Nina), "nina", "Welcome to the museum! I hid a treasure for you. The first clue is on a bench in front of Rexy.");
         Say(Person(scene, MuseumPeople.Rohan), "rohan", "A treasure hunt in a museum? Yes! Let's go!");
         Say(Person(scene, MuseumPeople.Meera), "meera", "The note you need glows a little. Look carefully!");
-        Say(Person(scene, MuseumPeople.Dadi), "dadi", "Read each clue slowly, beta. It tells you where to go next.");
+        Say(Person(scene, MuseumPeople.Dadi), "dadi", "Read each clue slowly, dear. It tells you where to go next.");
 
         TrailProps.BuildHunt(scene.game, "Museum Hunt", true, Clues, "Clue",
             MuseumBuilder.KnightSpot + new Vector3(-1.3f, 0f, -0.4f), 180f, "Nina's treasure",

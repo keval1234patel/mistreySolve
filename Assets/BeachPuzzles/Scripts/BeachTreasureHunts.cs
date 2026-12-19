@@ -53,7 +53,7 @@ public class BeachSeasideHuntPuzzle : BeachPuzzle
         Say(Person(scene, BeachPeople.Pinto), "pinto", "Ahoy! I buried a treasure for you. The first clue is on the picnic towel.");
         Say(Person(scene, BeachPeople.Rohan), "rohan", "Real pirate treasure? Let's go!");
         Say(Person(scene, BeachPeople.Meera), "meera", "The note you need glows a little. Look carefully!");
-        Say(Person(scene, BeachPeople.Dadi), "dadi", "Read each clue slowly, beta. It tells you where to go next.");
+        Say(Person(scene, BeachPeople.Dadi), "dadi", "Read each clue slowly, dear. It tells you where to go next.");
 
         TrailProps.BuildHunt(scene.game, "Seaside Hunt", true, Clues, "Clue",
             BeachBuilder.HutFront(3) + new Vector3(0f, 0f, 0.65f), 180f, "Captain Pinto's treasure",

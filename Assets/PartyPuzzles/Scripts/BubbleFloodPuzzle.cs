@@ -48,7 +48,7 @@ public class BubbleFloodPuzzle : PartyPuzzle
         {
             case PartyPeople.Rohan: return "Not Rohan! The white stuff on his face is whipped cream from the cake, not soap!";
             case PartyPeople.Meera: return "Not Meera! She was opening her cards, and her hands aren't soapy.";
-            case PartyPeople.Dadi: return "Not Dadi! She drinks chai from a glass, not coffee from a mug. And her hands aren't soapy.";
+            case PartyPeople.Dadi: return "Not Dadi! She drinks tea from a glass, not coffee from a mug. And her hands aren't soapy.";
             default: return WrongText;
         }
     }

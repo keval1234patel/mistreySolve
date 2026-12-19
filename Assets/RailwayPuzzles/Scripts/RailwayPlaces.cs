@@ -2,7 +2,7 @@ using UnityEngine;
 
 // RailwayPlaces builds the station building and everything on the platform (the other half of RailwayBuilder):
 //   the parcel office, the waiting room with its benches and ceiling fan, the ticket office window, the DEPARTURES
-//   board, the station master's office with the whistle hook, Lata's chai stall, the bookstall, the drinking-water
+//   board, the station master's office with the whistle hook, Lata's tea stall, the bookstall, the drinking-water
 //   tap, the fire buckets, benches, bins, the weighing machine, the luggage trolley and the pigeons.
 public static partial class RailwayBuilder
 {
@@ -39,7 +39,7 @@ public static partial class RailwayBuilder
     // ---------- Things a puzzle can change ----------
     public static Transform TimetableBoard { get; private set; }  // the DEPARTURES board's surface (to write new times)
     public static Transform TimetableTimes { get; private set; }  // the usual departure times on it
-    public static Transform ChaiGlasses { get; private set; }     // the tray of chai glasses on Lata's counter
+    public static Transform ChaiGlasses { get; private set; }     // the tray of tea glasses on Lata's counter
     public static Transform SamosaBasket { get; private set; }    // Lata's basket of samosas
     public static Transform BookRack { get; private set; }        // the books on the bookstall's shelves
     public static Transform LuggageTrolley { get; private set; }  // the flat luggage trolley (it can be moved)
@@ -154,14 +154,14 @@ public static partial class RailwayBuilder
         Motion.fan = fan;
     }
 
-    // ================= Lata's chai stall =================
+    // ================= Lata's tea stall =================
 
     // A little blue stall against the building with a striped awning: a wooden counter with the stove and big kettle,
-    // a tray of chai glasses, a basket of samosas and jars of biscuits, the price list, and the LATA'S CHAI sign
+    // a tray of tea glasses, a basket of samosas and jars of biscuits, the price list, and the LATA'S TEA sign
     static void BuildChaiStall()
     {
         Transform s = new GameObject("Chai Stall").transform;
-        BuildStallFrame(s, 6.5f, 10.5f, -4.6f, StallBlue, new Color(1f, 0.55f, 0.15f), "LATA'S CHAI");
+        BuildStallFrame(s, 6.5f, 10.5f, -4.6f, StallBlue, new Color(1f, 0.55f, 0.15f), "LATA'S TEA");
         Vector3 top = ChaiCounterTop;
 
         // The stove with the big kettle on it
@@ -171,7 +171,7 @@ public static partial class RailwayBuilder
         Shapes.Part(PrimitiveType.Cylinder, "Big Kettle Steel", top + new Vector3(1.4f, 0.27f, -0.05f), new Vector3(0.28f, 0.14f, 0.28f), SteelGrey, s, false, 0.9f);
         Shapes.Part(PrimitiveType.Cylinder, "Kettle Spout Steel", top + new Vector3(1.2f, 0.32f, -0.05f), new Vector3(0.035f, 0.1f, 0.035f), SteelGrey, new Vector3(0f, 0f, 50f), s, false, 0.9f);
 
-        // The tray of chai glasses (a puzzle can take some away), the samosas, and two jars of biscuits
+        // The tray of tea glasses (a puzzle can take some away), the samosas, and two jars of biscuits
         ChaiGlasses = new GameObject("Chai Glasses").transform;
         ChaiGlasses.SetParent(s, false);
         Shapes.Part(PrimitiveType.Cube, "Tray Steel", top + new Vector3(-1.2f, 0.008f, 0f), new Vector3(0.5f, 0.015f, 0.32f), SteelGrey, ChaiGlasses, false, 0.9f);
@@ -188,7 +188,7 @@ public static partial class RailwayBuilder
         // The price list on the front of the counter
         Transform price = SchoolProps.OnSurface(s, "Price List", new Vector3(top.x, 0.6f, -4.59f), Vector3.back);
         Shapes.Part(PrimitiveType.Cube, "Price Board Paint", new Vector3(0f, 0f, 0.005f), new Vector3(1.6f, 0.4f, 0.01f), Color.white, price, false, 0.2f);
-        SchoolProps.Write(price, "CHAI  10     SAMOSA  15", Vector2.zero, 0.1f, new Color(0.75f, 0.2f, 0.1f));
+        SchoolProps.Write(price, "TEA  10     SAMOSA  15", Vector2.zero, 0.1f, new Color(0.75f, 0.2f, 0.1f));
     }
 
     // ================= The bookstall =================

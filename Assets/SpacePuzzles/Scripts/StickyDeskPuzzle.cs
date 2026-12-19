@@ -125,7 +125,7 @@ public class StickyDeskPuzzle : SpacePuzzle
         Shapes.Part(PrimitiveType.Cube, "Teal Cloth Scrap", new Vector3(0f, 0.03f, -0.012f), new Vector3(0.07f, 0.05f, 0.004f), DupattaTeal, new Vector3(0f, 0f, 15f), clue, false, 0.2f); // torn off the dupatta
 
         ClueBuilder.AddClue(clue.gameObject,
-            "A teal thread is caught on the chair, like a thread from a teal dupatta.",
+            "A teal thread is caught on the chair, like a thread from a teal scarf.",
             "Look at the back of the commander's chair.");
     }
 

@@ -50,7 +50,7 @@ public class CatBowPuzzle : MuseumPuzzle
         Say(Person(scene, MuseumPeople.Iyer), "iyer", "Our cat statue is 3,000 years old, and someone put a pink bow on it! Who did this?");
         Say(Person(scene, MuseumPeople.Meera), "meera", "Cats are my favourite animal. I'm drawing all the animals in the museum today!");
         Say(Person(scene, MuseumPeople.Rohan), "rohan", "A bow? On a cat statue? That's silly. I've been looking at Rexy's tail.");
-        Say(Person(scene, MuseumPeople.Dadi), "dadi", "I've been having a cup of tea at the cafe, beta. My knees needed a rest!");
+        Say(Person(scene, MuseumPeople.Dadi), "dadi", "I've been having a cup of tea at the cafe, dear. My knees needed a rest!");
 
         // The 3 clues (the Hints panel lists them in this order)
         BuildBowClue();

@@ -53,7 +53,7 @@ public class PartyGameHuntPuzzle : PartyPuzzle
         Say(Person(scene, PartyPeople.Mom), "mom", "Party game time! I hid a treasure. The first clue is on the coffee table.");
         Say(Person(scene, PartyPeople.Meera), "meera", "A treasure hunt at MY party! The clue you need glows a little.");
         Say(Person(scene, PartyPeople.Rohan), "rohan", "I bet it's near the cake. Everything good is near the cake!");
-        Say(Person(scene, PartyPeople.Dadi), "dadi", "Read each clue slowly, beta. It tells you where to go next.");
+        Say(Person(scene, PartyPeople.Dadi), "dadi", "Read each clue slowly, dear. It tells you where to go next.");
 
         TrailProps.BuildHunt(scene.game, "Party Game Hunt", true, Clues, "Clue",
             new Vector3(-4.85f, F, -1.05f), 180f, "Mom's party treasure",
@@ -185,7 +185,7 @@ public class PartyRiddleHuntPuzzle : PartyPuzzle
     public override void Build(PuzzleScene scene)
     {
         Say(Person(scene, PartyPeople.Mystico), "mystico", "Abracadabra! My first riddle waits on the armchair. Think, young detective, think!");
-        Say(Person(scene, PartyPeople.Dadi), "dadi", "Think about what each thing DOES at a party, beta.");
+        Say(Person(scene, PartyPeople.Dadi), "dadi", "Think about what each thing DOES at a party, dear.");
         Say(Person(scene, PartyPeople.Rohan), "rohan", "Riddles at a party? My brain is too full of cake!");
         Say(Person(scene, PartyPeople.Priya), "priya", "Your notebook keeps every riddle you've found. Press N!");
 

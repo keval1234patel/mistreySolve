@@ -41,7 +41,7 @@ public class PartyHelperPuzzle : PartyPuzzle
     {
         SuspectNPC dadi = Person(scene, PartyPeople.Dadi), mom = Person(scene, PartyPeople.Mom);
         SuspectNPC meera = Person(scene, PartyPeople.Meera), rohan = Person(scene, PartyPeople.Rohan);
-        Say(dadi, "dadi", "Beta, have you seen my glasses? I think I left them on the armchair.");
+        Say(dadi, "dadi", "Dear, have you seen my glasses? I think I left them on the armchair.");
         Say(mom, "mom", "I need my camera for the party photos! I left it on the sofa.");
         Say(meera, "meera", "My birthday badge fell off! I think it rolled under the party table.");
         Say(rohan, "rohan", "Where's my party blower? I left it on the bench outside the front door.");
@@ -53,7 +53,7 @@ public class PartyHelperPuzzle : PartyPuzzle
         PutBackOutline toRohan = FindGames.DeliveryReceiver(task, rohan, RightPalm(scene, PartyPeople.Rohan), "Rohan");
 
         FindGames.AddDelivery(scene.game, task, BuildGlasses(PartyBuilder.ArmchairSeat + new Vector3(0f, 0.03f, 0f)), "the glasses", new Vector3(0.2f, 0.08f, 0.12f),
-            toDadi, dadi, "My glasses! Now I can see the birthday cake properly. Thank you, beta!", "Dadi's glasses are on the armchair, near the front door.");
+            toDadi, dadi, "My glasses! Now I can see the birthday cake properly. Thank you, dear!", "Dadi's glasses are on the armchair, near the front door.");
         FindGames.AddDelivery(scene.game, task, BuildCamera(PartyBuilder.SofaSeat + new Vector3(0.05f, 0.05f, 0.45f)), "the camera", new Vector3(0.22f, 0.15f, 0.16f),
             toMom, mom, "My camera! Everyone say CHEESE! Thank you!", "Mom's camera is on the big sofa in the living room.");
         FindGames.AddDelivery(scene.game, task, BuildBadge(new Vector3(4.95f, F + 0.005f, 4.6f)), "the birthday badge", new Vector3(0.16f, 0.08f, 0.16f),
@@ -201,7 +201,7 @@ public class PartyWhatChangedPuzzle : PartyPuzzle
     public override void Build(PuzzleScene scene)
     {
         Say(Person(scene, PartyPeople.Mom), "mom", "I decorated these rooms myself. Let's see if you can remember them!");
-        Say(Person(scene, PartyPeople.Dadi), "dadi", "Look slowly at everything, beta. A good memory is like a good recipe!");
+        Say(Person(scene, PartyPeople.Dadi), "dadi", "Look slowly at everything, dear. A good memory is like a good recipe!");
         Say(Person(scene, PartyPeople.Rohan), "rohan", "I'm going to remember EVERYTHING. Well... most things.");
         Say(Person(scene, PartyPeople.Aarav), "aarav", "Don't forget to look in the dining room too!");
 
@@ -351,7 +351,7 @@ public class DadiSurpriseBoxPuzzle : PartyPuzzle
 
     public override void Build(PuzzleScene scene)
     {
-        Say(Person(scene, PartyPeople.Dadi), "dadi", "I locked a surprise for Meera in my box, beta. My note with the clues is on the little gift table!");
+        Say(Person(scene, PartyPeople.Dadi), "dadi", "I locked a surprise for Meera in my box, dear. My note with the clues is on the little gift table!");
         Say(Person(scene, PartyPeople.Meera), "meera", "A surprise for me? Please open it quickly!");
         Say(Person(scene, PartyPeople.Rohan), "rohan", "I tried 1-2-3... it's still locked!");
         Say(Person(scene, PartyPeople.Aarav), "aarav", "Count really carefully - every number is somewhere at the party!");

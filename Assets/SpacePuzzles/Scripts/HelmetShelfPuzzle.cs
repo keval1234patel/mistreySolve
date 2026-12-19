@@ -71,7 +71,7 @@ public class HelmetShelfPuzzle : SpacePuzzle
         Say(Person(scene, SpacePeople.Asha), "asha", "Every helmet has a coloured ring. Put each one on the spot of the same colour, please!");
         Say(Person(scene, SpacePeople.Rohan), "rohan", "I wore ALL the helmets for my photos. One after the other!");
         Say(Person(scene, SpacePeople.Meera), "meera", "I think I saw a red helmet in the space garden!");
-        Say(Person(scene, SpacePeople.Dadi), "dadi", "Look at the colour round the bottom of each helmet, beta.");
+        Say(Person(scene, SpacePeople.Dadi), "dadi", "Look at the colour round the bottom of each helmet, dear.");
 
         PutBackTask task = new GameObject("Helmet Task").AddComponent<PutBackTask>();
         task.Setup(scene.game.Player.GetComponentInChildren<Camera>().transform);

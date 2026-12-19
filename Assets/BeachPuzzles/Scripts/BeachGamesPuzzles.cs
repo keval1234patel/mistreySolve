@@ -40,7 +40,7 @@ public class BeachHelperPuzzle : BeachPuzzle
     {
         SuspectNPC dadi = Person(scene, BeachPeople.Dadi), dad = Person(scene, BeachPeople.Dad);
         SuspectNPC meera = Person(scene, BeachPeople.Meera), rohan = Person(scene, BeachPeople.Rohan);
-        Say(dadi, "dadi", "Beta, could you fetch my story book? I left it on a bench on the promenade.");
+        Say(dadi, "dadi", "Dear, could you fetch my story book? I left it on a bench on the promenade.");
         Say(dad, "dad", "It's so bright! I left my sunglasses on the orange towel, under the other umbrella.");
         Say(meera, "meera", "I need my spade for my sandcastle! I left it by the rock pools.");
         Say(rohan, "rohan", "I kicked my football too hard! It rolled all the way to Captain Pinto's boat.");
@@ -52,7 +52,7 @@ public class BeachHelperPuzzle : BeachPuzzle
         PutBackOutline toRohan = FindGames.DeliveryReceiver(task, rohan, RightPalm(scene, BeachPeople.Rohan), "Rohan");
 
         FindGames.AddDelivery(scene.game, task, FindGameProps.Book(new Vector3(-3.8f, 0.47f, -9.6f), 80f, new Color(0.75f, 0.2f, 0.3f), "Delivery - story book"), "the story book", new Vector3(0.28f, 0.1f, 0.22f),
-            toDadi, dadi, "My book! Now I can read in the sunshine. Thank you, beta!", "Dadi's book is on a bench on the promenade.");
+            toDadi, dadi, "My book! Now I can read in the sunshine. Thank you, dear!", "Dadi's book is on a bench on the promenade.");
         FindGames.AddDelivery(scene.game, task, BuildSunglasses(new Vector3(9.05f, 0.03f, -0.2f)), "the sunglasses", new Vector3(0.2f, 0.08f, 0.12f),
             toDad, dad, "Ahh, much better! Thank you, helper!", "Dad's sunglasses are on the towel under the umbrella near the pier.");
         GameObject spade = new GameObject("Delivery - spade");

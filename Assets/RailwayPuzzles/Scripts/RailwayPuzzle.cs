@@ -31,7 +31,7 @@ public abstract class RailwayPuzzle : CastPuzzle
     protected static readonly Vector3 AtWestEnd = new Vector3(-19.5f, 0f, -1.2f);
     protected static readonly Vector3 UnderTheClock = new Vector3(-1.2f, 0f, -1.0f);
 
-    // Sticky or messy marks on someone's right hand (soot, chai, crumbs...): little blobs round their palm
+    // Sticky or messy marks on someone's right hand (soot, tea, crumbs...): little blobs round their palm
     protected static Transform MarksOnHand(PuzzleScene scene, string name, string clueName, Color color, int seed)
     {
         Vector3 palm = RightPalm(scene, name);

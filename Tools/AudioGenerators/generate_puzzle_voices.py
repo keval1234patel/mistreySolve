@@ -438,7 +438,7 @@ PARTY_RESOURCES_FOLDER = os.path.join(PROJECT_FOLDER, "Assets", "PartyPuzzles", 
 # Each party puzzle folder and the line every person says in it (copy these from the puzzle's C# file)
 PARTY_PUZZLE_LINES = {
     "PartyHelper": {
-        "dadi": "Beta, have you seen my glasses? I think I left them on the armchair.",
+        "dadi": "Dear, have you seen my glasses? I think I left them on the armchair.",
         "mom": "I need my camera for the party photos! I left it on the sofa.",
         "meera": "My birthday badge fell off! I think it rolled under the party table.",
         "rohan": "Where's my party blower? I left it on the bench outside the front door.",
@@ -451,7 +451,7 @@ PARTY_PUZZLE_LINES = {
     },
     "PartyWhatChanged": {
         "mom": "I decorated these rooms myself. Let's see if you can remember them!",
-        "dadi": "Look slowly at everything, beta. A good memory is like a good recipe!",
+        "dadi": "Look slowly at everything, dear. A good memory is like a good recipe!",
         "rohan": "I'm going to remember EVERYTHING. Well... most things.",
         "aarav": "Don't forget to look in the dining room too!",
     },
@@ -462,7 +462,7 @@ PARTY_PUZZLE_LINES = {
         "meera": "If you can't hear it, watch the hot and cold words at the top!",
     },
     "PartyCode": {
-        "dadi": "I locked a surprise for Meera in my box, beta. My note with the clues is on the little gift table!",
+        "dadi": "I locked a surprise for Meera in my box, dear. My note with the clues is on the little gift table!",
         "meera": "A surprise for me? Please open it quickly!",
         "rohan": "I tried 1-2-3... it's still locked!",
         "aarav": "Count really carefully - every number is somewhere at the party!",
@@ -471,7 +471,7 @@ PARTY_PUZZLE_LINES = {
         "mom": "Party game time! I hid a treasure. The first clue is on the coffee table.",
         "meera": "A treasure hunt at MY party! The clue you need glows a little.",
         "rohan": "I bet it's near the cake. Everything good is near the cake!",
-        "dadi": "Read each clue slowly, beta. It tells you where to go next.",
+        "dadi": "Read each clue slowly, dear. It tells you where to go next.",
     },
     "PartyHidingHunt": {
         "aarav": "I hid Meera's surprise with hiding words! The first note is on the TV unit.",
@@ -481,7 +481,7 @@ PARTY_PUZZLE_LINES = {
     },
     "PartyRiddleHunt": {
         "mystico": "Abracadabra! My first riddle waits on the armchair. Think, young detective, think!",
-        "dadi": "Think about what each thing DOES at a party, beta.",
+        "dadi": "Think about what each thing DOES at a party, dear.",
         "rohan": "Riddles at a party? My brain is too full of cake!",
         "priya": "Your notebook keeps every riddle you've found. Press N!",
     },
@@ -567,7 +567,7 @@ CARNIVAL_RESOURCES_FOLDER = os.path.join(PROJECT_FOLDER, "Assets", "CarnivalPuzz
 # Each carnival puzzle folder and the line every person says in it (copy these from the puzzle's C# file)
 CARNIVAL_PUZZLE_LINES = {
     "CarnivalHelper": {
-        "dadi": "Beta, I'm feeling cold. I left my shawl on the bench near the carousel. Could you fetch it?",
+        "dadi": "Dear, I'm feeling cold. I left my shawl on the bench near the carousel. Could you fetch it?",
         "mom": "I've lost my purse! Maybe someone took it to the Lost and Found counter.",
         "meera": "I won a teddy at the ring toss, but I forgot to take it! It's on their counter.",
         "rohan": "My cricket ball rolled away! I think it's next to the bin near the Ferris wheel.",
@@ -600,7 +600,7 @@ CARNIVAL_PUZZLE_LINES = {
         "bubbles": "Honk honk! I hid a treasure! The first clue is on the Lost and Found counter.",
         "rohan": "A treasure hunt at the fair? This is the best night ever!",
         "meera": "The note you need glows a little. Look carefully!",
-        "dadi": "Read each clue slowly, beta. It tells you where to go next.",
+        "dadi": "Read each clue slowly, dear. It tells you where to go next.",
     },
     "CarnivalHidingHunt": {
         "singh": "I hid my notes with hiding words! The first one is on the ring toss counter.",
@@ -612,18 +612,18 @@ CARNIVAL_PUZZLE_LINES = {
         "rosa": "Riddle time, sweetie! My first riddle is on my counter, next to the candy floss.",
         "singh": "Think about what each ride DOES, and you'll find it.",
         "dad": "If you get stuck, your notebook keeps every riddle you've found.",
-        "dadi": "Ooh, riddles! Read every word, beta - they're all hints.",
+        "dadi": "Ooh, riddles! Read every word, dear - they're all hints.",
     },
     "RideTickets": {
         "singh": "Oh dear, I dropped my whole ticket bag! Every ride needs the right number of tickets before it can open.",
         "bubbles": "Honk honk! Count carefully - one, two, three!",
         "rohan": "I want to go on the Ferris wheel! It needs FIVE tickets!",
-        "dadi": "Look at the big number on each ticket box, beta.",
+        "dadi": "Look at the big number on each ticket box, dear.",
     },
     "CarouselLights": {
         "bubbles": "Red, yellow, blue... red, yellow, blue! Can you see the pattern?",
         "rohan": "Can we ride the carousel when it's fixed?",
-        "dadi": "Ooh, look carefully at the colours on both sides of each gap, beta.",
+        "dadi": "Ooh, look carefully at the colours on both sides of each gap, dear.",
         "singh": "The fireworks shook the bulbs right out of the carousel's light board! The carousel won't start without them.",
     },
     "CandyFloss": {
@@ -640,7 +640,7 @@ CARNIVAL_PUZZLE_LINES = {
     },
     "CarouselStopped": {
         "rohan": "I was just throwing my ball up and catching it. Nowhere near that carousel. Honest!",
-        "singh": "Arre! My carousel has stopped! The horses are stuck in the middle of a gallop!",
+        "singh": "Oh no! My carousel has stopped! The horses are stuck in the middle of a gallop!",
         "meera": "I was riding a pink horse when it suddenly stopped. I nearly fell off!",
         "dad": "I've been waiting for the mirror maze. With my coffee, of course.",
     },
@@ -700,7 +700,7 @@ MUSEUM_RESOURCES_FOLDER = os.path.join(PROJECT_FOLDER, "Assets", "MuseumPuzzles"
 # Each beach puzzle folder and the line every person says in it (copy these from the puzzle's C# file)
 BEACH_PUZZLE_LINES = {
     "BeachHelper": {
-        "dadi": "Beta, could you fetch my story book? I left it on a bench on the promenade.",
+        "dadi": "Dear, could you fetch my story book? I left it on a bench on the promenade.",
         "dad": "It's so bright! I left my sunglasses on the orange towel, under the other umbrella.",
         "meera": "I need my spade for my sandcastle! I left it by the rock pools.",
         "rohan": "I kicked my football too hard! It rolled all the way to Captain Pinto's boat.",
@@ -733,7 +733,7 @@ BEACH_PUZZLE_LINES = {
         "pinto": "Ahoy! I buried a treasure for you. The first clue is on the picnic towel.",
         "rohan": "Real pirate treasure? Let's go!",
         "meera": "The note you need glows a little. Look carefully!",
-        "dadi": "Read each clue slowly, beta. It tells you where to go next.",
+        "dadi": "Read each clue slowly, dear. It tells you where to go next.",
     },
     "BeachHidingHunt": {
         "kiran": "I hid my notes with hiding words! The first one is on the judges' table.",
@@ -751,7 +751,7 @@ BEACH_PUZZLE_LINES = {
         "meera": "My bucket tower for the contest! The biggest bucket goes at the bottom, then smaller and smaller.",
         "rohan": "A big wave came and WHOOSH - the buckets rolled everywhere!",
         "kiran": "I saw a bucket float over to the pier!",
-        "dadi": "Start with the biggest one, beta. Then the next biggest.",
+        "dadi": "Start with the biggest one, dear. Then the next biggest.",
     },
     "BeachDig": {
         "kiran": "Every flag has its own square on the digging grid. Find the row letter first, then the column number!",
@@ -831,7 +831,7 @@ RAILWAY_PUZZLE_LINES = {
         "mom": "I've been here in the waiting room since 9:30, counting our bags. Isn't it lovely to be early for once?",
         "bose": "At 9:00 my clock was perfect. At 10:00 it was 20 minutes fast! Somebody has been fiddling with it.",
         "rohan": "My watch says 9:20. Is that wrong? I never know how to set it.",
-        "lata": "Everyone came running for the train so early, I sold all my chai! At about 9:45 I saw somebody on a ladder under the clock, but the steam was in my eyes.",
+        "lata": "Everyone came running for the train so early, I sold all my tea! At about 9:45 I saw somebody on a ladder under the clock, but the steam was in my eyes.",
         "mom_again": "Oh dear, you found my list! Yes, I moved the clock forward. Our family is ALWAYS late, and I didn't want us to miss the train!",
     },
     "GoatOnTrain": {
@@ -844,12 +844,12 @@ RAILWAY_PUZZLE_LINES = {
         "bose": "Every bag has a coloured tag. Put each one on the square of the same colour, and my trolley is ready!",
         "dad": "I put my suitcase down somewhere to read the cricket news. Now where was it?",
         "mom": "Four bags, four colours! Look at the little tag on each bag.",
-        "dadi": "My bag is the green one, beta. Green bag, green tag, green square!",
+        "dadi": "My bag is the green one, dear. Green bag, green tag, green square!",
     },
     "MissingChai": {
-        "dad": "Chai? Me? You know I only drink coffee. Mostly. Usually.",
+        "dad": "Tea? Me? You know I only drink coffee. Mostly. Usually.",
         "lata": "I poured three glasses, turned round to get the samosas, and whoosh - they were gone!",
-        "dadi": "I would love a glass of Lata's chai. Nobody has brought me one yet!",
+        "dadi": "I would love a glass of Lata's tea. Nobody has brought me one yet!",
         "fernandes": "I've been busy oiling Little Star all morning. Look at my hands!",
     },
     "MissingSamosas": {
@@ -862,7 +862,7 @@ RAILWAY_PUZZLE_LINES = {
     "ParcelSort": {
         "bose": "Read the town on each parcel, then find the hamper with that town on its sign. Every parcel must reach the right town!",
         "meera": "Coral Cove sounds like the seaside. But check the signs to be sure!",
-        "dadi": "Read slowly, beta. The town's name is on the label on top of each parcel.",
+        "dadi": "Read slowly, dear. The town's name is on the label on top of each parcel.",
         "lata": "I saw a parcel by the steam engine, and another one in the waiting room!",
     },
     "PigeonParty": {
@@ -874,7 +874,7 @@ RAILWAY_PUZZLE_LINES = {
     "Puddle": {
         "fernandes": "A puddle? I've been right here by my engine. Little Star needs lots of looking after!",
         "mom": "I filled my water bottle at that tap this morning. I'm sure I turned it off!",
-        "lata": "I nearly slipped with a whole tray of chai! Who left that tap running?",
+        "lata": "I nearly slipped with a whole tray of tea! Who left that tap running?",
         "bose": "Water all over my platform! Somebody could slip and hurt themselves.",
     },
     "StationHelper": {
@@ -911,7 +911,7 @@ RAILWAY_PUZZLE_LINES = {
         "bose": "The train is a little late, so I made a treasure hunt! The first clue is on the bench near the clock.",
         "rohan": "A treasure hunt at a railway station? Brilliant!",
         "meera": "The note you need glows a little. Look carefully!",
-        "dadi": "Read each clue slowly, beta. It tells you where to go next.",
+        "dadi": "Read each clue slowly, dear. It tells you where to go next.",
     },
     "StationHidingHunt": {
         "lata": "I hid my notes with hiding words! The first one is under the ticket window.",
@@ -938,10 +938,10 @@ RAILWAY_PUZZLE_LINES = {
         "mom": "Those footprints are very small. And they go everywhere!",
     },
     "VanishingWhistle": {
-        "bose": "My whistle! I hung it on its hook while I drank my chai, and now it's gone. The train can't leave without it!",
+        "bose": "My whistle! I hung it on its hook while I drank my tea, and now it's gone. The train can't leave without it!",
         "rohan": "Whistle? What whistle? I've just been playing trains. All by myself.",
         "meera": "I've been reading comics at the bookstall. Rohan was playing station master again, though.",
-        "lata": "Mr. Bose always hangs his whistle on that hook when he has his chai. Every single day!",
+        "lata": "Mr. Bose always hangs his whistle on that hook when he has his tea. Every single day!",
     },
     "WhoTooted": {
         "dadi": "Did you hear that TOOT? I nearly jumped out of my sandals! Such a big engine.",
@@ -969,11 +969,11 @@ SPACE_PUZZLE_LINES = {
         "asha": "Every helmet has a coloured ring. Put each one on the spot of the same colour, please!",
         "rohan": "I wore ALL the helmets for my photos. One after the other!",
         "meera": "I think I saw a red helmet in the space garden!",
-        "dadi": "Look at the colour round the bottom of each helmet, beta.",
+        "dadi": "Look at the colour round the bottom of each helmet, dear.",
     },
     "IceCreamMystery": {
         "asha": "I went to bed at 10:00, as always. A commander needs her sleep!",
-        "dadi": "I slept like a baby, beta. Space beds are very comfy. Yawn!",
+        "dadi": "I slept like a baby, dear. Space beds are very comfy. Yawn!",
         "marco": "All nine ice creams were there at 11:00 last night. Now - nothing! Not even one!",
         "rohan": "I had chocolate pudding for breakfast. Not ice cream! I wish it was ice cream.",
         "asha_again": "Oh dear. You've found us out! Dadi and I couldn't sleep, so we watched the Earth and ate ice cream. It was a lovely midnight feast!",
@@ -1006,7 +1006,7 @@ SPACE_PUZZLE_LINES = {
         "asha": "Could you bring me my mission tablet, please? I left it on the floor by the telescope.",
         "osei": "I need my safety goggles! I left them on a shelf in the space garden.",
         "marco": "My recipe book! I left it on the mission table. I can't cook lunch without it!",
-        "dadi": "Beta, could you fetch my knitting? I left it in sleeping pod number 3.",
+        "dadi": "Dear, could you fetch my knitting? I left it in sleeping pod number 3.",
     },
     "SpaceHideSeek": {
         "asha": "I'm the seeker, but I can't find Rohan, Meera and Dad anywhere! Can you help me?",
@@ -1042,7 +1042,7 @@ SPACE_PUZZLE_LINES = {
         "asha": "Welcome aboard! I hid a treasure for you. The first clue is on the bench by the big window.",
         "rohan": "A treasure hunt in SPACE? This is the best day ever!",
         "meera": "The note you need glows a little. Look carefully!",
-        "dadi": "Read each clue slowly, beta. It tells you where to go next.",
+        "dadi": "Read each clue slowly, dear. It tells you where to go next.",
     },
     "SpaceHidingHunt": {
         "marco": "I hid my notes with hiding words! The first one is on the dining table. Buona fortuna - good luck!",
@@ -1082,7 +1082,7 @@ ZOO_PUZZLE_LINES = {
         "tara": "My banana bucket is empty! The monkeys will be so hungry. Who took the bananas?",
         "leo": "Bananas? I've been busy giving zoo tours all morning. Phew, I'm tired!",
         "rohan": "The monkeys keep looking at me. I don't have any bananas, I promise!",
-        "dadi": "I've been watching the ducks, beta. They are so sweet!",
+        "dadi": "I've been watching the ducks, dear. They are so sweet!",
     },
     "FeedingTime": {
         "tara": "Feeding time! Take each bucket to the right animal. The sign by each animal tells you what it eats.",
@@ -1091,7 +1091,7 @@ ZOO_PUZZLE_LINES = {
         "dad": "Penguins love fish. I prefer coffee, myself!",
     },
     "DuckBread": {
-        "dadi": "I've been knitting by the fountain all morning, beta. Very quiet and peaceful.",
+        "dadi": "I've been knitting by the fountain all morning, dear. Very quiet and peaceful.",
         "meera": "Poor ducks! Bread is bad for them. Keeper Tara says they should eat duck food.",
         "gupta": "I've been in my gift shop all morning. Lots of visitors today!",
         "dad": "The ducks don't look very happy. I'd share my coffee, but ducks don't drink coffee.",
@@ -1100,7 +1100,7 @@ ZOO_PUZZLE_LINES = {
         "leo": "Welcome to the zoo! I hid a treasure for you. The first clue is on the bench by the fountain.",
         "rohan": "A treasure hunt at the zoo? Yes! Let's go!",
         "meera": "The note you need glows a little. Look carefully!",
-        "dadi": "Read each clue slowly, beta. It tells you where to go next.",
+        "dadi": "Read each clue slowly, dear. It tells you where to go next.",
     },
     "ZooHelper": {
         "tara": "Oh no, I can't find my keys! I think I left them on the picnic table, near the snack kiosk.",
@@ -1124,7 +1124,7 @@ ZOO_PUZZLE_LINES = {
         "meera": "Penguins are my favourite animal! I've been drawing pictures of them all day.",
         "rohan": "I've been at the snack kiosk. I had popcorn AND ice cream!",
         "tara": "The penguins love their blue ball. They'll be so sad without it!",
-        "dadi": "A ball? I haven't seen any ball, beta. Only ducks!",
+        "dadi": "A ball? I haven't seen any ball, dear. Only ducks!",
     },
     "ZooWhatChanged": {
         "leo": "A good zoo guide notices everything. Let's see if you can too!",
@@ -1218,7 +1218,7 @@ MUSEUM_PUZZLE_LINES = {
         "nina": "Can you help me? These treasures are on my trolley, but they belong in different rooms. Read the signs!",
         "iyer": "Every treasure has its own home in the museum. The signs on the stands will help you.",
         "rohan": "The cat statue goes in Egypt, I think. Cats were very special there!",
-        "dadi": "Take your time, beta. One treasure at a time.",
+        "dadi": "Take your time, dear. One treasure at a time.",
     },
     "MuddyShoes": {
         "das": "Look at my clean floor! Muddy footprints, all the way from the doors. Who did it?",
@@ -1230,7 +1230,7 @@ MUSEUM_PUZZLE_LINES = {
         "nina": "Welcome to the museum! I hid a treasure for you. The first clue is on a bench in front of Rexy.",
         "rohan": "A treasure hunt in a museum? Yes! Let's go!",
         "meera": "The note you need glows a little. Look carefully!",
-        "dadi": "Read each clue slowly, beta. It tells you where to go next.",
+        "dadi": "Read each clue slowly, dear. It tells you where to go next.",
     },
     "MuseumHelper": {
         "das": "I can't find my torch! I think I left it on the bench in the Egypt corner.",
@@ -1242,7 +1242,7 @@ MUSEUM_PUZZLE_LINES = {
         "iyer": "Our cat statue is 3,000 years old, and someone put a pink bow on it! Who did this?",
         "meera": "Cats are my favourite animal. I'm drawing all the animals in the museum today!",
         "rohan": "A bow? On a cat statue? That's silly. I've been looking at Rexy's tail.",
-        "dadi": "I've been having a cup of tea at the cafe, beta. My knees needed a rest!",
+        "dadi": "I've been having a cup of tea at the cafe, dear. My knees needed a rest!",
     },
     "MuseumHideSeek": {
         "nina": "I'm the seeker, but I can't find Rohan, Meera and Dad! Can you help me look?",
@@ -1276,7 +1276,7 @@ MUSEUM_PUZZLE_LINES = {
     },
     "MummyScarf": {
         "iyer": "Look at the mummy case! Somebody wrapped a woolly scarf around it. Who did this?",
-        "dadi": "A scarf? Hmm. I've been sitting here, resting my legs. This museum is very big, beta!",
+        "dadi": "A scarf? Hmm. I've been sitting here, resting my legs. This museum is very big, dear!",
         "mom": "I have a scarf too, but mine is red and silky. Isn't it pretty?",
         "nina": "The mummy case is thousands of years old. We must never touch it!",
         "dadi_again": "Oh, you found my knitting! Yes, it was me. The poor mummy looked so cold in that old case!",
@@ -1369,7 +1369,7 @@ GREETING_LINES = {
         "meera_beach": "Hello! I'm Meera. Want to see my sandcastle?",
         # The railway people, and Mom's railway hello (the "railway station" list in CharacterInfo.cs)
         "bose": "Good morning! I am Mr. Bose, the station master. Trains leave on time at MY station!",
-        "lata": "Namaste! I'm Lata. One hot chai coming up!",
+        "lata": "Namaste! I'm Lata. One hot tea coming up!",
         "fernandes": "Hello there! I'm Mr. Fernandes. I drive Little Star, the finest steam engine in the land!",
         "mom_railway": "Hello, I'm Mom! Has everyone got their tickets?",
         # The space crew, and Mom's space hello (the "space station" list in CharacterInfo.cs)
@@ -1438,7 +1438,7 @@ KIRAN_SPEECH_RATE, KIRAN_PITCH_FACTOR = 192, 1.06    # bright, sporty and quick
 JOE_SPEECH_RATE, JOE_PITCH_FACTOR = 170, 1.1         # jolly and bouncy, a touch higher than Dad
 PINTO_SPEECH_RATE, PINTO_PITCH_FACTOR = 138, 0.82    # an old sea captain: deep and slow
 
-# Railway: Mr. Bose (the station master), Lata (the chai seller) and Mr. Fernandes (the engine driver)
+# Railway: Mr. Bose (the station master), Lata (the tea seller) and Mr. Fernandes (the engine driver)
 BOSE_SPEECH_RATE, BOSE_PITCH_FACTOR = 160, 0.88      # proper and precise: a little deep, at a steady pace
 LATA_SPEECH_RATE, LATA_PITCH_FACTOR = 190, 1.02      # warm, chatty and quick
 FERNANDES_SPEECH_RATE, FERNANDES_PITCH_FACTOR = 172, 0.95  # jolly and hearty
