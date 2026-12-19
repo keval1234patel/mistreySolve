@@ -114,6 +114,11 @@ PUZZLE_LINES = {
         "meera": "Bananas don't go in the fridge. They go all brown! Dad always says that.",
         "rohan": "I'll help! I could eat the ice cream, so it doesn't melt?",
     },
+    "Practice": {
+        "rohan": "Cookie? What cookie? I've been playing cricket outside!",
+        "meera": "I was reading my book. I didn't eat anything!",
+        "dad": "I was making coffee. The cookie was on the plate a minute ago!",
+    },
     "BrokenVase": {
         "rohan": "I wasn't playing cricket inside! I was in the garden the whole time.",
         "meera": "I was on the sofa reading my book. I heard a big crash and then something bouncing!",

@@ -27,6 +27,56 @@ public class GameManager : MonoBehaviour
     static int chosenCategoryIndex = NoChoice;
     static int chosenPuzzleIndex = NoChoice;
 
+    // ---------- The practice case (see PracticePuzzle) ----------
+    // Played the very first time the game opens (before the mysteries screen) and from "How to play" there.
+    // It uses the kitchen, but it is not one of the kitchen's puzzles: nothing in it is saved, and leaving it or
+    // solving it goes back to the mysteries screen.
+    const string PracticeDoneKey = "PracticeDone";
+    static bool practiceChosen;      // static: survives the scene reload that builds the kitchen
+    static bool practiceOfferedNow;  // the automatic first-time practice is tried only once per run of the app
+    public bool IsPractice { get; private set; }
+
+    // A brand-new player: never played the practice or the tutorial, and never solved a puzzle
+    static bool IsBrandNewPlayer()
+    {
+        if (PlayerPrefs.GetInt(PracticeDoneKey, 0) == 1 || PlayerPrefs.GetInt("TutorialDone", 0) == 1) return false;
+        foreach (PuzzleCategory category in PuzzleLibrary.Categories)
+            if (SaveSystem.SolvedCount(category.Id) > 0) return false;
+        return true;
+    }
+
+    // "How to play" on the mysteries screen: play the practice case again
+    public void PlayPractice()
+    {
+        practiceChosen = true;
+        chosenCategoryIndex = KitchenIndex();
+        chosenPuzzleIndex = NoChoice;
+        ReloadScene();
+    }
+
+    static int KitchenIndex()
+    {
+        for (int i = 0; i < PuzzleLibrary.Categories.Length; i++)
+            if (PuzzleLibrary.Categories[i].Id == "Kitchen") return i;
+        return 0;
+    }
+
+    static void MarkPracticeDone()
+    {
+        PlayerPrefs.SetInt(PracticeDoneKey, 1);
+        PlayerPrefs.Save();
+    }
+
+    // Leave the practice case for the mysteries screen
+    void LeavePractice()
+    {
+        MarkPracticeDone();
+        practiceChosen = false;
+        chosenCategoryIndex = NoChoice;
+        chosenPuzzleIndex = NoChoice;
+        ReloadScene();
+    }
+
     // The category picked by the player (null on the category screen)
     public PuzzleCategory CurrentCategory { get; private set; }
 
@@ -35,7 +85,7 @@ public class GameManager : MonoBehaviour
     public int PuzzleIndex { get; private set; }
 
     // True if the category has another puzzle after this one
-    public bool HasNextPuzzle => PuzzleIndex + 1 < CurrentCategory.Count;
+    public bool HasNextPuzzle => !IsPractice && PuzzleIndex + 1 < CurrentCategory.Count;
 
     // Every clue in the current puzzle, in the order the puzzle added them (the Hints panel lists them)
     readonly List<ClueObject> clues = new List<ClueObject>();
@@ -93,7 +143,7 @@ public class GameManager : MonoBehaviour
     {
         get
         {
-            bool firstCase = CurrentCategory == PuzzleLibrary.Categories[0] && PuzzleIndex == 0;
+            bool firstCase = IsPractice || (CurrentCategory == PuzzleLibrary.Categories[0] && PuzzleIndex == 0);
             return firstCase ? 0 : Mathf.Max(0, MaxHelpVideos - helpVideosWatched);
         }
     }
@@ -111,7 +161,7 @@ public class GameManager : MonoBehaviour
     public int StarsEarned { get; private set; }
 
     // The best stars ever earned on this puzzle, from the save (0 = never solved)
-    public int BestStars => SaveSystem.BestStars(CurrentCategory.Id, PuzzleIndex);
+    public int BestStars => IsPractice ? 0 : SaveSystem.BestStars(CurrentCategory.Id, PuzzleIndex);
 
     // Stars the player can still get if they solve it right now (shown in the Hints panel).
     // Detective tips: the first is free, and each one after it costs a star.
@@ -372,6 +422,8 @@ public class GameManager : MonoBehaviour
     {
         chosenCategoryIndex = NoChoice;
         chosenPuzzleIndex = NoChoice;
+        practiceChosen = false;
+        practiceOfferedNow = false;
     }
 
     // Awake runs first: set up the singleton and the audio, then show the category screen,
@@ -394,6 +446,17 @@ public class GameManager : MonoBehaviour
 
         ApplyCursor(free: true); // cursor visible so on-screen buttons can be clicked
 
+        // The very first time the game is opened: start with the practice case, which shows how to play
+        if (chosenCategoryIndex == NoChoice && !practiceOfferedNow)
+        {
+            practiceOfferedNow = true;
+            if (IsBrandNewPlayer())
+            {
+                practiceChosen = true;
+                chosenCategoryIndex = KitchenIndex();
+            }
+        }
+
         // No category picked yet: show the category screen in front of a plain background
         if (chosenCategoryIndex == NoChoice)
         {
@@ -405,7 +468,7 @@ public class GameManager : MonoBehaviour
 
         // Category picked, but no puzzle yet: show its puzzle list
         CurrentCategory = PuzzleLibrary.Categories[chosenCategoryIndex];
-        if (chosenPuzzleIndex == NoChoice)
+        if (chosenPuzzleIndex == NoChoice && !practiceChosen)
         {
             State = GameState.ChoosePuzzle;
             BuildMenuCamera();
@@ -414,8 +477,18 @@ public class GameManager : MonoBehaviour
         }
 
         // A puzzle was picked: build it and show its story
-        PuzzleIndex = chosenPuzzleIndex;
-        CurrentPuzzle = CurrentCategory.Puzzles[PuzzleIndex];
+        if (practiceChosen)
+        {
+            // The practice case: in the kitchen, but not one of its puzzles (nothing is saved)
+            IsPractice = true;
+            PuzzleIndex = NoChoice;
+            CurrentPuzzle = new PracticePuzzle();
+        }
+        else
+        {
+            PuzzleIndex = chosenPuzzleIndex;
+            CurrentPuzzle = CurrentCategory.Puzzles[PuzzleIndex];
+        }
         State = GameState.Story;
 
         CurrentCategory.BuildPlace(this, CurrentPuzzle); // create room, suspects, player and this puzzle's clues
@@ -483,6 +556,7 @@ public class GameManager : MonoBehaviour
     public void PlayPuzzle(int puzzleIndex)
     {
         if (!CurrentCategory.IsUnlocked(puzzleIndex)) return;
+        practiceChosen = false;
         chosenPuzzleIndex = puzzleIndex;
         ReloadScene();
     }
@@ -490,6 +564,7 @@ public class GameManager : MonoBehaviour
     // Leave the puzzle and go back to the category's puzzle list (progress and stars stay saved)
     public void BackToPuzzleList()
     {
+        if (IsPractice) { LeavePractice(); return; } // the practice case has no puzzle list: back to the mysteries
         SaveCaseForLater(); // the clues found so far are kept, to carry on later
         chosenPuzzleIndex = NoChoice;
         ReloadScene();
@@ -498,6 +573,7 @@ public class GameManager : MonoBehaviour
     // Go back to the category screen (the progress of every category stays saved)
     public void BackToCategories()
     {
+        if (IsPractice) { LeavePractice(); return; }
         chosenCategoryIndex = NoChoice;
         chosenPuzzleIndex = NoChoice;
         CurrentCategory = null;
@@ -637,7 +713,15 @@ public class GameManager : MonoBehaviour
     {
         bool correct = new HashSet<string>(suspectNames).SetEquals(CurrentPuzzle.Culprits);
         MoodDirector.Accused(this, suspectNames, correct); // hurt faces, or a blushing culprit and happy faces
-        if (correct)
+        if (correct && IsPractice)
+        {
+            // Practice: nothing to save, and full stars (it was only practice)
+            State = GameState.Solved;
+            StarsEarned = MaxStars;
+            MarkPracticeDone();
+            PlayCelebration();
+        }
+        else if (correct)
         {
             State = GameState.Solved;
             StarsEarned = StarsStillPossible;
@@ -725,6 +809,7 @@ public class GameManager : MonoBehaviour
     {
         get
         {
+            if (IsPractice) return false; // the practice case is short, and never kept
             if (!IsTask) return true;
             if (taskCanBeSaved == null) taskCanBeSaved = TaskResume.CanResume(taskSteps);
             return taskCanBeSaved.Value;
@@ -913,7 +998,7 @@ public class GameManager : MonoBehaviour
     // The loading screen covers it while the place is built: "Getting the kitchen ready..."
     void ReloadScene()
     {
-        bool puzzleChosen = chosenCategoryIndex != NoChoice && chosenPuzzleIndex != NoChoice
+        bool puzzleChosen = chosenCategoryIndex != NoChoice && (chosenPuzzleIndex != NoChoice || practiceChosen)
                             && chosenCategoryIndex < PuzzleLibrary.Categories.Length;
         string place = puzzleChosen ? PuzzleLibrary.Categories[chosenCategoryIndex].PlaceName : null;
         LoadingScreen.Load(SceneManager.GetActiveScene().buildIndex, place);

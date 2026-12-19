@@ -149,6 +149,7 @@ public class UIManager : MonoBehaviour
     GUIStyle nameTagText; // the names floating above people's heads
     GUIStyle popupText, popupCenterText; // bigger text used inside popups
     GUIStyle hintFoundText;              // greyed-out text for hints of clues already found
+    GUIStyle checklistName, checklistNameDone; // a suspect's name in the notebook checklist, centred beside its box
     GUIStyle cardTitleText, cardDescriptionText, cardProgressText; // text on the category cards
     GUIStyle rowTitleText, rowLockedText, rowLockedCenterText;      // text on the puzzle list rows
     GUIStyle rowTitleWrapText, rowLockedWrapText;                   // the same, for titles that need two lines
@@ -576,9 +577,12 @@ public class UIManager : MonoBehaviour
     // ---------- First-time tutorial (phones only, text only: no voice, so no extra app size) ----------
     // Shown once, in the first mystery played. Each step ends by itself when the player does it.
     const string TutorialDoneKey = "TutorialDone";
-    enum CoachStep { Walk, Look, Zoom, Talk, Clue, Notebook, Hints, Done }
+    enum CoachStep { Walk, Look, Zoom, Talk, Clue, Notebook, Hints, Answer, Done }
     CoachStep coachStep = CoachStep.Done;
     bool coachRunning;
+    bool coachInPractice;     // the coach is running in the practice case (it always runs there, see MaybeStartTutorial)
+    Rect answerButtonRect;    // where the question (answer) button was last drawn, for the gold ring
+    Rect coachBoxRect;        // where the coach box was last drawn (empty when it is hidden)
     Vector3 coachStartPos;    // where the player stood when the Walk step began
     float coachStartYaw;      // which way they faced when the Look step began
     float coachTurned;        // how far they have turned since then (degrees)
@@ -586,11 +590,16 @@ public class UIManager : MonoBehaviour
 
     static readonly Color CoachRingColor = new Color(1f, 0.85f, 0.4f, 1f); // gold, like the knob
 
+    bool practiceCoachShown;
+
     // Begin the tutorial if it has never been finished (called when a mystery starts on a phone)
     void MaybeStartTutorial(GameManager game)
     {
         if (coachRunning || !Touch || game.IsTask || game.Player == null) return;
-        if (PlayerPrefs.GetInt(TutorialDoneKey, 0) == 1) return;
+        // The practice case always shows the coach (it is there to teach), but only once each time it is played
+        if (game.IsPractice ? practiceCoachShown : PlayerPrefs.GetInt(TutorialDoneKey, 0) == 1) return;
+        if (game.IsPractice) practiceCoachShown = true;
+        coachInPractice = game.IsPractice;
         coachRunning = true;
         BeginCoachStep(game, CoachStep.Walk);
     }
@@ -601,6 +610,8 @@ public class UIManager : MonoBehaviour
         if (step == CoachStep.Talk && game.Statements.Count > 0) step = CoachStep.Clue;
         if (step == CoachStep.Clue && game.CluesFound > 0) step = CoachStep.Notebook;
         coachStep = step;
+        // Practice case: the clue sparkles, so a new player can't miss it
+        if (step == CoachStep.Clue && game.IsPractice) game.SparkleNextClue(free: true);
         Transform body = game.Player.transform;
         coachStartPos = body.position;
         coachStartYaw = coachLastYaw = body.eulerAngles.y;
@@ -627,6 +638,12 @@ public class UIManager : MonoBehaviour
     void UpdateTutorial(GameManager game)
     {
         if (!Touch) return;
+        // The last step ends when the answer panel opens (or the case is solved)
+        if (coachRunning && coachStep == CoachStep.Answer && (game.State == GameState.Accusing || game.State == GameState.Solved))
+        {
+            EndTutorial();
+            return;
+        }
         if (game.State != GameState.Playing || game.Player == null)
         {
             return; // wait on menus and the story screen
@@ -651,12 +668,19 @@ public class UIManager : MonoBehaviour
             case CoachStep.Clue: done = game.CluesFound > 0; break;
             case CoachStep.Notebook: done = showNotebook; break;
             case CoachStep.Hints: break; // ends with its "Got it!" button
+            case CoachStep.Answer: break; // ends when the answer panel opens (above), or with "Got it!"
         }
         if (done) BeginCoachStep(game, coachStep + 1);
     }
 
-    string CoachText(CoachStep step)
+    string CoachText(GameManager game, CoachStep step)
     {
+        // The practice case: a little more help, because the player is brand new
+        if (coachInPractice)
+        {
+            if (step == CoachStep.Talk) return "Tap a person to walk up to them and ask what happened.";
+            if (step == CoachStep.Clue) return "Now find the clue! It is sparkling.\nTap it to walk over and look at it.";
+        }
         switch (step)
         {
             case CoachStep.Walk: return "Put your left thumb on the Walk circle and slide it to walk.\nOr tap the floor to walk there.";
@@ -665,7 +689,12 @@ public class UIManager : MonoBehaviour
             case CoachStep.Talk: return "Tap a person to walk up to them and talk.\nListen carefully: someone may not tell the truth!";
             case CoachStep.Clue: return "Look for things that seem out of place.\nTap one to walk over and inspect it.";
             case CoachStep.Notebook: return "Great find! Tap Notebook to read your clues and what people said.";
-            case CoachStep.Hints: return "Stuck? Tap Hints for help. Reading a hint costs a star, so try on your own first.\nYour case is saved if you leave, so you can continue later.";
+            case CoachStep.Hints: return coachInPractice
+                ? "Stuck? Tap Hints for help. In real cases, reading a hint costs a star, so try on your own first."
+                : "Stuck? Tap Hints for help. Reading a hint costs a star, so try on your own first.\nYour case is saved if you leave, so you can continue later.";
+            case CoachStep.Answer: return game.AllCluesFound
+                ? "You found all the clues! Now tap the question at the top right, and pick who did it."
+                : "When you have found every clue, a question appears at the top right. Tap it, and pick who did it!";
         }
         return "";
     }
@@ -684,12 +713,14 @@ public class UIManager : MonoBehaviour
             case CoachStep.Zoom: return ZoomButtonRect();
             case CoachStep.Notebook: return NotebookButtonRect();
             case CoachStep.Hints: return HintsButtonRect();
+            case CoachStep.Answer: return answerButtonRect; // empty until the button is shown
         }
         return Rect.zero;
     }
 
     void DrawTutorial(GameManager game)
     {
+        coachBoxRect = Rect.zero;
         if (!coachRunning || coachStep == CoachStep.Done || game.MouseFree) return;
         float w = Screen.width, h = Screen.height;
 
@@ -709,7 +740,7 @@ public class UIManager : MonoBehaviour
         // The coach box, on the left under the top buttons and above the joystick. It stays out of the middle
         // of the screen, where the person or clue the player is looking at (or talking to) is.
         // (It ends where the message box starts, so the two never overlap.)
-        string text = CoachText(coachStep);
+        string text = CoachText(game, coachStep);
         float boxLeft = w * 0.02f;
         float boxWidth = w * 0.25f;
         float pad = 12f;
@@ -718,6 +749,7 @@ public class UIManager : MonoBehaviour
         float boxHeight = pad + textHeight + pad + buttonHeight + pad;
         float boxTop = Mathf.Max(h * 0.17f, NotebookButtonRect().yMax + TopBarGap);
         Rect box = new Rect(boxLeft, boxTop, boxWidth, boxHeight);
+        coachBoxRect = box;
         IsAButton(box); // fingers on the box don't walk or look
         DrawPanel(box);
         GUI.Label(new Rect(box.x + pad, box.y + pad, box.width - pad * 2f, textHeight), text, centerText);
@@ -725,10 +757,11 @@ public class UIManager : MonoBehaviour
         float buttonY = box.yMax - pad - buttonHeight;
         float half = (box.width - pad * 3f) / 2f;
         if (GUI.Button(new Rect(box.x + pad, buttonY, half, buttonHeight), "Skip tutorial", topBarButton)) EndTutorial();
-        if (coachStep == CoachStep.Hints || coachStep == CoachStep.Look || coachStep == CoachStep.Zoom)
+        bool answerWaiting = coachStep == CoachStep.Answer && !game.AllCluesFound; // the button isn't there yet
+        if (coachStep == CoachStep.Hints || coachStep == CoachStep.Look || coachStep == CoachStep.Zoom || answerWaiting)
         {
             // Steps the player might not manage at once can also be passed with a button
-            string next = coachStep == CoachStep.Hints ? "Got it!" : "Next";
+            string next = coachStep == CoachStep.Hints || answerWaiting ? "Got it!" : "Next";
             if (GUI.Button(new Rect(box.x + pad * 2f + half, buttonY, half, buttonHeight), next, topBarButton))
                 BeginCoachStep(game, coachStep + 1);
         }
@@ -1017,8 +1050,9 @@ public class UIManager : MonoBehaviour
     // Where the notebook panel is drawn (right side, below the answer button and the "Press TAB" sign)
     Rect NotebookPanelRect()
     {
+        // Wide enough that most clues and statements fit on one or two lines, so more of it can be read at once.
         // When there is more to read, the panel grows down, then its list scrolls
-        return GrowToFit(FitNotebook, new Rect(Screen.width * 0.69f, Screen.height * 0.2f, Screen.width * 0.29f, Screen.height * 0.52f), Screen.height * 0.76f, false);
+        return GrowToFit(FitNotebook, new Rect(Screen.width * 0.55f, Screen.height * 0.2f, Screen.width * 0.43f, Screen.height * 0.52f), Screen.height * 0.76f, false);
     }
 
     // A top-bar button starting at x, wide enough for its text
@@ -1171,12 +1205,13 @@ public class UIManager : MonoBehaviour
             GUILayout.Space(6);
             DrawButtonGroup(area.width, ButtonHeight(0.06f),
                 new GroupButton("Continue your case: " + savedTitle, () => game.OpenSavedCase(savedCategory, savedPuzzle)),
-                new GroupButton(ChangeNameLabel, StartChangingNickname, topBarButton));
+                new GroupButton(ChangeNameLabel, StartChangingNickname, topBarButton),
+                new GroupButton(HowToPlayLabel, game.PlayPractice, topBarButton));
             GUILayout.Space(12);
         }
         else
         {
-            DrawChangeNameButton();
+            DrawChangeNameButton(game);
             GUILayout.Space(12);
         }
 
@@ -1208,12 +1243,17 @@ public class UIManager : MonoBehaviour
     static string ChangeNameLabel => PlayerProfile.HasNickname ? "Change name" : "Add a detective name";
 
     // The small "Change name" / "Add a detective name" button under the welcome line of the first screen
-    void DrawChangeNameButton()
+    // ...and next to it "How to play", which plays the practice case again
+    const string HowToPlayLabel = "How to play";
+
+    void DrawChangeNameButton(GameManager game)
     {
         string label = ChangeNameLabel;
         GUILayout.BeginHorizontal();
         GUILayout.FlexibleSpace();
         if (GUILayout.Button(label, topBarButton, GUILayout.Height(ButtonHeight(0.05f)))) StartChangingNickname();
+        GUILayout.Space(12);
+        if (GUILayout.Button(HowToPlayLabel, topBarButton, GUILayout.Height(ButtonHeight(0.05f)))) game.PlayPractice();
         GUILayout.FlexibleSpace();
         GUILayout.EndHorizontal();
     }
@@ -1558,8 +1598,8 @@ public class UIManager : MonoBehaviour
             buttons.Add(new GroupButton(startLabel, game.StartGame));
         }
 
-        // Phones: once the tutorial has been seen, it can be played again from here
-        if (Touch && !game.IsTask && !coachRunning && PlayerPrefs.GetInt(TutorialDoneKey, 0) == 1)
+        // Phones: once the tutorial has been seen, it can be played again from here (not needed in the practice case)
+        if (Touch && !game.IsTask && !game.IsPractice && !coachRunning && PlayerPrefs.GetInt(TutorialDoneKey, 0) == 1)
         {
             buttons.Add(new GroupButton("How to play", () =>
             {
@@ -1568,7 +1608,7 @@ public class UIManager : MonoBehaviour
                 else game.StartGame();
             }));
         }
-        buttons.Add(new GroupButton("Back to puzzle list", game.BackToPuzzleList));
+        buttons.Add(new GroupButton(game.IsPractice ? "Skip practice" : "Back to puzzle list", game.BackToPuzzleList));
         DrawButtonGroup(Shrink(box, 25).width, ButtonHeight(0.07f), buttons.ToArray());
         GUILayout.EndArea();
     }
@@ -1829,6 +1869,7 @@ public class UIManager : MonoBehaviour
     // Story popup: the best stars so far (if solved before) and how to earn 3 stars
     void DrawBestStars(GameManager game)
     {
+        if (game.IsPractice) return; // practice gives no stars
         if (game.BestStars > 0)
         {
             GUILayout.Label("Your best:", centerText);
@@ -1840,6 +1881,7 @@ public class UIManager : MonoBehaviour
     // The sentence under the stars in the "Case closed!" popup
     string StarsMessage(GameManager game)
     {
+        if (game.IsPractice) return "Great job, detective!";
         if (game.StarsEarned >= GameManager.MaxStars) return "Perfect detective work! No hints and no wrong answers.";
         return "You earned " + game.StarsEarned + " of " + GameManager.MaxStars + " stars. Play it again without hints or wrong answers to get 3!";
     }
@@ -1955,6 +1997,7 @@ public class UIManager : MonoBehaviour
     // "Puzzle 2 of 5" style text
     string PuzzleNumberText(GameManager game)
     {
+        if (game.IsPractice) return "Practice case";
         return "Puzzle " + (game.PuzzleIndex + 1) + " of " + game.CurrentCategory.Count;
     }
 
@@ -2007,6 +2050,7 @@ public class UIManager : MonoBehaviour
     void DrawHud(GameManager game)
     {
         float w = Screen.width, h = Screen.height;
+        if (!game.AllCluesFound) answerButtonRect = Rect.zero; // no question button yet
 
         // Clue counter at the top, on its own solid panel.
         // On a narrow window the top-left buttons may reach the middle: then the counter moves just below them.
@@ -2113,6 +2157,7 @@ public class UIManager : MonoBehaviour
             float width = Mathf.Min(Mathf.Max(GUI.skin.button.CalcSize(question).x + TopBarTextPadding, minWidth), maxWidth);
             float height = Mathf.Max(ButtonHeight(0.08f), answerStyle.CalcHeight(question, width) + 8f);
             Rect button = new Rect(rightEdge - width, h * 0.02f, width, height);
+            answerButtonRect = button;
             IsAButton(button);
             if (GUI.Button(button, question, answerStyle)) OpenAccusePanel(game);
 
@@ -2221,7 +2266,9 @@ public class UIManager : MonoBehaviour
             GUILayoutOption[] size = Touch ? new[] { GUILayout.Width(markButtonWidth), GUILayout.Height(TapHeight) } : new[] { GUILayout.Width(markButtonWidth) };
             if (GUILayout.Button(box, markButton, size)) game.ChangeMark(name);
             GUI.enabled = true;
-            GUILayout.Label(name, mark == GameManager.SuspectMark.NotThem ? hintFoundText : normalText);
+            // The name is as tall as its box, with the words in the middle, so it lines up with the box
+            float rowHeight = Touch ? TapHeight : markButton.CalcHeight(new GUIContent(box), markButtonWidth);
+            GUILayout.Label(name, mark == GameManager.SuspectMark.NotThem ? checklistNameDone : checklistName, GUILayout.Height(rowHeight));
             GUILayout.EndHorizontal();
             if (cleared != "") GUILayout.Label("     " + cleared, hintFoundText);
         }
@@ -2306,8 +2353,10 @@ public class UIManager : MonoBehaviour
         DrawPanel(box);
         GUILayout.BeginArea(Shrink(box, 20));
         BeginPopupScroll(); // on a small window the message scrolls instead of being cut off
-        GUILayout.Label("Leave this puzzle?", popupCenterText);
-        GUILayout.Label(!game.CanBeSavedForLater
+        GUILayout.Label(game.IsPractice ? "Leave the practice?" : "Leave this puzzle?", popupCenterText);
+        GUILayout.Label(game.IsPractice
+            ? "You will leave the practice case and go to the mysteries. You can play it again any time with \"How to play\"."
+            : !game.CanBeSavedForLater
             ? "You will go back to the puzzle list. What you did in this puzzle will be lost; solved puzzles and stars stay saved."
             : game.IsTask
             ? "You will go back to the puzzle list. What you have done is kept, so you can continue this puzzle later."
@@ -2551,6 +2600,9 @@ public class UIManager : MonoBehaviour
         }
         float textHeight = centerText.CalcHeight(new GUIContent(words), sign.width) + sign.height * 0.3f;
         sign.height = Mathf.Max(sign.height, textHeight); // a narrow window wraps it onto 2 lines: keep it all inside
+        // The tutorial's coach box is on the left: a sign that would be hidden behind it goes just below it
+        bool coachShowing = Touch && coachRunning && coachStep != CoachStep.Done && coachBoxRect.width > 0f;
+        if (coachShowing && sign.Overlaps(coachBoxRect)) sign.y = coachBoxRect.yMax + TopBarGap;
         LabelOnPanel(sign, words, IsBlinkOn(HintBlinksPerSecond) ? HintBlinkColor : PanelColor);
     }
 
@@ -2725,7 +2777,9 @@ public class UIManager : MonoBehaviour
         GUILayout.Space(10);
         GUILayout.Label(game.CurrentPuzzle.SolvedText, popupText);
         GUILayout.Space(10);
-        GUILayout.Label(game.HasNextPuzzle
+        GUILayout.Label(game.IsPractice
+            ? "That was the practice case. Now choose a place and solve your first real mystery!"
+            : game.HasNextPuzzle
             ? "Your progress is saved."
             : "That was the last puzzle here - you solved them all! New mysteries are coming soon.", centerText);
         EndFitContent();
@@ -2734,6 +2788,13 @@ public class UIManager : MonoBehaviour
         GUILayout.Space(10);
 
         float buttonHeight = ButtonHeight(0.07f);
+        if (game.IsPractice)
+        {
+            // Practice done: on to the real mysteries
+            if (GUILayout.Button("Start playing!", GUILayout.Height(buttonHeight))) game.BackToCategories();
+            GUILayout.EndArea();
+            return;
+        }
         if (game.HasNextPuzzle)
         {
             if (GUILayout.Button("Next puzzle", GUILayout.Height(buttonHeight))) game.GoToNextPuzzle();
@@ -2898,6 +2959,8 @@ public class UIManager : MonoBehaviour
         markButtonWidth = markButton.CalcSize(new GUIContent(MarkNotThem)).x + 6f; // the longest mark always fits
         hintFoundText = new GUIStyle(normalText);
         hintFoundText.normal.textColor = new Color(0.65f, 0.68f, 0.75f);
+        checklistName = new GUIStyle(normalText) { alignment = TextAnchor.MiddleLeft };
+        checklistNameDone = new GUIStyle(hintFoundText) { alignment = TextAnchor.MiddleLeft };
 
         GUI.skin.button.fontSize = baseSize; // bigger button text too
 
