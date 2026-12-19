@@ -35,7 +35,7 @@ How to use:
     python generate_puzzle_voices.py Greetings           -> makes everyone's "Say hello" greeting
 
 To add a new puzzle: add an entry to PUZZLE_LINES (kitchen), GARDEN_PUZZLE_LINES (garden) or
-SCHOOL_PUZZLE_LINES (school), PARTY_PUZZLE_LINES (party), CARNIVAL_PUZZLE_LINES (carnival), BEACH_PUZZLE_LINES (beach), RAILWAY_PUZZLE_LINES (railway), SPACE_PUZZLE_LINES (space) or ZOO_PUZZLE_LINES (zoo) with the same lines
+SCHOOL_PUZZLE_LINES (school), PARTY_PUZZLE_LINES (party), CARNIVAL_PUZZLE_LINES (carnival), BEACH_PUZZLE_LINES (beach), RAILWAY_PUZZLE_LINES (railway), SPACE_PUZZLE_LINES (space), ZOO_PUZZLE_LINES (zoo) or MUSEUM_PUZZLE_LINES (museum) with the same lines
 as in its C# script.
 """
 
@@ -695,6 +695,7 @@ BEACH_RESOURCES_FOLDER = os.path.join(PROJECT_FOLDER, "Assets", "BeachPuzzles", 
 RAILWAY_RESOURCES_FOLDER = os.path.join(PROJECT_FOLDER, "Assets", "RailwayPuzzles", "Resources")
 SPACE_RESOURCES_FOLDER = os.path.join(PROJECT_FOLDER, "Assets", "SpacePuzzles", "Resources")
 ZOO_RESOURCES_FOLDER = os.path.join(PROJECT_FOLDER, "Assets", "ZooPuzzles", "Resources")
+MUSEUM_RESOURCES_FOLDER = os.path.join(PROJECT_FOLDER, "Assets", "MuseumPuzzles", "Resources")
 
 # Each beach puzzle folder and the line every person says in it (copy these from the puzzle's C# file)
 BEACH_PUZZLE_LINES = {
@@ -843,7 +844,7 @@ RAILWAY_PUZZLE_LINES = {
         "bose": "Every bag has a coloured tag. Put each one on the square of the same colour, and my trolley is ready!",
         "dad": "I put my suitcase down somewhere to read the cricket news. Now where was it?",
         "mom": "Four bags, four colours! Look at the little tag on each bag.",
-        "dadi": "My flowery bag has a GREEN tag, beta. I tied it on myself!",
+        "dadi": "My bag is the green one, beta. Green bag, green tag, green square!",
     },
     "MissingChai": {
         "dad": "Chai? Me? You know I only drink coffee. Mostly. Usually.",
@@ -1205,6 +1206,136 @@ ZOO_PUZZLE_LINES = {
 }
 
 
+# Each museum puzzle folder and the line every person says in it (copy these from the puzzle's C# file)
+MUSEUM_PUZZLE_LINES = {
+    "ChocolatePrints": {
+        "iyer": "Look at my crown case! Brown, sticky fingerprints all over the glass. Who did this?",
+        "rohan": "I was looking at the knight. He's so shiny! I didn't touch any glass.",
+        "meera": "I love the cat statue. Its eyes are green, like a real cat!",
+        "das": "I've been at my desk by the doors all morning. I keep an eye on everything!",
+    },
+    "BackToRooms": {
+        "nina": "Can you help me? These treasures are on my trolley, but they belong in different rooms. Read the signs!",
+        "iyer": "Every treasure has its own home in the museum. The signs on the stands will help you.",
+        "rohan": "The cat statue goes in Egypt, I think. Cats were very special there!",
+        "dadi": "Take your time, beta. One treasure at a time.",
+    },
+    "MuddyShoes": {
+        "das": "Look at my clean floor! Muddy footprints, all the way from the doors. Who did it?",
+        "mom": "I'm having a nice cup of tea at the cafe. This museum is lovely!",
+        "dad": "I've been sitting on this bench, looking at Rexy. What a big dinosaur!",
+        "nina": "Muddy? Not me! I've been showing visitors around Rexy all morning.",
+    },
+    "MuseumHunt": {
+        "nina": "Welcome to the museum! I hid a treasure for you. The first clue is on a bench in front of Rexy.",
+        "rohan": "A treasure hunt in a museum? Yes! Let's go!",
+        "meera": "The note you need glows a little. Look carefully!",
+        "dadi": "Read each clue slowly, beta. It tells you where to go next.",
+    },
+    "MuseumHelper": {
+        "das": "I can't find my torch! I think I left it on the bench in the Egypt corner.",
+        "iyer": "I've lost my magnifying glass. I put it down on a table in the cafe.",
+        "nina": "Where's my tour flag? I left it on the bench in the art gallery.",
+        "dadi": "Oh, my glasses! I took them off to look at the meteorite, the rock from space.",
+    },
+    "CatBow": {
+        "iyer": "Our cat statue is 3,000 years old, and someone put a pink bow on it! Who did this?",
+        "meera": "Cats are my favourite animal. I'm drawing all the animals in the museum today!",
+        "rohan": "A bow? On a cat statue? That's silly. I've been looking at Rexy's tail.",
+        "dadi": "I've been having a cup of tea at the cafe, beta. My knees needed a rest!",
+    },
+    "MuseumHideSeek": {
+        "nina": "I'm the seeker, but I can't find Rohan, Meera and Dad! Can you help me look?",
+        "rohan": "Aww, you found me! The cafe counter is a great hiding place.",
+        "meera": "Hee hee! Did my shoes give me away?",
+        "dad": "You found me! I was being a statue. I'm very good at standing still!",
+    },
+    "MissingTooth": {
+        "das": "Rexy's tooth is gone! The glass case is empty. Who took it?",
+        "nina": "Good morning! A school class is coming at 11:00. I'm getting everything ready!",
+        "dad": "A dinosaur tooth? I've only been looking at the muffins. Mmm, muffins.",
+        "rohan": "Maybe Rexy wants his tooth back! Ha ha!",
+    },
+    "MuseumWhatChanged": {
+        "nina": "A good detective notices everything. Let's see if you can!",
+        "das": "Look at my desk, my clock and my flowers. Remember everything!",
+        "meera": "I'm going to remember EVERYTHING. Even Rexy's teeth!",
+        "dad": "Look carefully before you close your eyes. Even the toy dinosaur!",
+    },
+    "UpsideDownPainting": {
+        "iyer": "The Big Mountain painting is upside down! The mountain is hanging from the sky. Who did this?",
+        "das": "Good morning! I start work very early, before everybody else.",
+        "nina": "Upside down? Oh dear! I've been at the information desk all morning.",
+        "mom": "We just got here! The museum opened at 9:00.",
+    },
+    "MuseumSounds": {
+        "mom": "Have you seen my phone? I can hear it ringing somewhere!",
+        "rohan": "Do you hear that? Something keeps making noises!",
+        "iyer": "A museum should be quiet! Please find those noises for me.",
+        "nina": "If you can't hear it, watch the hot and cold words at the top!",
+    },
+    "MummyScarf": {
+        "iyer": "Look at the mummy case! Somebody wrapped a woolly scarf around it. Who did this?",
+        "dadi": "A scarf? Hmm. I've been sitting here, resting my legs. This museum is very big, beta!",
+        "mom": "I have a scarf too, but mine is red and silky. Isn't it pretty?",
+        "nina": "The mummy case is thousands of years old. We must never touch it!",
+        "dadi_again": "Oh, you found my knitting! Yes, it was me. The poor mummy looked so cold in that old case!",
+    },
+    "MuseumCode": {
+        "iyer": "My treasure box has a number lock! The clues are on my note, on the information desk.",
+        "rohan": "I tried 1-2-3... it's still locked!",
+        "meera": "Count really carefully. Every one counts!",
+        "dad": "Read Dr. Iyer's note first. It tells you what to count.",
+    },
+    "KnightSandwich": {
+        "das": "A sandwich in the knight's hand! Knights don't eat lunch. Who did this?",
+        "dad": "I've been taking photos of the meteorite. It's a rock from space, you know!",
+        "rohan": "I'm eating my jam sandwich. Yum! Do you want a bite?",
+        "meera": "The knight looks hungry now. Ha ha!",
+        "dad_again": "Ah, you found my lunch box! Yes, that was my sandwich. I needed both hands for my camera. Sorry!",
+    },
+    "MuseumHidingHunt": {
+        "das": "I hid my notes with hiding words! The first one is on my desk. Good luck!",
+        "nina": "UNDER and NEXT TO are different! Read every word carefully.",
+        "meera": "Behind the poster? I love the dinosaur facts!",
+        "dad": "The little words tell you exactly where to look!",
+    },
+    "GlitterTrail": {
+        "das": "Gold glitter everywhere in the jewel room! I'll be sweeping all day. Who spilled it?",
+        "iyer": "Glitter? Goodness me. I've been busy in my office all morning, behind the STAFF ONLY door.",
+        "meera": "Look at my new shoes! They sparkle when I walk. Sparkle, sparkle!",
+        "rohan": "Glitter? I've been eating muffins at the cafe. There's no glitter in muffins!",
+        "iyer_again": "Oh dear, you found my polish bottle! Yes, it tipped over while I was polishing the crown. I'm so sorry!",
+    },
+    "ShapeMatch": {
+        "iyer": "Welcome to my new display table! Match each treasure to the outline with the same shape.",
+        "meera": "A circle is round, like a coin. A triangle has three corners!",
+        "dad": "A square has four sides, all the same. A star has five points!",
+        "nina": "I saw something shiny on the cafe counter. And something on the Egypt bench!",
+    },
+    "DinoEgg": {
+        "das": "I check the egg every hour. At 10:00 it was in its nest. At 11:00 it was gone!",
+        "rohan": "I was at the cafe from 10:00 to 11:00, eating cake. Yes. Lots and lots of cake.",
+        "meera": "I bought a chocolate egg at the gift shop. Do you want to see it?",
+        "mom": "I've been looking at the crowns all morning. They're so shiny!",
+        "rohan_again": "Oh no, the cafe was closed! OK, it was me. I wanted to hatch a baby dinosaur!",
+    },
+    "MuseumRiddleHunt": {
+        "iyer": "Riddle time! My first riddle is on a bench in front of Rexy. Think about each treasure!",
+        "nina": "Think about what makes each treasure special, and you'll find it.",
+        "rohan": "I love riddles! Well... the easy ones.",
+        "mom": "If you get stuck, your notebook keeps every riddle you've found.",
+    },
+    "NightPizza": {
+        "iyer": "An empty pizza box behind Rexy! No food in the museum, that's the rule. I went home at 5:00 yesterday.",
+        "das": "Last night? I locked the doors at 5:00, then I... checked the paintings. Yes. Very busy.",
+        "nina": "Pizza? I love pizza, but I didn't have any last night. Nope!",
+        "rohan": "I had a hot dog with lots of ketchup for lunch. Yum!",
+        "das_again": "You found my logbook. Oh dear. Yes, Nina and I worked late, and we were SO hungry. Sorry!",
+    },
+}
+
+
 GREETING_LINES = {
     "Greetings": {
         "rohan": "Hi! I'm Rohan. Want to play cricket after this?",
@@ -1251,6 +1382,11 @@ GREETING_LINES = {
         "gupta": "Namaste! I'm Mr. Gupta. Would you like a cuddly penguin?",
         "leo": "Hi! I'm Leo, your zoo guide. Did you know a giraffe's tongue is purple?",
         "mom_zoo": "Hello, I'm Mom! Who wants to see the elephants first?",
+        # The museum people, and Mom's museum hello (the "museum" list in CharacterInfo.cs)
+        "das": "Hello! I'm Mr. Das, the museum guard. Please don't touch the dinosaur!",
+        "iyer": "Hello! I'm Dr. Iyer. I look after every treasure in this museum.",
+        "nina": "Hi! I'm Nina, your museum guide. Did you know Rexy had 60 teeth?",
+        "mom_museum": "Hello, I'm Mom! Let's go and see the mummy first!",
     },
 }
 
@@ -1265,10 +1401,11 @@ PUZZLE_FOLDERS.update({name: BEACH_RESOURCES_FOLDER for name in BEACH_PUZZLE_LIN
 PUZZLE_FOLDERS.update({name: RAILWAY_RESOURCES_FOLDER for name in RAILWAY_PUZZLE_LINES})
 PUZZLE_FOLDERS.update({name: SPACE_RESOURCES_FOLDER for name in SPACE_PUZZLE_LINES})
 PUZZLE_FOLDERS.update({name: ZOO_RESOURCES_FOLDER for name in ZOO_PUZZLE_LINES})
+PUZZLE_FOLDERS.update({name: MUSEUM_RESOURCES_FOLDER for name in MUSEUM_PUZZLE_LINES})
 PUZZLE_FOLDERS.update({name: COMMON_RESOURCES_FOLDER for name in GREETING_LINES})
 
 # All the lines of every puzzle together, so a puzzle can be found by its name
-ALL_PUZZLE_LINES = {**PUZZLE_LINES, **GARDEN_PUZZLE_LINES, **SCHOOL_PUZZLE_LINES, **PARTY_PUZZLE_LINES, **CARNIVAL_PUZZLE_LINES, **BEACH_PUZZLE_LINES, **RAILWAY_PUZZLE_LINES, **SPACE_PUZZLE_LINES, **ZOO_PUZZLE_LINES, **GREETING_LINES}
+ALL_PUZZLE_LINES = {**PUZZLE_LINES, **GARDEN_PUZZLE_LINES, **SCHOOL_PUZZLE_LINES, **PARTY_PUZZLE_LINES, **CARNIVAL_PUZZLE_LINES, **BEACH_PUZZLE_LINES, **RAILWAY_PUZZLE_LINES, **SPACE_PUZZLE_LINES, **ZOO_PUZZLE_LINES, **MUSEUM_PUZZLE_LINES, **GREETING_LINES}
 
 # Changing the pitch also changes the speed (like playing a record faster or slower), so each
 # character's speech speed below is picked so that, after the pitch change, they talk at a natural speed.

@@ -115,6 +115,17 @@ public static class CharacterInfo
         { "Leo", new Info { role = "The zoo guide", voiceFile = "leo",
             about = "Young, friendly and full of animal facts. He gives the zoo tours every day.",
             greeting = "Hi! I'm Leo, your zoo guide. Did you know a giraffe's tongue is purple?" } },
+
+        // Museum Mysteries
+        { "Mr. Das", new Info { role = "The museum guard", voiceFile = "das",
+            about = "Careful and kind, and a little sleepy after lunch. He knows every corner of the museum.",
+            greeting = "Hello! I'm Mr. Das, the museum guard. Please don't touch the dinosaur!" } },
+        { "Dr. Iyer", new Info { role = "The curator", voiceFile = "iyer",
+            about = "Clever and calm. She looks after every treasure in the museum and knows all their stories.",
+            greeting = "Hello! I'm Dr. Iyer. I look after every treasure in this museum." } },
+        { "Nina", new Info { role = "The museum guide", voiceFile = "nina",
+            about = "Young, bubbly and full of fun facts. She loves dinosaurs most of all.",
+            greeting = "Hi! I'm Nina, your museum guide. Did you know Rexy had 60 teeth?" } },
     };
 
     // Some people are introduced differently in some places. For example, at the birthday party Meera is
@@ -151,6 +162,13 @@ public static class CharacterInfo
                 { "Mom", new Info { role = "Rohan and Meera's mom", voiceFile = "mom_space",
                     about = "She has always dreamed of seeing the Earth from space - and she's brought the camera!",
                     greeting = "Hello, I'm Mom! Look, everyone - you can see our house from here! Well, nearly." } },
+            }
+        },
+        { "museum", new Dictionary<string, Info>
+            {
+                { "Mom", new Info { role = "Rohan and Meera's mom", voiceFile = "mom_museum",
+                    about = "She planned the family's day at the museum, and she wants to see everything!",
+                    greeting = "Hello, I'm Mom! Let's go and see the mummy first!" } },
             }
         },
         { "zoo", new Dictionary<string, Info>

@@ -12,7 +12,7 @@ public class LuggageTrolleyPuzzle : RailwayPuzzle
 
     const float SquareGap = 0.04f;                 // the gap between two painted squares on the deck
 
-    // One bag: what it is, its colour, its tag colour (and the tag's name), its size, where it was left, and its hint
+    // One bag: what it is, its colour (a deeper shade of its tag, so bag, tag and square all match), its tag colour (and the tag's name), its size, where it was left, and its hint
     struct Bag
     {
         public string name;
@@ -27,14 +27,14 @@ public class LuggageTrolleyPuzzle : RailwayPuzzle
 
     static readonly Bag[] Bags =
     {
-        new Bag { name = "Dad's big brown suitcase", colour = new Color(0.45f, 0.3f, 0.18f), tagName = "RED", tag = new Color(0.9f, 0.15f, 0.15f),
-            size = new Vector3(0.6f, 0.45f, 0.24f), spot = new Vector3(-8.8f, 0f, -9.5f), yaw = 10f, hint = "Dad's big brown suitcase is in the waiting room, by the benches." },
-        new Bag { name = "Mom's teal suitcase", colour = new Color(0.1f, 0.55f, 0.55f), tagName = "BLUE", tag = new Color(0.2f, 0.4f, 0.95f),
-            size = new Vector3(0.5f, 0.4f, 0.22f), spot = new Vector3(-2.4f, 0f, -5.3f), yaw = -15f, hint = "Mom's teal suitcase is by the ticket office window." },
-        new Bag { name = "Dadi's flowery bag", colour = new Color(0.85f, 0.55f, 0.65f), tagName = "GREEN", tag = new Color(0.2f, 0.75f, 0.3f),
-            size = new Vector3(0.45f, 0.32f, 0.25f), spot = new Vector3(6.0f, 0f, -3.5f), yaw = 30f, hint = "Dadi's flowery bag is next to Lata's chai stall." },
-        new Bag { name = "the children's backpack", colour = new Color(0.6f, 0.3f, 0.75f), tagName = "YELLOW", tag = new Color(1f, 0.85f, 0.15f),
-            size = new Vector3(0.36f, 0.42f, 0.2f), spot = new Vector3(14.6f, 0f, -3.8f), yaw = -40f, hint = "The children's backpack is in front of the bookstall." },
+        new Bag { name = "Dad's big red suitcase", colour = new Color(0.68f, 0.1f, 0.1f), tagName = "RED", tag = new Color(0.9f, 0.15f, 0.15f),
+            size = new Vector3(0.6f, 0.45f, 0.24f), spot = new Vector3(-8.8f, 0f, -9.5f), yaw = 10f, hint = "Dad's big red suitcase is in the waiting room, by the benches." },
+        new Bag { name = "Mom's blue suitcase", colour = new Color(0.12f, 0.25f, 0.7f), tagName = "BLUE", tag = new Color(0.2f, 0.4f, 0.95f),
+            size = new Vector3(0.5f, 0.4f, 0.22f), spot = new Vector3(-2.4f, 0f, -5.3f), yaw = -15f, hint = "Mom's blue suitcase is by the ticket office window." },
+        new Bag { name = "Dadi's green bag", colour = new Color(0.1f, 0.5f, 0.2f), tagName = "GREEN", tag = new Color(0.2f, 0.75f, 0.3f),
+            size = new Vector3(0.45f, 0.32f, 0.25f), spot = new Vector3(6.0f, 0f, -3.5f), yaw = 30f, hint = "Dadi's green bag is next to Lata's chai stall." },
+        new Bag { name = "the children's yellow backpack", colour = new Color(0.85f, 0.65f, 0.05f), tagName = "YELLOW", tag = new Color(1f, 0.85f, 0.15f),
+            size = new Vector3(0.36f, 0.42f, 0.2f), spot = new Vector3(14.6f, 0f, -3.8f), yaw = -40f, hint = "The children's yellow backpack is in front of the bookstall." },
     };
 
     public override string Title => "All Aboard the Luggage Trolley!";
@@ -71,7 +71,7 @@ public class LuggageTrolleyPuzzle : RailwayPuzzle
         Say(Person(scene, RailwayPeople.Bose), "bose", "Every bag has a coloured tag. Put each one on the square of the same colour, and my trolley is ready!");
         Say(Person(scene, RailwayPeople.Dad), "dad", "I put my suitcase down somewhere to read the cricket news. Now where was it?");
         Say(Person(scene, RailwayPeople.Mom), "mom", "Four bags, four colours! Look at the little tag on each bag.");
-        Say(Person(scene, RailwayPeople.Dadi), "dadi", "My flowery bag has a GREEN tag, beta. I tied it on myself!");
+        Say(Person(scene, RailwayPeople.Dadi), "dadi", "My bag is the green one, beta. Green bag, green tag, green square!");
 
         PutBackTask task = new GameObject("Luggage Trolley Task").AddComponent<PutBackTask>();
         task.Setup(scene.game.Player.GetComponentInChildren<Camera>().transform);
@@ -107,14 +107,16 @@ public class LuggageTrolleyPuzzle : RailwayPuzzle
         Vector3 centre = SquareCentre(index);
         GameObject paint = Shapes.Part(PrimitiveType.Cube, "Square Paint", centre + new Vector3(0f, 0.004f, 0f), new Vector3(0.9f - SquareGap, 0.008f, 0.45f - SquareGap), bag.tag, null, false, 0.3f);
         PutBackOutline square = new GameObject("Place - the " + bag.tagName.ToLower() + " square").AddComponent<PutBackOutline>();
-        square.transform.position = centre + new Vector3(0f, 0.25f, 0f);
+        // A flat click box lying just on the painted square: a tall box would stand in front of the square
+        // behind it (e.g. the yellow box hid the green square when the player came from the east)
+        square.transform.position = centre + new Vector3(0f, 0.04f, 0f);
         square.task = task;
         square.placeName = "the " + bag.tagName + " square";
         square.paint = new[] { paint.GetComponent<Renderer>() };
         square.holdingPrompt = "Put {0} on the " + bag.tagName + " square";
         square.emptyHandsPrompt = "The " + bag.tagName + " square";
         square.emptyHandsText = "This is the " + bag.tagName + " square. Find the bag with a " + bag.tagName + " tag!";
-        square.Setup(new Vector3(0.86f, 0.5f, 0.42f), Vector3.zero);
+        square.Setup(new Vector3(0.86f, 0.08f, 0.42f), Vector3.zero);
         return square;
     }
 

@@ -28,6 +28,9 @@ Assets/Common/Resources/Sounds/ (AmbientSound.cs loads them from there):
     ambience_zoo.wav      - a sunny zoo (no words): a breeze, lots of birds, monkeys chattering, a parrot, an
                             elephant trumpeting and a lion rumbling very far away
     music_zoo.wav         - a happy, bouncy zoo tune on a marimba, in F major
+    ambience_museum.wav   - a big, quiet museum hall (no words): a soft hum of far-away visitors, echoing footsteps
+                            on the marble floor, a ticking clock and a gentle chime now and then
+    music_museum.wav      - a calm, curious tune on a soft flute, in E minor
 
 Everything is made by this script (no downloads), so it is free to use. All the loops join up
 perfectly: anything that rings on past the end is added back at the start.
@@ -42,6 +45,7 @@ How to use:
     python generate_ambience.py railway  -> only the railway station's background sound and tune
     python generate_ambience.py space    -> only the space station's background sound and tune
     python generate_ambience.py zoo      -> only the zoo's background sound and tune
+    python generate_ambience.py museum   -> only the museum's background sound and tune
 
 The birthday party has music only (no background chatter), so there is no ambience_party.wav.
 
@@ -1174,6 +1178,52 @@ def make_zoo():
     save("ambience_zoo.wav", buffer, 0.5)
 
 
+# ---------- The sounds of the museum (no words) ----------
+
+MUSEUM_SECONDS = 40    # one loop
+MUSEUM_TUNE = ("museum", 88, ["E", "F#", "G", "A", "B", "C", "D"], ["E", "C", "A", "B", "E", "G", "D", "B"], "flute", 5, 0.22, 0.4, 17)
+
+
+def echo(sound, delays, volumes):
+    """A sound in a big stone hall: the sound, then softer, more muffled copies of it a little later."""
+    longest = int(max(delays) * SAMPLE_RATE)
+    out = np.concatenate([sound, silence(max(delays) + 0.05)])
+    for delay, volume in zip(delays, volumes):
+        start = int(delay * SAMPLE_RATE)
+        copy = low_pass(sound, 0.6) * volume
+        out[start:start + len(copy)] += copy
+    return out[:len(sound) + longest + int(0.05 * SAMPLE_RATE)]
+
+
+def footstep(step_random):
+    """One soft footstep on a marble floor: a short, muffled tap."""
+    length = int(0.07 * SAMPLE_RATE)
+    t = np.arange(length) / SAMPLE_RATE
+    tap = step_random.standard_normal(length) * np.exp(-t * 90) + np.sin(2 * np.pi * 180 * t) * np.exp(-t * 60) * 0.6
+    return low_pass(tap, 0.75)
+
+
+def footsteps_walking(step_random, steps):
+    """Someone walking slowly across the hall, their steps echoing, getting a little louder then softer."""
+    gap = step_random.uniform(0.5, 0.62)
+    out = silence(steps * gap + 1.0)
+    for k in range(steps):
+        loud = np.sin(np.pi * (k + 0.5) / steps)
+        add_looped(out, echo(footstep(step_random), [0.11, 0.24], [0.35, 0.15]) * loud, int(k * gap * SAMPLE_RATE))
+    return out
+
+
+def make_museum():
+    museum_random = np.random.default_rng(23)
+    buffer = smooth_noise(MUSEUM_SECONDS, 0.99) * 0.3                  # the soft hum of visitors far away in the halls
+    buffer += clock_ticks(MUSEUM_SECONDS) * 0.035                      # the clock above the guard's desk
+    for start in (2, 14, 27):
+        add_looped(buffer, footsteps_walking(museum_random, int(museum_random.integers(7, 12))) * 0.16, int(start * SAMPLE_RATE))
+    for start, note in ((10, "E"), (33, "B")):                         # a gentle chime, now and then
+        add_looped(buffer, echo(bell(note_frequency(note, 5), 1.6), [0.2, 0.45], [0.3, 0.12]) * 0.05, int(start * SAMPLE_RATE))
+    save("ambience_museum.wav", buffer, 0.45)
+
+
 def make_music():
     # Menu: curious and friendly, in A minor, plucked
     make_tune("menu", 92, ["A", "B", "C", "D", "E", "F", "G"], ["A", "F", "D", "E", "A", "F", "G", "E"], "pluck", 4, 0.5, 0.45, 1)
@@ -1195,6 +1245,8 @@ def make_music():
     make_tune("space", 84, ["A", "B", "C#", "D", "E", "F#", "G#"], ["A", "F#", "D", "E", "A", "C#", "D", "E"], "flute", 5, 0.25, 0.4, 11)
     # Zoo: a happy, bouncy tune in F major, on a marimba
     make_tune(*ZOO_TUNE)
+    # Museum: a calm, curious tune in E minor, on a soft flute
+    make_tune(*MUSEUM_TUNE)
 
 
 # ---------------------------------------------------------------------------
@@ -1212,6 +1264,7 @@ def main():
         make_railway()
         make_space()
         make_zoo()
+        make_museum()
     if "music" in wanted:
         make_music()
     if "party" in wanted:
@@ -1228,6 +1281,9 @@ def main():
     if "zoo" in wanted:
         make_zoo()
         make_tune(*ZOO_TUNE)
+    if "museum" in wanted:
+        make_museum()
+        make_tune(*MUSEUM_TUNE)
     if "railway" in wanted:
         make_railway()
         make_tune("railway", 120, ["D", "E", "F#", "G", "A", "B", "C#"], ["D", "G", "A", "D", "B", "G", "A", "A"], "pluck", 4, 0.5, 0.45, 8)

@@ -128,6 +128,11 @@ CHARACTER_VOICES = {
     "tara": Voice({"af_jessica": 0.6, "hf_beta": 0.4}, speed=1.03),            # the cheerful zookeeper
     "gupta": Voice({"hm_omega": 0.55, "bm_george": 0.45}, speed=0.97, pitch=0.98, lang=BRITISH),  # the jolly shopkeeper
     "leo": Voice({"am_echo": 0.6, "am_liam": 0.4}, speed=1.05, pitch=1.02),    # the young, keen zoo guide
+
+    # Museum
+    "das": Voice({"hm_psi": 0.55, "bm_lewis": 0.45}, speed=0.94, pitch=0.98, lang=BRITISH),  # the kind, careful guard
+    "iyer": Voice({"bf_isabella": 0.6, "hf_alpha": 0.4}, speed=0.96, lang=BRITISH),         # the calm, clever curator
+    "nina": Voice({"bf_lily": 0.5, "af_alloy": 0.5}, speed=1.06, pitch=1.02),               # the bubbly young guide
 }
 
 # Words Kokoro says wrongly, spelled the way they sound (only used for speaking - the game's text is unchanged)
@@ -144,6 +149,7 @@ SAY_IT_LIKE = {
     "Mr.": "Mister",
     "Mrs.": "Missis",
     "Dr.": "Doctor",
+    "Iyer": "Eye-yer",
 }
 
 # Words in capitals that should be spelled out letter by letter (all other capital words are just said louder)

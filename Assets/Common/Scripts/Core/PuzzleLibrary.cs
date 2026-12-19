@@ -12,6 +12,7 @@
 //   Assets/RailwayPuzzles = "Railway Station Riddles"
 //   Assets/SpacePuzzles   = "Space Station Secrets"
 //   Assets/ZooPuzzles     = "Zoo Day Mysteries"
+//   Assets/MuseumPuzzles  = "Museum Mysteries"
 // Put a new category in its own folder next to StarterPuzzles (for example Assets/SchoolPuzzles).
 public static class PuzzleLibrary
 {
@@ -27,5 +28,6 @@ public static class PuzzleLibrary
         RailwayCategory.Create(),
         SpaceCategory.Create(),
         ZooCategory.Create(),
+        MuseumCategory.Create(),
     };
 }
