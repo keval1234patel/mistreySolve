@@ -25,6 +25,9 @@ Assets/Common/Resources/Sounds/ (AmbientSound.cs loads them from there):
     ambience_space.wav    - inside the space station (no words): the machines humming, air from the vents, soft
                             computer beeps, Bolt the robot's bleeps and a crackly radio from Earth
     music_space.wav       - a slow, dreamy, floating tune on a soft flute
+    ambience_zoo.wav      - a sunny zoo (no words): a breeze, lots of birds, monkeys chattering, a parrot, an
+                            elephant trumpeting and a lion rumbling very far away
+    music_zoo.wav         - a happy, bouncy zoo tune on a marimba, in F major
 
 Everything is made by this script (no downloads), so it is free to use. All the loops join up
 perfectly: anything that rings on past the end is added back at the start.
@@ -38,6 +41,7 @@ How to use:
     python generate_ambience.py beach    -> only the beach's background sound and tune
     python generate_ambience.py railway  -> only the railway station's background sound and tune
     python generate_ambience.py space    -> only the space station's background sound and tune
+    python generate_ambience.py zoo      -> only the zoo's background sound and tune
 
 The birthday party has music only (no background chatter), so there is no ambience_party.wav.
 
@@ -1104,6 +1108,72 @@ def make_space():
     save("ambience_space.wav", buffer, 0.45)
 
 
+# ---------- The sounds of the zoo (no words) ----------
+
+ZOO_SECONDS = 40    # one loop
+ZOO_TUNE = ("zoo", 112, ["F", "G", "A", "A#", "C", "D", "E"], ["F", "A#", "C", "F", "D", "A#", "C", "C"], "marimba", 4, 0.45, 0.4, 13)
+
+
+def slide_tone(start_pitch, end_pitch, seconds, buzz=0.0):
+    """One sliding note, from start_pitch to end_pitch, softly in and out (buzz adds a rough, reedy edge)."""
+    t = np.arange(int(seconds * SAMPLE_RATE)) / SAMPLE_RATE
+    pitch = start_pitch + (end_pitch - start_pitch) * t / t[-1]
+    phase = 2 * np.pi * np.cumsum(pitch) / SAMPLE_RATE
+    tone = np.sin(phase) + buzz * (np.sin(2 * phase) * 0.6 + np.sin(3 * phase) * 0.4)
+    return tone * np.sin(np.pi * t / t[-1]) ** 0.7
+
+
+def elephant_trumpet():
+    """An elephant far away: a brassy 'pa-RAAA' that rises and wobbles, then drops."""
+    rise = slide_tone(380, 620, 0.25, buzz=0.9)
+    hold = slide_tone(620, 560, 0.7, buzz=0.9)
+    t = np.arange(len(hold)) / SAMPLE_RATE
+    hold *= 1 + 0.25 * np.sin(2 * np.pi * 9 * t)
+    return low_pass(np.concatenate([rise, hold]), 0.55)
+
+
+def monkey_chatter(zoo_random):
+    """Monkeys playing: a quick 'ooh-ooh-ooh-aah-aah'."""
+    calls = []
+    for k in range(int(zoo_random.integers(4, 7))):
+        low = zoo_random.uniform(450, 600) if k < 3 else zoo_random.uniform(700, 900)
+        calls.append(slide_tone(low, low * 1.6, 0.13, buzz=0.4))
+        calls.append(silence(0.06))
+    return low_pass(np.concatenate(calls), 0.4)
+
+
+def parrot_squawk(zoo_random):
+    """A parrot: a short, scratchy 'rawk!'"""
+    length = int(0.22 * SAMPLE_RATE)
+    t = np.arange(length) / SAMPLE_RATE
+    tone = slide_tone(1500, 1100, 0.22, buzz=1.0)[:length]
+    scratch = zoo_random.standard_normal(length) * 0.4
+    return (tone + scratch) * np.sin(np.pi * t / t[-1])
+
+
+def lion_roar_far():
+    """A lion very far away: a low, soft rumble that swells and fades (not scary)."""
+    seconds = 1.6
+    t = np.arange(int(seconds * SAMPLE_RATE)) / SAMPLE_RATE
+    pitch = 110 + 40 * np.sin(np.pi * t / seconds)
+    rumble = np.sin(2 * np.pi * np.cumsum(pitch) / SAMPLE_RATE) + smooth_noise(seconds, 0.9)[:len(t)] * 0.6
+    return low_pass(rumble * np.sin(np.pi * t / seconds) ** 2, 0.7)
+
+
+def make_zoo():
+    zoo_random = np.random.default_rng(7)
+    buffer = breeze(ZOO_SECONDS) * 0.25                              # a soft breeze through the trees
+    add_birds(buffer, 18, 0.4)                                       # lots of happy birds
+    add_looped(buffer, elephant_trumpet() * 0.1, int(9 * SAMPLE_RATE))
+    add_looped(buffer, elephant_trumpet() * 0.07, int(31 * SAMPLE_RATE))
+    for start in (4, 19, 35):
+        add_looped(buffer, monkey_chatter(zoo_random) * 0.09, int(start * SAMPLE_RATE))
+    for start in (14, 26):
+        add_looped(buffer, parrot_squawk(zoo_random) * 0.07, int(start * SAMPLE_RATE))
+    add_looped(buffer, lion_roar_far() * 0.12, int(23 * SAMPLE_RATE))
+    save("ambience_zoo.wav", buffer, 0.5)
+
+
 def make_music():
     # Menu: curious and friendly, in A minor, plucked
     make_tune("menu", 92, ["A", "B", "C", "D", "E", "F", "G"], ["A", "F", "D", "E", "A", "F", "G", "E"], "pluck", 4, 0.5, 0.45, 1)
@@ -1123,6 +1193,8 @@ def make_music():
     make_tune("railway", 120, ["D", "E", "F#", "G", "A", "B", "C#"], ["D", "G", "A", "D", "B", "G", "A", "A"], "pluck", 4, 0.5, 0.45, 8)
     # Space: a slow, dreamy, floating tune on a soft flute
     make_tune("space", 84, ["A", "B", "C#", "D", "E", "F#", "G#"], ["A", "F#", "D", "E", "A", "C#", "D", "E"], "flute", 5, 0.25, 0.4, 11)
+    # Zoo: a happy, bouncy tune in F major, on a marimba
+    make_tune(*ZOO_TUNE)
 
 
 # ---------------------------------------------------------------------------
@@ -1139,6 +1211,7 @@ def main():
         make_beach()
         make_railway()
         make_space()
+        make_zoo()
     if "music" in wanted:
         make_music()
     if "party" in wanted:
@@ -1152,6 +1225,9 @@ def main():
     if "space" in wanted:
         make_space()
         make_tune("space", 84, ["A", "B", "C#", "D", "E", "F#", "G#"], ["A", "F#", "D", "E", "A", "C#", "D", "E"], "flute", 5, 0.25, 0.4, 11)
+    if "zoo" in wanted:
+        make_zoo()
+        make_tune(*ZOO_TUNE)
     if "railway" in wanted:
         make_railway()
         make_tune("railway", 120, ["D", "E", "F#", "G", "A", "B", "C#"], ["D", "G", "A", "D", "B", "G", "A", "A"], "pluck", 4, 0.5, 0.45, 8)

@@ -123,6 +123,11 @@ CHARACTER_VOICES = {
     "asha": Voice({"af_bella": 0.6, "hf_beta": 0.4}, speed=0.97, lang=BRITISH),    # the calm commander
     "osei": Voice("bm_lewis", speed=0.93, lang=BRITISH),                        # the thoughtful scientist
     "marco": Voice({"am_liam": 0.6, "im_nicola": 0.4}, speed=1.08),             # the loud, happy Italian chef
+
+    # Zoo
+    "tara": Voice({"af_jessica": 0.6, "hf_beta": 0.4}, speed=1.03),            # the cheerful zookeeper
+    "gupta": Voice({"hm_omega": 0.55, "bm_george": 0.45}, speed=0.97, pitch=0.98, lang=BRITISH),  # the jolly shopkeeper
+    "leo": Voice({"am_echo": 0.6, "am_liam": 0.4}, speed=1.05, pitch=1.02),    # the young, keen zoo guide
 }
 
 # Words Kokoro says wrongly, spelled the way they sound (only used for speaking - the game's text is unchanged)

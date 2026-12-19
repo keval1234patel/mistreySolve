@@ -65,9 +65,12 @@ public class MissingMoonRockPuzzle : SpacePuzzle
         Vector3 c = SpaceBuilder.MoonRockCaseSpot;
         Transform clue = ClueBuilder.MakeClueArea("Clue - Empty Case", null, c + new Vector3(0f, 0.28f, 0f), new Vector3(0.5f, 0.5f, 0.5f), Vector3.zero);
         Transform glass = SchoolProps.OnSurface(clue, "Fingerprint", new Vector3(0.05f, 0.02f, 0.202f), Vector3.forward);
-        SpaceProps.DustSmudge(glass, Vector2.zero, 0.045f);
-        for (int f = 0; f < 3; f++) // little finger marks above the thumb print
-            SpaceProps.DustSmudge(glass, new Vector2(0.035f + f * 0.03f, 0.05f + (f % 2) * 0.01f), 0.03f);
+        // A dusty fingerprint: a pale oval with the swirly ring lines of a real fingerprint drawn on it
+        // (bigger than life and darker than the grey room, so it is easy to spot on the glass)
+        Color ridge = new Color(0.4f, 0.36f, 0.32f);
+        Shapes.Part(PrimitiveType.Sphere, "Fingerprint Dust", new Vector3(0f, 0f, -0.0008f), new Vector3(0.07f, 0.09f, 0.0012f), new Color(0.8f, 0.76f, 0.7f), glass, false, 0.1f);
+        for (int ring = 1; ring <= 3; ring++)
+            SchoolProps.Circle(glass, Vector2.zero, ring * 0.0105f, 0.003f, ridge, 14, ring * 0.0135f);
 
         ClueBuilder.AddClue(clue.gameObject,
             "The glass case is empty! There's a small, dusty fingerprint on it, from a child's finger.",

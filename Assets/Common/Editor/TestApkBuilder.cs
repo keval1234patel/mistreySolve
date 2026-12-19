@@ -78,6 +78,11 @@ public static class TestApkBuilder
 
         bool wasAppBundle = EditorUserBuildSettings.buildAppBundle;
         EditorUserBuildSettings.buildAppBundle = false; // a phone can only install an .apk directly
+        // A test .apk is signed with Unity's debug key, like the copy already on the test phone (a phone only
+        // installs an update signed with the same key). The store's upload key needs its password typed in
+        // again every time Unity starts, which would stop the build with a dialog.
+        bool usedUploadKey = PlayerSettings.Android.useCustomKeystore;
+        PlayerSettings.Android.useCustomKeystore = false;
         // (ARM64 only, like the store build. The Android 11+ emulator images on a PC can still run it.)
         try
         {
@@ -106,6 +111,7 @@ public static class TestApkBuilder
         finally
         {
             EditorUserBuildSettings.buildAppBundle = wasAppBundle; // keep the store setting as it was
+            PlayerSettings.Android.useCustomKeystore = usedUploadKey; // and the store's upload key too
         }
     }
 

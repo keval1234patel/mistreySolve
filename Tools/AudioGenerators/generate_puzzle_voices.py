@@ -35,7 +35,7 @@ How to use:
     python generate_puzzle_voices.py Greetings           -> makes everyone's "Say hello" greeting
 
 To add a new puzzle: add an entry to PUZZLE_LINES (kitchen), GARDEN_PUZZLE_LINES (garden) or
-SCHOOL_PUZZLE_LINES (school), PARTY_PUZZLE_LINES (party), CARNIVAL_PUZZLE_LINES (carnival), BEACH_PUZZLE_LINES (beach), RAILWAY_PUZZLE_LINES (railway) or SPACE_PUZZLE_LINES (space) with the same lines
+SCHOOL_PUZZLE_LINES (school), PARTY_PUZZLE_LINES (party), CARNIVAL_PUZZLE_LINES (carnival), BEACH_PUZZLE_LINES (beach), RAILWAY_PUZZLE_LINES (railway), SPACE_PUZZLE_LINES (space) or ZOO_PUZZLE_LINES (zoo) with the same lines
 as in its C# script.
 """
 
@@ -694,6 +694,7 @@ CARNIVAL_PUZZLE_LINES = {
 BEACH_RESOURCES_FOLDER = os.path.join(PROJECT_FOLDER, "Assets", "BeachPuzzles", "Resources")
 RAILWAY_RESOURCES_FOLDER = os.path.join(PROJECT_FOLDER, "Assets", "RailwayPuzzles", "Resources")
 SPACE_RESOURCES_FOLDER = os.path.join(PROJECT_FOLDER, "Assets", "SpacePuzzles", "Resources")
+ZOO_RESOURCES_FOLDER = os.path.join(PROJECT_FOLDER, "Assets", "ZooPuzzles", "Resources")
 
 # Each beach puzzle folder and the line every person says in it (copy these from the puzzle's C# file)
 BEACH_PUZZLE_LINES = {
@@ -1074,6 +1075,136 @@ SPACE_PUZZLE_LINES = {
     },
 }
 
+# Each zoo puzzle folder and the line every person says in it (copy these from the puzzle's C# file)
+ZOO_PUZZLE_LINES = {
+    "MissingBananas": {
+        "tara": "My banana bucket is empty! The monkeys will be so hungry. Who took the bananas?",
+        "leo": "Bananas? I've been busy giving zoo tours all morning. Phew, I'm tired!",
+        "rohan": "The monkeys keep looking at me. I don't have any bananas, I promise!",
+        "dadi": "I've been watching the ducks, beta. They are so sweet!",
+    },
+    "FeedingTime": {
+        "tara": "Feeding time! Take each bucket to the right animal. The sign by each animal tells you what it eats.",
+        "rohan": "I know! Monkeys eat bananas. Everybody knows that!",
+        "meera": "Did you know giraffes eat leaves from the tops of trees?",
+        "dad": "Penguins love fish. I prefer coffee, myself!",
+    },
+    "DuckBread": {
+        "dadi": "I've been knitting by the fountain all morning, beta. Very quiet and peaceful.",
+        "meera": "Poor ducks! Bread is bad for them. Keeper Tara says they should eat duck food.",
+        "gupta": "I've been in my gift shop all morning. Lots of visitors today!",
+        "dad": "The ducks don't look very happy. I'd share my coffee, but ducks don't drink coffee.",
+    },
+    "ZooHunt": {
+        "leo": "Welcome to the zoo! I hid a treasure for you. The first clue is on the bench by the fountain.",
+        "rohan": "A treasure hunt at the zoo? Yes! Let's go!",
+        "meera": "The note you need glows a little. Look carefully!",
+        "dadi": "Read each clue slowly, beta. It tells you where to go next.",
+    },
+    "ZooHelper": {
+        "tara": "Oh no, I can't find my keys! I think I left them on the picnic table, near the snack kiosk.",
+        "gupta": "Could you bring me my box of postcards, please? I left it by the lion statue.",
+        "leo": "Have you seen my megaphone? I left it on the bench by the duck pond.",
+        "mom": "My camera! I put it down by the parrots. I want to take photos of the penguins!",
+    },
+    "GiraffeMoustache": {
+        "rohan": "Chalk? Not me! I've been watching the penguins. They're SO funny!",
+        "meera": "A giraffe with a moustache? That's silly! I've been drawing the elephants in my notebook, with a pencil.",
+        "leo": "I found the sign like this! Somebody thinks they're very funny.",
+        "mom": "Somebody needs to clean that sign, and it isn't going to be me!",
+    },
+    "ZooHideSeek": {
+        "leo": "I'm the seeker, but I can't find Rohan, Meera and Dad! Can you help me look?",
+        "rohan": "Aww, you found me! The lion statue is great for hiding. Roar!",
+        "meera": "Hee hee! I'm a tiger! Did my face give me away?",
+        "dad": "Found me! I suppose my feet were sticking out under the map.",
+    },
+    "PenguinBall": {
+        "meera": "Penguins are my favourite animal! I've been drawing pictures of them all day.",
+        "rohan": "I've been at the snack kiosk. I had popcorn AND ice cream!",
+        "tara": "The penguins love their blue ball. They'll be so sad without it!",
+        "dadi": "A ball? I haven't seen any ball, beta. Only ducks!",
+    },
+    "ZooWhatChanged": {
+        "leo": "A good zoo guide notices everything. Let's see if you can too!",
+        "gupta": "Look at my shop, my clock and my big giraffe. Remember everything!",
+        "meera": "I'm going to remember EVERYTHING. Well... most things.",
+        "dad": "Look carefully before you close your eyes. Even the balloons!",
+    },
+    "GummyJar": {
+        "dad": "I've been reading my newspaper by the fountain. Very relaxing! Mmm, this coffee tastes funny.",
+        "gupta": "My gummy animals! Half of them are gone, and nobody paid for them!",
+        "meera": "I love gummy animals, but I haven't had any. Too many sweets are bad for your teeth!",
+        "leo": "I've been at the snack kiosk, helping with the ice creams.",
+    },
+    "ZooSounds": {
+        "mom": "Have you seen my phone? I can hear it ringing somewhere!",
+        "rohan": "Do you hear that? Something keeps making noises!",
+        "tara": "Animals have super ears. Use yours too! Sounds get louder when you get closer.",
+        "leo": "If you can't hear it, watch the hot and cold words at the top!",
+    },
+    "ZooPopcorn": {
+        "mom": "Popcorn? I've been very busy all morning. Lots of mom things to do!",
+        "rohan": "I had some popcorn at 9:30. It was yummy! But I didn't take the big bag.",
+        "meera": "I've been watching the penguins go down their slide. Wheee!",
+        "leo": "I helped at the snack kiosk this morning. The big popcorn bag was there at 10:00!",
+        "mom_again": "Oh! You found my surprise! I paid for the popcorn, I promise. Who wants a picnic?",
+    },
+    "ZooCode": {
+        "tara": "My food box has a number lock! The clues are on my note, on the feeding table.",
+        "rohan": "I tried 1-2-3... it's still locked!",
+        "meera": "Count really carefully. Every animal counts!",
+        "dad": "Read Keeper Tara's note first. It tells you where to look.",
+    },
+    "StatueCrown": {
+        "gupta": "Roary looks very smart in a crown, doesn't he? Ha ha! Ahem. I've been in my shop all morning.",
+        "rohan": "I got a paper crown from the kiosk. Mine is red. Red is the best colour!",
+        "tara": "Roary is a statue, not a coat hanger! Who dressed him up?",
+        "dadi": "I saw someone near the statue early this morning, carrying a box. I didn't see who.",
+        "gupta_again": "Oh dear, you found my little sign! Yes, it was me. Roary is the best advert in the whole zoo!",
+    },
+    "ZooHidingHunt": {
+        "gupta": "I hid my notes with hiding words! The first one is on my counter. Good luck!",
+        "leo": "UNDER and NEXT TO are different! Read every word carefully.",
+        "meera": "Behind the photo board? I love that tiger!",
+        "dad": "The little words tell you exactly where to look!",
+    },
+    "PenguinBubbles": {
+        "tara": "Bubbles? How strange! I've been busy feeding the animals all morning.",
+        "meera": "I just bought this bubble wand from the gift shop! I haven't tried it yet.",
+        "rohan": "Bubbles! I tried to pop them all. There were HUNDREDS!",
+        "gupta": "I sold a little bubble wand to Meera, just now. Only one!",
+        "tara_again": "Oh, you read my notice board! Yes, it was me. Penguins love chasing bubbles. It's good fun for them!",
+    },
+    "ToyLineUp": {
+        "gupta": "My toy animals! Put the TALLEST on spot 1 and the SHORTEST on spot 4, please.",
+        "rohan": "The giraffe is the tallest. Easy peasy!",
+        "meera": "Look at the real animals. Which is taller, an elephant or a lion?",
+        "dadi": "The little penguin is the shortest, I think. So sweet!",
+    },
+    "BigPuddle": {
+        "leo": "My tour starts at 10:00! I've been so busy getting ready. Is something wrong?",
+        "tara": "I fed the penguins at 9:00. When I came back, the path was a river!",
+        "dad": "My shoes are soaked! I walked too close to the fountain. Splash!",
+        "meera": "The elephants look very clean today. Someone gave them a bath!",
+        "leo_again": "Oh no, my note! You're right. I was in such a hurry for my tour, I forgot to turn off the tap. Sorry!",
+    },
+    "ZooRiddleHunt": {
+        "tara": "Riddle time! My first riddle is on the bench by the fountain. Think about each animal!",
+        "leo": "Think about what makes each animal special, and you'll find it.",
+        "rohan": "I love riddles! Well... the easy ones.",
+        "mom": "If you get stuck, your notebook keeps every riddle you've found.",
+    },
+    "EllieCake": {
+        "rohan": "Cake? What cake? I've been at Monkey Island all afternoon.",
+        "dad": "I was reading my newspaper by the elephants, from 1:00 to 2:00. Yes. Definitely by the elephants.",
+        "meera": "I bought a strawberry ice lolly at the kiosk. It's pink and yummy!",
+        "tara": "Half of Ellie's party cake is gone! It was ready at 1:00, and by 2:00 half of it was gone!",
+        "dad_again": "Oh dear. You found our plates! Rohan and I just wanted a tiny taste. Then another tiny taste. Sorry, Tara!",
+    },
+}
+
+
 GREETING_LINES = {
     "Greetings": {
         "rohan": "Hi! I'm Rohan. Want to play cricket after this?",
@@ -1115,6 +1246,11 @@ GREETING_LINES = {
         "osei": "Hello! I'm Dr. Osei, the scientist. Did you know a day on Venus is longer than its year?",
         "marco": "Ciao! I'm Chef Marco. Who's hungry for space pizza?",
         "mom_space": "Hello, I'm Mom! Look, everyone - you can see our house from here! Well, nearly.",
+        # The zoo people, and Mom's zoo hello (the "zoo" list in CharacterInfo.cs)
+        "tara": "Hello! I'm Keeper Tara. Have you said hello to the penguins yet?",
+        "gupta": "Namaste! I'm Mr. Gupta. Would you like a cuddly penguin?",
+        "leo": "Hi! I'm Leo, your zoo guide. Did you know a giraffe's tongue is purple?",
+        "mom_zoo": "Hello, I'm Mom! Who wants to see the elephants first?",
     },
 }
 
@@ -1128,10 +1264,11 @@ PUZZLE_FOLDERS.update({name: CARNIVAL_RESOURCES_FOLDER for name in CARNIVAL_PUZZ
 PUZZLE_FOLDERS.update({name: BEACH_RESOURCES_FOLDER for name in BEACH_PUZZLE_LINES})
 PUZZLE_FOLDERS.update({name: RAILWAY_RESOURCES_FOLDER for name in RAILWAY_PUZZLE_LINES})
 PUZZLE_FOLDERS.update({name: SPACE_RESOURCES_FOLDER for name in SPACE_PUZZLE_LINES})
+PUZZLE_FOLDERS.update({name: ZOO_RESOURCES_FOLDER for name in ZOO_PUZZLE_LINES})
 PUZZLE_FOLDERS.update({name: COMMON_RESOURCES_FOLDER for name in GREETING_LINES})
 
 # All the lines of every puzzle together, so a puzzle can be found by its name
-ALL_PUZZLE_LINES = {**PUZZLE_LINES, **GARDEN_PUZZLE_LINES, **SCHOOL_PUZZLE_LINES, **PARTY_PUZZLE_LINES, **CARNIVAL_PUZZLE_LINES, **BEACH_PUZZLE_LINES, **RAILWAY_PUZZLE_LINES, **SPACE_PUZZLE_LINES, **GREETING_LINES}
+ALL_PUZZLE_LINES = {**PUZZLE_LINES, **GARDEN_PUZZLE_LINES, **SCHOOL_PUZZLE_LINES, **PARTY_PUZZLE_LINES, **CARNIVAL_PUZZLE_LINES, **BEACH_PUZZLE_LINES, **RAILWAY_PUZZLE_LINES, **SPACE_PUZZLE_LINES, **ZOO_PUZZLE_LINES, **GREETING_LINES}
 
 # Changing the pitch also changes the speed (like playing a record faster or slower), so each
 # character's speech speed below is picked so that, after the pitch change, they talk at a natural speed.

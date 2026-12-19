@@ -198,7 +198,9 @@ public static partial class SpaceBuilder
         Shapes.Glow(globe, new Color(0.15f, 0.45f, 0.7f));
         for (int i = 0; i < 4; i++)
         {
-            GameObject land = Shapes.Part(PrimitiveType.Sphere, "Hologram Land", Quaternion.Euler(Rand(-40f, 40f), i * 90f, 0f) * Vector3.forward * 0.3f, new Vector3(0.22f, 0.16f, 0.08f), new Color(0.4f, 1f, 0.5f), Hologram, false, 0.8f);
+            // Each patch of land is turned to face outwards, so it lies flat on the globe like a continent
+            Quaternion onGlobe = Quaternion.Euler(Rand(-40f, 40f), i * 90f, 0f);
+            GameObject land = Shapes.Part(PrimitiveType.Sphere, "Hologram Land", onGlobe * Vector3.forward * 0.31f, new Vector3(0.22f, 0.16f, 0.08f), new Color(0.4f, 1f, 0.5f), onGlobe.eulerAngles, Hologram, false, 0.8f);
             Shapes.Glow(land, new Color(0.2f, 0.6f, 0.25f));
         }
         Motion.hologram = Hologram;
@@ -399,7 +401,8 @@ public static partial class SpaceBuilder
         {
             float x = PodX[i];
             Shapes.Part(PrimitiveType.Cube, "Pod Mattress", new Vector3(x, Bottom + 0.08f, midZ), new Vector3(HalfWidth * 2f - 0.05f, 0.16f, depth - 0.05f), Color.white, pods, false, 0.2f);
-            Shapes.Part(PrimitiveType.Cube, "Pod Blanket", new Vector3(x + 0.25f, Bottom + 0.165f, midZ), new Vector3(HalfWidth * 2f - 0.6f, 0.03f, depth - 0.1f), Blankets[i], pods, false, 0.15f);
+            // The blanket's top is at PodMattress's height, so notes and toys the puzzles put "on the mattress" lie on top of it
+            Shapes.Part(PrimitiveType.Cube, "Pod Blanket", new Vector3(x + 0.25f, Bottom + 0.164f, midZ), new Vector3(HalfWidth * 2f - 0.6f, 0.012f, depth - 0.1f), Blankets[i], pods, false, 0.15f);
             Shapes.Part(PrimitiveType.Capsule, "Pod Pillow", new Vector3(x - HalfWidth + 0.3f, Bottom + 0.21f, midZ), new Vector3(0.2f, 0.2f, 0.45f), Color.white, new Vector3(90f, 0f, 0f), pods, false, 0.2f);
             GameObject light = Shapes.Part(PrimitiveType.Sphere, "Pod Light", new Vector3(x - HalfWidth + 0.15f, Top - 0.1f, back + 0.3f), Vector3.one * 0.08f, new Color(1f, 0.9f, 0.6f), pods, false, 0.6f);
             Shapes.Glow(light, new Color(0.6f, 0.5f, 0.3f));

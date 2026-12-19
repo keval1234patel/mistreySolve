@@ -1074,9 +1074,26 @@ public class UIManager : MonoBehaviour
         float top = Mathf.Max(Screen.height * 0.1f, HintsButtonRect().yMax + TopBarGap);
         float bottom = Mathf.Max(Screen.height * 0.7f, Mathf.Min(top + Screen.height * 0.6f, Screen.height * 0.74f));
         float width = top > Screen.height * 0.1f ? Screen.width * 0.3f : Screen.width * 0.27f;
+        if (hintsPanelWide) width = Screen.width * HintsWideWidth;
         // When the hints need more room, the panel grows down (the joystick is hidden while it is open)
-        return GrowToFit(FitHints, new Rect(Screen.width * 0.02f, top, width, bottom - top), Screen.height * 0.96f - top, false);
+        Rect box = GrowToFit(FitHints, new Rect(Screen.width * 0.02f, top, width, bottom - top), Screen.height * 0.96f - top, false);
+        // Still not enough room at full height (a short phone screen): make it wider too, so the words take fewer
+        // lines. It stays wide until the panel closes, so it does not flick between the two sizes.
+        fitExtra.TryGetValue(FitHints, out float extra);
+        fitMostExtra.TryGetValue(FitHints, out float most);
+        if (!hintsPanelWide && most > 0f && extra >= most - 0.5f) hintsPanelWide = true;
+        return box;
     }
+
+    // "You can earn up to 2 stars right now." (and "1 star" when only one is left)
+    static string StarsLeftText(GameManager game)
+    {
+        int stars = game.StarsStillPossible;
+        return "You can earn up to " + stars + (stars == 1 ? " star" : " stars") + " right now.";
+    }
+
+    bool hintsPanelWide;                 // the Hints panel had to grow wider (see HintsPanelRect)
+    const float HintsWideWidth = 0.45f;  // its width then, as a share of the screen
 
     // Show a message at the bottom of the screen for a few seconds (a clue, a tip...)
     public void ShowMessage(string text)
@@ -2287,7 +2304,7 @@ public class UIManager : MonoBehaviour
             OfferVideo(game, "Watch a short video: show me the next clue for FREE", NotebookTextWidth(), () => game.RevealNextClue(free: true));
         if (GUILayout.Button(label, wrapButton, WrapButtonSize(label, NotebookTextWidth())))
             game.RevealNextClue();
-        GUILayout.Label("You can earn up to " + game.StarsStillPossible + " stars right now.", hintFoundText);
+        GUILayout.Label(StarsLeftText(game), hintFoundText);
     }
 
     // Detective tips (medium and hard mysteries): the tips given so far, and a button for the next one.
@@ -2309,7 +2326,7 @@ public class UIManager : MonoBehaviour
             OfferVideo(game, "Watch a short video: get a stronger tip for FREE", NotebookTextWidth(), () => game.UseNextTip(free: true));
         if (GUILayout.Button(label, wrapButton, WrapButtonSize(label, NotebookTextWidth()))) game.UseNextTip();
         if (!game.NextTipIsFree)
-            GUILayout.Label("You can earn up to " + game.StarsStillPossible + " stars right now.", hintFoundText);
+            GUILayout.Label(StarsLeftText(game), hintFoundText);
     }
 
     // The notebook's list of task steps done so far (for example the tools already put back)
@@ -2388,7 +2405,7 @@ public class UIManager : MonoBehaviour
     void DrawHintsButtonAndPanel(GameManager game)
     {
         if (GUI.Button(HintsButtonRect(), showHints ? HideHintsButtonText : HintsButtonText, topBarButton)) ToggleHints(game);
-        if (!showHints) return;
+        if (!showHints) { hintsPanelWide = false; return; }
 
         // If the player pressed Tab to lock the mouse again, they chose to keep exploring: close it
         if (!game.MouseFree) { showHints = false; return; }
@@ -2397,7 +2414,7 @@ public class UIManager : MonoBehaviour
         DrawPanel(box);
         GUILayout.BeginArea(Shrink(box, 15));
         GUILayout.Label("Hints", centerText);
-        GUILayout.Label("You can earn up to " + game.StarsStillPossible + " stars right now.", hintFoundText);
+        GUILayout.Label(StarsLeftText(game), hintFoundText);
         if (game.CanWatchHelpVideo)
             GUILayout.Label("Free videos left in this case: " + game.HelpVideosLeft, hintFoundText);
         GUILayout.Space(8);

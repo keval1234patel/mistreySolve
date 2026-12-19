@@ -104,6 +104,17 @@ public static class CharacterInfo
         { "Chef Marco", new Info { role = "The space cook", voiceFile = "marco",
             about = "Loud, cheerful and very proud of his space food. His space pizza is famous across the galaxy!",
             greeting = "Ciao! I'm Chef Marco. Who's hungry for space pizza?" } },
+
+        // Zoo Day Mysteries
+        { "Keeper Tara", new Info { role = "The zookeeper", voiceFile = "tara",
+            about = "Cheerful, brave and kind. She feeds every animal in the zoo and knows them all by name.",
+            greeting = "Hello! I'm Keeper Tara. Have you said hello to the penguins yet?" } },
+        { "Mr. Gupta", new Info { role = "Runs the gift shop", voiceFile = "gupta",
+            about = "Chatty and jolly. His little shop is full of cuddly toys, hats and zoo T-shirts.",
+            greeting = "Namaste! I'm Mr. Gupta. Would you like a cuddly penguin?" } },
+        { "Leo", new Info { role = "The zoo guide", voiceFile = "leo",
+            about = "Young, friendly and full of animal facts. He gives the zoo tours every day.",
+            greeting = "Hi! I'm Leo, your zoo guide. Did you know a giraffe's tongue is purple?" } },
     };
 
     // Some people are introduced differently in some places. For example, at the birthday party Meera is
@@ -140,6 +151,13 @@ public static class CharacterInfo
                 { "Mom", new Info { role = "Rohan and Meera's mom", voiceFile = "mom_space",
                     about = "She has always dreamed of seeing the Earth from space - and she's brought the camera!",
                     greeting = "Hello, I'm Mom! Look, everyone - you can see our house from here! Well, nearly." } },
+            }
+        },
+        { "zoo", new Dictionary<string, Info>
+            {
+                { "Mom", new Info { role = "Rohan and Meera's mom", voiceFile = "mom_zoo",
+                    about = "She planned the family's day at the zoo - with sun hats, snacks and her camera!",
+                    greeting = "Hello, I'm Mom! Who wants to see the elephants first?" } },
             }
         },
         { "railway station", new Dictionary<string, Info>
