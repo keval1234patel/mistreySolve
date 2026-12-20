@@ -251,12 +251,18 @@ public static partial class SchoolBuilder
             stone.a = 1f;
             Shapes.Part(PrimitiveType.Sphere, "Pebble", spot, new Vector3(Rand(0.03f, 0.07f), 0.025f, Rand(0.03f, 0.07f)), stone, playground, false, 0.2f);
         }
+        // Tufts of grass along the east and west walls
+        System.Random tuftRandom = new System.Random(61);
+        PlantSculpture darkGrass = new PlantSculpture(), lightGrass = new PlantSculpture();
         for (int i = 0; i < 60; i++)
         {
             bool westSide = i % 2 == 0;
-            Vector3 spot = new Vector3(westSide ? Rand(MinX + 0.2f, MinX + 1f) : Rand(MaxX - 1f, MaxX - 0.2f), 0.03f, Rand(PlaygroundSouthZ + 0.3f, -0.4f));
-            Shapes.Part(PrimitiveType.Sphere, "Grass Tuft", spot, new Vector3(Rand(0.12f, 0.25f), Rand(0.05f, 0.1f), Rand(0.12f, 0.25f)), Grass * Rand(0.85f, 1.1f), playground, false, 0.1f);
+            Vector3 spot = new Vector3(westSide ? Rand(MinX + 0.2f, MinX + 1f) : Rand(MaxX - 1f, MaxX - 0.2f), 0f, Rand(PlaygroundSouthZ + 0.3f, -0.4f));
+            for (int skip = 0; skip < 4; skip++) Rand(0f, 1f); // keeps every other thing in the school where it is
+            GardenPlants.AddGrassTuft(darkGrass, lightGrass, spot, tuftRandom);
         }
+        darkGrass.Place("Grass Tufts", Vector3.zero, Grass, playground, 0.1f);
+        lightGrass.Place("Grass Tufts", Vector3.zero, Grass * 1.25f, playground, 0.1f);
     }
 
     // ================= The building =================
@@ -565,14 +571,8 @@ public static partial class SchoolBuilder
         Shapes.Part(PrimitiveType.Cylinder, "Pot", new Vector3(0f, 0.2f, 0f), new Vector3(0.42f, 0.2f, 0.42f), clay, pot, true, 0.2f);
         Shapes.Part(PrimitiveType.Cylinder, "Pot Rim", new Vector3(0f, 0.4f, 0f), new Vector3(0.48f, 0.03f, 0.48f), clay * 0.9f, pot, false, 0.2f);
         Shapes.Part(PrimitiveType.Cylinder, "Soil", new Vector3(0f, 0.41f, 0f), new Vector3(0.4f, 0.01f, 0.4f), new Color(0.25f, 0.17f, 0.1f), pot, false);
-        for (int i = 0; i < 7; i++)
-        {
-            float angle = i * 51f * Mathf.Deg2Rad;
-            Vector3 leaf = new Vector3(Mathf.Cos(angle) * 0.12f, 0.55f + (i % 3) * 0.07f, Mathf.Sin(angle) * 0.12f);
-            Shapes.Part(PrimitiveType.Sphere, "Leaves", leaf, new Vector3(0.22f, 0.18f, 0.22f), Leaves * (0.85f + 0.05f * (i % 4)), pot, false, 0.15f);
-        }
-        for (int i = 0; i < 4; i++)
-            Shapes.Part(PrimitiveType.Sphere, "Flower", new Vector3(Mathf.Cos(i * 1.6f) * 0.14f, 0.72f, Mathf.Sin(i * 1.6f) * 0.14f), Vector3.one * 0.07f, new Color(0.95f, 0.3f, 0.45f), pot, false, 0.3f);
+        // "Pot Leaves" sway in the breeze, and the flowers move with them
+        GardenPlants.BuildFlowerClump("Pot Leaves", pot, new Vector3(0f, 0.57f, 0f), new Vector3(0.21f, 0.18f, 0.21f), 110, 0.045f, 18, 0.034f, new Color(0.95f, 0.3f, 0.45f), 73);
         return pot;
     }
 
@@ -687,25 +687,21 @@ public static partial class SchoolBuilder
     }
 
     // A shady tree: a thick trunk, a few branches and a big round crown of leaves (like a neem tree)
-    static void BuildTree(Transform parent, Vector3 position, float size)
+    static void BuildTree(Transform parent, Vector3 position, float size, bool farAway = false)
     {
         Transform tree = new GameObject("Tree").transform;
         tree.SetParent(parent, false);
         tree.localPosition = position;
         tree.localScale = Vector3.one * size;
-        Shapes.Part(PrimitiveType.Cylinder, "Trunk", new Vector3(0f, 1.3f, 0f), new Vector3(0.35f, 1.3f, 0.35f), Bark, tree, true, 0.05f);
+        Shapes.Part(PrimitiveType.Cylinder, "Trunk", new Vector3(0f, 1.3f, 0f), new Vector3(0.35f, 1.3f, 0.35f), Bark, tree, true, 0.05f).GetComponent<Renderer>().enabled = false; // solid, but hidden inside the natural trunk
+        GardenPlants.BuildTreeWood(tree, Bark);
         Shapes.Part(PrimitiveType.Cylinder, "Tree Ring", new Vector3(0f, 0.12f, 0f), new Vector3(1.1f, 0.12f, 1.1f), Plinth * 1.3f, tree, true, 0.1f); // a round seat-wall round the trunk
-        for (int i = 0; i < 3; i++)
-        {
-            Vector3 dir = Quaternion.Euler(0f, i * 120f + 20f, 0f) * Vector3.forward;
-            Shapes.Part(PrimitiveType.Cylinder, "Branch", new Vector3(0f, 2.6f, 0f) + dir * 0.45f, new Vector3(0.14f, 0.6f, 0.14f), Bark, Quaternion.FromToRotation(Vector3.up, dir + Vector3.up).eulerAngles, tree, false);
-        }
         for (int i = 0; i < 9; i++)
         {
             Vector3 spot = new Vector3(Rand(-1.3f, 1.3f), Rand(3.1f, 4.2f), Rand(-1.3f, 1.3f));
             Color leaf = Leaves * Rand(0.8f, 1.15f);
             leaf.a = 1f;
-            Shapes.Part(PrimitiveType.Sphere, "Leaves", spot, new Vector3(Rand(1.4f, 2.1f), Rand(1.0f, 1.5f), Rand(1.4f, 2.1f)), leaf, tree, false, 0.1f);
+            GardenPlants.BuildLeafyBall("Tree Leaves", farAway ? GardenPlants.FarTreeBall : GardenPlants.TreeBall, tree, spot, new Vector3(Rand(1.4f, 2.1f), Rand(1.0f, 1.5f), Rand(1.4f, 2.1f)), leaf, i * 75f);
         }
     }
 
@@ -875,11 +871,11 @@ public static partial class SchoolBuilder
     {
         Transform beyond = new GameObject("Beyond The Walls").transform;
         for (int i = 0; i < 9; i++)
-            BuildTree(beyond, new Vector3(-14f + i * 3.5f + Rand(-0.8f, 0.8f), 0f, RoomBackZ + 2.5f + Rand(0f, 2.5f)), Rand(0.9f, 1.3f));
+            BuildTree(beyond, new Vector3(-14f + i * 3.5f + Rand(-0.8f, 0.8f), 0f, RoomBackZ + 2.5f + Rand(0f, 2.5f)), Rand(0.9f, 1.3f), true);
         for (int i = 0; i < 4; i++)
         {
-            BuildTree(beyond, new Vector3(MinX - 3f - Rand(0f, 2f), 0f, -12f + i * 4f), Rand(0.9f, 1.2f));
-            BuildTree(beyond, new Vector3(MaxX + 3f + Rand(0f, 2f), 0f, -12f + i * 4f), Rand(0.9f, 1.2f));
+            BuildTree(beyond, new Vector3(MinX - 3f - Rand(0f, 2f), 0f, -12f + i * 4f), Rand(0.9f, 1.2f), true);
+            BuildTree(beyond, new Vector3(MaxX + 3f + Rand(0f, 2f), 0f, -12f + i * 4f), Rand(0.9f, 1.2f), true);
         }
 
         // A road outside the gate, with a footpath and a row of houses on the other side

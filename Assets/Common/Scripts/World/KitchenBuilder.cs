@@ -258,9 +258,8 @@ public static class KitchenBuilder
         Color[] flowers = { new Color(1f, 0.4f, 0.6f), Color.yellow, new Color(1f, 0.5f, 0.2f) };
         for (int i = 0; i < flowers.Length; i++)
         {
-            Vector3 offset = new Vector3((i - 1) * 0.04f, 0f, (i % 2) * 0.03f);
-            Shapes.Part(PrimitiveType.Cylinder, "Stem", vase + offset + Vector3.up * 0.26f, new Vector3(0.008f, 0.08f, 0.008f), LeafGreen, d, false);
-            Shapes.Part(PrimitiveType.Sphere, "Flower", vase + offset + Vector3.up * 0.35f, Vector3.one * 0.06f, flowers[i], d, false);
+            Vector3 top = vase + new Vector3((i - 1) * 0.07f, 0.35f + (i % 2) * 0.03f, (i % 2) * 0.03f);
+            PlacePlants.BuildCutFlower("Flower", d, vase + Vector3.up * 0.1f, top, new Vector3((i - 1) * 0.5f, 1f, -0.45f), 0.045f, flowers[i], i);
         }
     }
 
@@ -425,11 +424,8 @@ public static class KitchenBuilder
         // Potted plant in the south-east corner
         Vector3 pot = new Vector3(4.4f, 0f, -4.4f);
         Shapes.Part(PrimitiveType.Cylinder, "Plant Pot", pot + Vector3.up * 0.2f, new Vector3(0.4f, 0.2f, 0.4f), new Color(0.75f, 0.4f, 0.25f), d);
-        for (int i = 0; i < 5; i++)
-        {
-            Vector3 offset = Quaternion.Euler(0f, i * 72f, 0f) * new Vector3(0.12f, 0f, 0f);
-            Shapes.Part(PrimitiveType.Sphere, "Leaves", pot + offset + Vector3.up * (0.55f + (i % 2) * 0.2f), new Vector3(0.3f, 0.35f, 0.3f), LeafGreen * (0.85f + 0.05f * i), d, false);
-        }
+        Shapes.Part(PrimitiveType.Cylinder, "Pot Soil", pot + Vector3.up * 0.4f, new Vector3(0.36f, 0.005f, 0.36f), new Color(0.28f, 0.19f, 0.12f), d, false, 0.05f);
+        PlacePlants.BuildLeafyPlant("Leaves", d, pot + Vector3.up * 0.4f, 0.6f, 0.3f, 30, 0.04f, new Color(0.15f, 0.42f, 0.18f), 8);
 
         // Party balloons tied in the south-west corner (the party is tonight!)
         Color[] balloonColors = { new Color(0.95f, 0.3f, 0.4f), new Color(0.3f, 0.6f, 0.95f), new Color(1f, 0.85f, 0.2f) };

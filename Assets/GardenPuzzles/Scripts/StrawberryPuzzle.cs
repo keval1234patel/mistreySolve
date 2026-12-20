@@ -9,9 +9,7 @@ public class StrawberryPuzzle : GardenPuzzle
 
     // Colours used in this puzzle
     static readonly Color StrawberryJuice = new Color(0.75f, 0.05f, 0.1f);
-    static readonly Color StrawberryRed = new Color(0.85f, 0.08f, 0.1f);
     static readonly Color BasketPink = new Color(0.95f, 0.55f, 0.7f);
-    static readonly Color TopGreen = new Color(0.25f, 0.55f, 0.2f);
 
     public override string Title => "Who Picked the Strawberries?";
 
@@ -97,10 +95,11 @@ public class StrawberryPuzzle : GardenPuzzle
         // Green strawberry tops (the bits you don't eat) piled inside, and one half-eaten berry
         for (int i = 0; i < 9; i++)
         {
-            Vector3 spot = new Vector3(-0.09f + (i % 3) * 0.09f, 0.165f + (i / 3) * 0.005f, -0.06f + (i / 3) * 0.06f);
-            Shapes.Part(PrimitiveType.Cylinder, "Strawberry Top", spot, new Vector3(0.04f, 0.004f, 0.04f), TopGreen, new Vector3(i * 9f, i * 40f, 0f), clue, false, 0.3f);
+            // A little out of line, so they look dropped in
+            Vector3 spot = new Vector3(-0.085f + (i % 3) * 0.085f + (i * 7 % 5 - 2) * 0.006f, 0.172f + (i % 2) * 0.006f, -0.06f + (i / 3) * 0.055f + (i * 3 % 4 - 1.5f) * 0.006f);
+            StrawberryPlants.BuildEatenTop(clue, spot, new Vector3(i * 37 % 50 - 25f, i * 40f, i * 53 % 40 - 20f), 1.15f);
         }
-        Shapes.Part(PrimitiveType.Sphere, "Half-eaten Strawberry", new Vector3(0.05f, 0.18f, 0.06f), new Vector3(0.032f, 0.025f, 0.032f), StrawberryRed, clue, false, 0.6f);
+        StrawberryPlants.BuildHalfEaten(clue, new Vector3(0.035f, 0.185f, -0.03f), new Vector3(98f, 62f, 0f), 1.15f);
 
         ClueBuilder.AddClue(clue.gameObject,
             "Meera's basket is by the swing. It's full of green strawberry tops!",

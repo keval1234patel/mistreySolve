@@ -97,8 +97,7 @@ public class BrokenVasePuzzle : Puzzle
             float yaw = 60f + i * 50f;
             Quaternion turn = Quaternion.Euler(0f, yaw, 0f);
             Vector3 start = new Vector3(-0.15f + i * 0.08f, 0.01f, 0.1f - i * 0.05f);
-            Shapes.Part(PrimitiveType.Cylinder, "Stem", start, new Vector3(0.008f, 0.08f, 0.008f), StemGreen, new Vector3(90f, yaw, 0f), vase, false);
-            Shapes.Part(PrimitiveType.Sphere, "Flower", start + turn * new Vector3(0f, 0.02f, 0.09f), Vector3.one * 0.06f, flowers[i], vase, false);
+            PlacePlants.BuildCutFlower("Flower", vase, start + turn * new Vector3(0f, 0f, -0.1f), start + turn * new Vector3(0f, 0.018f, 0.09f), turn * new Vector3(0f, 1f, 0.6f), 0.042f, flowers[i], i);
         }
 
     }

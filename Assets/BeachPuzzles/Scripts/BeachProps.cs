@@ -298,7 +298,7 @@ public static class BeachProps
 
     // ================= Trees, huts and boats =================
 
-    // A palm tree: a tall, gently curving trunk of rings, a crown of long drooping leaves ("Palm Leaf", so they sway),
+    // A palm tree: a tall, gently curving trunk of rings, a crown of long feathery leaves ("Palm Frond", so they sway),
     // and a few coconuts
     public static Transform PalmTree(Transform parent, Vector3 position, float height, float leanYaw)
     {
@@ -306,34 +306,29 @@ public static class BeachProps
         palm.SetParent(parent, false);
         palm.localPosition = position;
         palm.localRotation = Quaternion.Euler(0f, leanYaw, 0f);
-        const int Rings = 10;
-        Vector3 top = Vector3.zero;
-        for (int i = 0; i < Rings; i++)
+        const int Rings = 34;
+        Vector3[] path = new Vector3[Rings + 1];
+        for (int i = 0; i <= Rings; i++)
         {
-            float t = (i + 0.5f) / Rings;
-            Vector3 spot = new Vector3(0f, t * height, t * t * height * 0.18f); // the trunk curves forward as it rises
-            Shapes.Part(PrimitiveType.Cylinder, "Palm Trunk", spot, new Vector3(0.28f - t * 0.08f, height / Rings / 2f + 0.02f, 0.28f - t * 0.08f), new Color(0.55f, 0.42f, 0.28f) * (i % 2 == 0 ? 1f : 0.88f), palm, i == 0, 0.1f);
-            top = spot;
+            float t = i / (float)Rings * 0.97f;
+            path[i] = new Vector3(0f, t * height, t * t * height * 0.18f); // the trunk curves forward as it rises
         }
+        Vector3 top = path[Rings];
+        // The solid foot (you can't walk through it) is hidden inside the natural trunk
+        Shapes.Part(PrimitiveType.Cylinder, "Palm Trunk", new Vector3(0f, height * 0.05f, 0f), new Vector3(0.276f, height * 0.05f + 0.02f, 0.276f), Color.white, palm, true, 0.1f).GetComponent<Renderer>().enabled = false;
+        PlacePlants.BuildPalmTrunk(palm, path, 0.14f, 0.1f);
         Transform crown = new GameObject("Palm Crown").transform;
         crown.SetParent(palm, false);
-        crown.localPosition = top + Vector3.up * 0.2f;
-        Color leaf = new Color(0.25f, 0.55f, 0.22f);
-        for (int i = 0; i < 9; i++)
+        crown.localPosition = top;
+        for (int i = 0; i < 13; i++)
         {
-            float angle = i * 40f;
             Transform frond = new GameObject("Palm Frond").transform;
             frond.SetParent(crown, false);
-            frond.localRotation = Quaternion.Euler(0f, angle, 0f);
-            for (int s = 0; s < 4; s++) // each leaf droops more towards its tip
-            {
-                float droop = 10f + s * 16f;
-                Vector3 spot = new Vector3(0f, 0.1f - s * s * 0.07f, 0.35f + s * 0.5f);
-                Shapes.Part(PrimitiveType.Cube, "Palm Leaf", spot, new Vector3(0.5f - s * 0.08f, 0.02f, 0.55f), leaf * (0.9f + (i % 3) * 0.08f), new Vector3(droop, 0f, 0f), frond, false, 0.2f);
-            }
+            frond.localRotation = Quaternion.Euler(0f, i * 137.5f, 0f);
+            PlacePlants.BuildPalmFrond(frond, i);
         }
         for (int i = 0; i < 3; i++)
-            Shapes.Part(PrimitiveType.Sphere, "Coconut", top + new Vector3(Mathf.Cos(i * 2.1f) * 0.15f, 0.05f, Mathf.Sin(i * 2.1f) * 0.15f), Vector3.one * 0.18f, new Color(0.4f, 0.28f, 0.15f), palm, false, 0.3f);
+            Shapes.Part(PrimitiveType.Sphere, "Coconut", top + new Vector3(Mathf.Cos(i * 2.1f) * 0.15f, -0.08f, Mathf.Sin(i * 2.1f) * 0.15f), Vector3.one * 0.18f, new Color(0.4f, 0.28f, 0.15f), palm, false, 0.3f);
         return palm;
     }
 

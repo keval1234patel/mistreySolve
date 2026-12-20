@@ -383,7 +383,9 @@ public static partial class ZooBuilder
         foreach (Vector3 pot in new[] { new Vector3(-3.2f, 0f, 2.9f), new Vector3(3.2f, 0f, 2.9f), new Vector3(-3.2f, 0f, 8.1f), new Vector3(3.2f, 0f, 8.1f) })
         {
             Shapes.Part(PrimitiveType.Cylinder, "Flower Pot", pot + new Vector3(0f, 0.25f, 0f), new Vector3(0.6f, 0.25f, 0.6f), new Color(0.8f, 0.45f, 0.3f), fountain, true, 0.2f);
-            ZooProps.FlowerBed(fountain, pot + new Vector3(0f, 0.38f, -0.15f), pot + new Vector3(0f, 0.38f, 0.15f), (int)(pot.x * 10 + pot.z));
+            Shapes.Part(PrimitiveType.Cylinder, "Pot Soil", pot + new Vector3(0f, 0.5f, 0f), new Vector3(0.54f, 0.005f, 0.54f), new Color(0.3f, 0.2f, 0.12f), fountain, false, 0.05f);
+            Color flowers = pot.x * (pot.z - 5f) > 0f ? new Color(1f, 0.35f, 0.45f) : new Color(1f, 0.8f, 0.25f); // red and yellow pots, corner to corner
+            GardenPlants.BuildFlowerClump("Pot Leaves", fountain, pot + new Vector3(0f, 0.58f, 0f), new Vector3(0.28f, 0.17f, 0.28f), 130, 0.05f, 24, 0.04f, flowers, 90);
         }
     }
 
@@ -397,16 +399,17 @@ public static partial class ZooBuilder
         for (int i = 0; i < 5; i++) // lily pads
         {
             float a = i * 1.3f;
-            Shapes.Part(PrimitiveType.Cylinder, "Lily Pad", c + new Vector3(Mathf.Cos(a) * 1.4f, 0.052f, Mathf.Sin(a) * 1.4f), new Vector3(0.3f, 0.004f, 0.3f), new Color(0.3f, 0.6f, 0.25f), pond, false, 0.3f);
+            GardenPlants.BuildLilyPad(pond, c + new Vector3(Mathf.Cos(a) * 1.4f, 0.072f, Mathf.Sin(a) * 1.4f), 0.17f, i * 80f);
             if (i % 2 == 0)
-                Shapes.Part(PrimitiveType.Sphere, "Lily Flower", c + new Vector3(Mathf.Cos(a) * 1.4f, 0.08f, Mathf.Sin(a) * 1.4f), Vector3.one * 0.08f, new Color(1f, 0.7f, 0.85f), pond, false, 0.3f);
+                GardenPlants.BuildWaterLily(pond, c + new Vector3(Mathf.Cos(a) * 1.4f, 0.076f, Mathf.Sin(a) * 1.4f));
         }
         for (int i = 0; i < 14; i++) // reeds at the back
         {
             float a = Mathf.PI * (0.2f + i * 0.045f);
-            Shapes.Part(PrimitiveType.Cylinder, "Reed", c + new Vector3(Mathf.Cos(a) * 1.85f, 0.4f, Mathf.Sin(a) * 1.85f), new Vector3(0.025f, 0.4f, 0.025f), new Color(0.35f, 0.55f, 0.25f), pond, false, 0.1f);
-            if (i % 3 == 0)
-                Shapes.Part(PrimitiveType.Capsule, "Bulrush", c + new Vector3(Mathf.Cos(a) * 1.85f, 0.8f, Mathf.Sin(a) * 1.85f), new Vector3(0.05f, 0.09f, 0.05f), new Color(0.45f, 0.3f, 0.15f), pond, false, 0.1f);
+            Vector3 foot = c + new Vector3(Mathf.Cos(a) * 1.85f, 0.03f, Mathf.Sin(a) * 1.85f);
+            for (int b = 0; b < 3; b++) // three long leaves in every bunch, leaning different ways
+                GardenPlants.BuildReed(pond, foot + PlantSculpture.Direction(b * 120f + i * 40f) * 0.05f, 0.62f + (i * 2 + b * 3) % 5 * 0.05f, new Vector3(b * 5f - 4f, b * 120f + i * 47f, 0f));
+            if (i % 3 == 0) GardenPlants.BuildBulrush(pond, foot, 0.78f);
         }
         bool[] white = { true, false, true };
         for (int i = 0; i < 3; i++)
@@ -527,8 +530,12 @@ public static partial class ZooBuilder
         Motion.AddSwing(lionTail, Vector3.up, 25f, 1.1f);
         Motion.AddSwing(lionessTail, Vector3.up, 30f, 1.5f);
         Shapes.Part(PrimitiveType.Cylinder, "Log", new Vector3(14.6f, 0.2f, 13.6f), new Vector3(0.4f, 1.0f, 0.4f), new Color(0.45f, 0.3f, 0.18f), new Vector3(0f, 30f, 90f), den, false, 0.1f);
+        System.Random grassRandom = new System.Random(17);
+        PlantSculpture darkGrass = new PlantSculpture(), lightGrass = new PlantSculpture();
         for (int i = 0; i < 10; i++)
-            Shapes.Part(PrimitiveType.Cylinder, "Tall Grass", new Vector3(7f + i * 0.95f, 0.3f, 17.4f - (i % 3) * 0.2f), new Vector3(0.12f, 0.3f, 0.12f), new Color(0.75f, 0.7f, 0.35f), den, false, 0.05f);
+            PlacePlants.AddTallGrass(darkGrass, lightGrass, new Vector3(7f + i * 0.95f, 0f, 17.4f - (i % 3) * 0.2f), 0.7f, 0.14f, 26, grassRandom);
+        darkGrass.Place("Tall Grass", Vector3.zero, new Color(0.66f, 0.58f, 0.28f), den, 0.05f);
+        lightGrass.Place("Tall Grass", Vector3.zero, new Color(0.82f, 0.74f, 0.42f), den, 0.05f);
         AnimalSign(den, LionSignSpot, Vector3.back, "LIONS", new Color(0.8f, 0.45f, 0.15f));
     }
 
@@ -551,7 +558,7 @@ public static partial class ZooBuilder
     {
         Shapes.Part(PrimitiveType.Cube, "Stone Wall", new Vector3(x, 0.8f, (NorthFenceZ + MaxZ) / 2f), new Vector3(1.0f, 1.6f, MaxZ - NorthFenceZ), Stone, parent, true, 0.15f);
         Shapes.Part(PrimitiveType.Cube, "Wall Top", new Vector3(x, 1.63f, (NorthFenceZ + MaxZ) / 2f), new Vector3(1.1f, 0.06f, MaxZ - NorthFenceZ + 0.1f), Stone * 0.9f, parent, false, 0.15f);
-        Shapes.Part(PrimitiveType.Sphere, "Wall Bush", new Vector3(x, 1.8f, NorthFenceZ + 0.4f), new Vector3(1.2f, 0.7f, 0.9f), new Color(0.3f, 0.55f, 0.25f), parent, false, 0.05f);
+        GardenPlants.BuildLeafyBall("Wall Bush", GardenPlants.TreeBall, parent, new Vector3(x, 1.8f, NorthFenceZ + 0.4f), new Vector3(1.2f, 0.7f, 0.9f), new Color(0.25f, 0.48f, 0.2f), 0f);
     }
 
     // A signpost at the crossing, with arrows to the animals

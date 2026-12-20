@@ -173,8 +173,8 @@ public static partial class PartyBuilder
     static void TallPlant(Transform parent, Vector3 floorSpot)
     {
         Shapes.Part(PrimitiveType.Cylinder, "Plant Pot", floorSpot + new Vector3(0f, 0.2f, 0f), new Vector3(0.36f, 0.2f, 0.36f), Color.white, parent, true, 0.6f);
-        for (int i = 0; i < 6; i++)
-            Shapes.Part(PrimitiveType.Sphere, "Pot Leaves", floorSpot + new Vector3(Mathf.Cos(i * 1.1f) * 0.12f, 0.6f + i * 0.13f, Mathf.Sin(i * 1.1f) * 0.12f), new Vector3(0.3f, 0.22f, 0.3f), Leaves * (0.9f + (i % 3) * 0.08f), parent, false, 0.2f);
+        Shapes.Part(PrimitiveType.Cylinder, "Pot Soil", floorSpot + new Vector3(0f, 0.4f, 0f), new Vector3(0.32f, 0.005f, 0.32f), new Color(0.25f, 0.17f, 0.1f), parent, false, 0.05f);
+        PlacePlants.BuildTallLeafPlant("Pot Leaves", parent, floorSpot + new Vector3(0f, 0.4f, 0f), 0.95f, 0.27f, Leaves, 21);
     }
 
     // ================= Dining room =================

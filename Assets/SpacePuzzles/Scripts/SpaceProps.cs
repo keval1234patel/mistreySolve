@@ -125,10 +125,16 @@ public static class SpaceProps
         plant.SetParent(parent, false);
         plant.localPosition = position;
         Shapes.Part(PrimitiveType.Cylinder, "Plant Pot", new Vector3(0f, 0.1f, 0f), new Vector3(0.24f, 0.1f, 0.24f), new Color(0.85f, 0.85f, 0.88f), plant, false, 0.6f);
-        Shapes.Part(PrimitiveType.Cylinder, "Plant Stem", new Vector3(0f, 0.38f, 0f), new Vector3(0.02f, 0.2f, 0.02f), LeafGreen * 0.8f, plant, false, 0.2f);
-        Shapes.Part(PrimitiveType.Sphere, "Plant Leaves", new Vector3(0f, 0.48f, 0f), new Vector3(0.36f, 0.3f, 0.36f), LeafGreen, plant, false, 0.2f);
+        Shapes.Part(PrimitiveType.Cylinder, "Pot Soil", new Vector3(0f, 0.2f, 0f), new Vector3(0.21f, 0.004f, 0.21f), new Color(0.28f, 0.19f, 0.12f), plant, false, 0.05f);
+        PlacePlants.BuildTomatoLeaves(plant, 0.2f);
         for (int i = 0; i < count; i++)
-            Shapes.Part(PrimitiveType.Sphere, "Tomato", Quaternion.Euler(0f, i * (360f / Mathf.Max(1, count)), 0f) * new Vector3(0f, 0.42f + (i % 2) * 0.08f, 0.16f), Vector3.one * 0.07f, TomatoRed, plant, false, 0.7f);
+        {
+            const float Size = 0.07f;
+            Vector3 spot = Quaternion.Euler(0f, i * (360f / Mathf.Max(1, count)), 0f) * new Vector3(0f, 0.42f + (i % 2) * 0.08f, 0.16f);
+            GameObject tomato = Shapes.Part(PrimitiveType.Sphere, "Tomato", spot, Vector3.one * Size, TomatoRed, plant, false, 0.7f);
+            PlacePlants.BuildTomatoTop(tomato.transform);
+            PlacePlants.BuildStalk(plant, new Vector3(0f, 0.52f, 0f), spot + Vector3.up * Size * 0.9f, 0.004f);
+        }
         return plant;
     }
 

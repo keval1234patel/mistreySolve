@@ -361,13 +361,13 @@ public static partial class PartyBuilder
         for (float x = MinX + 0.5f; x < MaxX - 0.3f; x += 0.7f)
         {
             if (Mathf.Abs(x - GateX) < 1.2f) continue;
-            Shapes.Part(PrimitiveType.Sphere, "Hedge Leaves", new Vector3(x, 0.45f, GardenFrontZ + 0.5f), new Vector3(0.85f, 0.85f, 0.6f), Leaves * Rand(0.85f, 1.1f), garden, false, 0.1f);
+            GardenPlants.BuildLeafyBall("Hedge Leaves", GardenPlants.BushBall, garden, new Vector3(x, 0.45f, GardenFrontZ + 0.5f), new Vector3(0.88f, 0.88f, 0.62f), Leaves * Rand(0.85f, 1.1f), 0f);
         }
         for (int i = 0; i < 14; i++)
         {
             Vector3 spot = new Vector3(Rand(-0.6f, 6.5f), 0.06f, Rand(-4.5f, -1.2f));
-            Shapes.Part(PrimitiveType.Sphere, "Bush Leaves", spot, new Vector3(0.35f, 0.25f, 0.35f), Leaves * Rand(0.85f, 1.15f), garden, false, 0.1f);
-            Shapes.Part(PrimitiveType.Sphere, "Flower", spot + Vector3.up * 0.14f, Vector3.one * 0.08f, PartyProps.PartyColors[i % PartyProps.PartyColors.Length], garden, false, 0.3f);
+            Rand(0f, 1f); // keeps every other thing in the garden where it is
+            GardenPlants.BuildFlowerClump("Bush Leaves", garden, spot, new Vector3(0.16f, 0.11f, 0.16f), 60, 0.04f, 8, 0.032f, PartyProps.PartyColors[i % PartyProps.PartyColors.Length], 80 + i);
         }
         BuildTree(garden, new Vector3(4.6f, 0f, -6.2f), 1.1f);
         BigFlowerPot(garden, BigPotSpot);
@@ -390,30 +390,30 @@ public static partial class PartyBuilder
     }
 
     // A tree: a trunk, a few branches and a big round crown of leaves
-    static void BuildTree(Transform parent, Vector3 position, float size)
+    static void BuildTree(Transform parent, Vector3 position, float size, bool farAway = false)
     {
         Transform tree = new GameObject("Tree").transform;
         tree.SetParent(parent, false);
         tree.localPosition = position;
         tree.localScale = Vector3.one * size;
-        Shapes.Part(PrimitiveType.Cylinder, "Trunk", new Vector3(0f, 1.2f, 0f), new Vector3(0.3f, 1.2f, 0.3f), Bark, tree, true, 0.05f);
+        Shapes.Part(PrimitiveType.Cylinder, "Trunk", new Vector3(0f, 1.2f, 0f), new Vector3(0.3f, 1.2f, 0.3f), Bark, tree, true, 0.05f).GetComponent<Renderer>().enabled = false; // solid, but hidden inside the natural trunk
+        PlacePlants.BuildTrunk(tree, Vector3.zero, 3f, 0.9f, Bark, 0f);
         for (int i = 0; i < 8; i++)
         {
             Vector3 spot = new Vector3(Rand(-1.1f, 1.1f), Rand(2.7f, 3.7f), Rand(-1.1f, 1.1f));
             Color leaf = Leaves * Rand(0.8f, 1.15f);
             leaf.a = 1f;
-            Shapes.Part(PrimitiveType.Sphere, "Tree Leaves", spot, new Vector3(Rand(1.3f, 1.9f), Rand(1f, 1.4f), Rand(1.3f, 1.9f)), leaf, tree, false, 0.1f);
+            GardenPlants.BuildLeafyBall("Tree Leaves", farAway ? GardenPlants.FarTreeBall : GardenPlants.TreeBall, tree, spot, new Vector3(Rand(1.3f, 1.9f), Rand(1f, 1.4f), Rand(1.3f, 1.9f)), leaf, i * 75f);
         }
     }
 
-    // The big terracotta flower pot by the porch, with a leafy plant
+    // The big terracotta flower pot by the porch, with a leafy plant full of flowers
     static void BigFlowerPot(Transform parent, Vector3 position)
     {
         Color clay = new Color(0.72f, 0.36f, 0.22f);
         Shapes.Part(PrimitiveType.Cylinder, "Big Pot", position + new Vector3(0f, 0.3f, 0f), new Vector3(0.6f, 0.3f, 0.6f), clay, parent, true, 0.2f);
         Shapes.Part(PrimitiveType.Cylinder, "Pot Rim", position + new Vector3(0f, 0.6f, 0f), new Vector3(0.66f, 0.04f, 0.66f), clay * 0.9f, parent, false, 0.2f);
-        for (int i = 0; i < 7; i++)
-            Shapes.Part(PrimitiveType.Sphere, "Pot Leaves", position + new Vector3(Mathf.Cos(i * 0.9f) * 0.18f, 0.8f + (i % 3) * 0.1f, Mathf.Sin(i * 0.9f) * 0.18f), new Vector3(0.32f, 0.26f, 0.32f), Leaves, parent, false, 0.15f);
+        GardenPlants.BuildFlowerClump("Pot Leaves", parent, position + new Vector3(0f, 0.82f, 0f), new Vector3(0.31f, 0.25f, 0.31f), 150, 0.058f, 24, 0.045f, new Color(1f, 0.45f, 0.4f), 79);
     }
 
     // ================= The neighbourhood =================
@@ -440,10 +440,10 @@ public static partial class PartyBuilder
         }
         for (int i = 0; i < 6; i++)
         {
-            BuildTree(town, new Vector3(-12f + i * 5f + Rand(-1f, 1f), 0f, BackZ + 3.5f + Rand(0f, 2f)), Rand(0.9f, 1.2f));
+            BuildTree(town, new Vector3(-12f + i * 5f + Rand(-1f, 1f), 0f, BackZ + 3.5f + Rand(0f, 2f)), Rand(0.9f, 1.2f), true);
             Shapes.Part(PrimitiveType.Cube, "House", new Vector3(-14f + i * 6f, 3f, BackZ + 10f), new Vector3(5f, 6f, 5f), houseColors[i % houseColors.Length], town, false, 0.05f);
         }
-        BuildTree(town, new Vector3(MinX - 3f, 0f, -4f), 1.1f);
-        BuildTree(town, new Vector3(MaxX + 3f, 0f, 2f), 1.0f);
+        BuildTree(town, new Vector3(MinX - 3f, 0f, -4f), 1.1f, true);
+        BuildTree(town, new Vector3(MaxX + 3f, 0f, 2f), 1.0f, true);
     }
 }

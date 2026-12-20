@@ -92,8 +92,7 @@ public class FlowerPotPuzzle : SchoolPuzzle
         // Spilled soil and the plant knocked over
         Shapes.Part(PrimitiveType.Sphere, "Soil Heap", c + new Vector3(0.1f, 0.03f, 0.05f), new Vector3(0.6f, 0.08f, 0.5f), Soil, mess, false, 0.05f);
         Blobs(mess, c + new Vector3(0.25f, 0.01f, 0.1f), new Vector3(1.2f, 0.01f, 0.9f), 18, 0.06f, Soil, 0.05f, 304);
-        for (int i = 0; i < 5; i++)
-            Shapes.Part(PrimitiveType.Sphere, "Fallen Leaves", c + new Vector3(0.4f + i * 0.08f, 0.09f, -0.15f + (i % 2) * 0.1f), new Vector3(0.2f, 0.14f, 0.18f), LeafGreen * (0.9f + 0.05f * i), mess, false, 0.15f);
+        PlacePlants.BuildFallenPlant(mess, c + new Vector3(0.3f, 0.07f, -0.1f), new Vector3(0.5f, 0f, -0.04f), LeafGreen, new Color(0.95f, 0.3f, 0.45f), 306);
         Shapes.Part(PrimitiveType.Sphere, "Root Ball", c + new Vector3(0.25f, 0.08f, -0.08f), new Vector3(0.18f, 0.14f, 0.16f), Soil * 0.9f, mess, false);
     }
 

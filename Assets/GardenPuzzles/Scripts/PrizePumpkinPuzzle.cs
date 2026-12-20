@@ -122,7 +122,7 @@ public class PrizePumpkinPuzzle : GardenPuzzle
         Transform tray = GardenBuilder.BuildWheelbarrow(position, -90f); // the wheel points at the shed
         tray.parent.SetParent(clue, true);
         Blobs(tray, new Vector3(0f, 0.01f, 0f), new Vector3(0.4f, 0.01f, 0.55f), 10, 0.04f, GardenBuilder.PumpkinOrange, 0.4f, 70);
-        Shapes.Part(PrimitiveType.Sphere, "Pumpkin Leaf", new Vector3(0.1f, 0.01f, -0.15f), new Vector3(0.22f, 0.02f, 0.18f), new Color(0.15f, 0.4f, 0.15f), tray, false, 0.2f);
+        GardenPlants.BuildLoosePumpkinLeaf(tray, new Vector3(0.1f, 0.01f, -0.15f), 0.11f);
 
         ClueBuilder.AddClue(clue.gameObject,
             "Raju's wheelbarrow is by the shed. Orange pumpkin bits are stuck inside!",

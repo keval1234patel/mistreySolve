@@ -10,7 +10,6 @@ public static partial class SpaceBuilder
     static readonly Color DeskGrey = new Color(0.35f, 0.38f, 0.44f);
     static readonly Color CounterWhite = new Color(0.92f, 0.93f, 0.95f);
     static readonly Color GrowPurple = new Color(0.75f, 0.3f, 1f);
-    static readonly Color Lettuce = new Color(0.45f, 0.78f, 0.35f);
     static readonly Color[] Blankets = { new Color(0.95f, 0.55f, 0.2f), new Color(0.35f, 0.6f, 0.9f), new Color(0.6f, 0.4f, 0.8f) };
 
     // ---------- Places that puzzles use ----------
@@ -38,6 +37,7 @@ public static partial class SpaceBuilder
     public static readonly float[] PodX = { 7.45f, 9.95f, 12.45f };
     public static Vector3 PodMattress(int index) => new Vector3(PodX[index], 0.62f, -8.2f);  // the top of pod 1, 2 or 3's mattress
     public static readonly Vector3 RobotHome = new Vector3(4.6f, 0.15f, -5.4f);
+    public static readonly Vector3 GogglesSpot = new Vector3(-13.25f, 0.62f, -1.6f);     // a free place between the lettuces
     public static readonly Vector3[] TomatoSpots = { new Vector3(-12.5f, 0f, -2.2f), new Vector3(-12.5f, 0f, 0f), new Vector3(-12.5f, 0f, 2.2f) };
 
     // ---------- Things a puzzle can change (filled in every time the station is built) ----------
@@ -278,7 +278,7 @@ public static partial class SpaceBuilder
             {
                 float y = 0.6f + s * 0.6f;
                 Shapes.Part(PrimitiveType.Cube, "Shelf Steel", new Vector3(-13.55f, y, zc), new Vector3(0.6f, 0.04f, 2.9f), Steel, gh, s == 0, 0.8f);
-                SchoolProps.Blobs(gh, new Vector3(-13.55f, y + 0.07f, zc), new Vector3(0.45f, 0.06f, 2.6f), 14, 0.12f, Lettuce, 0.25f, 40 + s);
+                PlacePlants.BuildSaladShelf(gh, new Vector3(-13.55f, y + 0.02f, zc), new Vector2(0.5f, 2.7f), 2, 9, 0.11f, GogglesSpot, 40 + s);
                 GameObject light = Shapes.Part(PrimitiveType.Cube, "Grow Light", new Vector3(-13.55f, y + 0.5f, zc), new Vector3(0.12f, 0.03f, 2.7f), GrowPurple, gh, false, 0.6f);
                 Shapes.Glow(light, GrowPurple * 0.7f);
                 Motion.growLights.Add(light.GetComponent<Renderer>());

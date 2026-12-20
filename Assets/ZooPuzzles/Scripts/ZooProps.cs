@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 // ZooProps builds the friendly zoo animals and a few zoo things, all from simple round shapes:
@@ -303,22 +304,33 @@ public static class ZooProps
 
     // ================= Zoo things =================
 
-    // A round, leafy tree: a brown trunk and three or four green puffs. height = how tall (metres)
-    public static Transform Tree(Transform parent, Vector3 position, float height, int seed)
+    // A round, leafy tree. height = how tall (metres). farAway = a simpler one, for outside the fence
+    public static Transform Tree(Transform parent, Vector3 position, float height, int seed, bool farAway = false)
     {
         System.Random r = new System.Random(seed);
         Transform t = new GameObject("Tree").transform;
         t.SetParent(parent, false);
         t.localPosition = position;
         float trunkHeight = height * 0.45f;
-        Shapes.Part(PrimitiveType.Cylinder, "Tree Trunk", new Vector3(0f, trunkHeight / 2f, 0f), new Vector3(0.28f, trunkHeight / 2f, 0.28f), new Color(0.45f, 0.3f, 0.18f), t, true, 0.1f);
-        Color leaf = Color.Lerp(LeafGreen, new Color(0.45f, 0.7f, 0.25f), (float)r.NextDouble());
-        float crown = height * 0.55f;
-        Shapes.Part(PrimitiveType.Sphere, "Tree Leaves", new Vector3(0f, trunkHeight + crown * 0.45f, 0f), Vector3.one * crown, leaf, t, false, 0.05f);
-        for (int i = 0; i < 4; i++)
+        Color bark = new Color(0.45f, 0.33f, 0.22f);
+        // The solid trunk (you can't walk through it) is hidden inside the natural one
+        Shapes.Part(PrimitiveType.Cylinder, "Tree Trunk", new Vector3(0f, trunkHeight / 2f, 0f), new Vector3(0.28f, trunkHeight / 2f, 0.28f), bark, t, true, 0.1f).GetComponent<Renderer>().enabled = false;
+        Color leaf = Color.Lerp(new Color(0.2f, 0.45f, 0.17f), new Color(0.36f, 0.56f, 0.2f), (float)r.NextDouble());
+        float crown = height * 0.55f, turn = (float)r.NextDouble() * 360f;
+        PlacePlants.BuildTrunk(t, Vector3.zero, trunkHeight * 1.45f, 0.75f, bark, turn);
+        if (farAway)
         {
-            float a = i * Mathf.PI / 2f + (float)r.NextDouble();
-            Shapes.Part(PrimitiveType.Sphere, "Tree Leaves", new Vector3(Mathf.Cos(a) * crown * 0.35f, trunkHeight + crown * (0.3f + (float)r.NextDouble() * 0.3f), Mathf.Sin(a) * crown * 0.35f), Vector3.one * crown * 0.65f, leaf * (0.9f + (float)r.NextDouble() * 0.15f), t, false, 0.05f);
+            PlacePlants.BuildFarCrown(t, new Vector3(0f, trunkHeight + crown * 0.46f, 0f), new Vector3(1.3f, 1.12f, 1.3f) * crown, leaf, turn);
+            return t;
+        }
+        const int Balls = 11;
+        for (int i = 0; i < Balls; i++)
+        {
+            float up = Mathf.Lerp(0.8f, 0.24f, i / (Balls - 1f));                           // from the top of the crown to the bottom
+            float outward = 0.31f * Mathf.Sqrt(1f - Mathf.Pow((up - 0.35f) / 0.5f, 2f));    // widest just below the middle
+            Vector3 spot = PlantSculpture.Direction(turn + i * 137.5f) * crown * outward + Vector3.up * (trunkHeight + crown * up);
+            Color shade = leaf * (0.85f + (float)r.NextDouble() * 0.3f);
+            GardenPlants.BuildLeafyBall("Tree Leaves", GardenPlants.TreeBall, t, spot, new Vector3(1f, 0.85f, 1f) * crown * (0.46f + (float)r.NextDouble() * 0.1f), shade, i * 75f);
         }
         return t;
     }
@@ -326,12 +338,12 @@ public static class ZooProps
     // A flat-topped acacia tree (giraffes love its leaves): a thin trunk and a wide, flat green top
     public static void AcaciaTree(Transform parent, Vector3 position, float height)
     {
-        Shapes.Part(PrimitiveType.Cylinder, "Acacia Trunk", position + new Vector3(0f, height / 2f, 0f), new Vector3(0.22f, height / 2f, 0.22f), new Color(0.45f, 0.32f, 0.2f), parent, false, 0.1f);
-        for (int i = 0; i < 3; i++)
-            Shapes.Part(PrimitiveType.Sphere, "Acacia Leaves", position + new Vector3(-0.8f + i * 0.8f, height + 0.15f, (i - 1) * 0.3f), new Vector3(1.8f, 0.45f, 1.5f), new Color(0.38f, 0.58f, 0.22f), parent, false, 0.05f);
+        Vector3[] tops = new Vector3[3];
+        for (int i = 0; i < tops.Length; i++) tops[i] = new Vector3(-0.8f + i * 0.8f, height + 0.15f, (i - 1) * 0.3f);
+        PlacePlants.BuildAcacia(parent, position, tops, new Vector3(1.8f, 0.5f, 1.5f), new Color(0.45f, 0.34f, 0.23f), new Color(0.36f, 0.52f, 0.2f));
     }
 
-    // A bed of bright flowers: little coloured balls on green leaves, along a line from a to b
+    // A bed of bright flowers growing in soil, along a line from a to b
     public static void FlowerBed(Transform parent, Vector3 a, Vector3 b, int seed)
     {
         System.Random r = new System.Random(seed);
@@ -340,14 +352,16 @@ public static class ZooProps
         float length = along.magnitude;
         float yaw = Mathf.Atan2(along.x, along.z) * Mathf.Rad2Deg;
         Shapes.Part(PrimitiveType.Cube, "Flower Bed Soil", (a + b) / 2f + new Vector3(0f, 0.06f, 0f), new Vector3(0.7f, 0.12f, length), new Color(0.38f, 0.26f, 0.16f), new Vector3(0f, yaw, 0f), parent, false, 0.05f);
-        int count = Mathf.Max(3, (int)(length * 4f));
+        int count = Mathf.Max(3, (int)(length * 6f));
         Vector3 side = Vector3.Cross(Vector3.up, along.normalized);
+        List<Vector3> spots = new List<Vector3>();
+        List<Color> colors = new List<Color>();
         for (int i = 0; i < count; i++)
         {
-            Vector3 p = a + along * ((i + 0.5f) / count) + side * (((float)r.NextDouble() - 0.5f) * 0.45f);
-            Shapes.Part(PrimitiveType.Sphere, "Flower Leaves", p + new Vector3(0f, 0.16f, 0f), new Vector3(0.22f, 0.12f, 0.22f), LeafGreen, parent, false, 0.05f);
-            Shapes.Part(PrimitiveType.Sphere, "Flower", p + new Vector3(0f, 0.25f, 0f), Vector3.one * 0.11f, petals[r.Next(petals.Length)], parent, false, 0.3f);
+            spots.Add(a + along * ((i + 0.5f) / count) + side * (((float)r.NextDouble() - 0.5f) * 0.45f) + Vector3.up * 0.11f);
+            colors.Add(petals[r.Next(petals.Length)]);
         }
+        PlacePlants.BuildBedFlowers(parent, spots, colors, 0.19f, 0.066f, seed);
     }
 
     // A round metal feed bucket with a handle. "fill" = what is in it (bananas, fish...), built by the caller

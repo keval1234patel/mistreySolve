@@ -72,6 +72,7 @@ public class TomatoMysteryPuzzle : SpacePuzzle
         for (int i = 0; i < 4; i++)
             {
             Vector3 stub = Quaternion.Euler(0f, i * 90f + 20f, 0f) * new Vector3(0f, 0.47f, 0.17f);
+            PlacePlants.BuildStalk(clue, new Vector3(0f, 0.53f, 0f), stub + new Vector3(0f, 0.04f, 0f), 0.006f);
             Shapes.Part(PrimitiveType.Cylinder, "Snipped Stem", stub, new Vector3(0.025f, 0.045f, 0.025f), Stem, clue, false, 0.2f);
             Shapes.Part(PrimitiveType.Cylinder, "Cut End", stub + new Vector3(0f, -0.046f, 0f), new Vector3(0.028f, 0.004f, 0.028f), new Color(0.92f, 0.95f, 0.7f), clue, false, 0.4f); // pale, freshly cut
         }

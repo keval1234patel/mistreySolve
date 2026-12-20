@@ -473,8 +473,8 @@ public static partial class RailwayBuilder
         {
             Vector3 foot = new Vector3(Rand(-45f, 45f), 0f, Rand(17f, 30f));
             float size = Rand(0.8f, 1.4f);
-            Shapes.Part(PrimitiveType.Cylinder, "Tree Trunk", foot + new Vector3(0f, 1f * size, 0f), new Vector3(0.3f, 1f * size, 0.3f) * size, new Color(0.4f, 0.28f, 0.18f), scenery, false, 0.05f);
-            Shapes.Part(PrimitiveType.Sphere, "Tree Leaves", foot + new Vector3(0f, 2.6f * size, 0f), new Vector3(2.4f, 2.2f, 2.4f) * size, new Color(0.25f, 0.5f, 0.22f) * Rand(0.85f, 1.1f), scenery, false, 0.1f);
+            PlacePlants.BuildTrunk(scenery, foot, 2.6f * size, 0.7f * size, new Color(0.4f, 0.28f, 0.18f), i * 50f);
+            PlacePlants.BuildFarCrown(scenery, foot + new Vector3(0f, 2.6f * size, 0f), new Vector3(2.6f, 2.3f, 2.6f) * size, new Color(0.25f, 0.5f, 0.22f) * Rand(0.85f, 1.1f), i * 50f);
         }
 
         // The old water tower, where steam engines fill up with water

@@ -240,7 +240,10 @@ public static partial class ZooBuilder
             Vector3 outside = Vector3.Cross(Vector3.up, direction);
             Vector3 middle = (a + b) / 2f;
             if (Vector3.Dot(outside, middle) < 0f) outside = -outside; // away from the middle of the zoo
-            Shapes.Part(PrimitiveType.Cube, "Hedge", middle + outside * 0.6f + Vector3.up * 0.75f, new Vector3(0.9f, 1.5f, length + 0.9f), HedgeGreen, new Vector3(0f, yaw, 0f), parent, false, 0.05f);
+            Vector3 hedgeMiddle = middle + outside * 0.6f + Vector3.up * 0.75f, hedgeSize = new Vector3(0.9f, 1.5f, length + 0.9f);
+            Shapes.Part(PrimitiveType.Cube, "Hedge", hedgeMiddle, hedgeSize, HedgeGreen * 0.75f, new Vector3(0f, yaw, 0f), parent, false, 0.05f); // the dark inside
+            bool byTheGate = a.z == MinZ && b.z == MinZ; // you can see the outside of these two from the gateway
+            PlacePlants.BuildHedgeLeaves(parent, hedgeMiddle, hedgeSize, yaw, Vector3.zero, byTheGate, HedgeGreen, 40);
         }
         Blocker(parent, (a + b) / 2f + Vector3.up * 1f, new Vector3(0.2f, 2f, length), yaw);
     }
@@ -292,13 +295,13 @@ public static partial class ZooBuilder
         int seed = 10;
         for (float x = MinX - 3f; x <= MaxX + 3f; x += 4.5f)
         {
-            ZooProps.Tree(scenery, new Vector3(x + Rand(-1f, 1f), 0f, MaxZ + 3.5f + Rand(0f, 2f)), Rand(5f, 7.5f), seed++);
-            if (Mathf.Abs(x) > 5f) ZooProps.Tree(scenery, new Vector3(x + Rand(-1f, 1f), 0f, MinZ - 4f - Rand(0f, 2f)), Rand(5f, 7f), seed++);
+            ZooProps.Tree(scenery, new Vector3(x + Rand(-1f, 1f), 0f, MaxZ + 3.5f + Rand(0f, 2f)), Rand(5f, 7.5f), seed++, true);
+            if (Mathf.Abs(x) > 5f) ZooProps.Tree(scenery, new Vector3(x + Rand(-1f, 1f), 0f, MinZ - 4f - Rand(0f, 2f)), Rand(5f, 7f), seed++, true);
         }
         for (float z = MinZ; z <= MaxZ; z += 4.5f)
         {
-            ZooProps.Tree(scenery, new Vector3(MinX - 3.5f - Rand(0f, 2f), 0f, z + Rand(-1f, 1f)), Rand(5f, 7.5f), seed++);
-            ZooProps.Tree(scenery, new Vector3(MaxX + 3.5f + Rand(0f, 2f), 0f, z + Rand(-1f, 1f)), Rand(5f, 7.5f), seed++);
+            ZooProps.Tree(scenery, new Vector3(MinX - 3.5f - Rand(0f, 2f), 0f, z + Rand(-1f, 1f)), Rand(5f, 7.5f), seed++, true);
+            ZooProps.Tree(scenery, new Vector3(MaxX + 3.5f + Rand(0f, 2f), 0f, z + Rand(-1f, 1f)), Rand(5f, 7.5f), seed++, true);
         }
 
         // A few shady trees inside the zoo, in the corners

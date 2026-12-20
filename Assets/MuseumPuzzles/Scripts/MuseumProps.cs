@@ -206,14 +206,6 @@ public static class MuseumProps
         plant.localScale = Vector3.one * size;
         Shapes.Part(PrimitiveType.Cylinder, "Plant Pot", new Vector3(0f, 0.25f, 0f), new Vector3(0.5f, 0.25f, 0.5f), new Color(0.75f, 0.45f, 0.3f), plant, true, 0.3f);
         Shapes.Part(PrimitiveType.Cylinder, "Pot Soil", new Vector3(0f, 0.5f, 0f), new Vector3(0.44f, 0.01f, 0.44f), new Color(0.3f, 0.2f, 0.12f), plant, false, 0.1f);
-        System.Random r = new System.Random(seed);
-        for (int i = 0; i < 9; i++)
-        {
-            float a = i * 40f;
-            float tilt = 25f + (float)r.NextDouble() * 30f;
-            Quaternion turn = Quaternion.Euler(-tilt, a, 0f);
-            Vector3 dir = turn * Vector3.up;
-            Shapes.Part(PrimitiveType.Sphere, "Plant Leaf", new Vector3(0f, 0.55f, 0f) + dir * 0.35f, new Vector3(0.16f, 0.55f, 0.05f), new Color(0.2f, 0.55f, 0.25f) * (0.85f + (float)r.NextDouble() * 0.3f), turn.eulerAngles, plant, false, 0.3f);
-        }
+        PlacePlants.BuildLeafyPlant("Plant Leaf", plant, new Vector3(0f, 0.5f, 0f), 0.68f, 0.44f, 34, 0.05f, new Color(0.15f, 0.4f, 0.17f), seed);
     }
 }

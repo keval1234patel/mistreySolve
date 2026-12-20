@@ -312,9 +312,8 @@ public static partial class MuseumBuilder
         {
             float a = i * 72f * Mathf.Deg2Rad;
             Vector3 head = vase + new Vector3(Mathf.Cos(a) * 0.07f, 0.36f + (i % 2) * 0.05f, Mathf.Sin(a) * 0.07f);
-            CarnivalProps.Piece(area, "Flower Stem", vase + new Vector3(0f, 0.18f, 0f), head, 0.012f, new Color(0.25f, 0.55f, 0.2f), 0.2f);
-            GameObject flower = Shapes.Part(PrimitiveType.Sphere, "Flower Petal", head, new Vector3(0.09f, 0.06f, 0.09f), new Color(0.9f, 0.15f, 0.2f), area, false, 0.3f);
-            DeskFlowers.Add(flower.GetComponent<Renderer>());
+            Vector3 facing = new Vector3(Mathf.Cos(a), 1.1f, Mathf.Sin(a));
+            DeskFlowers.Add(PlacePlants.BuildCutFlower("Flower Petal", area, vase + new Vector3(0f, 0.12f, 0f), head, facing, 0.062f, new Color(0.9f, 0.15f, 0.2f), i));
         }
 
         GuardClock = SchoolProps.BuildWallClock(area, GuardClockSpot, Vector3.forward, 0.28f, 10, 0);

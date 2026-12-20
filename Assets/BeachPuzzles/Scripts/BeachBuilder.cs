@@ -394,10 +394,9 @@ public static partial class BeachBuilder
             Vector3 spot = new Vector3(planterX[i], 0f, PromenadeSouthZ + 0.6f);
             Shapes.Part(PrimitiveType.Cube, "Planter Wood", spot + new Vector3(0f, 0.25f, 0f), new Vector3(1.2f, 0.5f, 0.5f), new Color(0.55f, 0.38f, 0.24f), parent, true, 0.2f);
             Shapes.Part(PrimitiveType.Cube, "Planter Soil", spot + new Vector3(0f, 0.49f, 0f), new Vector3(1.1f, 0.03f, 0.42f), new Color(0.3f, 0.2f, 0.12f), parent, false, 0.05f);
-            for (int b = 0; b < 4; b++) // leafy bushes
-                Shapes.Part(PrimitiveType.Sphere, "Planter Bush Leaves", spot + new Vector3(-0.4f + b * 0.27f, 0.62f, Rand(-0.05f, 0.05f)), new Vector3(0.36f, 0.3f, 0.36f), new Color(0.25f, 0.5f, 0.22f) * Rand(0.9f, 1.1f), parent, false, 0.2f);
-            for (int f = 0; f < 12; f++) // and bright flowers all over them
-                Shapes.Part(PrimitiveType.Sphere, "Flower Petals", spot + new Vector3(Rand(-0.5f, 0.5f), Rand(0.68f, 0.8f), Rand(-0.16f, 0.16f)), Vector3.one * 0.08f, flowers[(i + f) % flowers.Length], parent, false, 0.3f);
+            for (int skip = 0; skip < 4 * 2 + 12 * 3; skip++) Rand(0f, 1f); // keeps every other thing on the beach where it is
+            for (int b = 0; b < 4; b++) // four leafy plants, each full of flowers of its own colour
+                GardenPlants.BuildFlowerClump("Planter Bush Leaves", parent, spot + new Vector3(-0.405f + b * 0.27f, 0.6f, b % 2 * 0.04f - 0.02f), new Vector3(0.17f, 0.14f, 0.18f), 70, 0.042f, 12, 0.035f, flowers[(i + b) % flowers.Length], 30 + i * 4 + b);
         }
     }
 
@@ -405,13 +404,17 @@ public static partial class BeachBuilder
     static void BuildBeachGrass(Transform parent)
     {
         const int Tufts = 22;
-        Color grass = new Color(0.55f, 0.62f, 0.32f);
+        Color grass = new Color(0.5f, 0.56f, 0.28f);
+        System.Random bladeRandom = new System.Random(22);
+        PlantSculpture dark = new PlantSculpture(), light = new PlantSculpture();
         for (int t = 0; t < Tufts; t++)
         {
             Vector3 tuft = new Vector3(Rand(-18f, 18f), 0f, PromenadeNorthZ + Rand(0.3f, 0.9f));
-            for (int b = 0; b < 5; b++) // each tuft is a few thin blades leaning out in different directions
-                Shapes.Part(PrimitiveType.Capsule, "Beach Grass Blade", tuft + new Vector3(Rand(-0.08f, 0.08f), 0.18f, Rand(-0.08f, 0.08f)), new Vector3(0.025f, 0.2f, 0.025f), grass * Rand(0.85f, 1.15f), new Vector3(Rand(-25f, 25f), 0f, Rand(-25f, 25f)), parent, false, 0.2f);
+            for (int skip = 0; skip < 5 * 5; skip++) Rand(0f, 1f); // keeps every other thing on the beach where it is
+            PlacePlants.AddTallGrass(dark, light, tuft, 0.42f, 0.09f, 22, bladeRandom);
         }
+        dark.Place("Beach Grass Blades", Vector3.zero, grass, parent, 0.1f);
+        light.Place("Beach Grass Blades", Vector3.zero, grass * 1.35f, parent, 0.1f);
     }
 
     // A beach ball: a white ball with coloured stripes running from top to bottom

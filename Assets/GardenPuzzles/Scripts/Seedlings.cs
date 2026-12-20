@@ -81,62 +81,92 @@ public static class Seedlings
         BuildPlant(flower, plant, plantHeight);
     }
 
-    // The stem, two leaves and the flower on top
+    // The stem, the leaves and the flower on top (shapes from PlantSculpture, so they look like real flowers)
     static void BuildPlant(Seedling flower, Transform plant, float height)
     {
         float stemTop = height * (flower == Seedling.Bluebell ? 0.9f : 0.75f);
-        if (flower != Seedling.Lavender)
-            Shapes.Part(PrimitiveType.Cylinder, "Stem", new Vector3(0f, stemTop / 2f, 0f), new Vector3(0.012f, stemTop / 2f, 0.012f), Stem, plant, false, 0.2f);
-        for (int side = -1; side <= 1; side += 2)
-            Shapes.Part(PrimitiveType.Sphere, "Plant Leaves", new Vector3(side * 0.03f, stemTop * 0.3f, 0f), new Vector3(0.05f, 0.016f, 0.025f), LeafGreen, new Vector3(0f, 0f, side * -25f), plant, false, 0.2f);
-
         Vector3 head = new Vector3(0f, stemTop, 0f);
+        PlantSculpture green = new PlantSculpture(), petals = new PlantSculpture(), middle = new PlantSculpture();
+
+        if (flower != Seedling.Lavender) green.AddTube(new[] { Vector3.zero, head }, 0.006f, 0.005f, 7);
+        bool longLeaves = flower == Seedling.Tulip || flower == Seedling.Bluebell;
+        for (int i = 0; i < 4; i++)
+        {
+            if (longLeaves) green.AddCurvedLeaf(Vector3.zero, i * 90f + 45f, 80f, 25f, stemTop * 0.75f, 0.011f, 0.42f, 0f, 0.6f);
+            else green.AddCurvedLeaf(new Vector3(0f, stemTop * (0.15f + i * 0.14f), 0f), i * 180f + 90f + i * 15f, 50f, -10f, 0.06f - i * 0.006f, 0.015f, 0.45f, 0f, 0.4f);
+        }
+
+        Color petalColor, middleColor = DaisyYellow;
         switch (flower)
         {
             case Seedling.Sunflower:
-                // A big flat yellow flower facing forward, with a brown middle
-                for (int i = 0; i < 10; i++)
-                {
-                    Quaternion turn = Quaternion.Euler(0f, 0f, i * 36f);
-                    Shapes.Part(PrimitiveType.Sphere, "Flower Petal", head + turn * new Vector3(0f, 0.055f, 0f) + new Vector3(0f, 0.04f, -0.01f), new Vector3(0.035f, 0.06f, 0.01f), SunflowerYellow, turn.eulerAngles, plant, false, 0.3f);
-                }
-                Shapes.Part(PrimitiveType.Sphere, "Flower Middle", head + new Vector3(0f, 0.04f, -0.018f), new Vector3(0.07f, 0.07f, 0.025f), SunflowerBrown, plant, false, 0.3f);
+                // A big flat yellow flower facing forward: two rings of pointed petals round a brown middle
+                AddFacingPetals(petals, head + new Vector3(0f, 0.04f, -0.008f), 14, 0f, 0.085f, 0.013f, -9f);
+                AddFacingPetals(petals, head + new Vector3(0f, 0.04f, -0.011f), 14, 13f, 0.074f, 0.012f, -1f);
+                middle.AddDome(head + new Vector3(0f, 0.04f, -0.012f), Vector3.back, 0.034f, 0.015f);
+                green.AddTube(PlantSculpture.Arch(head, head + new Vector3(0f, 0.045f, 0.012f), head + new Vector3(0f, 0.04f, -0.008f)), 0.005f, 0.005f, 7);
+                green.AddDome(head + new Vector3(0f, 0.04f, -0.007f), Vector3.forward, 0.026f, 0.012f);
+                petalColor = SunflowerYellow;
+                middleColor = SunflowerBrown;
                 break;
             case Seedling.Tulip:
-                // A red cup of three petals
-                for (int i = 0; i < 3; i++)
-                    Shapes.Part(PrimitiveType.Sphere, "Flower Petal", head + Quaternion.Euler(0f, i * 120f, 0f) * new Vector3(0.012f, 0.035f, 0f), new Vector3(0.035f, 0.07f, 0.035f), TulipRed, plant, false, 0.4f);
+                // A red cup of six petals
+                GardenPlants.AddTulipCup(petals, head, 0.95f, 98f);
+                petalColor = TulipRed;
                 break;
             case Seedling.Bluebell:
                 // Little blue bells hanging from a bent tip
-                for (int i = 0; i < 4; i++)
-                    Shapes.Part(PrimitiveType.Sphere, "Flower Petal", head + new Vector3(0.025f + i * 0.012f, -0.02f - i * 0.03f, 0f), new Vector3(0.028f, 0.035f, 0.028f), BluebellBlue, plant, false, 0.4f);
-                Shapes.Part(PrimitiveType.Cylinder, "Stem", head + new Vector3(0.02f, -0.02f, 0f), new Vector3(0.008f, 0.03f, 0.008f), Stem, new Vector3(0f, 0f, -40f), plant, false, 0.2f);
+                green.AddTube(PlantSculpture.Arch(head, head + new Vector3(0.015f, 0.025f, 0f), head + new Vector3(0.062f, -0.055f, 0f)), 0.004f, 0.002f);
+                for (int i = 0; i < 5; i++)
+                {
+                    Vector3 top = head + new Vector3(0.012f + i * 0.012f, 0.006f - i * 0.02f, (i % 2 - 0.5f) * 0.02f);
+                    petals.AddTurned(top, Vector3.down, new[] { 0f, 0.004f, 0.018f, 0.028f, 0.034f }, new[] { 0.002f, 0.009f, 0.012f, 0.013f, 0.019f });
+                    middle.AddDome(top + Vector3.down * 0.034f, Vector3.down, 0.005f, 0.008f);
+                }
+                petalColor = BluebellBlue;
                 break;
             case Seedling.Lavender:
-                // Three thin stems, each with a purple spike
-                for (int i = -1; i <= 1; i++)
+                // Thin stems, each with a spike of many tiny purple flowers
+                for (int i = 0; i < 5; i++)
                 {
-                    Vector3 top = new Vector3(i * 0.025f, height * 0.6f, 0f);
-                    Shapes.Part(PrimitiveType.Cylinder, "Stem", top / 2f, new Vector3(0.008f, top.y / 2f, 0.008f), Stem, new Vector3(0f, 0f, -i * 6f), plant, false, 0.2f);
-                    Shapes.Part(PrimitiveType.Capsule, "Flower Petal", top + new Vector3(0f, 0.04f, 0f), new Vector3(0.022f, 0.05f, 0.022f), LavenderPurple, plant, false, 0.3f);
+                    Vector3 top = new Vector3((i - 2) * 0.017f, height * (0.62f - Mathf.Abs(i - 2) * 0.05f), (i % 2 - 0.5f) * 0.02f);
+                    green.AddTube(new[] { new Vector3((i - 2) * 0.004f, 0f, 0f), top }, 0.003f, 0.002f);
+                    for (int ring = 0; ring < 6; ring++)
+                        for (int n = 0; n < 5; n++)
+                        {
+                            Vector3 outward = PlantSculpture.Direction(n * 72f + ring * 36f);
+                            petals.AddDome(top + Vector3.up * ring * 0.013f + outward * 0.004f, (outward + Vector3.up * 0.6f).normalized, 0.006f * (1f - ring * 0.09f), 0.009f * (1f - ring * 0.09f));
+                        }
                 }
+                petalColor = LavenderPurple;
                 break;
             case Seedling.Marigold:
-                // A round, fluffy orange pompom
-                Shapes.Part(PrimitiveType.Sphere, "Flower Petal", head + new Vector3(0f, 0.03f, 0f), new Vector3(0.075f, 0.065f, 0.075f), MarigoldOrange, plant, false, 0.2f);
-                Shapes.Part(PrimitiveType.Sphere, "Flower Petal", head + new Vector3(0f, 0.05f, 0f), new Vector3(0.05f, 0.04f, 0.05f), MarigoldOrange * 1.08f, plant, false, 0.2f);
+                // A round, fluffy orange pompom: rings of wavy petals, flat outside and standing up in the middle
+                for (int ring = 0; ring < 5; ring++)
+                    for (int i = 0; i < 11 - ring; i++)
+                        petals.AddCurvedLeaf(head + Vector3.up * ring * 0.005f, i * 360f / (11 - ring) + ring * 17f, 5f + ring * 17f, 35f + ring * 15f, 0.043f - ring * 0.003f, 0.012f, 0.75f, 0.6f, 0.3f, 0.25f, 5, 5, i);
+                petalColor = MarigoldOrange;
                 break;
             default:
                 // A small white daisy with a yellow middle
-                for (int i = 0; i < 8; i++)
-                {
-                    Quaternion turn = Quaternion.Euler(0f, 0f, i * 45f);
-                    Shapes.Part(PrimitiveType.Sphere, "Flower Petal", head + turn * new Vector3(0f, 0.022f, 0f) + new Vector3(0f, 0.02f, -0.005f), new Vector3(0.014f, 0.03f, 0.006f), Color.white, turn.eulerAngles, plant, false, 0.3f);
-                }
-                Shapes.Part(PrimitiveType.Sphere, "Flower Middle", head + new Vector3(0f, 0.02f, -0.008f), new Vector3(0.02f, 0.02f, 0.01f), DaisyYellow, plant, false, 0.3f);
+                AddFacingPetals(petals, head + new Vector3(0f, 0.02f, -0.005f), 13, 0f, 0.038f, 0.006f, -2f);
+                middle.AddDome(head + new Vector3(0f, 0.02f, -0.006f), Vector3.back, 0.011f, 0.007f);
+                green.AddTube(PlantSculpture.Arch(head, head + new Vector3(0f, 0.022f, 0.006f), head + new Vector3(0f, 0.02f, -0.004f)), 0.005f, 0.004f, 7);
+                petalColor = Color.white;
                 break;
         }
+
+        green.Place("Plant Leaves", Vector3.zero, flower == Seedling.Lavender ? Stem : LeafGreen, plant, 0.2f);
+        petals.Place("Flower Petal", Vector3.zero, petalColor, plant, 0.3f);
+        if (!middle.IsEmpty) middle.Place("Flower Middle", Vector3.zero, middleColor, plant, 0.3f);
+    }
+
+    // A ring of petals on a flower that looks forward (-Z). lean = how far the petals bend forward (degrees)
+    static void AddFacingPetals(PlantSculpture petals, Vector3 middle, int count, float turn, float length, float halfWidth, float lean)
+    {
+        Quaternion forward = Quaternion.FromToRotation(Vector3.up, Vector3.back);
+        for (int i = 0; i < count; i++)
+            petals.AddPetal(middle, forward * Quaternion.Euler(-lean, turn + i * 360f / count, 0f), length, halfWidth, false);
     }
 
     // The flower's picture on its marker stick (flat, in the marker's own space, around "at")

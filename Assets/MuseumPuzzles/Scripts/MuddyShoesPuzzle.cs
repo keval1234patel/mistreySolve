@@ -81,11 +81,7 @@ public class MuddyShoesPuzzle : MuseumPuzzle
         Transform clue = ClueAt("Clue - Muddy Plant Pot", MuseumBuilder.CafeTableB, new Vector3(0.8f, 0.6f, 0.8f));
         Shapes.Part(PrimitiveType.Cylinder, "Plant Pot", new Vector3(0.05f, 0.09f, 0f), new Vector3(0.2f, 0.09f, 0.2f), new Color(0.8f, 0.45f, 0.3f), clue, false, 0.3f);
         Shapes.Part(PrimitiveType.Cylinder, "Pot Soil", new Vector3(0.05f, 0.18f, 0f), new Vector3(0.18f, 0.01f, 0.18f), Mud, clue, false, 0.1f);
-        for (int i = 0; i < 6; i++)
-        {
-            Quaternion turn = Quaternion.Euler(-35f, i * 60f, 0f);
-            Shapes.Part(PrimitiveType.Sphere, "Plant Leaf", new Vector3(0.05f, 0.2f, 0f) + turn * Vector3.up * 0.12f, new Vector3(0.06f, 0.2f, 0.02f), new Color(0.25f, 0.6f, 0.25f), turn.eulerAngles, clue, false, 0.3f);
-        }
+        PlacePlants.BuildLeafyPlant("Plant Leaf", clue, new Vector3(0.05f, 0.185f, 0f), 0.22f, 0.15f, 26, 0.019f, new Color(0.2f, 0.48f, 0.2f), 6);
         SchoolProps.Blobs(clue, new Vector3(0.05f, 0.01f, 0f), new Vector3(0.22f, 0f, 0.22f), 12, 0.04f, Mud, 0.3f, 33);
         Transform tag = SchoolProps.OnSurface(clue, "Pot Tag", new Vector3(0.05f, 0.1f, -0.105f), Vector3.back);
         Shapes.Part(PrimitiveType.Cube, "Tag Paper", new Vector3(0f, 0f, 0.001f), new Vector3(0.17f, 0.07f, 0.003f), Color.white, tag, false, 0.1f);

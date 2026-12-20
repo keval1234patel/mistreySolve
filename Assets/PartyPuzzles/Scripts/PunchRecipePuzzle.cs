@@ -178,8 +178,7 @@ public class PunchRecipePuzzle : PartyPuzzle
                     Shapes.Part(PrimitiveType.Sphere, "Bubble Glass", Quaternion.Euler(0f, i * 45f, 0f) * new Vector3(0.07f, (i % 3 - 1) * height * 0.3f, 0f), Vector3.one * 0.012f, Color.white, layer, false, 0.9f);
                 break;
             case Ingredient.Mint:
-                for (int i = 0; i < 4; i++)
-                    Shapes.Part(PrimitiveType.Sphere, "Mint Leaves", Quaternion.Euler(0f, i * 90f, 0f) * new Vector3(0.04f, height / 2f, 0f), new Vector3(0.05f, 0.008f, 0.03f), new Color(0.25f, 0.65f, 0.25f), new Vector3(0f, i * 90f, 0f), layer, false, 0.4f);
+                PlacePlants.BuildLooseMint(layer, height / 2f + 0.002f, 0.07f, 5, new Color(0.25f, 0.65f, 0.25f));
                 break;
         }
     }
@@ -258,8 +257,7 @@ public class PunchRecipePuzzle : PartyPuzzle
                 return new Vector3(0.08f, 0.29f, 0.08f);
             default: // a small pot of fresh mint
                 Shapes.Part(PrimitiveType.Cylinder, "Plant Pot", new Vector3(0f, -0.04f, 0f), new Vector3(0.09f, 0.035f, 0.09f), new Color(0.76f, 0.42f, 0.26f), p, false, 0.2f);
-                for (int i = 0; i < 6; i++)
-                    Shapes.Part(PrimitiveType.Sphere, "Mint Leaves", Quaternion.Euler(0f, i * 60f, 0f) * new Vector3(0.025f, 0.01f + (i % 2) * 0.025f, 0f), new Vector3(0.045f, 0.02f, 0.03f), new Color(0.3f, 0.7f, 0.3f), new Vector3(0f, i * 60f, 20f), p, false, 0.4f);
+                PlacePlants.BuildMint(p, new Vector3(0f, -0.006f, 0f), 0.065f, 0.06f, new Color(0.26f, 0.62f, 0.24f), 5);
                 return new Vector3(0.12f, 0.12f, 0.12f);
         }
     }

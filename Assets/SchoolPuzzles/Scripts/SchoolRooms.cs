@@ -267,8 +267,7 @@ public static partial class SchoolBuilder
     static void SmallPlant(Transform parent, Vector3 position)
     {
         Shapes.Part(PrimitiveType.Cylinder, "Small Pot", position + new Vector3(0f, 0.06f, 0f), new Vector3(0.12f, 0.06f, 0.12f), new Color(0.75f, 0.38f, 0.22f), parent, false, 0.2f);
-        for (int i = 0; i < 4; i++)
-            Shapes.Part(PrimitiveType.Sphere, "Small Leaves", position + new Vector3(Mathf.Cos(i * 1.6f) * 0.04f, 0.16f + i * 0.02f, Mathf.Sin(i * 1.6f) * 0.04f), new Vector3(0.09f, 0.08f, 0.09f), Leaves, parent, false, 0.15f);
+        PlacePlants.BuildLeafyPlant("Small Leaves", parent, position + new Vector3(0f, 0.115f, 0f), 0.11f, 0.08f, 18, 0.012f, Leaves, 11);
     }
 
     // A ceiling fan with three spinning blades

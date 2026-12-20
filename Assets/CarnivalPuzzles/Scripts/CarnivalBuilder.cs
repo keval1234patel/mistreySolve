@@ -281,8 +281,8 @@ public static partial class CarnivalBuilder
             Vector3 spot = new Vector3(Mathf.Cos(angle) * distance, 0f, 5f + Mathf.Sin(angle) * distance);
             float size = Rand(0.9f, 1.4f);
             if (Mathf.Abs(spot.x) < 12f && spot.z < 0f) continue; // keep the way to the entrance arch clear
-            Shapes.Part(PrimitiveType.Cylinder, "Tree Trunk", spot + new Vector3(0f, 1.2f * size, 0f), new Vector3(0.35f, 1.2f, 0.35f) * size, new Color(0.15f, 0.11f, 0.08f), around, false, 0.05f);
-            Shapes.Part(PrimitiveType.Sphere, "Tree Leaves", spot + new Vector3(0f, 3.6f * size, 0f), new Vector3(3.2f, 3.6f, 3.2f) * size, DarkTree * Rand(0.85f, 1.2f), around, false, 0.05f);
+            PlacePlants.BuildTrunk(around, spot, 3.2f * size, 0.9f * size, new Color(0.15f, 0.11f, 0.08f), i * 50f);
+            PlacePlants.BuildFarCrown(around, spot + new Vector3(0f, 3.6f * size, 0f), new Vector3(3.3f, 3.7f, 3.3f) * size, DarkTree * Rand(0.85f, 1.2f), i * 50f);
         }
         for (int i = 0; i < 7; i++) // low dark hills on the horizon
         {

@@ -158,8 +158,7 @@ public class FeedingTimePuzzle : ZooPuzzle
                 ZooProps.Bananas(bucket, new Vector3(0f, 0.31f, -0.05f), 3);
                 break;
             case "LEAVES":
-                for (int i = 0; i < 5; i++)
-                    Shapes.Part(PrimitiveType.Sphere, "Leaf", new Vector3(Mathf.Cos(i * 1.3f) * 0.07f, 0.3f + (i % 2) * 0.02f, Mathf.Sin(i * 1.3f) * 0.07f), new Vector3(0.1f, 0.03f, 0.06f), new Color(0.3f, 0.65f, 0.25f), new Vector3(0f, i * 40f, 0f), bucket, false, 0.2f);
+                PlacePlants.BuildLeafHeap("Leaf", bucket, new Vector3(0f, 0.285f, 0f), 0.15f, 34, 0.1f, new Color(0.25f, 0.55f, 0.2f), 14);
                 break;
             default: // hay
                 for (int i = 0; i < 9; i++)

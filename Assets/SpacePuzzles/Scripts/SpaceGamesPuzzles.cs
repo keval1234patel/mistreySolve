@@ -54,7 +54,7 @@ public class SpaceHelperPuzzle : SpacePuzzle
 
         FindGames.AddDelivery(scene.game, task, BuildTablet(SpaceBuilder.TelescopeSpot + new Vector3(0.5f, 0.006f, -0.5f)), "the mission tablet", new Vector3(0.28f, 0.1f, 0.32f),
             toAsha, asha, "My mission tablet! Now I can plan today's space walk. Thank you!", "The tablet is on the floor by the telescope.");
-        FindGames.AddDelivery(scene.game, task, BuildGoggles(new Vector3(-13.25f, 0.62f, -1.6f)), "the safety goggles", new Vector3(0.22f, 0.12f, 0.16f),
+        FindGames.AddDelivery(scene.game, task, BuildGoggles(SpaceBuilder.GogglesSpot), "the safety goggles", new Vector3(0.22f, 0.12f, 0.16f),
             toOsei, osei, "My goggles! Safety first in the science lab. Thank you!", "The goggles are on the bottom shelf in the space garden.");
         FindGames.AddDelivery(scene.game, task, FindGameProps.Book(SpaceBuilder.MissionTableTop + new Vector3(0.5f, 0f, -0.45f), 30f, new Color(0.85f, 0.3f, 0.2f), "Delivery - recipe book"), "the recipe book", new Vector3(0.28f, 0.1f, 0.22f),
             toMarco, marco, "My recipe book! Now I can make my famous space curry. Grazie!", "The recipe book is on the round mission table.");

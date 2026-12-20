@@ -110,6 +110,13 @@ public static class GardenBuilder
     static System.Random random;
     static float Rand(float min, float max) => min + (float)random.NextDouble() * (max - min);
 
+    // Take a number of random numbers without using them. The plants (GardenPlants) have their own random numbers,
+    // but the rest of the garden must stay exactly where it is: so the numbers the old plants used are still taken.
+    static void SkipNumbers(int count)
+    {
+        for (int i = 0; i < count; i++) random.NextDouble();
+    }
+
     // Build the garden and suspects, then let the puzzle add its own props, dialogue and clues
     public static void Build(GameManager game, Puzzle puzzle)
     {
@@ -371,13 +378,8 @@ public static class GardenBuilder
         Shapes.Glow(lanternGlass, new Color(0.4f, 0.35f, 0.2f));
 
         // A climbing plant growing up the wall between the door and the east window
-        for (int i = 0; i < 9; i++)
-        {
-            Vector3 spot = new Vector3(2.1f + Rand(-0.35f, 0.35f), 0.3f + i * 0.28f, faceZ + 0.08f);
-            Color leaf = LeafGreen * Rand(0.8f, 1.15f);
-            leaf.a = 1f;
-            Shapes.Part(PrimitiveType.Sphere, "Climbing Leaves", spot, new Vector3(Rand(0.35f, 0.5f), Rand(0.3f, 0.4f), 0.15f), leaf, house, false, 0.1f);
-        }
+        GardenPlants.BuildClimber(house, new Vector3(2.1f, 0f, faceZ + 0.01f), 2.9f, 0.5f);
+        SkipNumbers(36);
     }
 
     // One house window: white frame, a dark glass that reflects the sky, a cross bar and a sill
@@ -392,12 +394,7 @@ public static class GardenBuilder
 
         // A window box of red flowers under the sill
         Shapes.Part(PrimitiveType.Cube, "Window Box", centre + new Vector3(0f, -0.75f, 0.15f), new Vector3(1.2f, 0.18f, 0.2f), DarkWood, parent, false);
-        for (int i = 0; i < 7; i++)
-        {
-            Vector3 spot = centre + new Vector3(-0.5f + i * 0.17f, -0.6f, 0.15f);
-            Shapes.Part(PrimitiveType.Sphere, "Window Box Leaves", spot, new Vector3(0.16f, 0.1f, 0.14f), LeafGreen, parent, false);
-            Shapes.Part(PrimitiveType.Sphere, "Window Box Flower", spot + new Vector3(0.02f, 0.05f, 0.03f), Vector3.one * 0.06f, new Color(0.9f, 0.15f, 0.2f), parent, false, 0.3f);
-        }
+        GardenPlants.BuildFlowerClump("Window Box Leaves", parent, centre + new Vector3(0f, -0.64f, 0.2f), new Vector3(0.58f, 0.12f, 0.1f), 190, 0.042f, 34, 0.027f, new Color(0.9f, 0.12f, 0.17f), 71);
     }
 
     // ================= Fences =================
@@ -520,7 +517,7 @@ public static class GardenBuilder
         Gnome = BuildGnome(null, GnomeSpot, -90f); // faces west, towards the lawn
     }
 
-    // One tulip: a stem, two long leaves and a cup-shaped flower made of three petals
+    // One tulip: a stem, long curved leaves and a cup-shaped flower of six petals
     static Transform BuildTulip(Transform parent, Vector3 position, Color flowerColor)
     {
         Transform tulip = new GameObject("Tulip").transform;
@@ -530,17 +527,7 @@ public static class GardenBuilder
         float height = Rand(0.9f, 1.1f);
         tulip.localScale = Vector3.one * height;
 
-        Shapes.Part(PrimitiveType.Cylinder, "Stem", new Vector3(0f, 0.17f, 0f), new Vector3(0.012f, 0.17f, 0.012f), LeafGreen, tulip, false);
-        for (int side = -1; side <= 1; side += 2)
-            Shapes.Part(PrimitiveType.Sphere, "Tulip Leaf", new Vector3(side * 0.025f, 0.1f, 0f), new Vector3(0.045f, 0.2f, 0.012f), LeafGreen * 1.1f, new Vector3(0f, 0f, side * -18f), tulip, false, 0.3f);
-
-        // The flower: a cup with three petal tips around it
-        Shapes.Part(PrimitiveType.Sphere, "Flower Cup", new Vector3(0f, 0.37f, 0f), new Vector3(0.055f, 0.075f, 0.055f), flowerColor, tulip, false, 0.35f);
-        for (int p = 0; p < 3; p++)
-        {
-            Vector3 dir = Quaternion.Euler(0f, p * 120f, 0f) * Vector3.forward;
-            Shapes.Part(PrimitiveType.Sphere, "Petal", new Vector3(0f, 0.385f, 0f) + dir * 0.02f, new Vector3(0.035f, 0.07f, 0.02f), flowerColor * 0.95f, Quaternion.LookRotation(dir).eulerAngles, tulip, false, 0.35f);
-        }
+        GardenPlants.BuildTulip(tulip, Tulips.Count, flowerColor);
         return tulip;
     }
 
@@ -638,47 +625,28 @@ public static class GardenBuilder
             for (int i = 0; i < 4; i++)
                 BuildStrawberryPlant(bed, new Vector3(c.x - 1.45f + i * 0.4f, VegBedSoilTop, c.z - 0.35f + row * 0.7f));
 
-        // Lettuces: 2 rows of 3, made of layers of pale green leaves
+        // Lettuces: 2 rows of 3, with rings of wavy leaves
         for (int row = 0; row < 2; row++)
             for (int i = 0; i < 3; i++)
-                BuildLettuce(bed, new Vector3(c.x + 0.45f + i * 0.45f, VegBedSoilTop, c.z - 0.35f + row * 0.7f));
+                GardenPlants.BuildLettuce(bed, new Vector3(c.x + 0.45f + i * 0.45f, VegBedSoilTop, c.z - 0.35f + row * 0.7f), 10 + row * 3 + i);
 
         // A small label stick at the end of the strawberry rows
         Shapes.Part(PrimitiveType.Cube, "Plant Label", new Vector3(c.x - 1.7f, VegBedSoilTop + 0.08f, c.z - 0.6f), new Vector3(0.05f, 0.16f, 0.01f), Color.white, bed, false);
     }
 
-    // One strawberry plant: a clump of toothed green leaves with red berries hanging at the edge
+    // One strawberry plant (see StrawberryPlants). Its random numbers are kept separate, so the plants can
+    // change without moving anything else: exactly 18 numbers are taken here, or the rest of the garden shifts.
     static void BuildStrawberryPlant(Transform parent, Vector3 position)
     {
-        for (int i = 0; i < 6; i++)
-        {
-            Vector3 dir = Quaternion.Euler(0f, i * 60f + Rand(-10f, 10f), 0f) * Vector3.forward;
-            Shapes.Part(PrimitiveType.Sphere, "Strawberry Leaf", position + dir * 0.07f + Vector3.up * 0.06f, new Vector3(0.09f, 0.03f, 0.08f), LeafGreen * Rand(0.95f, 1.2f), new Vector3(Rand(-25f, -10f), i * 60f, 0f), parent, false, 0.3f);
-        }
-        for (int b = 0; b < 3; b++)
-        {
-            Vector3 dir = Quaternion.Euler(0f, b * 120f + 30f, 0f) * Vector3.forward;
-            Vector3 berry = position + dir * 0.12f + Vector3.up * 0.025f;
-            Shapes.Part(PrimitiveType.Sphere, "Strawberry", berry, new Vector3(0.032f, 0.042f, 0.032f), new Color(0.85f, 0.08f, 0.1f), new Vector3(15f, 0f, 0f), StrawberryFruit, false, 0.6f);
-            Shapes.Part(PrimitiveType.Cylinder, "Strawberry Top", berry + Vector3.up * 0.02f, new Vector3(0.028f, 0.004f, 0.028f), LeafGreen, StrawberryFruit, false);
-        }
-    }
-
-    // One lettuce: layers of round pale leaves
-    static void BuildLettuce(Transform parent, Vector3 position)
-    {
-        Color lettuce = new Color(0.55f, 0.78f, 0.35f);
-        Shapes.Part(PrimitiveType.Sphere, "Lettuce Heart", position + Vector3.up * 0.07f, new Vector3(0.14f, 0.12f, 0.14f), lettuce * 1.1f, parent, false, 0.35f);
-        for (int i = 0; i < 6; i++)
-        {
-            Vector3 dir = Quaternion.Euler(0f, i * 60f, 0f) * Vector3.forward;
-            Shapes.Part(PrimitiveType.Sphere, "Lettuce Leaf", position + dir * 0.08f + Vector3.up * 0.05f, new Vector3(0.13f, 0.06f, 0.1f), lettuce, new Vector3(-30f, i * 60f, 0f), parent, false, 0.35f);
-        }
+        const int NumbersTaken = 18;
+        int seed = (int)Rand(0f, 1000000f);
+        SkipNumbers(NumbersTaken - 1);
+        StrawberryPlants.Build(parent, StrawberryFruit, position, seed);
     }
 
     // ================= Pumpkin patch =================
 
-    // A ground-level patch in the north-east corner with big pumpkin leaves, curly vines,
+    // A ground-level patch in the north-east corner with two pumpkin plants on long vines,
     // two small pumpkins and Dad's GIANT prize pumpkin with its sign
     static void BuildPumpkinPatch()
     {
@@ -686,23 +654,9 @@ public static class GardenBuilder
         Vector3 c = PumpkinPatchCentre;
         Shapes.Part(PrimitiveType.Cube, "Patch Soil", c + Vector3.up * (BedSoilTop / 2f), new Vector3(2.5f, BedSoilTop, 3.2f), Soil, patch, false, MatteShine);
 
-        // Big round leaves spread over the patch
-        for (int i = 0; i < 16; i++)
-        {
-            Vector3 spot = c + new Vector3(Rand(-1.1f, 1.1f), BedSoilTop + Rand(0.06f, 0.18f), Rand(-1.45f, 1.45f));
-            if (Vector3.Distance(new Vector3(spot.x, 0f, spot.z), new Vector3(PrizePumpkinSpot.x, 0f, PrizePumpkinSpot.z)) < 0.6f) continue;
-            Color leaf = DeepLeaf * Rand(0.95f, 1.3f);
-            leaf.a = 1f;
-            Shapes.Part(PrimitiveType.Sphere, "Pumpkin Leaf", spot, new Vector3(Rand(0.3f, 0.42f), 0.03f, Rand(0.28f, 0.38f)), leaf, new Vector3(Rand(-20f, 20f), Rand(0f, 360f), 0f), patch, false, 0.25f);
-            Shapes.Part(PrimitiveType.Cylinder, "Leaf Stalk", spot + Vector3.down * 0.06f, new Vector3(0.015f, 0.06f, 0.015f), LeafGreen, patch, false);
-        }
-
-        // Curly vines along the soil
-        for (int i = 0; i < 6; i++)
-        {
-            Vector3 spot = c + new Vector3(Rand(-1f, 1f), BedSoilTop + 0.015f, Rand(-1.3f, 1.3f));
-            Shapes.Part(PrimitiveType.Cylinder, "Vine", spot, new Vector3(0.02f, 0.4f, 0.02f), LeafGreen * 0.9f, new Vector3(90f, Rand(0f, 360f), 0f), patch, false);
-        }
+        // Two pumpkin plants: creeping vines with big leaves, yellow flowers and curly tendrils
+        GardenPlants.BuildPumpkinVines(patch, c + Vector3.up * BedSoilTop);
+        SkipNumbers(126);
 
         // Two small pumpkins
         BuildPumpkin(patch, c + new Vector3(-0.8f, BedSoilTop, -1.1f), 0.28f);
@@ -922,9 +876,9 @@ public static class GardenBuilder
 
         // Lily pads and one pink water-lily flower
         Vector3[] pads = { new Vector3(-0.5f, 0f, 0.3f), new Vector3(0.3f, 0f, -0.4f), new Vector3(0.9f, 0f, 0.6f), new Vector3(-0.2f, 0f, -0.1f) };
-        foreach (Vector3 pad in pads)
-            Shapes.Part(PrimitiveType.Cylinder, "Lily Pad", c + pad + Vector3.up * 0.031f, new Vector3(0.26f, 0.003f, 0.24f), new Color(0.25f, 0.5f, 0.2f), pond, false, 0.5f);
-        Shapes.Part(PrimitiveType.Sphere, "Water Lily", c + pads[0] + Vector3.up * 0.05f, new Vector3(0.08f, 0.04f, 0.08f), new Color(0.98f, 0.7f, 0.8f), pond, false, 0.4f);
+        for (int i = 0; i < pads.Length; i++)
+            GardenPlants.BuildLilyPad(pond, c + pads[i] + Vector3.up * 0.033f, 0.12f + i % 2 * 0.02f, i * 100f);
+        GardenPlants.BuildWaterLily(pond, c + pads[0] + Vector3.up * 0.036f);
 
         // Goldfish swimming just under the surface
         Vector3[] fish = { new Vector3(0.1f, 0f, 0.5f), new Vector3(-0.7f, 0f, -0.3f), new Vector3(0.6f, 0f, 0.1f), new Vector3(1.0f, 0f, 0.9f) };
@@ -943,11 +897,11 @@ public static class GardenBuilder
         for (int i = 0; i < 12; i++)
         {
             float h = Rand(0.5f, 0.9f);
-            Vector3 spot = reeds + new Vector3(Rand(-0.25f, 0.25f), h / 2f, Rand(-0.2f, 0.2f));
-            Shapes.Part(PrimitiveType.Cylinder, "Reed", spot, new Vector3(0.015f, h / 2f, 0.015f), LeafGreen * 1.1f, new Vector3(Rand(-8f, 8f), 0f, Rand(-8f, 8f)), pond, false);
+            Vector3 spot = reeds + new Vector3(Rand(-0.25f, 0.25f), 0f, Rand(-0.2f, 0.2f));
+            GardenPlants.BuildReed(pond, spot, h, new Vector3(Rand(-8f, 8f), i * 67f, Rand(-8f, 8f)));
         }
         for (int i = 0; i < 2; i++)
-            Shapes.Part(PrimitiveType.Capsule, "Bulrush", reeds + new Vector3(i * 0.15f - 0.05f, 0.9f, 0f), new Vector3(0.04f, 0.08f, 0.04f), new Color(0.35f, 0.22f, 0.12f), pond, false);
+            GardenPlants.BuildBulrush(pond, reeds + new Vector3(i * 0.15f - 0.05f, 0f, 0f), 0.95f - i * 0.1f);
 
         // Invisible wall so the player walks round the pond, not into it
         Shapes.Part(PrimitiveType.Cube, "Pond Blocker", c + new Vector3(0.2f, 0.3f, 0.15f), new Vector3(2.6f, 0.6f, 2f), Color.clear, pond).GetComponent<Renderer>().enabled = false;
@@ -1023,12 +977,8 @@ public static class GardenBuilder
         Color terracotta = new Color(0.75f, 0.4f, 0.25f);
         Shapes.Part(PrimitiveType.Cylinder, "Pot", new Vector3(0f, 0.22f, 0f), new Vector3(0.45f, 0.22f, 0.45f), terracotta, pot, true, 0.2f);
         Shapes.Part(PrimitiveType.Cylinder, "Pot Rim", new Vector3(0f, 0.44f, 0f), new Vector3(0.5f, 0.03f, 0.5f), terracotta * 0.9f, pot, false, 0.2f);
-        Shapes.Part(PrimitiveType.Sphere, "Pot Leaves", new Vector3(0f, 0.58f, 0f), new Vector3(0.55f, 0.35f, 0.55f), LeafGreen, pot, false, 0.15f);
-        for (int i = 0; i < 9; i++)
-        {
-            Vector3 dir = Quaternion.Euler(Rand(-70f, -20f), i * 40f, 0f) * Vector3.forward;
-            Shapes.Part(PrimitiveType.Sphere, "Pot Flower", new Vector3(0f, 0.58f, 0f) + dir * 0.26f, Vector3.one * 0.07f, flowerColor, pot, false, 0.3f);
-        }
+        GardenPlants.BuildFlowerClump("Pot Leaves", pot, new Vector3(0f, 0.55f, 0f), new Vector3(0.27f, 0.2f, 0.27f), 130, 0.05f, 24, 0.036f, flowerColor, 72);
+        SkipNumbers(9);
     }
 
     // ================= Tap and hose =================
@@ -1077,24 +1027,23 @@ public static class GardenBuilder
         foreach (Vector3 spot in bushes) BuildBush(null, spot, Rand(0.9f, 1.2f));
     }
 
-    // A tree with a thick trunk, a few branches and a big leafy crown made of many green balls
-    public static void BuildTree(Vector3 position, float size)
+    // A tree with a thick trunk, a few branches and a big leafy crown made of many balls of leaves
+    public static void BuildTree(Vector3 position, float size, bool farAway = false)
     {
         Transform tree = new GameObject("Tree").transform;
         tree.position = position;
         tree.localScale = Vector3.one * size;
 
-        Shapes.Part(PrimitiveType.Cylinder, "Trunk", new Vector3(0f, 1.3f, 0f), new Vector3(0.38f, 1.3f, 0.38f), Bark, tree, true, 0.05f);
-        Shapes.Part(PrimitiveType.Cylinder, "Trunk Base", new Vector3(0f, 0.15f, 0f), new Vector3(0.55f, 0.15f, 0.55f), Bark * 0.9f, tree, false, 0.05f);
-        for (int i = 0; i < 4; i++)
-            Shapes.Part(PrimitiveType.Cylinder, "Branch", new Vector3(0f, 2.6f, 0f) + Quaternion.Euler(0f, i * 90f + 20f, 0f) * new Vector3(0f, 0f, 0.5f), new Vector3(0.14f, 0.7f, 0.14f), Bark, Quaternion.Euler(0f, i * 90f + 20f, 0f).eulerAngles + new Vector3(40f, 0f, 0f), tree, false, 0.05f);
+        // The solid trunk (you can't walk through it) is hidden inside the natural one
+        Shapes.Part(PrimitiveType.Cylinder, "Trunk", new Vector3(0f, 1.3f, 0f), new Vector3(0.38f, 1.3f, 0.38f), Bark, tree, true, 0.05f).GetComponent<Renderer>().enabled = false;
+        GardenPlants.BuildTreeWood(tree, Bark);
 
         for (int i = 0; i < 14; i++)
         {
             Vector3 spot = new Vector3(Rand(-1.6f, 1.6f), Rand(3.1f, 4.6f), Rand(-1.6f, 1.6f));
             float s = Rand(1.3f, 2f);
             Color leaf = Color.Lerp(DeepLeaf, LeafGreen, Rand(0f, 1f));
-            Shapes.Part(PrimitiveType.Sphere, "Tree Leaves", spot, new Vector3(s, s * 0.8f, s), leaf, tree, false, 0.1f);
+            GardenPlants.BuildLeafyBall("Tree Leaves", farAway ? GardenPlants.FarTreeBall : GardenPlants.TreeBall, tree, spot, new Vector3(s, s * 0.8f, s), leaf, i * 75f);
         }
     }
 
@@ -1103,13 +1052,12 @@ public static class GardenBuilder
     {
         Transform tree = new GameObject("Birch Tree").transform;
         tree.position = position;
-        Shapes.Part(PrimitiveType.Cylinder, "Birch Trunk", new Vector3(0f, 2f, 0f), new Vector3(0.18f, 2f, 0.18f), new Color(0.92f, 0.9f, 0.86f), tree, true, 0.15f);
-        for (int i = 0; i < 8; i++)
-            Shapes.Part(PrimitiveType.Cube, "Birch Mark", new Vector3(0f, 0.4f + i * 0.45f, 0f), new Vector3(0.185f, 0.03f, 0.1f), new Color(0.15f, 0.15f, 0.15f), new Vector3(0f, i * 50f, 0f), tree, false);
+        Shapes.Part(PrimitiveType.Cylinder, "Birch Trunk", new Vector3(0f, 2f, 0f), new Vector3(0.18f, 2f, 0.18f), Color.white, tree, true, 0.15f).GetComponent<Renderer>().enabled = false;
+        GardenPlants.BuildBirchWood(tree, new Color(0.92f, 0.9f, 0.86f), new Color(0.15f, 0.15f, 0.15f));
         for (int i = 0; i < 9; i++)
         {
             Vector3 spot = new Vector3(Rand(-0.9f, 0.9f), Rand(3.2f, 5f), Rand(-0.9f, 0.9f));
-            Shapes.Part(PrimitiveType.Sphere, "Birch Leaves", spot, Vector3.one * Rand(0.9f, 1.3f), new Color(0.45f, 0.65f, 0.25f), tree, false, 0.1f);
+            GardenPlants.BuildLeafyBall("Birch Leaves", GardenPlants.TreeBall, tree, spot, Vector3.one * Rand(0.9f, 1.3f), new Color(0.4f, 0.58f, 0.2f), i * 75f);
         }
     }
 
@@ -1124,7 +1072,7 @@ public static class GardenBuilder
             Vector3 spot = new Vector3(Rand(-0.45f, 0.45f), Rand(0.35f, 0.75f), Rand(-0.3f, 0.3f)) * size;
             float s = Rand(0.6f, 0.9f) * size;
             Color leaf = Color.Lerp(DeepLeaf, LeafGreen, Rand(0.2f, 0.9f));
-            Shapes.Part(PrimitiveType.Sphere, "Bush Leaves", spot, new Vector3(s, s * 0.85f, s), leaf, bush, false, 0.1f);
+            GardenPlants.BuildLeafyBall("Bush Leaves", GardenPlants.BushBall, bush, spot, new Vector3(s, s * 0.85f, s), leaf, i * 75f);
         }
         return bush;
     }
@@ -1165,6 +1113,9 @@ public static class GardenBuilder
         Transform details = new GameObject("Lawn Details").transform;
 
         // Tufts of longer grass where the lawnmower can't reach: close to the fences
+        // (all the tufts and daisies are joined into a few shapes, so they are quick to draw)
+        System.Random plantRandom = new System.Random(88);
+        PlantSculpture darkGrass = new PlantSculpture(), lightGrass = new PlantSculpture();
         int placed = 0;
         for (int tries = 0; tries < 900 && placed < 150; tries++)
         {
@@ -1172,30 +1123,24 @@ public static class GardenBuilder
             float z = Rand(-3.5f, MaxZ - 0.15f);
             bool nearFence = x < MinX + 0.8f || x > MaxX - 0.8f || z > MaxZ - 0.8f;
             if (!nearFence || !IsOpenLawn(x, z)) continue;
-            BuildGrassTuft(details, new Vector3(x, 0f, z));
+            GardenPlants.AddGrassTuft(darkGrass, lightGrass, new Vector3(x, 0f, z), plantRandom);
+            SkipNumbers(28);
             placed++;
         }
+        darkGrass.Place("Grass Tufts", Vector3.zero, GrassBlade, details, 0.1f);
+        lightGrass.Place("Grass Tufts", Vector3.zero, GrassBlade * 1.25f, details, 0.1f);
 
         // Little white daisies dotted about the lawn
+        PlantSculpture daisyGreen = new PlantSculpture(), daisyPetals = new PlantSculpture(), daisyMiddles = new PlantSculpture();
         for (int i = 0; i < 45; i++)
         {
             float x = Rand(MinX + 0.5f, MaxX - 0.5f), z = Rand(-3.4f, MaxZ - 0.5f);
             if (!IsOpenLawn(x, z)) continue;
-            Shapes.Part(PrimitiveType.Cylinder, "Daisy", new Vector3(x, 0.012f, z), new Vector3(0.035f, 0.002f, 0.035f), Color.white, details, false, 0.2f);
-            Shapes.Part(PrimitiveType.Cylinder, "Daisy Middle", new Vector3(x, 0.014f, z), new Vector3(0.012f, 0.002f, 0.012f), new Color(1f, 0.85f, 0.1f), details, false, 0.2f);
+            GardenPlants.AddDaisy(daisyGreen, daisyPetals, daisyMiddles, new Vector3(x, 0.005f, z), plantRandom);
         }
-    }
-
-    // A small tuft of thin grass blades sticking up at different angles
-    static void BuildGrassTuft(Transform parent, Vector3 position)
-    {
-        for (int i = 0; i < 4; i++)
-        {
-            float h = Rand(0.07f, 0.14f);
-            Color blade = GrassBlade * Rand(0.85f, 1.2f);
-            blade.a = 1f;
-            Shapes.Part(PrimitiveType.Cube, "Grass Blade", position + new Vector3(Rand(-0.04f, 0.04f), h / 2f, Rand(-0.04f, 0.04f)), new Vector3(0.012f, h, 0.004f), blade, new Vector3(Rand(-25f, 25f), Rand(0f, 180f), Rand(-25f, 25f)), parent, false, 0.1f);
-        }
+        daisyGreen.Place("Daisy Leaves", Vector3.zero, GrassBlade, details, 0.1f);
+        daisyPetals.Place("Daisies", Vector3.zero, Color.white, details, 0.2f);
+        daisyMiddles.Place("Daisy Middles", Vector3.zero, new Color(1f, 0.85f, 0.1f), details, 0.2f);
     }
 
     // Tall trees in the neighbours' gardens and a neighbour's roof, seen over the fences
@@ -1207,7 +1152,7 @@ public static class GardenBuilder
             new Vector3(-11f, 0f, 7f), new Vector3(-11.5f, 0f, 0f), new Vector3(-10.5f, 0f, -5f),
             new Vector3(11f, 0f, 8f), new Vector3(11.5f, 0f, 1.5f), new Vector3(10.5f, 0f, -4f),
         };
-        foreach (Vector3 spot in trees) BuildTree(spot, Rand(1.1f, 1.5f));
+        foreach (Vector3 spot in trees) BuildTree(spot, Rand(1.1f, 1.5f), true);
 
         // The neighbour's house behind the north fence: wall and a dark roof
         Transform house = new GameObject("Neighbour's House").transform;
