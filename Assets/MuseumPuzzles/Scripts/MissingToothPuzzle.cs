@@ -36,7 +36,7 @@ public class MissingToothPuzzle : MuseumPuzzle
     public override CastSpot[] Cast => new[]
     {
         new CastSpot(MuseumPeople.Das, AtEastBench),
-        NinaAtDesk,
+        new CastSpot(MuseumPeople.Nina, AtInfoDesk), // beside her desk, not behind it: the desk would hide her clipboard
         new CastSpot(MuseumPeople.Dad, AtCafeCounter),
         new CastSpot(MuseumPeople.Rohan, AtKnight),
     };

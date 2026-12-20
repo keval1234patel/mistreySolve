@@ -240,12 +240,89 @@ def change_pitch(samples, pitch):
     return numpy.interp(old_positions, numpy.arange(len(samples)), samples).astype(numpy.float32)
 
 
+# ---------- Sounds that are not words: "Shhh" and "Mmm" ----------
+# Kokoro reads these out as letters ("S, H, H, H" and "M, M, M"), so they are made in another way.
+SHHH = re.compile(r"\b[Ss][Hh]{2,}\b[.,!]*\s*")      # "Shhh! " or "shh, "
+SHHH_SECONDS = 0.6
+PAUSE_AFTER_SHHH = 0.2
+PAUSE_BEFORE_SHHH = 0.3
+SHHH_LOUDNESS = 0.35                                   # compared with the loudest part of the character's speech
+MMM = re.compile(r"\b[Mm]{2,}\b")
+MMM_SOUND = "m\u02c8\u02d0\u02d0"                      # one long "m" (in Kokoro's sound letters)
+
+
+# A long, soft "Shhh" in this character's own voice: take the "sh" from a sentence full of them, and hold it
+# (Kokoro can't hold it by itself: it adds a vowel, like "shuh")
+def make_shhh(kokoro, style, speed, lang):
+    samples, sample_rate = kokoro.create("Show me the shiny shoe shop.", voice=style, speed=speed, lang=lang)
+    size = int(sample_rate * 0.02)
+    window = numpy.hanning(size)
+    pitches = numpy.fft.rfftfreq(size, 1 / sample_rate)
+    frames = [numpy.abs(numpy.fft.rfft(samples[start:start + size] * window)) ** 2
+              for start in range(0, len(samples) - size, size // 2)]
+    frames = [power for power in frames if power.sum() > 0.002 * max(f.sum() for f in frames)]   # no silence
+
+    # The "sh" parts are hissy (mostly high sounds); the vowels are much lower
+    hiss = [(power * pitches).sum() / power.sum() for power in frames]
+    hush = [power / power.sum() for power, high in zip(frames, hiss) if 3500 < high < 7000]
+    if not hush:
+        raise ValueError("no 'sh' sound found in this voice")
+    colour = numpy.sqrt(numpy.mean(hush, axis=0))      # what this voice's "sh" sounds like
+
+    # Soft noise with that same colour, fading in quickly and out slowly (the same every time it is made)
+    count = int(sample_rate * SHHH_SECONDS)
+    noise = numpy.fft.rfft(numpy.random.default_rng(1).standard_normal(count))
+    noise *= numpy.interp(numpy.fft.rfftfreq(count, 1 / sample_rate), pitches, colour)
+    shhh = numpy.fft.irfft(noise, count)
+    time = numpy.arange(count) / sample_rate
+    shhh *= numpy.clip(time / 0.06, 0, 1) * numpy.clip((SHHH_SECONDS - time) / 0.22, 0, 1)
+    return (shhh / numpy.max(numpy.abs(shhh))).astype(numpy.float32), sample_rate
+
+
+# Say some words; a "Mmm" in them is said as one long "m"
+def say_words(kokoro, text, style, speed, lang):
+    if not MMM.search(text):
+        return kokoro.create(text, voice=style, speed=speed, lang=lang)
+    sounds = ""
+    at = 0
+    for mmm in MMM.finditer(text):
+        before = text[at:mmm.start()].strip()
+        if before:
+            sounds += kokoro.tokenizer.phonemize(before, lang) + " "
+        sounds += MMM_SOUND
+        at = mmm.end()
+    rest = text[at:]
+    comma = re.match(r"[.,!?]*", rest).group(0)        # keep the pause right after the "Mmm"
+    sounds += comma + " " + kokoro.tokenizer.phonemize(rest[len(comma):].strip(), lang)
+    return kokoro.create(sounds, voice=style, speed=speed, lang=lang, is_phonemes=True)
+
+
+# Say a whole line: the words as usual, with a real "Shhh" wherever the line has one
+def say_line(kokoro, text, style, speed, lang):
+    if not SHHH.search(text):
+        return say_words(kokoro, text, style, speed, lang)
+    shhh, sample_rate = make_shhh(kokoro, style, speed, lang)
+    words = [say_words(kokoro, part, style, speed, lang)[0] if part.strip() else None for part in SHHH.split(text)]
+    loudest = max((numpy.max(numpy.abs(w)) for w in words if w is not None), default=1.0)
+
+    def pause(seconds):
+        return numpy.zeros(int(sample_rate * seconds), dtype=numpy.float32)
+
+    pieces = []
+    for i, spoken in enumerate(words):
+        if i > 0:
+            pieces += ([pause(PAUSE_BEFORE_SHHH)] if pieces else []) + [shhh * loudest * SHHH_LOUDNESS, pause(PAUSE_AFTER_SHHH)]
+        if spoken is not None:
+            pieces.append(spoken)
+    return numpy.concatenate(pieces), sample_rate
+
+
 # Speak one line with a character's voice and save it as a 16-bit .wav file
 def speak_line(kokoro, character_voice, text, path):
     pitch = character_voice["pitch"]
     # Raising the pitch also speeds the voice up, so Kokoro speaks a little slower first to make up for it
-    samples, sample_rate = kokoro.create(text_to_speak(text), voice=voice_style(kokoro, character_voice["voice"]),
-                                         speed=character_voice["speed"] / pitch, lang=character_voice["lang"])
+    samples, sample_rate = say_line(kokoro, text_to_speak(text), voice_style(kokoro, character_voice["voice"]),
+                                    character_voice["speed"] / pitch, character_voice["lang"])
     samples = change_pitch(samples, pitch)
 
     loudest = numpy.max(numpy.abs(samples))

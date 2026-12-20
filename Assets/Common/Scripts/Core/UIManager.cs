@@ -419,6 +419,37 @@ public class UIManager : MonoBehaviour
         return scroll;
     }
 
+    // ---------- Lists that open where the player was last ----------
+    // When the mysteries or a puzzle list opens, it is scrolled so the last one played is in the middle.
+    // This takes a few frames, because the sizes are only known once the list has been drawn.
+    const int FramesToPlaceList = 3;
+    int placeListFrames = FramesToPlaceList; // > 0: the list on this screen still has to be put in place
+    float lastPlayedMiddle;                  // how far down the list the last one played is
+
+    // Call just after drawing the list's item number "index"
+    void MarkLastPlayed(int index, int lastPlayed)
+    {
+        if (placeListFrames > 0 && index == lastPlayed && Event.current.type == EventType.Repaint)
+            lastPlayedMiddle = GUILayoutUtility.GetLastRect().center.y;
+    }
+
+    // Call just after the last thing in the list, before EndScrollView: how tall the whole list is
+    float listContentHeight;
+    void MeasureList()
+    {
+        if (Event.current.type == EventType.Repaint) listContentHeight = GUILayoutUtility.GetLastRect().yMax;
+    }
+
+    // Call just after EndScrollView: scroll to the last one played (but never past the end of the list)
+    void PlaceList(ref Vector2 scroll)
+    {
+        if (placeListFrames <= 0 || Event.current.type != EventType.Repaint) return;
+        if (fingerIsDragging) { placeListFrames = 0; return; } // the player is scrolling already
+        placeListFrames--;
+        float shown = GUILayoutUtility.GetLastRect().height;
+        scroll.y = Mathf.Clamp(lastPlayedMiddle - shown / 2f, 0f, Mathf.Max(0f, listContentHeight - shown));
+    }
+
     // Call just after GUILayout.EndScrollView: remember where the list is on the screen
     void RememberListArea(int list)
     {
@@ -1164,6 +1195,7 @@ public class UIManager : MonoBehaviour
             popupScroll = Vector2.zero;
             fitExtra.Clear(); // every popup measures again how tall it must be
             scrollPopupToEndFrames = 0;
+            placeListFrames = FramesToPlaceList; // a list opens where the player was last
             popupScrollState = game.State;
             popupScrollLeaveBox = confirmLeave;
         }
@@ -1240,14 +1272,19 @@ public class UIManager : MonoBehaviour
         float listRoom = area.height - categoryHeaderBottom - 4f;
         if (categoryHeaderBottom > 0f && listRoom > 50f) BeginPopupScroll(GUILayout.MaxHeight(listRoom));
         else BeginPopupScroll();
+        int lastCategory = GameManager.LastCategoryIndex;
         for (int i = 0; i < PuzzleLibrary.Categories.Length; i++)
         {
-            if (DrawCategoryCard(PuzzleLibrary.Categories[i], area.width - CategoryScrollbarRoom)) game.ChooseCategory(i);
+            bool chosen = DrawCategoryCard(PuzzleLibrary.Categories[i], area.width - CategoryScrollbarRoom);
+            MarkLastPlayed(i, lastCategory);
+            if (chosen) game.ChooseCategory(i);
             GUILayout.Space(12);
         }
         // At the end of the list (not a fixed footer), so the cards get that room
         GUILayout.Label("More places to investigate are coming soon!", hintFoundText);
+        MeasureList();
         EndPopupScroll();
+        PlaceList(ref popupScroll);
 
         GUILayout.EndArea();
     }
@@ -1490,12 +1527,16 @@ public class UIManager : MonoBehaviour
 
         // The rows scroll if there are more puzzles than fit on the screen
         puzzleListScroll = GUILayout.BeginScrollView(ScrollWithFinger(ListPuzzles, puzzleListScroll));
+        int lastPuzzle = GameManager.LastPuzzleIndex(category);
         for (int i = 0; i < category.Count; i++)
         {
             DrawPuzzleRow(game, category, i, area.width - ScrollBarRoom);
+            MarkLastPlayed(i, lastPuzzle);
             GUILayout.Space(8);
         }
+        MeasureList();
         GUILayout.EndScrollView();
+        PlaceList(ref puzzleListScroll);
         RememberListArea(ListPuzzles);
 
         GUILayout.Space(10);

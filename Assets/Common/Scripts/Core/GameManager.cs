@@ -488,10 +488,12 @@ public class GameManager : MonoBehaviour
         {
             PuzzleIndex = chosenPuzzleIndex;
             CurrentPuzzle = CurrentCategory.Puzzles[PuzzleIndex];
+            RememberLastPlace(CurrentCategory, PuzzleIndex); // the lists open here next time
         }
         State = GameState.Story;
 
         CurrentCategory.BuildPlace(this, CurrentPuzzle); // create room, suspects, player and this puzzle's clues
+        EasyTapAreas.Apply();                            // small clues get a bigger click area, so they are easy to tap
 
         // Finishing touches: real textures, reflections, the camera's look, moving leaves and birds, sounds and music
         PlaceFinisher.Finish(this, CurrentCategory);
@@ -548,8 +550,28 @@ public class GameManager : MonoBehaviour
     {
         chosenCategoryIndex = categoryIndex;
         CurrentCategory = PuzzleLibrary.Categories[categoryIndex];
+        RememberLastPlace(CurrentCategory, NoChoice);
         State = GameState.ChoosePuzzle;
     }
+
+    // ---------- Where the player was last (so the lists open there, and nobody has to scroll down again) ----------
+    const string LastCategoryKey = "LastCategory";    // the Id of the last category opened
+    const string LastPuzzleKey = "LastPuzzle_";       // + a category's Id: the last puzzle played in it
+
+    static void RememberLastPlace(PuzzleCategory category, int puzzleIndex)
+    {
+        PlayerPrefs.SetString(LastCategoryKey, category.Id);
+        if (puzzleIndex != NoChoice) PlayerPrefs.SetInt(LastPuzzleKey + category.Id, puzzleIndex);
+        PlayerPrefs.Save();
+    }
+
+    // The last category opened (the first one for a new player)
+    public static int LastCategoryIndex =>
+        Mathf.Max(0, System.Array.FindIndex(PuzzleLibrary.Categories, c => c.Id == PlayerPrefs.GetString(LastCategoryKey, "")));
+
+    // The last puzzle played in a category (none yet: the next one to solve)
+    public static int LastPuzzleIndex(PuzzleCategory category) =>
+        Mathf.Clamp(PlayerPrefs.GetInt(LastPuzzleKey + category.Id, category.NextPuzzleIndex), 0, category.Count - 1);
 
     // Called by the puzzle list (and the Next puzzle button): build that puzzle.
     // Locked puzzles are ignored, so a puzzle can only be played after the one before it is solved.
