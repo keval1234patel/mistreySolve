@@ -172,7 +172,7 @@ public class CarouselLightsPuzzle : CarnivalPuzzle
     // Where a bulb sits on the board (in the board's own space; -Z is towards the viewer)
     static Vector3 BulbSpot(int row, int index) => new Vector3(-(BulbsPerRow - 1) * BulbGap / 2f + index * BulbGap, RowHeights[row], -0.03f);
 
-    // One gap: an empty grey socket (it glows while the player holds a bulb), where a bulb of the right colour fits
+    // One gap: an empty grey socket (it glows softly), where a bulb of the right colour fits
     static PutBackOutline BuildGap(PutBackTask task, Transform board, int row, int index)
     {
         Vector3 spot = BulbSpot(row, index);

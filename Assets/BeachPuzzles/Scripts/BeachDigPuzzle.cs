@@ -146,7 +146,7 @@ public class BeachDigPuzzle : BeachPuzzle
         SchoolProps.Write(sign, label, Vector2.zero, 0.17f, Color.white);
     }
 
-    // One square of the grid: a faint patch of sand (it glows while the player holds a flag) that takes its flag
+    // One square of the grid: a faint patch of sand (it glows softly) that takes its flag
     static PutBackOutline BuildSquare(PutBackTask task, int row, int column, string name)
     {
         Vector3 centre = SquareCentre(row, column);

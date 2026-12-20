@@ -20,7 +20,9 @@ public class KitchenHidingHuntPuzzle : Puzzle
         new TrailProps.Clue { place = "next to the plant", spot = new Vector3(4.0f, 0f, -4.0f), yaw = 45f,
             riddle = "Note 3: Next, look ON TOP of the fridge!",
             hint = "Look on the floor next to the big plant's pot." },
-        new TrailProps.Clue { place = "on top of the fridge", spot = new Vector3(-4.45f, 2.0f, -2.5f), yaw = 90f,
+        // At the very front edge: the fridge is taller than the player, so further back its own edge hides the note
+        // from close by, and it could be seen from across the room but never clicked
+        new TrailProps.Clue { place = "on top of the fridge", spot = new Vector3(-4.06f, 2.0f, -2.5f), yaw = 90f,
             riddle = "Note 4: Look INSIDE the fruit bowl!",
             hint = "Step back and look up at the top of the fridge!" },
         new TrailProps.Clue { place = "inside the fruit bowl", spot = new Vector3(-4.55f, 1.0f, 2.75f), yaw = 90f,

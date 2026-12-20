@@ -5,14 +5,15 @@ using UnityEngine;
 //   - in "Put It Back!" it is a painted outline (silhouette) on the tool board, for exactly one tool
 //   - in "Pack Away the Shopping!" it is a storage place (the fridge, the fruit bowl...) for several things
 // Clicking it while holding an item tries to put that item here (PutBackTask checks if it belongs).
-// While the player holds something, every place that still has room glows softly, so they know where they CAN put it.
-// The glow never picks out the right place (not even after hints), so the player still matches each item themselves.
+// Every place glows softly all the time - empty hands or not, full or not - so the places are easy to spot.
+// Because they all glow the same, the glow never gives away the answer (if full places stopped glowing, the last
+// ones still glowing would be the answer), so the player matches each item themselves.
 // A place can have a door or lid that pops open for a moment when something goes in.
 [RequireComponent(typeof(BoxCollider))]
 public class PutBackOutline : Interactable
 {
     // ---------- Glow ----------
-    static readonly Color SoftGlow = new Color(0.25f, 0.23f, 0.18f);      // "you can put something here"
+    static readonly Color SoftGlow = new Color(0.25f, 0.23f, 0.18f);      // "things are kept here"
     const float PulsesPerSecond = 1.2f;
 
     // ---------- The door "pop" ----------
@@ -81,7 +82,6 @@ public class PutBackOutline : Interactable
             IsFilled = true;
             area.enabled = false;
             promptText = "";
-            SetGlow(Color.black);
         }
     }
 
@@ -101,13 +101,13 @@ public class PutBackOutline : Interactable
             door.localRotation = doorShut * Quaternion.Euler(doorOpenTurn * open);
         }
 
+        // The same soft glow on every place, always (also when it is full): it never gives away the right one
+        float pulse = 0.5f + 0.5f * Mathf.Sin(Time.time * PulsesPerSecond * Mathf.PI * 2f);
+        SetGlow(SoftGlow * pulse);
+
         if (IsFilled) return;
         PutBackItem held = task.Held;
         promptText = held != null ? string.Format(holdingPrompt, held.itemName) : emptyHandsPrompt;
-
-        if (held == null) { SetGlow(Color.black); return; }
-        float pulse = 0.5f + 0.5f * Mathf.Sin(Time.time * PulsesPerSecond * Mathf.PI * 2f);
-        SetGlow(SoftGlow * pulse); // the same soft glow on every free place: it never gives away the right one
     }
 
     void SetGlow(Color colour)

@@ -90,7 +90,7 @@ public class FeedingTimePuzzle : ZooPuzzle
                 : "Read the sign on the food stand!";
     }
 
-    // One food stand: a little wooden table with a sign. The sign glows when the right bucket is held near it.
+    // One food stand: a little wooden table with a sign. The sign glows softly, like the others.
     static PutBackOutline BuildStand(PutBackTask task, Food f)
     {
         Transform stand = new GameObject("Food Stand - " + f.animal).transform;

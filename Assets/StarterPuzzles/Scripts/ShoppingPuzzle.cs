@@ -206,7 +206,7 @@ public class ShoppingPuzzle : Puzzle
     // ---------- Labels: a coloured sign with a little picture and a word ----------
     enum Icon { Snowflake, Snowflakes, Apple, Box, Loaf }
 
-    // Make a label facing "outward", and return its sign (it glows while the player holds something)
+    // Make a label facing "outward", and return its sign (it glows softly)
     static readonly Vector2 LabelSize = new Vector2(0.34f, 0.12f);
     static Renderer Label(Transform parent, string name, Vector3 spot, Vector3 outward, string words, Color colour, Icon icon)
     {

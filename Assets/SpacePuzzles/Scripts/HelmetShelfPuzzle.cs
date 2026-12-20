@@ -94,7 +94,7 @@ public class HelmetShelfPuzzle : SpacePuzzle
     // The middle of painted spot number "index" on the helmet shelf
     static Vector3 SpotCentre(int index) => new Vector3(2.4f + index * SpotGap, SpaceBuilder.HelmetShelfY, SpaceBuilder.HelmetShelfZ);
 
-    // One painted spot on the helmet shelf: it glows when the right helmet is held near it
+    // One painted spot on the helmet shelf: it glows softly, like the other spots
     static PutBackOutline BuildSpot(PutBackTask task, HelmetInfo h, int index)
     {
         Vector3 centre = SpotCentre(index);

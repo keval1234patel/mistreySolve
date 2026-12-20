@@ -108,7 +108,7 @@ public class ToyLineUpPuzzle : ZooPuzzle
         SchoolProps.Write(sign, "1 = TALLEST      4 = SHORTEST", Vector2.zero, 0.13f, new Color(0.7f, 0.15f, 0.1f));
     }
 
-    // One numbered spot on the stand: a painted square that glows when the right toy is held near it
+    // One numbered spot on the stand: a painted square that glows softly, like the other spots
     static PutBackOutline BuildSpot(PutBackTask task, int index)
     {
         Vector3 centre = SpotCentre(index);

@@ -101,7 +101,7 @@ public class LuggageTrolleyPuzzle : RailwayPuzzle
         return RailwayBuilder.TrolleySpot + new Vector3(x, RailwayBuilder.TrolleyDeckY, z);
     }
 
-    // One painted square on the trolley's deck: it glows when the right bag is held near it
+    // One painted square on the trolley's deck: it glows softly, like the other squares
     static PutBackOutline BuildSquare(PutBackTask task, Bag bag, int index)
     {
         Vector3 centre = SquareCentre(index);

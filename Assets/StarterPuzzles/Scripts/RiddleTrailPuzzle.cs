@@ -17,7 +17,8 @@ public class RiddleTrailPuzzle : Puzzle
         new TrailProps.Clue { place = "below the clock", spot = new Vector3(0f, 0f, 4.55f), yaw = 0f,
             riddle = "Riddle 2: I'm full of stories, but I can't say a word. I stand by the window - look on my very top!",
             hint = "Riddle 1 is the clock by the garden door. Look on the floor under it." },
-        new TrailProps.Clue { place = "the top of the bookshelf", spot = new Vector3(4.65f, 1.83f, 1.8f), yaw = 90f,
+        // At the very front edge, so the shelf (taller than the player's eyes) doesn't hide the note from close by
+        new TrailProps.Clue { place = "the top of the bookshelf", spot = new Vector3(4.53f, 1.83f, 1.8f), yaw = 90f,
             riddle = "Riddle 3: I'm cold inside and covered in magnets. Look on the floor at my feet!",
             hint = "Riddle 2 is the bookshelf. The note is on top." },
         new TrailProps.Clue { place = "the fridge", spot = new Vector3(-3.85f, 0f, -2.6f), yaw = 90f,
