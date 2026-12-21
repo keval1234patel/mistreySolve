@@ -25,6 +25,8 @@ public class PutBackOutline : Interactable
     public Renderer[] paint;                        // the parts that glow (a painted outline, or a label)
     public PutBackTask task;
     public string placeName = "here";               // e.g. "the fridge" (used in messages)
+    // While holding something made of parts. On a phone " (R)" is dropped: the glowing "Take apart" button is next to it
+    const string TakeApartFirstPrompt = "First take {0} apart (R)";
     public string holdingPrompt = "Hang {0} here";  // the prompt while holding an item ({0} = the item's name)
     public string emptyHandsPrompt = "What belongs here?";  // the prompt with empty hands
     public string emptyHandsText = "Something belongs here. Find it, then click here!"; // the message when clicked with empty hands
@@ -107,7 +109,11 @@ public class PutBackOutline : Interactable
 
         if (IsFilled) return;
         PutBackItem held = task.Held;
-        promptText = held != null ? string.Format(holdingPrompt, held.itemName) : emptyHandsPrompt;
+        // Something made of parts (a jar with its lid) goes in no place until it is taken apart: say that first
+        bool mustTakeApart = held != null && held.splitsInto != null && held.splitsInto.Length > 0;
+        promptText = held == null ? emptyHandsPrompt
+                   : mustTakeApart ? string.Format(TakeApartFirstPrompt, held.itemName)
+                   : string.Format(holdingPrompt, held.itemName);
     }
 
     void SetGlow(Color colour)

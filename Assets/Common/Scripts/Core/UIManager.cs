@@ -577,8 +577,25 @@ public class UIManager : MonoBehaviour
         float w = Screen.width, h = Screen.height;
         Rect r = new Rect(w * 0.76f, h * 0.45f, w * 0.22f, TapHeight);
         IsAButton(r);
-        if (GUI.Button(r, "Take apart", topBarButton)) task.TakeApartFromButton();
+
+        // A soft gold glow that comes and goes, so the player sees it straight away
+        float pulse = 0.5f + 0.5f * Mathf.Sin(Time.time * TakeApartPulsesPerSecond * Mathf.PI * 2f);
+        DrawPanel(r, Color.Lerp(PanelColor, TakeApartGlow, pulse));
+        if (takeApartText == null)
+        {
+            takeApartText = new GUIStyle(topBarButton) { fontStyle = FontStyle.Bold };
+            foreach (GUIStyleState state in new[] { takeApartText.normal, takeApartText.hover, takeApartText.active, takeApartText.focused })
+            {
+                state.background = null;
+                state.textColor = Color.white;
+            }
+        }
+        if (GUI.Button(r, "Take apart", takeApartText)) task.TakeApartFromButton();
     }
+
+    static readonly Color TakeApartGlow = new Color(0.85f, 0.6f, 0.1f, 1f); // warm gold inside, at the brightest
+    const float TakeApartPulsesPerSecond = 0.8f;
+    GUIStyle takeApartText; // white bold words on the glowing panel
 
     // A round magnifier button on the right: tap to look closer, tap again to look normally
     Rect ZoomButtonRect()

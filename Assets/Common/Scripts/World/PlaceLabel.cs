@@ -12,10 +12,17 @@ public static class PlaceLabel
     public static Transform Make(Transform parent, string name, Vector3 spot, Vector3 outward, string words, Color colour,
         Vector2 size, float letterHeight, out Renderer plate)
     {
+        return Make(parent, name, spot, outward, words, colour, size, letterHeight, Color.white, out plate);
+    }
+
+    // The same sign with words in a chosen colour (dark words on a bright yellow sign are easier to read)
+    public static Transform Make(Transform parent, string name, Vector3 spot, Vector3 outward, string words, Color colour,
+        Vector2 size, float letterHeight, Color wordsColour, out Renderer plate)
+    {
         Transform sign = SchoolProps.OnSurface(parent, name, spot, outward);
         GameObject board = Shapes.Part(PrimitiveType.Cube, "Label Sign Paint", new Vector3(0f, 0f, PlateThickness / 2f),
             new Vector3(size.x, size.y, PlateThickness), colour, sign, false, 0.3f);
-        SchoolProps.Write(sign, words, new Vector2(size.x * 0.12f, 0f), letterHeight, Color.white);
+        SchoolProps.Write(sign, words, new Vector2(size.x * 0.12f, 0f), letterHeight, wordsColour);
         plate = board.GetComponent<Renderer>();
         return sign;
     }

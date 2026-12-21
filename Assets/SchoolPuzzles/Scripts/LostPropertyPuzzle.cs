@@ -25,6 +25,9 @@ public class LostPropertyPuzzle : SchoolPuzzle
     const float CubbyBottom = F + 0.12f;
     static readonly Color CubbyWood = new Color(0.82f, 0.68f, 0.48f);
     static readonly Vector2 LabelSize = new Vector2(0.7f, 0.13f);
+    const int YellowOwner = 2;                                               // Aarav (LostThings.ColourWords[2] is YELLOW)
+    static readonly Color BrightYellow = new Color(1f, 0.85f, 0.1f);         // a clear sunny yellow, also in the shade
+    static readonly Color DarkBrownWords = new Color(0.3f, 0.2f, 0.05f);
 
     // Each lost thing: where the wind blew it (its middle), how it lies, and its hint
     struct BlownThing
@@ -125,12 +128,17 @@ public class LostPropertyPuzzle : SchoolPuzzle
 
         // A coloured stripe along the back inside, and the name label above
         Color colour = LostThings.OwnerColours[owner];
+        // Yellow made darker turns olive green in the shade by the wall: Aarav's yellow stays bright, with dark words
+        bool yellow = owner == YellowOwner;
+        Color plateColour = yellow ? BrightYellow : colour * 0.85f;
+        Color wordsColour = yellow ? DarkBrownWords : Color.white;
+        if (yellow) colour = BrightYellow;
         Shapes.Part(PrimitiveType.Cube, "Cubby Stripe Paint", new Vector3(CubbyDepth / 2f - 0.022f, CubbyHeight * 0.6f, 0f), new Vector3(0.004f, 0.08f, CubbyWidth - 0.04f), colour, cubby, false, 0.3f);
         Transform sign = PlaceLabel.Make(cubby, "Cubby Label", new Vector3(-CubbyDepth / 2f - 0.002f, CubbyHeight + 0.1f, 0f), Vector3.left,
-            LostThings.Owners[owner].ToUpper(), colour * 0.85f, LabelSize, 0.07f, out Renderer plate);
+            LostThings.Owners[owner].ToUpper(), plateColour, LabelSize, 0.07f, wordsColour, out Renderer plate);
         Vector3 icon = PlaceLabel.IconSpot(LabelSize);
         Shapes.Part(PrimitiveType.Cylinder, "Label Initial Paint", icon, new Vector3(0.09f, 0.002f, 0.09f), Color.white, new Vector3(90f, 0f, 0f), sign, false, 0.3f);
-        SchoolProps.Write(sign, LostThings.Owners[owner].Substring(0, 1), new Vector2(icon.x, icon.y), 0.06f, colour * 0.8f).transform.localPosition += new Vector3(0f, 0f, -0.003f);
+        SchoolProps.Write(sign, LostThings.Owners[owner].Substring(0, 1), new Vector2(icon.x, icon.y), 0.06f, yellow ? DarkBrownWords : colour * 0.8f).transform.localPosition += new Vector3(0f, 0f, -0.003f);
 
         PutBackOutline place = new GameObject("Place - " + LostThings.Owners[owner] + "'s cubby").AddComponent<PutBackOutline>();
         place.transform.position = c + new Vector3(0f, CubbyHeight / 2f, 0f);
