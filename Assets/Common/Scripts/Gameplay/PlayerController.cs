@@ -151,6 +151,8 @@ public class PlayerController : MonoBehaviour
     float walkStopDistance;
     Interactable walkFor;     // what to talk to / inspect when the walk ends (null = just walk)
     Vector3 walkForPoint;     // the spot on it that was tapped
+    bool walkToThing;         // walking to a person or thing (they must be able to see it at the end), not to a floor spot
+    Vector3 Feet => transform.position + controller.center + Vector3.down * (controller.height / 2f);
     Vector3 stuckCheckPosition;
     float stuckCheckTime;
     int stuckCheckFrame;
@@ -182,21 +184,23 @@ public class PlayerController : MonoBehaviour
             // Far away: walk up to them first
             SuspectNPC person = tapped as SuspectNPC;
             SuspectNPC wearer = person == null ? hit.collider.GetComponentInParent<SuspectNPC>() : null;
-            if (person != null) StartWalk(person.transform.position, StopNearPerson, person, hit.collider.bounds.center);
-            else if (wearer != null) StartWalk(wearer.transform.position, StopNearPerson, tapped, hit.collider.bounds.center); // a clue on someone (cake on a hoodie): walk up to them, then inspect it
-            else StartWalk(hit.point, StopNearThing, tapped, hit.collider.bounds.center);
+            if (person != null) StartWalk(person.transform.position, StopNearPerson, person, hit.collider.bounds.center, true);
+            else if (wearer != null) StartWalk(wearer.transform.position, StopNearPerson, tapped, hit.collider.bounds.center, true); // a clue on someone (cake on a hoodie): walk up to them, then inspect it
+            else StartWalk(hit.point, StopNearThing, tapped, hit.collider.bounds.center, true);
             return;
         }
 
         // The floor (or a wall or a piece of furniture): walk there
         Vector3 spot = hit.point;
         if (hit.normal.y < FloorNormal) spot += new Vector3(hit.normal.x, 0f, hit.normal.z).normalized * InFrontOfWall;
-        StartWalk(spot, StopOnFloor, null, spot);
+        StartWalk(spot, StopOnFloor, null, spot, false);
     }
 
-    void StartWalk(Vector3 target, float stopDistance, Interactable thing, Vector3 thingPoint)
+    // toThing = the walk is to a person or thing (at thingPoint), not just to a spot on the floor
+    void StartWalk(Vector3 target, float stopDistance, Interactable thing, Vector3 thingPoint, bool toThing)
     {
         walking = true;
+        walkToThing = toThing;
         lookAtSparkleWhenDone = false; // a new walk (GoToSparkle sets it again after this)
         walkTarget = target;
         walkStopDistance = stopDistance;
@@ -207,11 +211,12 @@ public class PlayerController : MonoBehaviour
         stuckCheckFrame = Time.frameCount;
 
         // The way there, around furniture (no route found: straight there, as before)
-        WalkPaths.TryRoute(transform.position, target, route);
+        if (toThing) WalkPaths.TryRouteToSee(transform.position, target, thingPoint, route); // never behind a wall
+        else WalkPaths.TryRoute(transform.position, target, route);
         routeIndex = 0;
 
         // A small gold ring on the floor shows where they are going
-        Vector3 feet = transform.position + controller.center + Vector3.down * (controller.height / 2f);
+        Vector3 feet = Feet;
         WalkMarker.Show(new Vector3(target.x, thing == null ? Mathf.Max(feet.y, target.y) : feet.y, target.z));
     }
 
@@ -221,7 +226,8 @@ public class PlayerController : MonoBehaviour
         Vector3 to = walkTarget - transform.position;
         to.y = 0f;
         float distance = to.magnitude;
-        if (distance <= walkStopDistance) { EndWalk(); return Vector3.zero; }
+        // Near enough (but not if a wall is in between: then go on round to the door)
+        if (distance <= walkStopDistance && (!walkToThing || route.Count == 0 || WalkPaths.CanSee(Feet, walkForPoint))) { EndWalk(); return Vector3.zero; }
 
         // Blocked by something (a table, a wall)? Stop instead of pushing against it
         // (also a few frames must pass, so one slow frame on a busy phone doesn't count as being stuck)
@@ -235,7 +241,7 @@ public class PlayerController : MonoBehaviour
 
         // Following a route round the furniture: head for the next corner (the last corner is the end of the way)
         Vector3 heading = to;
-        float left = distance - walkStopDistance;
+        float left = Mathf.Max(0f, distance - walkStopDistance);
         while (routeIndex < route.Count)
         {
             Vector3 toCorner = route[routeIndex] - transform.position;
@@ -272,16 +278,38 @@ public class PlayerController : MonoBehaviour
         Vector3 standAt = person != null ? person.transform.position : point;
         Vector3 flat = standAt - transform.position;
         flat.y = 0f;
-        if (flat.magnitude <= AlreadyNearSparkle)
+        if (flat.magnitude <= AlreadyNearSparkle && WalkPaths.CanSee(Feet, point)) // (not through a wall)
         {
             walking = false;
             WalkMarker.Hide();
             StartCloseUp(point, false); // close already: just turn to it
             return;
         }
-        StartWalk(standAt, person != null ? StopNearPerson : StopNearThing, null, point);
+        StartWalk(standAt, person != null ? StopNearPerson : StopNearThing, null, point, true);
         lookAtSparkleWhenDone = true;
         sparklePoint = point;
+    }
+
+    // The "... has something NEW to say" sign was tapped: walk to that person and talk to them (the same as tapping
+    // on them, but from anywhere, even another room)
+    public void GoToPerson(SuspectNPC person)
+    {
+        GameManager game = GameManager.Instance;
+        if (controller == null || person == null || game == null || !game.CanPlayerAct) return;
+        closeUp = false; // still looking closely at a clue: stop that and go
+
+        Collider body = person.GetComponent<Collider>();
+        Vector3 point = body != null ? body.bounds.center : person.transform.position + Vector3.up;
+        Vector3 flat = person.transform.position - transform.position;
+        flat.y = 0f;
+        if (flat.magnitude <= AlreadyNearSparkle && WalkPaths.CanSee(Feet, point))
+        {
+            walking = false;
+            WalkMarker.Hide();
+            UseThing(game, person, point); // next to them already
+            return;
+        }
+        StartWalk(person.transform.position, StopNearPerson, person, point, true);
     }
 
     // The walk is over: talk to the person / inspect the thing that was tapped (if it was a person or thing)

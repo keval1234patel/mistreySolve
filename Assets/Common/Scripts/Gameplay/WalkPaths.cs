@@ -49,6 +49,11 @@ public static class WalkPaths
         settings.agentClimb = Mathf.Max(0.1f, body.stepOffset);
         settings.agentSlope = body.slopeLimit;
 
+        // A finer floor map than usual (6 squares across the player's half width, not 3): otherwise narrow gaps the
+        // player does fit through (between the staff room's chairs and the wall) count as closed
+        settings.overrideVoxelSize = true;
+        settings.voxelSize = settings.agentRadius / 6f;
+
         // Worked out in the background, so a big place (the beach) doesn't make a slow phone stop for a moment.
         // Until it is ready, a tap walks in a straight line.
         data = new NavMeshData(settings.agentTypeID);
@@ -79,6 +84,55 @@ public static class WalkPaths
         if (!NavMesh.CalculatePath(start.position, end.position, NavMesh.AllAreas, path)) return false;
         if (path.status == NavMeshPathStatus.PathInvalid || path.corners.Length < 2) return false;
         for (int i = 1; i < path.corners.Length; i++) corners.Add(path.corners[i]); // the first corner is where we stand
+        return true;
+    }
+
+    // ---------- A route to a thing the player must be able to SEE at the end ----------
+    // The nearest floor to a thing can be on the other side of a wall (the next room!). So the route to a thing ends
+    // where nothing is in the way of looking at it, if there is such a spot.
+    const float EyeHeight = 1.6f;
+    const float NearThing = 0.1f;        // something this close to the thing is what it lies on or in: not in the way
+    const float FirstRing = 0.5f, RingStep = 0.4f, LastRing = 2.9f; // look for a spot in rings round the thing
+    const int SpotsPerRing = 16;
+    const float SnapSpot = 0.25f;
+
+    // Like TryRoute, but to a place from where "thing" can be seen (or the same route as TryRoute if there is none)
+    public static bool TryRouteToSee(Vector3 from, Vector3 to, Vector3 thing, List<Vector3> corners)
+    {
+        bool found = TryRoute(from, to, corners);
+        if (!found || CanSee(corners[corners.Count - 1], thing)) return found;
+
+        if (!NavMesh.SamplePosition(from, out NavMeshHit start, SnapToFloor, NavMesh.AllAreas)) return found;
+        for (float ring = FirstRing; ring <= LastRing; ring += RingStep)
+            for (int i = 0; i < SpotsPerRing; i++)
+            {
+                float angle = i * Mathf.PI * 2f / SpotsPerRing;
+                Vector3 spot = new Vector3(thing.x + Mathf.Cos(angle) * ring, start.position.y, thing.z + Mathf.Sin(angle) * ring);
+                if (!NavMesh.SamplePosition(spot, out NavMeshHit floor, SnapSpot, NavMesh.AllAreas)) continue;
+                if (!CanSee(floor.position, thing)) continue;
+                if (!NavMesh.CalculatePath(start.position, floor.position, NavMesh.AllAreas, path)) continue;
+                if (path.status != NavMeshPathStatus.PathComplete || path.corners.Length < 2) continue;
+                corners.Clear();
+                for (int k = 1; k < path.corners.Length; k++) corners.Add(path.corners[k]);
+                return true;
+            }
+        return found;
+    }
+
+    // Can someone standing here look at this point, with no wall or furniture in the way? (People and clues don't count)
+    static readonly RaycastHit[] inTheWay = new RaycastHit[16];
+    public static bool CanSee(Vector3 feet, Vector3 point)
+    {
+        Vector3 eye = feet + Vector3.up * EyeHeight;
+        Vector3 look = point - eye;
+        int count = Physics.RaycastNonAlloc(eye, look.normalized, inTheWay, look.magnitude, ~0, QueryTriggerInteraction.Ignore);
+        for (int i = 0; i < count; i++)
+        {
+            if ((inTheWay[i].point - point).sqrMagnitude < NearThing * NearThing) continue;
+            if (inTheWay[i].collider.GetComponentInParent<Interactable>() != null) continue;
+            if (inTheWay[i].collider is CharacterController) continue; // the player themselves
+            return false;
+        }
         return true;
     }
 }

@@ -2159,6 +2159,14 @@ public class UIManager : MonoBehaviour
                 float height = Mathf.Max(counter.height * 0.85f, centerText.CalcHeight(new GUIContent(words), width) + counter.height * 0.3f); // room for 2 lines
                 Rect reminder = new Rect(counter.x - counter.width * 0.25f, counter.yMax + TopBarGap, width, height);
                 LabelOnPanel(reminder, words, HintBlinkColor);
+
+                // On a phone the sign is a button: the player walks to that person and asks them again
+                if (Touch && !game.MouseFree && game.Player != null)
+                {
+                    Rect tapArea = new Rect(reminder.x, reminder.y, reminder.width, Mathf.Max(reminder.height, TapHeight));
+                    IsAButton(tapArea); // a finger on it doesn't tap the clue or the floor behind it
+                    if (GUI.Button(tapArea, GUIContent.none, GUIStyle.none)) game.Player.GoToPerson(suspect);
+                }
                 break;
             }
 
