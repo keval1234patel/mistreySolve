@@ -22,7 +22,7 @@ public class MissingChaiPuzzle : RailwayPuzzle
     public override string Culprit => RailwayPeople.Dad;
 
     public override string SolvedText =>
-        "Correct! Dad took three chais to the waiting room for himself, Mom and Dadi. He was so busy reading the " +
+        "Correct! Dad took three glasses of tea to the waiting room for himself, Mom and Dadi. He was so busy reading the " +
         "cricket news that he forgot to pay!";
 
     // A wrong answer explains why that person did not do it
@@ -84,7 +84,7 @@ public class MissingChaiPuzzle : RailwayPuzzle
             Shapes.Part(PrimitiveType.Cylinder, "Chai Ring", new Vector3(-0.18f + i * 0.17f, 0.002f, -0.07f), new Vector3(0.055f, 0.002f, 0.055f), RailwayProps.ChaiBrown, clue, false, 0.6f);
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Three wet rings on Lata's tray, where the three chais were.",
+            "Three wet rings on Lata's tray, where the three glasses of tea were.",
             "Look at the tray on Lata's counter.");
     }
 

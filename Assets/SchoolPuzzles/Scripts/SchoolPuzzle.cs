@@ -8,4 +8,5 @@ public abstract class SchoolPuzzle : CastPuzzle
     // Unless a puzzle says otherwise, the player starts on the veranda, looking east along it
     public override Vector3 PlayerStart => SchoolBuilder.VerandaStart;
     public override float PlayerFacing => 90f;
+
 }

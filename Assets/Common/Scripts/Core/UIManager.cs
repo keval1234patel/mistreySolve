@@ -926,7 +926,8 @@ public class UIManager : MonoBehaviour
         // On a phone, Back first closes an open Hints panel or notebook.
         if (Input.GetKeyDown(BackKey))
         {
-            if (Touch && showHints) CloseHints(game);
+            if (answerPanel != AnswerPanel.Closed) CloseAnswer(game);
+            else if (Touch && showHints) CloseHints(game);
             else if (Touch && showNotebook) CloseNotebook(game);
             else if (confirmLeave) KeepPlaying(game);
             else AskToLeave(game);
@@ -968,6 +969,7 @@ public class UIManager : MonoBehaviour
     void OpenNotebook(GameManager game)
     {
         showHints = false;
+        answerPanel = AnswerPanel.Closed;
         showNotebook = true;
         StartReadingNotebook(game);
         game.SetMouseFree(true);
@@ -1043,6 +1045,7 @@ public class UIManager : MonoBehaviour
     {
         showHints = false;
         showNotebook = false;
+        answerPanel = AnswerPanel.Closed;
         game.ShowStory();
     }
 
@@ -2225,6 +2228,9 @@ public class UIManager : MonoBehaviour
         if (Time.time < messageHideTime)
             DrawMessageBox(game, w, h);
 
+        // "Show answer" (opened from the Hints panel)
+        if (answerPanel != AnswerPanel.Closed) DrawAnswerPanel(game);
+
         // Accuse button once every clue is found
         if (game.AllCluesFound)
         {
@@ -2414,6 +2420,7 @@ public class UIManager : MonoBehaviour
     {
         showHints = false;
         showNotebook = false;
+        answerPanel = AnswerPanel.Closed;
         confirmLeave = true;
         game.SetMouseFree(true);
     }
@@ -2505,6 +2512,7 @@ public class UIManager : MonoBehaviour
             for (int i = 0; i < game.Clues.Count; i++)
                 DrawHintEntry(game, i, game.Clues[i].hintText, game.Clues[i].IsFound, "found", ref offeredRead, buttonWidth);
             DrawSparkleStep(game, buttonWidth);
+            DrawShowAnswerStep(game, buttonWidth);
         }
 
         EndFitContent();
@@ -2583,6 +2591,140 @@ public class UIManager : MonoBehaviour
             CloseHints(game);
             TakePlayerToSparkle(game);
         }
+    }
+
+    // ==================== "Show answer" (the last step of the hints) ====================
+    // Ask: "Show the answer?" (so nobody spoils the mystery by mistake). Open: the answer itself.
+    enum AnswerPanel { Closed, Ask, Open }
+    AnswerPanel answerPanel;
+    float answerVideoSkippedAt = -100f;       // when the player closed the video before its end (unscaled time)
+    const float NextVideoWait = 20f;          // then this long the next video may take to load
+    const string FitAnswer = "answer";
+
+    // The last thing in the Hints panel of a mystery: "Show answer", or when it will open
+    void DrawShowAnswerStep(GameManager game, float buttonWidth)
+    {
+        if (!game.HasAnswer) return;
+        GUILayout.Space(14);
+        if (!game.CanShowAnswer)
+        {
+            GUILayout.Label("Show answer: this opens when you find " + game.CluesNeededForAnswer + " clues or use SPARKLE.", hintFoundText);
+            return;
+        }
+        string label = game.AnswerSeen ? "Show answer again" : "Show answer";
+        if (!GUILayout.Button(label, wrapButton, WrapButtonSize(label, buttonWidth))) return;
+        showHints = false;
+        messageHideTime = 0f; // an old message would be in the way
+        OpenAnswerPanel(game.AnswerSeen ? AnswerPanel.Open : AnswerPanel.Ask);
+    }
+
+    void OpenAnswerPanel(AnswerPanel which)
+    {
+        answerPanel = which;
+        popupScroll = Vector2.zero;
+        fitExtra.Remove(FitAnswer); // it measures again how tall it must be
+    }
+
+    void CloseAnswer(GameManager game)
+    {
+        answerPanel = AnswerPanel.Closed;
+        game.SetMouseFree(false);
+    }
+
+    // Show the answer itself (after the video, or when there is none)
+    void RevealAnswer(GameManager game)
+    {
+        if (game != GameManager.Instance || answerPanel != AnswerPanel.Ask) return; // the player left meanwhile
+        game.OnAnswerShown();
+        OpenAnswerPanel(AnswerPanel.Open);
+    }
+
+    void DrawAnswerPanel(GameManager game)
+    {
+        // If the player pressed Tab to lock the mouse again, they chose to keep exploring: close it
+        if (!game.MouseFree) { answerPanel = AnswerPanel.Closed; return; }
+
+        // Below the buttons at the top, and as tall as its words need (up to the bottom of the screen)
+        bool ask = answerPanel == AnswerPanel.Ask;
+        float top = Mathf.Max(HintsButtonRect().yMax, answerButtonRect.yMax) + TopBarGap;
+        float width = Screen.width * (ask ? 0.6f : 0.74f);
+        Rect box = GrowToFit(FitAnswer, new Rect((Screen.width - width) / 2f, top, width, Screen.height * 0.45f), Screen.height * 0.97f - top, false);
+        DrawPanel(box);
+        GUILayout.BeginArea(Shrink(box, 20));
+        if (ask) DrawAnswerQuestion(game);
+        else DrawAnswerWords(game);
+        GUILayout.EndArea();
+    }
+
+    // "Show the answer?" - it tells what will happen before anything is given away
+    void DrawAnswerQuestion(GameManager game)
+    {
+        bool free = game.AnswerOpenedBefore;           // no second video for the same puzzle
+        bool video = !free && RewardedAds.IsReady;
+        bool waitForVideo = !free && !video && Time.unscaledTime - answerVideoSkippedAt < NextVideoWait;
+
+        BeginPopupScroll();
+        BeginFitContent();
+        GUILayout.Label("Show the answer?", popupCenterText);
+        GUILayout.Space(6);
+        GUILayout.Label("This tells you who did it and what every clue means. Then you can earn only 1 star in this case.", centerText);
+        GUILayout.Space(6);
+        if (waitForVideo) GUILayout.Label("Please watch the video to the end to see the answer. The next video is loading...", centerText);
+        else if (video) GUILayout.Label(Time.unscaledTime - answerVideoSkippedAt < 60f
+            ? "Please watch the video to the end to see the answer." : "You will watch a short video (an ad) first.", centerText);
+        EndFitContent();
+        EndPopupScroll();
+        MeasureFit(FitAnswer);
+        GUILayout.Space(10);
+
+        float buttonHeight = ButtonHeight(0.07f);
+        GUILayout.BeginHorizontal();
+        if (GUILayout.Button("No, I'll keep trying", GUILayout.Height(buttonHeight))) CloseAnswer(game);
+        GUILayout.Space(15);
+        GUI.enabled = !waitForVideo;
+        if (GUILayout.Button(video ? "Yes, watch the video" : "Yes, show me", GUILayout.Height(buttonHeight)))
+        {
+            // With no video to play (no internet, or none to give), the answer opens without one
+            bool playing = video && RewardedAds.Show(() => RevealAnswer(game), couldNotPlay =>
+            {
+                if (couldNotPlay) RevealAnswer(game);
+                else answerVideoSkippedAt = Time.unscaledTime;
+            });
+            if (!playing) RevealAnswer(game);
+        }
+        GUI.enabled = true;
+        GUILayout.EndHorizontal();
+    }
+
+    // The answer: who, what happened, what each clue means, how to work it out
+    void DrawAnswerWords(GameManager game)
+    {
+        AnswerGuide answer = game.CurrentPuzzle.Answer;
+        GUILayout.Label("The answer: " + answer.who, popupCenterText);
+        BeginPopupScroll();
+        BeginFitContent();
+        GUILayout.Label("What happened", cardProgressText);
+        GUILayout.Label(answer.whatHappened, normalText);
+        GUILayout.Space(12);
+        GUILayout.Label("What the clues mean", cardProgressText);
+        for (int i = 0; i < answer.clues.Length; i++)
+        {
+            GUILayout.Label((i + 1) + ". " + answer.clues[i].clue, cardProgressText);
+            GUILayout.Label(answer.clues[i].meaning, normalText);
+            GUILayout.Space(6);
+        }
+        GUILayout.Space(6);
+        GUILayout.Label("How to work it out", cardProgressText);
+        for (int i = 0; i < answer.steps.Length; i++) GUILayout.Label((i + 1) + ". " + answer.steps[i], normalText);
+        GUILayout.Space(6);
+        GUILayout.Label(game.AllCluesFound
+            ? "Now tap the question at the top and give your answer!"
+            : "Now find the rest of the clues and close the case!", hintFoundText);
+        EndFitContent();
+        EndPopupScroll();
+        MeasureFit(FitAnswer);
+        GUILayout.Space(8);
+        if (GUILayout.Button("Back to the case", GUILayout.Height(ButtonHeight(0.07f)))) CloseAnswer(game);
     }
 
     // The same for task puzzles: make the next unfinished step sparkle (the next item to put back, or the place of
@@ -2701,6 +2843,7 @@ public class UIManager : MonoBehaviour
     void OpenHints(GameManager game)
     {
         showNotebook = false;
+        answerPanel = AnswerPanel.Closed;
         showHints = true;
         game.OnHintsOpened();
         game.SetMouseFree(true);
@@ -2721,6 +2864,7 @@ public class UIManager : MonoBehaviour
         accuseProtester = null;
         showHints = false;
         showNotebook = false;
+        answerPanel = AnswerPanel.Closed;
         pickedSuspects.Clear();
         game.OpenAccusation();
     }

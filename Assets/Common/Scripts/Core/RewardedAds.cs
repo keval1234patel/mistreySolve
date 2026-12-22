@@ -47,6 +47,7 @@ public class RewardedAds : MonoBehaviour
     float retryAt;          // when to try loading again after a failure (unscaled time)
     bool rewardEarned;      // the player watched long enough to earn the reward
     Action pendingReward;   // what to give the player when the video closes
+    Action<bool> pendingNoReward; // what to do if it wasn't watched to the end (true = the video could not play at all)
 
     // Made automatically when the game starts, and kept for the whole game
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -94,8 +95,8 @@ public class RewardedAds : MonoBehaviour
                 return;
             }
             ad = loaded;
-            ad.OnAdFullScreenContentClosed += () => OnMainThread(OnVideoClosed);
-            ad.OnAdFullScreenContentFailed += failure => OnMainThread(OnVideoClosed);
+            ad.OnAdFullScreenContentClosed += () => OnMainThread(() => OnVideoClosed(false));
+            ad.OnAdFullScreenContentFailed += failure => OnMainThread(() => OnVideoClosed(true));
         }));
     }
 
@@ -103,24 +104,29 @@ public class RewardedAds : MonoBehaviour
     static void OnMainThread(Action work) => MobileAdsEventExecutor.ExecuteInUpdate(work);
 
     // Play the video. onReward runs only if the player watched it to the end (after the video closes).
+    // onNoReward runs if it was closed early (false) or could not play (true).
     // Returns false if no video is ready.
-    public static bool Show(Action onReward)
+    public static bool Show(Action onReward, Action<bool> onNoReward = null)
     {
         if (!IsReady) return false;
         Instance.rewardEarned = false;
         Instance.pendingReward = onReward;
+        Instance.pendingNoReward = onNoReward;
         Instance.ad.Show(reward => OnMainThread(() => Instance.rewardEarned = true));
         return true;
     }
 
     // The video closed (or could not play): give the reward if it was earned, then load the next video
-    void OnVideoClosed()
+    void OnVideoClosed(bool couldNotPlay)
     {
         Action reward = rewardEarned ? pendingReward : null;
+        Action<bool> noReward = rewardEarned ? null : pendingNoReward;
         pendingReward = null;
+        pendingNoReward = null;
         rewardEarned = false;
         if (ad != null) { ad.Destroy(); ad = null; }
         reward?.Invoke();
+        noReward?.Invoke(couldNotPlay);
         retryAt = 0f; // the next video starts loading straight away (in Update)
     }
 

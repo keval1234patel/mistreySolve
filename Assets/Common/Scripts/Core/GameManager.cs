@@ -165,7 +165,32 @@ public class GameManager : MonoBehaviour
 
     // Stars the player can still get if they solve it right now (shown in the Hints panel).
     // Detective tips: the first is free, and each one after it costs a star.
-    public int StarsStillPossible => Mathf.Max(LeastStars, MaxStars - (HintsUsed ? 1 : 0) - WrongAnswers - Mathf.Max(0, TipsUsed - FreeTips - tipsByVideo) - CluesRevealed - helpedSteps.Count);
+    // (Once the whole answer was shown, only 1 star is left.)
+    public int StarsStillPossible => AnswerSeen ? LeastStars : Mathf.Max(LeastStars, MaxStars - (HintsUsed ? 1 : 0) - WrongAnswers - Mathf.Max(0, TipsUsed - FreeTips - tipsByVideo) - CluesRevealed - helpedSteps.Count);
+
+    // ---------- "Show answer" (the last step of the hints, for mysteries) ----------
+    // Explains the whole case. It is offered once the player has really tried: half the clues found, or a SPARKLE used.
+    // The player watches a video first (when there is one), and can then earn 1 star in this case. An answer opened
+    // once needs no second video, also when the puzzle is played again (but it still leaves 1 star).
+    public bool AnswerSeen { get; private set; }
+    bool sparkledOnce; // a clue was made to sparkle in this case
+
+    public bool HasAnswer => !IsTask && !IsPractice && CurrentPuzzle != null && CurrentPuzzle.Answer != null;
+    public int CluesNeededForAnswer => (TotalClues + 1) / 2;
+    public bool CanShowAnswer => HasAnswer && (AnswerSeen || sparkledOnce || CluesFound >= CluesNeededForAnswer);
+
+    // Remembered on the phone for each puzzle: its answer was opened before
+    string AnswerKey => "AnswerOpened_" + CurrentPuzzle.GetType().Name;
+    public bool AnswerOpenedBefore => PlayerPrefs.GetInt(AnswerKey, 0) == 1;
+
+    // The answer is on the screen now
+    public void OnAnswerShown()
+    {
+        AnswerSeen = true;
+        PlayerPrefs.SetInt(AnswerKey, 1);
+        PlayerPrefs.Save();
+        SaveCaseForLater(); // so closing the app doesn't bring the stars back
+    }
 
     // ---------- Help with one clue: "make it sparkle" (Hints panel) and "show me" (notebook), for mysteries ----------
     // The hints come in steps: 1 = read the hint (Hints panel), 2 = make the next clue sparkle, so the player sees
@@ -190,6 +215,7 @@ public class GameManager : MonoBehaviour
     {
         if (!CanSparkleNextClue) return;
         SparklingClue = NextMissingClue;
+        sparkledOnce = true;
         if (!free) helpedClues.Add(SparklingClue);
         ClueSparkle.Begin(SparklingClue);
     }
@@ -802,6 +828,8 @@ public class GameManager : MonoBehaviour
         public List<int> hintsShownFree = new List<int>(); // hints read with a video
         public int helpVideosWatched;                      // so leaving and coming back doesn't give more videos
         public int tipsByVideo;
+        public bool answerSeen;                            // "Show answer" was used (then 1 star is left)
+        public bool sparkledOnce;
         public int wrongAnswers;
         public int tipsUsed;
         public List<string> tips = new List<string>();
@@ -903,7 +931,7 @@ public class GameManager : MonoBehaviour
     {
         if (CurrentPuzzle == null || !CanBeSavedForLater || !HasStarted || State == GameState.Solved) return;
         bool somethingDone = CluesFound > 0 || statements.Count > 0 || HintsUsed || WrongAnswers > 0 || TipsUsed > 0 || stepsDoneInOrder.Count > 0
-                             || hintsShownFree.Count > 0 || helpVideosWatched > 0 || helpedSteps.Count > 0;
+                             || hintsShownFree.Count > 0 || AnswerSeen || sparkledOnce || helpVideosWatched > 0 || helpedSteps.Count > 0;
         if (!somethingDone) return;
 
         SavedCase saved = new SavedCase
@@ -914,6 +942,8 @@ public class GameManager : MonoBehaviour
             hintsUsed = HintsUsed,
             helpVideosWatched = helpVideosWatched,
             tipsByVideo = tipsByVideo,
+            answerSeen = AnswerSeen,
+            sparkledOnce = sparkledOnce,
             wrongAnswers = WrongAnswers,
             tipsUsed = TipsUsed,
         };
@@ -969,6 +999,8 @@ public class GameManager : MonoBehaviour
             if (savedCase.hintsShownFree != null) foreach (int i in savedCase.hintsShownFree) hintsShownFree.Add(i);
             helpVideosWatched = savedCase.helpVideosWatched;
             tipsByVideo = savedCase.tipsByVideo;
+            AnswerSeen = savedCase.answerSeen;
+            sparkledOnce = savedCase.sparkledOnce;
             WrongAnswers = savedCase.wrongAnswers;
             TipsUsed = savedCase.tipsUsed;
             tipsGiven.AddRange(savedCase.tips);

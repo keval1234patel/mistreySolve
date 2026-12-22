@@ -33,6 +33,29 @@ public enum PuzzleDifficulty
     Hard = 3    // three magnifying glasses
 }
 
+// One clue and what it means, for "Show answer"
+public class ClueMeaning
+{
+    public readonly string clue, meaning;
+    public ClueMeaning(string clue, string meaning) { this.clue = clue; this.meaning = meaning; }
+}
+
+// The whole answer of a mystery, explained: who did it, what happened, what every clue means and how to work it out.
+// Shown by "Show answer" at the bottom of the Hints panel.
+public class AnswerGuide
+{
+    public readonly string who, whatHappened;
+    public readonly ClueMeaning[] clues; // in the same order as the puzzle's clues
+    public readonly string[] steps;
+    public AnswerGuide(string who, string whatHappened, ClueMeaning[] clues, string[] steps)
+    {
+        this.who = who;
+        this.whatHappened = whatHappened;
+        this.clues = clues;
+        this.steps = steps;
+    }
+}
+
 // Puzzle is the "recipe" for one mystery. To make a new puzzle, create a class that
 // inherits from Puzzle, fill in the texts, add its clues in Build(), and list it in PuzzleLibrary.
 public abstract class Puzzle
@@ -86,6 +109,10 @@ public abstract class Puzzle
 
     // Message shown when the player picks the right suspect
     public abstract string SolvedText { get; }
+
+    // The answer explained, for "Show answer" in the Hints panel (null = this puzzle doesn't offer it).
+    // Every category's mysteries have their words in AnswerBook (one <Category>Answers file each).
+    public virtual AnswerGuide Answer => AnswerBook.For(this);
 
     // Message shown for a wrong answer (the player can try again)
     public virtual string WrongText => "Not quite! Look at your clues again.";

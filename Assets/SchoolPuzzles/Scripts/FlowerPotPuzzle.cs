@@ -2,7 +2,7 @@ using UnityEngine;
 
 // School puzzle 3 (easy): the big flower pot outside Class 5B is smashed. Rohan was kicking his
 // football on the veranda; it broke the pot and rolled into the classroom. Three clues: the ball with
-// a big "R" under a desk, soil on Rohan's knees, and his empty football bag.
+// a big "R" by a desk, soil on Rohan's knees, and his empty football bag.
 public class FlowerPotPuzzle : SchoolPuzzle
 {
     protected override string VoiceFolder => "FlowerPot/";
@@ -24,7 +24,7 @@ public class FlowerPotPuzzle : SchoolPuzzle
 
     public override string SolvedText =>
         "Correct! Rohan kicked his football on the veranda and smashed the pot. Then he knelt to tidy up and hid the " +
-        "ball under a desk!";
+        "ball in the classroom!";
 
     // A wrong answer explains why that person did not do it
     public override string WrongTextFor(string suspectName)
@@ -96,22 +96,25 @@ public class FlowerPotPuzzle : SchoolPuzzle
         Shapes.Part(PrimitiveType.Sphere, "Root Ball", c + new Vector3(0.25f, 0.08f, -0.08f), new Vector3(0.18f, 0.14f, 0.16f), Soil * 0.9f, mess, false);
     }
 
-    // Clue 1: Rohan's football (with a big "R" and soil on it), hidden under a desk in Class 5B
+    // Clue 1: Rohan's football (with a big "R" and soil on it), against the side of a back-row desk in Class 5B.
+    // It lies right out in the walkway along the wall (under the desk, the desk and its bench hid it), and its small
+    // tap box leaves room to walk past it.
     static void BuildFootballClue()
     {
-        Vector3 floor = new Vector3(SchoolBuilder.DeskRowsX[3] - 0.02f, F, SchoolBuilder.DeskColumnsZ[0] - 0.42f); // half under the desk, by the walkway along the wall
-        Transform clue = ClueBuilder.MakeClueArea("Clue - Football", null, floor, new Vector3(0.4f, 0.3f, 0.4f), new Vector3(0f, 0.12f, 0f));
+        Vector3 floor = new Vector3(SchoolBuilder.DeskRowsX[3] + 0.05f, F, SchoolBuilder.DeskColumnsZ[0] - SchoolBuilder.DeskWidth / 2f - 0.11f); // touching the desk side
+        Transform clue = ClueBuilder.MakeClueArea("Clue - Football", null, floor, new Vector3(0.32f, 0.3f, 0.26f), new Vector3(0f, 0.12f, 0f));
         SchoolProps.Football(clue, new Vector3(0f, 0.11f, 0f));
         Blobs(clue, new Vector3(0.06f, 0.1f, -0.04f), new Vector3(0.06f, 0.1f, 0.06f), 6, 0.03f, Soil, 0.1f, 305);
 
         // A big red "R" written on the ball, facing the walkway
-        Vector3 facing = new Vector3(0.3f, 0f, -1f).normalized; // towards the walkway and the door
-        Transform letter = SchoolProps.OnSurface(clue, "Letter R", new Vector3(0f, 0.12f, 0f) + facing * 0.108f, facing);
+        Vector3 facing = new Vector3(0.8f, 0f, -0.6f).normalized; // towards the classroom door, where the player comes in
+        Vector3 outward = (facing + Vector3.up * 0.75f).normalized; // up on the side seen from standing height
+        Transform letter = SchoolProps.OnSurface(clue, "Letter R", new Vector3(0f, 0.11f, 0f) + outward * 0.112f, outward);
         SchoolProps.Write(letter, "R", Vector2.zero, 0.07f, new Color(0.85f, 0.1f, 0.1f));
 
         ClueBuilder.AddClue(clue.gameObject,
-            "A football is under a desk. It has a big red \"R\" on it, and soil from the pot!",
-            "Look under the desks in the classroom.");
+            "A football is lying by a desk. It has a big red \"R\" on it, and soil from the pot!",
+            "Look around the desks in the classroom.");
     }
 
     // Clue 2: fresh soil on the knees of Rohan's trousers
