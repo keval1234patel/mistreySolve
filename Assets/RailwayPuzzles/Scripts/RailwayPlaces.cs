@@ -25,7 +25,7 @@ public static partial class RailwayBuilder
     public static readonly Vector3 WhistleHook = new Vector3(5.0f, 1.65f, BuildingFrontZ - 0.03f + 0.08f);
     public static readonly Vector3 ChaiCounterTop = new Vector3(8.5f, 1.0f, -4.8f);
     public static readonly Vector3 BehindChaiCounter = new Vector3(8.5f, 0f, -5.5f);         // where Lata stands
-    public static readonly Vector3 BookCounterTop = new Vector3(13.5f, 0.95f, -5.0f);
+    public static readonly Vector3 BookCounterTop = new Vector3(13.5f, 1.0f, -5.0f); // the top of the counter wood
     public static readonly Vector3 WaterTap = new Vector3(17.2f, 0.95f, BuildingFrontZ + 0.12f);
     public static readonly Vector3 FireBucketsSpot = new Vector3(18.8f, 0f, -5.65f);
     public static readonly Vector3 TrolleySpot = new Vector3(-16.5f, 0f, -2.2f);             // the luggage trolley

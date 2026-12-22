@@ -17,7 +17,12 @@ public class RewardedAds : MonoBehaviour
     // The game's real rewarded ad unit ("Rewarded_FreeSparkle" on the AdMob website).
     // (The app's AdMob App ID is in Assets/GoogleMobileAds/Resources/GoogleMobileAdsSettings.asset.)
     // iOS uses Google's test unit until the game has an iOS app in AdMob.
-#if UNITY_ANDROID
+    // The test .apk (Tools > Junior Detective > Build Test APK, given to testers) is built with TEST_ADS: it always
+    // uses Google's sample rewarded unit, which always has a video ready, is marked "Test Ad", and is safe to tap.
+    // Only the store build (Build Store AAB) uses the real unit.
+#if UNITY_ANDROID && TEST_ADS
+    const string AdUnitId = "ca-app-pub-3940256099942544/5224354917";
+#elif UNITY_ANDROID
     const string AdUnitId = "ca-app-pub-6205686888994759/4777225394";
 #elif UNITY_IOS
     const string AdUnitId = "ca-app-pub-3940256099942544/1712485313";

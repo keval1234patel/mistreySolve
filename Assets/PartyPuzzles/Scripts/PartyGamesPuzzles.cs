@@ -52,7 +52,7 @@ public class PartyHelperPuzzle : PartyPuzzle
         PutBackOutline toMeera = FindGames.DeliveryReceiver(task, meera, RightPalm(scene, PartyPeople.Meera), "Meera");
         PutBackOutline toRohan = FindGames.DeliveryReceiver(task, rohan, RightPalm(scene, PartyPeople.Rohan), "Rohan");
 
-        FindGames.AddDelivery(scene.game, task, BuildGlasses(PartyBuilder.ArmchairSeat + new Vector3(0f, 0.03f, 0f)), "the glasses", new Vector3(0.2f, 0.08f, 0.12f),
+        FindGames.AddDelivery(scene.game, task, BuildGlasses(PartyBuilder.ArmchairSeat + new Vector3(0f, 0.105f, 0f)) /* on top of the seat cushion */, "the glasses", new Vector3(0.2f, 0.08f, 0.12f),
             toDadi, dadi, "My glasses! Now I can see the birthday cake properly. Thank you, dear!", "Dadi's glasses are on the armchair, near the front door.");
         FindGames.AddDelivery(scene.game, task, BuildCamera(PartyBuilder.SofaSeat + new Vector3(0.05f, 0.05f, 0.45f)), "the camera", new Vector3(0.22f, 0.15f, 0.16f),
             toMom, mom, "My camera! Everyone say CHEESE! Thank you!", "Mom's camera is on the big sofa in the living room.");
@@ -277,7 +277,7 @@ public class PartySoundsPuzzle : PartyPuzzle
         SoundHunt hunt = new GameObject("Sound Hunt").AddComponent<SoundHunt>();
 
         // 1. Mom's phone, ringing on the armchair
-        Vector3 phone = PartyBuilder.ArmchairSeat + new Vector3(0f, 0.03f, 0f);
+        Vector3 phone = PartyBuilder.ArmchairSeat + new Vector3(0f, 0.105f, 0f); // on top of the seat cushion
         FindGameProps.Phone(phone, 40f);
         hunt.AddSound(Sound(scene.game, "the ringing phone", phone + new Vector3(0f, 0.1f, 0f), new Vector3(0.5f, 0.35f, 0.5f), "Found it: Mom's phone, ringing on the armchair!",
             "The ringing comes from the armchair near the front door."), Load("ring"), "a phone ringing");

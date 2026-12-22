@@ -139,6 +139,9 @@ public class YellowFootprintsPuzzle : SchoolPuzzle
         {
             Vector3 sole = new Vector3(side * 0.1f, -0.04f, -0.08f); // relative to the clue's middle
             Blobs(clue, sole, new Vector3(0.12f, 0.02f, 0.25f), 8, 0.05f, PaintYellow, 0.7f, 41 + side);
+            // Paint on the front of each sandal, where it peeps out from under the sari (the rest is hidden by it)
+            Blobs(clue, new Vector3(side * 0.1f, -0.02f, 0.01f), new Vector3(0.1f, 0.03f, 0.07f), 6, 0.05f, PaintYellow, 0.7f, 43 + side);
+            Shapes.Part(PrimitiveType.Sphere, "Paint On Sandal Toe", new Vector3(side * 0.1f, -0.01f, 0.02f), new Vector3(0.1f, 0.035f, 0.08f), PaintYellow, clue, false, 0.7f);
         }
 
         ClueBuilder.AddClue(clue.gameObject,

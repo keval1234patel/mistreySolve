@@ -266,7 +266,12 @@ public static partial class PartyBuilder
             Shapes.Part(PrimitiveType.Cube, "Freezer Side", new Vector3(spot.x, FloorY + FreezerHeight / 2f, spot.z + side * (FreezerWidth / 2f - 0.02f)), new Vector3(FreezerDepth, FreezerHeight, 0.04f), white, parent, true, 0.6f);
         Shapes.Part(PrimitiveType.Cube, "Freezer Top", new Vector3(spot.x, FloorY + FreezerHeight - 0.02f, spot.z), new Vector3(FreezerDepth, 0.04f, FreezerWidth), white, parent, true, 0.6f);
         Shapes.Part(PrimitiveType.Cube, "Freezer Bottom", new Vector3(spot.x, FloorY + 0.05f, spot.z), new Vector3(FreezerDepth, 0.1f, FreezerWidth), white * 0.9f, parent, true, 0.6f);
-        Shapes.Part(PrimitiveType.Cube, "Freezer Inside", new Vector3(spot.x + 0.05f, FloorY + FreezerHeight / 2f, spot.z), new Vector3(FreezerDepth - 0.12f, FreezerHeight - 0.14f, FreezerWidth - 0.08f), new Color(0.85f, 0.92f, 0.97f), parent, false, 0.3f);
+        // Icy blue lining on the inside walls (thin panels, so the freezer is hollow and what is on its shelves shows)
+        Color icy = new Color(0.85f, 0.92f, 0.97f);
+        float insideHeight = FreezerHeight - 0.14f;
+        Shapes.Part(PrimitiveType.Cube, "Freezer Inside", new Vector3(spot.x + FreezerDepth / 2f - 0.045f, FloorY + FreezerHeight / 2f, spot.z), new Vector3(0.01f, insideHeight, FreezerWidth - 0.08f), icy, parent, false, 0.3f);
+        for (int side = -1; side <= 1; side += 2)
+            Shapes.Part(PrimitiveType.Cube, "Freezer Inside", new Vector3(spot.x + 0.01f, FloorY + FreezerHeight / 2f, spot.z + side * (FreezerWidth / 2f - 0.045f)), new Vector3(FreezerDepth - 0.08f, insideHeight, 0.01f), icy, parent, false, 0.3f);
 
         // Shelves full of ice-cream tubs
         IceCreams = new GameObject("Ice Creams").transform;

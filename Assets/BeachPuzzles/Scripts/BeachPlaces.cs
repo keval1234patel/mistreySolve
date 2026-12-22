@@ -145,8 +145,8 @@ public static partial class BeachBuilder
         SchoolProps.Write(TideTimes, "High tide  9:00 am\nLow tide  3:15 pm\nHigh tide  9:30 pm", new Vector2(0f, -0.08f), 0.065f, Color.white);
 
         // The swim flags: swim between the red-and-yellow flags!
-        swimFlags.Add(BeachProps.SwimFlag(null, new Vector3(-3.6f, 0f, 11.0f)));
-        swimFlags.Add(BeachProps.SwimFlag(null, new Vector3(3.6f, 0f, 11.0f)));
+        swimFlags.Add(BeachProps.SwimFlag(null, new Vector3(-3.6f, 0f, 9.4f))); // just past where the wave foam reaches
+        swimFlags.Add(BeachProps.SwimFlag(null, new Vector3(3.6f, 0f, 9.4f)));
     }
 
     // ================= Sandcastle contest =================

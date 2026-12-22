@@ -93,6 +93,7 @@ public static class TestApkBuilder
                 target = BuildTarget.Android,
                 targetGroup = BuildTargetGroup.Android,
                 options = BuildOptions.None,
+                extraScriptingDefines = new[] { "TEST_ADS" }, // Google's test ads, for testers (see RewardedAds)
             };
             BuildReport report = BuildPipeline.BuildPlayer(options);
             BuildSummary summary = report.summary;

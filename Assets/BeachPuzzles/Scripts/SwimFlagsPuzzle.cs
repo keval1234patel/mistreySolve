@@ -71,7 +71,7 @@ public class SwimFlagsPuzzle : BeachPuzzle
     // Clue 1: two empty holes in the wet sand by the water, where the flags used to stand
     static void BuildHolesClue()
     {
-        Vector3 centre = new Vector3(0f, 0f, 11f);
+        Vector3 centre = new Vector3(0f, 0f, 9.4f); // where the flags stand (BeachPlaces), just past the wave foam
         Transform clue = ClueBuilder.MakeClueArea("Clue - Empty Flag Holes", null, centre, new Vector3(8.2f, 0.25f, 1f), new Vector3(0f, 0.08f, 0f));
         for (int side = -1; side <= 1; side += 2)
         {
