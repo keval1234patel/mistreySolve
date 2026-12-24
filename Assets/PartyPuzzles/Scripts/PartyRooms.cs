@@ -52,7 +52,11 @@ public static partial class PartyBuilder
     public static void OpenFreezer(float degrees)
     {
         FreezerDoor.localRotation = Quaternion.Euler(0f, -degrees, 0f); // swings out into the room (west)
+        // The invisible wall across the front stands in for the shut door: with the door open it must go, or taps
+        // on the notes and ice cream inside would hit it instead
+        if (freezerBlocker != null) freezerBlocker.enabled = degrees < 1f;
     }
+    static Collider freezerBlocker;
 
     static readonly Color SofaBlue = new Color(0.25f, 0.4f, 0.62f);
     static readonly Color FurnitureWood = new Color(0.5f, 0.32f, 0.18f);
@@ -297,7 +301,9 @@ public static partial class PartyBuilder
         Shapes.Part(PrimitiveType.Cube, "Freezer Handle", new Vector3(-0.07f, FreezerHeight * 0.6f, FreezerWidth - 0.08f), new Vector3(0.03f, 0.5f, 0.03f), new Color(0.7f, 0.72f, 0.75f), FreezerDoor, false, 0.9f);
         Transform label = SchoolProps.OnSurface(FreezerDoor, "Freezer Label", new Vector3(-0.051f, FreezerHeight * 0.85f, FreezerWidth / 2f), Vector3.left);
         SchoolProps.Write(label, "ICE CREAM!", Vector2.zero, 0.05f, new Color(0.2f, 0.4f, 0.8f));
-        Shapes.Part(PrimitiveType.Cube, "Freezer Blocker", new Vector3(frontX - 0.03f, FloorY + FreezerHeight / 2f, spot.z), new Vector3(0.04f, FreezerHeight, FreezerWidth), Color.clear, parent).GetComponent<Renderer>().enabled = false;
+        GameObject blocker = Shapes.Part(PrimitiveType.Cube, "Freezer Blocker", new Vector3(frontX - 0.03f, FloorY + FreezerHeight / 2f, spot.z), new Vector3(0.04f, FreezerHeight, FreezerWidth), Color.clear, parent);
+        blocker.GetComponent<Renderer>().enabled = false;
+        freezerBlocker = blocker.GetComponent<Collider>();
     }
 
     // ================= Decorations =================

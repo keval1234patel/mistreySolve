@@ -260,12 +260,13 @@ public static class CarnivalProps
         return box;
     }
 
-    // One ring-toss bottle: a glass bottle with a long neck. wideNeck = an easy bottle with a wide neck.
+    // One ring-toss bottle: a glass bottle with a long neck. wideNeck = the usual hard bottle (a ring only just fits
+    // over its wide neck); a thin neck leaves lots of room, so rings drop on easily.
     public static void TossBottle(Transform parent, Vector3 position, Color glass, bool wideNeck)
     {
         Shapes.Part(PrimitiveType.Cylinder, "Toss Bottle", position + new Vector3(0f, 0.1f, 0f), new Vector3(0.08f, 0.1f, 0.08f), glass, parent, false, 0.9f);
         Shapes.Part(PrimitiveType.Sphere, "Toss Bottle Shoulder", position + new Vector3(0f, 0.2f, 0f), new Vector3(0.08f, 0.06f, 0.08f), glass, parent, false, 0.9f);
-        float neck = wideNeck ? 0.062f : 0.028f;
+        float neck = wideNeck ? 0.07f : 0.028f;
         Shapes.Part(PrimitiveType.Cylinder, "Toss Bottle Neck", position + new Vector3(0f, 0.27f, 0f), new Vector3(neck, 0.06f, neck), glass, parent, false, 0.9f);
     }
 

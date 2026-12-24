@@ -91,10 +91,10 @@ public static class CarnivalAnswers
 
         [typeof(RingTossPuzzle)] = new AnswerGuide(
             who: "Mr. Singh",
-            whatHappened: "Kind Mr. Singh saw that nobody was winning. So he swapped in wide bottles to make the ring toss easier.",
+            whatHappened: "Kind Mr. Singh saw that nobody was winning. So he swapped in thin-necked bottles to make the ring toss easier.",
             clues: new[]
             {
-                new ClueMeaning("The crate of bottles", "The narrow bottles were swapped for wide ones. Wide bottles are easy!"),
+                new ClueMeaning("The crate of bottles", "The wide-necked bottles were swapped for thin-necked ones. Rings drop over thin necks easily!"),
                 new ClueMeaning("The red toolbox", "It says \"M. SINGH\". Mr. Singh made the change."),
                 new ClueMeaning("The note", "\"Let MORE children win today! - S.\" S is for Singh. This is why."),
                 new ClueMeaning("Rohan's prizes (the trick!)", "Rohan won fairly. He is a good cricket bowler."),

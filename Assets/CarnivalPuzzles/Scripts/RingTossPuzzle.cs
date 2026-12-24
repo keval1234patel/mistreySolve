@@ -1,8 +1,9 @@
 using UnityEngine;
 
 // Carnival puzzle 6 (medium, with a trick clue): at the ring toss EVERY ring lands, and the prizes have nearly
-// run out. Kind Mr. Singh swapped the narrow-necked bottles for wide ones so more children could win.
-// Four clues: a crate marked WIDE NECK BOTTLES (with the old narrow bottles inside), his open toolbox,
+// run out. Kind Mr. Singh swapped the wide-necked bottles for thin-necked ones (rings drop over a thin neck easily)
+// so more children could win.
+// Four clues: a crate marked THIN NECK BOTTLES (with the old wide-necked bottles inside), his open toolbox,
 // a note on the counter signed "S.", and the trick: Rohan's big pile of prizes (he's just a good bowler).
 public class RingTossPuzzle : CarnivalPuzzle
 {
@@ -21,7 +22,7 @@ public class RingTossPuzzle : CarnivalPuzzle
     public override string Culprit => CarnivalPeople.Singh;
 
     public override string SolvedText =>
-        "Correct! Kind Mr. Singh saw nobody was winning, so he swapped in wide bottles. Rohan won his prizes fairly. " +
+        "Correct! Kind Mr. Singh saw nobody was winning, so he swapped in thin-necked bottles. Rohan won his prizes fairly. " +
         "He's a great bowler!";
 
     // A wrong answer explains why that person did not do it
@@ -62,7 +63,7 @@ public class RingTossPuzzle : CarnivalPuzzle
         BuildPrizePileClue(scene);
     }
 
-    // The game now: wide-necked bottles with rings round lots of their necks, and almost no prizes left
+    // The game now: thin-necked bottles with rings round lots of their necks, and almost no prizes left
     static void BuildEasyGame()
     {
         Transform stall = CarnivalBuilder.RingToss;
@@ -77,31 +78,31 @@ public class RingTossPuzzle : CarnivalPuzzle
             for (int i = 0; i < 7; i++)
             {
                 Vector3 spot = new Vector3(-1.05f + i * 0.35f, y, z);
-                CarnivalProps.TossBottle(stall, spot, glass[(i + step) % 3], true);
+                CarnivalProps.TossBottle(stall, spot, glass[(i + step) % 3], false);
                 if ((i + step) % 2 == 0) // a ring round the neck: another winner!
                     CarnivalProps.TossRing(stall, spot + new Vector3(0f, 0.25f, 0f), 0.09f, CarnivalProps.FairColors[(i + step) % 6], new Vector3(8f, i * 20f, 0f));
             }
         }
     }
 
-    // Clue 1: a crate beside the stall marked WIDE NECK BOTTLES, now full of the old narrow bottles
+    // Clue 1: a crate beside the stall marked THIN NECK BOTTLES, now full of the old wide-necked bottles
     static void BuildCrateClue()
     {
-        Vector3 spot = new Vector3(4.5f, 0f, -11.6f);
+        Vector3 spot = new Vector3(3.5f, 0f, -11.5f); // at the open end of the gap beside the stall, where it is easy to see
         Transform clue = ClueBuilder.MakeClueArea("Clue - Bottle Crate", null, spot, new Vector3(0.9f, 0.7f, 0.7f), new Vector3(0f, 0.3f, 0f));
-        CarnivalProps.Crate(clue, Vector3.zero, -90f, new Vector3(0.7f, 0.35f, 0.5f), "WIDE NECK\nBOTTLES");
-        for (int i = 0; i < 6; i++) // the narrow bottles that were taken off the game, sticking out of the top
-            CarnivalProps.TossBottle(clue, new Vector3(-0.12f + (i % 2) * 0.2f, 0.12f, -0.22f + (i / 2) * 0.22f), new Color(0.2f, 0.6f, 0.35f), false);
+        CarnivalProps.Crate(clue, Vector3.zero, -90f, new Vector3(0.7f, 0.35f, 0.5f), "THIN NECK\nBOTTLES");
+        for (int i = 0; i < 6; i++) // the wide-necked bottles that were taken off the game, standing in the top of the crate
+            CarnivalProps.TossBottle(clue, new Vector3(-0.11f + (i % 2) * 0.22f, 0.2f, -0.23f + (i / 2) * 0.23f), new Color(0.2f, 0.6f, 0.35f), true); // high enough that their thin necks clearly show
 
         ClueBuilder.AddClue(clue.gameObject,
-            "A crate marked \"WIDE NECK BOTTLES\" is full of the old narrow bottles. Somebody swapped them!",
+            "A crate marked \"THIN NECK BOTTLES\" is full of the old wide-necked bottles. Somebody swapped them!",
             "Look at the side of the ring toss stall.");
     }
 
     // Clue 2: an open red toolbox with M. SINGH painted on it, next to the crate
     static void BuildToolboxClue()
     {
-        Vector3 spot = new Vector3(3.6f, 0f, -11.7f);
+        Vector3 spot = new Vector3(2.75f, 0f, -11.6f); // just in front of the crate
         Transform clue = ClueBuilder.MakeClueArea("Clue - Toolbox", null, spot, new Vector3(0.6f, 0.4f, 0.45f), new Vector3(0f, 0.15f, 0f));
         CarnivalProps.Toolbox(clue, Vector3.zero, -90f, "M. SINGH", true);
 

@@ -40,7 +40,7 @@ public static partial class CarnivalBuilder
     public static Transform PopcornDial { get; private set; }      // the popcorn machine's dial (turn it to change the level)
     public static Transform PopcornInside { get; private set; }    // the popcorn inside the machine's glass
     public static Transform CartBalloons { get; private set; }     // the bunch of balloons on Bubbles' cart
-    public static Transform RingTossBottles { get; private set; }  // the narrow-necked bottles on the ring toss
+    public static Transform RingTossBottles { get; private set; }  // the wide-necked bottles on the ring toss
     public static Transform RingTossPrizes { get; private set; }   // the prizes on the ring toss's back shelf
     public static Transform GiantTeddy { get; private set; }       // the top prize on the prize stand
     public static Transform TentPosterWords { get; private set; }  // the words on Bubbles' show poster
@@ -328,7 +328,7 @@ public static partial class CarnivalBuilder
             float y = 0.55f + step * 0.25f;
             Shapes.Part(PrimitiveType.Cube, "Bottle Step Table", new Vector3(0f, y / 2f, z), new Vector3(2.6f, y, 0.32f), step % 2 == 0 ? Red : Color.white, s, false, 0.3f);
             for (int i = 0; i < 7; i++)
-                CarnivalProps.TossBottle(RingTossBottles, new Vector3(-1.05f + i * 0.35f, y, z), glass[(i + step) % 3], false);
+                CarnivalProps.TossBottle(RingTossBottles, new Vector3(-1.05f + i * 0.35f, y, z), glass[(i + step) % 3], true); // wide necks: the ring only just fits, so it is hard to win
         }
 
         // Rings ready to throw, laid out in two rows of three on the counter, none on top of another, so all 6 can be

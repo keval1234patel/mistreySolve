@@ -86,7 +86,7 @@ public class PartyHidingHuntPuzzle : PartyPuzzle
         new TrailProps.Clue { place = "behind the sofa", spot = new Vector3(-6.83f, F, 4.3f), yaw = 0f,
             riddle = "Note 3: Next, look INSIDE the freezer!",
             hint = "Look over the top of the sofa, behind it." },
-        new TrailProps.Clue { place = "inside the freezer", spot = PartyBuilder.FreezerSpot + new Vector3(-0.05f, 0.1f, 0f), yaw = 0f,
+        new TrailProps.Clue { place = "inside the freezer", spot = PartyBuilder.FreezerSpot + new Vector3(-0.05f, 0.1f, 0f), yaw = 90f, // side-on, so its whole length shows from the front
             riddle = "Note 4: Look ON TOP of the sideboard, between the snack bowls!",
             hint = "Look at the bottom of the open freezer." },
         new TrailProps.Clue { place = "on top of the sideboard", spot = PartyBuilder.SideboardTop + new Vector3(-0.25f, 0f, 0f), yaw = 90f,
@@ -126,6 +126,13 @@ public class PartyHidingHuntPuzzle : PartyPuzzle
         TrailProps.BuildHunt(scene.game, "Party Hiding Hunt", false, Clues, "Note",
             PartyBuilder.BigPotSpot + new Vector3(0.65f, 0f, 0f), 90f, "Aarav's surprise",
             "The treasure is next to the big flower pot in the front garden.", AddFootball);
+
+        // Note 3 is stuck standing up in the gap between the sofa's back and the wall, its top poking up over the
+        // sofa (lying on the floor back there, the sofa hid it completely)
+        // (it is hidden until note 2 is found, so GameObject.Find can't see it: look through all the notes)
+        foreach (TrailStop note in Resources.FindObjectsOfTypeAll<TrailStop>())
+            if (note.gameObject.scene.IsValid() && note.name == "Clue Note - behind the sofa")
+                note.transform.SetPositionAndRotation(new Vector3(-6.83f, F + 0.98f, 4.3f), Quaternion.Euler(0f, 0f, 90f));
     }
 
     // A small football with a bow on top
