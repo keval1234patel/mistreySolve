@@ -171,7 +171,7 @@ public class CarnivalRiddleHuntPuzzle : CarnivalPuzzle
             new TrailProps.Clue { place = "Auntie Rosa's counter", spot = CarnivalBuilder.RosasStall.TransformPoint(CarnivalBuilder.CounterSpot(CarnivalBuilder.RosasStall, 0.6f)), yaw = 0f,
                 riddle = "Riddle 1: Hit me hard with a big hammer, and I'll make a bell go DING! Look at my feet, by the path!",
                 hint = "The first riddle is on Auntie Rosa's candy floss counter." },
-            new TrailProps.Clue { place = "the strongman bell", spot = new Vector3(3.05f, 0f, -4.6f), yaw = 0f,
+            new TrailProps.Clue { place = "the strongman bell", spot = new Vector3(2.78f, 0f, -4.6f), yaw = 0f, // just in front of the yellow strike pad, not half inside it
                 riddle = "Riddle 2: My horses go round and round but never get tired. Look by my control box!",
                 hint = "Riddle 1 is the strongman bell tower. Look at its foot, by the path." },
             new TrailProps.Clue { place = "the carousel", spot = new Vector3(-4.1f, 0f, 6.6f), yaw = 0f,
