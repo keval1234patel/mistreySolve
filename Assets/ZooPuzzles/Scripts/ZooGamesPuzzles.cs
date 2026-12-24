@@ -309,7 +309,7 @@ public class ZooSoundsPuzzle : ZooPuzzle
         // 4. The juice tap at the snack kiosk, dripping into a little puddle on the counter
         Vector3 tap = ZooBuilder.KioskCounterTop + new Vector3(-0.15f, 0f, 1.1f);
         Shapes.Part(PrimitiveType.Cylinder, "Juice Puddle", tap + new Vector3(0f, 0.004f, 0f), new Vector3(0.16f, 0.002f, 0.14f), new Color(1f, 0.65f, 0.2f), null, false, 0.95f);
-        Shapes.Part(PrimitiveType.Sphere, "Juice Drip", tap + new Vector3(0f, 0.05f, 0f), new Vector3(0.015f, 0.022f, 0.015f), new Color(1f, 0.65f, 0.2f), null, false, 1f);
+        DripDrops.Make(tap + new Vector3(0f, 0.14f, 0f), 0.136f, new Color(1f, 0.65f, 0.2f), 0.03f); // drops of juice falling into the puddle
         hunt.AddSound(Sound(scene.game, "the dripping tap", tap + new Vector3(0f, 0.15f, 0f), new Vector3(0.45f, 0.45f, 0.5f), "Found it: the juice tap at the snack kiosk, going drip... drip... drip!",
             "The dripping comes from the snack kiosk counter."), Load("drip"), "something dripping");
     }

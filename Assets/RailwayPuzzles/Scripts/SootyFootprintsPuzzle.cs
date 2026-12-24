@@ -106,15 +106,22 @@ public class SootyFootprintsPuzzle : RailwayPuzzle
             "Look at the coal on the truck behind the steam engine.");
     }
 
-    // Clue 4: Rohan's white trainers are black with coal dust
+    // Clue 4: Rohan's trainers are black with coal dust
     static void BuildTrainersClue(PuzzleScene scene)
     {
         Transform clue = ClueOnPerson(scene, RailwayPeople.Rohan, "Clue - Black Trainers", new Vector3(0f, 0.07f, 0.04f), new Vector3(0.45f, 0.2f, 0.4f));
-        for (int side = -1; side <= 1; side += 2)
-            SchoolProps.Blobs(clue, new Vector3(side * 0.1f, -0.02f, 0.03f), new Vector3(0.1f, 0.06f, 0.16f), 10, 0.035f, RailwayProps.Soot, 0.2f, 92 + side);
+        // A thin coat of coal dust over each shoe (a shell just bigger than the shoe, so it shows from every side;
+        // the white soles still peep out underneath)
+        foreach (Renderer part in Person(scene, RailwayPeople.Rohan).GetComponentsInChildren<Renderer>())
+        {
+            bool upper = part.name == "Shoe", toe = part.name == "Shoe Toe";
+            if (!upper && !toe) continue;
+            Shapes.Part(upper ? PrimitiveType.Cube : PrimitiveType.Sphere, "Coal Dust", Vector3.zero, new Vector3(1.08f, 1.1f, 1.05f),
+                RailwayProps.Soot, part.transform, false, 0.15f);
+        }
 
         ClueBuilder.AddClue(clue.gameObject,
-            "Rohan's white trainers are black with coal dust!",
+            "Rohan's trainers are black with coal dust!",
             "Look at everyone's shoes.");
     }
 

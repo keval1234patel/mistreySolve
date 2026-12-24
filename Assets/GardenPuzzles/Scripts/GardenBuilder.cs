@@ -66,6 +66,7 @@ public static class GardenBuilder
 
     // Garden tap on the house wall, and the patio table
     public static readonly Vector3 TapPosition = new Vector3(-2.5f, 0.65f, HouseZ + 0.17f);
+    public const float HoseReelSideways = 0.5f; // the hose reel stands this far east of the tap
     public static readonly Vector3 PatioTableTop = new Vector3(2.3f, 0.75f, -5f);
     public static readonly Vector3 BackDoorStep = new Vector3(0f, 0f, HouseZ + 0.35f);
 
@@ -993,8 +994,8 @@ public static class GardenBuilder
         Shapes.Part(PrimitiveType.Cylinder, "Tap Spout", t + new Vector3(0f, -0.05f, 0.02f), new Vector3(0.035f, 0.05f, 0.035f), brass, tap, false, 0.8f);
         Shapes.Part(PrimitiveType.Cube, "Tap Handle", t + new Vector3(0f, 0.05f, 0f), new Vector3(0.09f, 0.015f, 0.02f), new Color(0.75f, 0.15f, 0.1f), tap, false, 0.5f);
 
-        // Reel stand on the patio below the tap
-        Vector3 reel = new Vector3(t.x, 0.35f, HouseZ + 0.2f);
+        // Reel stand on the patio beside the tap (not under it, so the tap and its drips are easy to see)
+        Vector3 reel = new Vector3(t.x + HoseReelSideways, 0.35f, HouseZ + 0.2f);
         Shapes.Part(PrimitiveType.Cube, "Reel Stand", reel + new Vector3(0f, -0.15f, 0f), new Vector3(0.5f, 0.4f, 0.12f), new Color(0.15f, 0.35f, 0.2f), tap, false, 0.4f);
 
         // The hose rolled up (a puzzle can hide it when the hose has been pulled out)
@@ -1002,7 +1003,10 @@ public static class GardenBuilder
         HoseCoil.SetParent(tap, false);
         Shapes.Part(PrimitiveType.Cylinder, "Hose Roll", reel + new Vector3(0f, 0.12f, 0.06f), new Vector3(0.46f, 0.06f, 0.46f), new Color(0.15f, 0.55f, 0.2f), new Vector3(90f, 0f, 0f), HoseCoil, false, 0.5f);
         Shapes.Part(PrimitiveType.Cylinder, "Reel Middle", reel + new Vector3(0f, 0.12f, 0.1f), new Vector3(0.18f, 0.04f, 0.18f), new Color(0.2f, 0.2f, 0.2f), new Vector3(90f, 0f, 0f), HoseCoil, false, 0.4f);
-        Shapes.Part(PrimitiveType.Cylinder, "Hose To Tap", new Vector3(t.x + 0.1f, (t.y + reel.y) / 2f + 0.1f, HouseZ + 0.15f), new Vector3(0.03f, 0.18f, 0.03f), new Color(0.15f, 0.55f, 0.2f), HoseCoil, false, 0.5f);
+        // A short piece of hose from the back of the tap across to the top of the roll
+        Vector3 from = new Vector3(t.x + 0.03f, t.y - 0.02f, HouseZ + 0.12f), to = new Vector3(reel.x - 0.12f, reel.y + 0.2f, HouseZ + 0.22f);
+        Shapes.Part(PrimitiveType.Cylinder, "Hose To Tap", (from + to) / 2f, new Vector3(0.03f, Vector3.Distance(from, to) / 2f, 0.03f), new Color(0.15f, 0.55f, 0.2f),
+            Quaternion.FromToRotation(Vector3.up, to - from).eulerAngles, HoseCoil, false, 0.5f);
     }
 
     // A puddle of water on the ground: a flat, shiny, grey-blue oval (used by puzzles)

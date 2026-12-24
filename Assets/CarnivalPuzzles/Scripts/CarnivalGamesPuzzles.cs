@@ -282,6 +282,7 @@ public class CarnivalSoundsPuzzle : CarnivalPuzzle
         Vector3 bucket = new Vector3(6.6f, 0f, 13.6f);
         Shapes.Part(PrimitiveType.Cylinder, "Water Bucket", bucket + new Vector3(0f, 0.15f, 0f), new Vector3(0.3f, 0.15f, 0.3f), new Color(0.6f, 0.62f, 0.65f), null, false, 0.8f);
         Shapes.Part(PrimitiveType.Cylinder, "Bucket Water", bucket + new Vector3(0f, 0.27f, 0f), new Vector3(0.27f, 0.005f, 0.27f), new Color(0.4f, 0.6f, 0.8f), null, false, 0.95f);
+        DripDrops.Make(bucket + new Vector3(0.16f, 0.1f, -0.05f), 0.094f, new Color(0.5f, 0.7f, 0.9f), 0.03f); // leaking out of the bucket's side
         Shapes.Part(PrimitiveType.Cylinder, "Puddle", bucket + new Vector3(0.25f, 0.005f, -0.1f), new Vector3(0.35f, 0.002f, 0.25f), new Color(0.35f, 0.4f, 0.48f), null, false, 0.95f);
         hunt.AddSound(Sound(scene.game, "the leaky bucket", bucket + new Vector3(0f, 0.2f, 0f), new Vector3(0.5f, 0.45f, 0.5f), "Found it: the goats' water bucket, leaking drip... drip... drip!",
             "The dripping comes from outside the petting zoo fence."), Load("drip"), "something dripping");

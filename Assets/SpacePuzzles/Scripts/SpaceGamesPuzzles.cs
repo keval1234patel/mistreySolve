@@ -283,7 +283,11 @@ public class SpaceSoundsPuzzle : SpacePuzzle
         // 4. Water dripping out of the bottom of the freezer, into a little puddle
         Vector3 drip = new Vector3(SpaceBuilder.FreezerSpot.x - 0.5f, 0f, SpaceBuilder.FreezerSpot.z + 0.2f);
         Shapes.Part(PrimitiveType.Cylinder, "Puddle", drip + new Vector3(-0.15f, 0.004f, 0f), new Vector3(0.35f, 0.002f, 0.28f), new Color(0.6f, 0.75f, 0.9f), null, false, 0.95f);
-        Shapes.Part(PrimitiveType.Sphere, "Water Drip", drip + new Vector3(0f, 0.25f, 0f), new Vector3(0.02f, 0.03f, 0.02f), new Color(0.7f, 0.85f, 1f), null, false, 1f);
+        // A trickle of water running down the front of the freezer (its front face is at x = FreezerSpot.x - 0.45),
+        // and drops falling off its end into the puddle
+        Vector3 front = new Vector3(SpaceBuilder.FreezerSpot.x - 0.465f, 0f, drip.z);
+        Shapes.Part(PrimitiveType.Capsule, "Water Drip Trail", front + new Vector3(0f, 0.38f, 0f), new Vector3(0.025f, 0.2f, 0.01f), new Color(0.7f, 0.85f, 1f), null, false, 1f);
+        DripDrops.Make(front + new Vector3(-0.02f, 0.18f, 0f), 0.18f, new Color(0.7f, 0.85f, 1f), 0.04f);
         hunt.AddSound(Sound(scene.game, "the dripping freezer", drip + new Vector3(-0.1f, 0.3f, 0f), new Vector3(0.5f, 0.6f, 0.6f), "Found it: the freezer, dripping drip... drip... drip! Somebody left its door a tiny bit open.",
             "The dripping comes from the freezer in the galley."), Load("drip"), "something dripping");
     }

@@ -56,8 +56,8 @@ public class PartyHelperPuzzle : PartyPuzzle
             toDadi, dadi, "My glasses! Now I can see the birthday cake properly. Thank you, dear!", "Dadi's glasses are on the armchair, near the front door.");
         FindGames.AddDelivery(scene.game, task, BuildCamera(PartyBuilder.SofaSeat + new Vector3(0.05f, 0.05f, 0.45f)), "the camera", new Vector3(0.22f, 0.15f, 0.16f),
             toMom, mom, "My camera! Everyone say CHEESE! Thank you!", "Mom's camera is on the big sofa in the living room.");
-        FindGames.AddDelivery(scene.game, task, BuildBadge(new Vector3(4.95f, F + 0.005f, 4.6f)), "the birthday badge", new Vector3(0.16f, 0.08f, 0.16f),
-            toMeera, meera, "My badge! Now everyone knows it's MY birthday!", "Meera's badge is under the party table. Look from the end of the table.");
+        FindGames.AddDelivery(scene.game, task, BuildBadge(new Vector3(5.22f, F + 0.005f, 4.6f)) /* peeking out from under the end of the table */, "the birthday badge", new Vector3(0.22f, 0.08f, 0.22f),
+            toMeera, meera, "My badge! Now everyone knows it's MY birthday!", "Meera's badge is on the floor at the end of the party table.");
         FindGames.AddDelivery(scene.game, task, BuildPartyBlower(PartyBuilder.PorchBenchSeat + new Vector3(0.2f, 0.02f, 0f)), "the party blower", new Vector3(0.24f, 0.08f, 0.12f),
             toRohan, rohan, "My party blower! PARP-PARP! Thank you!", "Rohan's party blower is on the bench outside, by the front door.");
     }
@@ -96,9 +96,9 @@ public class PartyHelperPuzzle : PartyPuzzle
     {
         GameObject badge = new GameObject("Delivery - birthday badge");
         badge.transform.position = position;
-        Shapes.Part(PrimitiveType.Cylinder, "Badge Rim", new Vector3(0f, 0.003f, 0f), new Vector3(0.1f, 0.003f, 0.1f), new Color(1f, 0.82f, 0.25f), badge.transform, false, 0.9f);
-        Shapes.Part(PrimitiveType.Cylinder, "Badge Middle", new Vector3(0f, 0.006f, 0f), new Vector3(0.085f, 0.003f, 0.085f), new Color(0.95f, 0.4f, 0.65f), badge.transform, false, 0.5f);
-        Shapes.Part(PrimitiveType.Sphere, "Badge Star", new Vector3(0f, 0.008f, 0f), new Vector3(0.035f, 0.003f, 0.035f), Color.white, badge.transform, false, 0.5f);
+        Shapes.Part(PrimitiveType.Cylinder, "Badge Rim", new Vector3(0f, 0.004f, 0f), new Vector3(0.15f, 0.004f, 0.15f), new Color(1f, 0.82f, 0.25f), badge.transform, false, 0.9f);
+        Shapes.Part(PrimitiveType.Cylinder, "Badge Middle", new Vector3(0f, 0.008f, 0f), new Vector3(0.125f, 0.004f, 0.125f), new Color(0.95f, 0.4f, 0.65f), badge.transform, false, 0.5f);
+        Shapes.Part(PrimitiveType.Sphere, "Badge Star", new Vector3(0f, 0.011f, 0f), new Vector3(0.05f, 0.004f, 0.05f), Color.white, badge.transform, false, 0.5f);
         return badge;
     }
 
@@ -297,7 +297,11 @@ public class PartySoundsPuzzle : PartyPuzzle
         // 4. Melting ice cream dripping out of the freezer, making a little puddle
         Vector3 drip = new Vector3(PartyBuilder.FreezerSpot.x - 0.45f, F, PartyBuilder.FreezerSpot.z);
         Shapes.Part(PrimitiveType.Cylinder, "Ice Cream Puddle", drip + new Vector3(0f, 0.004f, 0f), new Vector3(0.22f, 0.002f, 0.16f), new Color(0.98f, 0.8f, 0.85f), null, false, 0.9f);
-        Shapes.Part(PrimitiveType.Sphere, "Ice Cream Drip", drip + new Vector3(0.12f, 0.2f, 0f), new Vector3(0.02f, 0.03f, 0.02f), new Color(0.98f, 0.8f, 0.85f), null, false, 0.9f);
+        // A trickle of melted ice cream running down the front of the freezer door, and drops falling off its end
+        // into the puddle (the door's front face is at x = FreezerSpot.x - 0.36)
+        Vector3 doorFace = new Vector3(PartyBuilder.FreezerSpot.x - 0.365f, F, PartyBuilder.FreezerSpot.z);
+        Shapes.Part(PrimitiveType.Capsule, "Ice Cream Drip Trail", doorFace + new Vector3(0f, 0.34f, 0f), new Vector3(0.03f, 0.2f, 0.012f), new Color(0.98f, 0.8f, 0.85f), null, false, 0.9f);
+        DripDrops.Make(doorFace + new Vector3(-0.012f, 0.14f, 0f), 0.14f, new Color(0.98f, 0.75f, 0.82f), 0.04f);
         hunt.AddSound(Sound(scene.game, "the dripping freezer", drip + new Vector3(0.05f, 0.35f, 0f), new Vector3(0.5f, 0.8f, 0.8f), "Found it: ice cream melting and dripping out of the freezer!",
             "The dripping comes from the freezer in the dining room."), Load("drip"), "something dripping");
     }

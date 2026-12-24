@@ -266,7 +266,7 @@ public class BeachSoundsPuzzle : BeachPuzzle
 
         // 4. The ice-cream van's tap, dripping below the serving hatch
         Vector3 tap = BeachBuilder.VanHatch + new Vector3(0.4f, -0.2f, 0.1f);
-        Shapes.Part(PrimitiveType.Sphere, "Water Drip", tap + new Vector3(0f, -0.08f, 0f), new Vector3(0.015f, 0.025f, 0.015f), new Color(0.6f, 0.8f, 0.95f), null, false, 1f);
+        DripDrops.Make(tap + new Vector3(0f, -0.08f, 0f), tap.y - 0.08f, new Color(0.6f, 0.8f, 0.95f)); // drops falling into the puddle
         Shapes.Part(PrimitiveType.Cylinder, "Puddle", new Vector3(tap.x, 0.01f, tap.z + 0.1f), new Vector3(0.3f, 0.002f, 0.22f), new Color(0.55f, 0.5f, 0.42f), null, false, 0.9f);
         hunt.AddSound(Sound(scene.game, "the dripping tap", tap + new Vector3(0f, -0.1f, 0.1f), new Vector3(0.5f, 0.5f, 0.4f), "Found it: the ice-cream van's tap, going drip... drip... drip!",
             "The dripping comes from the ice-cream van, below its window."), Load("drip"), "something dripping");

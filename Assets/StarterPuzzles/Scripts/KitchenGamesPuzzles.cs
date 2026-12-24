@@ -231,7 +231,7 @@ public class SoundDetectivePuzzle : Puzzle
 
         // 2. The kitchen tap, dripping into the sink
         Vector3 tap = new Vector3(-4.6f, 1.05f, 2.2f);
-        Shapes.Part(PrimitiveType.Sphere, "Water Drip", new Vector3(-4.61f, 1.05f, 2.2f), new Vector3(0.015f, 0.025f, 0.015f), new Color(0.6f, 0.8f, 0.95f), null, false, 1f);
+        DripDrops.Make(new Vector3(-4.61f, 1.05f, 2.2f), 0.3f, new Color(0.6f, 0.8f, 0.95f)); // drops falling into the sink
         hunt.AddSound(Sound(scene.game, "the dripping tap", tap, new Vector3(0.5f, 0.45f, 0.7f), "Found it: the kitchen tap, going drip... drip... drip!",
             "The dripping comes from the kitchen sink, on the counter."), Load("drip"), "something dripping");
 

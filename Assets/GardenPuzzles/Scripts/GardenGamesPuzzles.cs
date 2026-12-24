@@ -197,7 +197,7 @@ public class GardenWhatChangedPuzzle : GardenPuzzle
             () => { if (seat != null) seat.GetComponent<Renderer>().material.color = new Color(0.2f, 0.4f, 0.9f); });
 
         // 2. The hose vanishes from its reel by the tap
-        game.AddChange(Spot(scene.game, "the hose", new Vector3(GardenBuilder.TapPosition.x, 0.45f, -5.95f), new Vector3(0.8f, 0.8f, 0.6f),
+        game.AddChange(Spot(scene.game, "the hose", new Vector3(GardenBuilder.TapPosition.x + GardenBuilder.HoseReelSideways, 0.45f, -5.95f), new Vector3(0.8f, 0.8f, 0.6f),
             "Look at the house wall by the tap. Is something missing?", "Look at the house wall, by the garden tap. Is something missing?"),
             () => { if (GardenBuilder.HoseCoil != null) GardenBuilder.HoseCoil.gameObject.SetActive(false); });
 
@@ -271,7 +271,7 @@ public class GardenSoundsPuzzle : GardenPuzzle
 
         // 2. The garden tap on the house wall, dripping
         Vector3 tap = GardenBuilder.TapPosition;
-        Shapes.Part(PrimitiveType.Sphere, "Water Drip", tap + new Vector3(0f, -0.13f, 0.02f), new Vector3(0.015f, 0.025f, 0.015f), new Color(0.6f, 0.8f, 0.95f), null, false, 1f);
+        DripDrops.Make(tap + new Vector3(0f, -0.13f, 0.02f), tap.y - 0.13f, new Color(0.6f, 0.8f, 0.95f)); // drops falling from the tap
         hunt.AddSound(Sound(scene.game, "the dripping tap", tap + new Vector3(0f, -0.05f, 0.1f), new Vector3(0.5f, 0.5f, 0.4f), "Found it: the garden tap, going drip... drip... drip!",
             "The dripping comes from the garden tap on the wall of the house."), Load("drip"), "something dripping");
 

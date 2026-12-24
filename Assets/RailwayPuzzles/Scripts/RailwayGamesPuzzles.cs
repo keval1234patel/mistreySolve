@@ -277,7 +277,7 @@ public class StationSoundsPuzzle : RailwayPuzzle
 
         // 4. The drinking-water tap, dripping into its basin
         Vector3 tap = RailwayBuilder.WaterTap;
-        Shapes.Part(PrimitiveType.Sphere, "Water Drip", tap + new Vector3(0f, -0.13f, 0.04f), new Vector3(0.015f, 0.025f, 0.015f), new Color(0.6f, 0.8f, 0.95f), null, false, 1f);
+        DripDrops.Make(tap + new Vector3(0f, -0.13f, 0.04f), tap.y - 0.13f, new Color(0.6f, 0.8f, 0.95f)); // drops falling into the basin
         hunt.AddSound(Sound(scene.game, "the dripping tap", tap + new Vector3(0f, -0.05f, 0.12f), new Vector3(0.5f, 0.45f, 0.4f), "Found it: the drinking-water tap, going drip... drip... drip!",
             "The dripping comes from the water tap, near the fire buckets."), Load("drip"), "something dripping");
     }

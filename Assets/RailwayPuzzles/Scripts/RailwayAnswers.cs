@@ -115,7 +115,7 @@ public static class RailwayAnswers
                 new ClueMeaning("The sooty footprints", "They are small, from a child's trainers."),
                 new ClueMeaning("The coal and the ball", "Rohan's red cricket ball is covered in soot."),
                 new ClueMeaning("The print on the coal truck", "A small trainer climbed up there."),
-                new ClueMeaning("Rohan's black trainers", "His white trainers are black with coal dust."),
+                new ClueMeaning("Rohan's black trainers", "His trainers are black with coal dust."),
                 new ClueMeaning("Mr. Fernandes's hands (the trick!)", "His hands are sooty, but he wears big boots, not small trainers."),
             },
             steps: new[]

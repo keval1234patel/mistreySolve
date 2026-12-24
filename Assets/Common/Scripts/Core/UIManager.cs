@@ -624,8 +624,16 @@ public class UIManager : MonoBehaviour
 
     // ---------- First-time tutorial (phones only, text only: no voice, so no extra app size) ----------
     // Shown once, in the first mystery played. Each step ends by itself when the player does it.
+    // The practice case ("How to play") starts with a tour of the buttons: a cloud bubble points at each one and
+    // says what it does (Next / Skip tutorial), then the steps to try out.
     const string TutorialDoneKey = "TutorialDone";
-    enum CoachStep { Walk, Look, Zoom, Talk, Clue, Notebook, Hints, Answer, Done }
+    enum CoachStep
+    {
+        TourWelcome, TourBack, TourHints, TourStory, TourNotebook, TourCounter, TourZoom, TourWalk, TourLook, TourAnswer, // the tour
+        Walk, Look, Zoom, Talk, Clue, Notebook, Hints, Answer, Done,
+    }
+    const CoachStep FirstTourStep = CoachStep.TourWelcome, LastTourStep = CoachStep.TourAnswer;
+    static bool IsTourStep(CoachStep step) => step <= LastTourStep;
     CoachStep coachStep = CoachStep.Done;
     bool coachRunning;
     bool coachInPractice;     // the coach is running in the practice case (it always runs there, see MaybeStartTutorial)
@@ -649,7 +657,7 @@ public class UIManager : MonoBehaviour
         if (game.IsPractice) practiceCoachShown = true;
         coachInPractice = game.IsPractice;
         coachRunning = true;
-        BeginCoachStep(game, CoachStep.Walk);
+        BeginCoachStep(game, game.IsPractice ? FirstTourStep : CoachStep.Walk);
     }
 
     void BeginCoachStep(GameManager game, CoachStep step)
@@ -723,6 +731,20 @@ public class UIManager : MonoBehaviour
 
     string CoachText(GameManager game, CoachStep step)
     {
+        // The tour of the buttons (practice case)
+        switch (step)
+        {
+            case CoachStep.TourWelcome: return "Welcome, detective!\nFirst, let me show you the buttons.";
+            case CoachStep.TourBack: return "Back: leave this case and go back to the list.\nA real case is saved, so you can finish it later.";
+            case CoachStep.TourHints: return "Hints: stuck? Tap here for help.\nIn real cases, a hint costs a star.";
+            case CoachStep.TourStory: return "Story: read the story of the case again.";
+            case CoachStep.TourNotebook: return "Notebook: every clue you find, and everything people tell you, is written here.";
+            case CoachStep.TourCounter: return "This shows how many clues you have found, and how many there are to find.";
+            case CoachStep.TourZoom: return "Magnifier: tap it to look closer.\nTap it again to look normally.";
+            case CoachStep.TourWalk: return "Walk circle: put your left thumb here and slide it to walk.\nYou can also tap the floor to walk there.";
+            case CoachStep.TourLook: return "Slide a finger on this side of the screen to look around.";
+            case CoachStep.TourAnswer: return "When you have found every clue, a question appears up here.\nTap it to say who did it!";
+        }
         // The practice case: a little more help, because the player is brand new
         if (coachInPractice)
         {
@@ -753,6 +775,15 @@ public class UIManager : MonoBehaviour
         TouchControls touch = TouchControls.Instance;
         switch (step)
         {
+            case CoachStep.TourBack: return BackButtonRect();
+            case CoachStep.TourHints: return HintsButtonRect();
+            case CoachStep.TourStory: return StoryButtonRect();
+            case CoachStep.TourNotebook: return NotebookButtonRect();
+            case CoachStep.TourCounter: return CounterRect();
+            case CoachStep.TourZoom: return ZoomButtonRect();
+            case CoachStep.TourWalk: return CoachTarget(CoachStep.Walk);
+            case CoachStep.TourLook: return new Rect(Screen.width * 0.55f, Screen.height * 0.36f, Screen.width * 0.3f, Screen.height * 0.3f);
+            case CoachStep.TourAnswer: return new Rect(Screen.width * 0.73f, Screen.height * 0.02f, Screen.width * 0.25f, ButtonHeight(0.08f));
             case CoachStep.Walk:
                 if (touch == null) return Rect.zero;
                 Vector2 home = ScreenToGui(touch.JoystickHome);
@@ -785,34 +816,125 @@ public class UIManager : MonoBehaviour
             DrawSolidRect(new Rect(ring.xMax - t, ring.y, t, ring.height), CoachRingColor);
         }
 
-        // The coach box, on the left under the top buttons and above the joystick. It stays out of the middle
-        // of the screen, where the person or clue the player is looking at (or talking to) is.
-        // (It ends where the message box starts, so the two never overlap.)
+        // The words, in a cloud bubble. Tour steps: next to the button they are about, with a trail of little puffs
+        // pointing at it. The other steps: on the left under the top buttons and above the joystick, out of the
+        // middle of the screen, where the person or clue the player is looking at (or talking to) is.
         string text = CoachText(game, coachStep);
-        float boxLeft = w * 0.02f;
-        float boxWidth = w * 0.25f;
+        bool tour = IsTourStep(coachStep);
         float pad = 12f;
-        float textHeight = centerText.CalcHeight(new GUIContent(text), boxWidth - pad * 2f); // grow to fit the words
+        float boxWidth = w * (tour ? 0.32f : 0.25f);
+        string stepCount = tour ? (coachStep - FirstTourStep + 1) + " of " + (LastTourStep - FirstTourStep + 1) : null;
+        float countHeight = tour ? cloudSmallText.CalcHeight(new GUIContent(stepCount), boxWidth) : 0f;
+        float textHeight = cloudText.CalcHeight(new GUIContent(text), boxWidth - pad * 2f); // grow to fit the words
         float buttonHeight = TapHeight * 0.8f;
-        float boxHeight = pad + textHeight + pad + buttonHeight + pad;
-        float boxTop = Mathf.Max(h * 0.17f, NotebookButtonRect().yMax + TopBarGap);
-        Rect box = new Rect(boxLeft, boxTop, boxWidth, boxHeight);
-        coachBoxRect = box;
-        IsAButton(box); // fingers on the box don't walk or look
-        DrawPanel(box);
-        GUI.Label(new Rect(box.x + pad, box.y + pad, box.width - pad * 2f, textHeight), text, centerText);
+        float boxHeight = pad + countHeight + textHeight + pad + buttonHeight + pad;
+        float bump = CloudBump(boxWidth, boxHeight);
+        Rect box = tour || coachStep == CoachStep.Zoom // the magnifier is far from the left: sit next to it
+            ? PlaceCloud(target, boxWidth, boxHeight, bump)
+            : new Rect(w * 0.02f + bump, Mathf.Max(h * 0.17f, NotebookButtonRect().yMax + TopBarGap) + bump, boxWidth, boxHeight);
+        coachBoxRect = new Rect(box.x - bump, box.y - bump, box.width + bump * 2f, box.height + bump * 2f);
+        IsAButton(coachBoxRect); // fingers on the cloud don't walk or look
+        IsOnTopOfTheView(coachBoxRect);
+        DrawCloud(box, bump, target);
+        float y = box.y + pad;
+        if (tour)
+        {
+            GUI.Label(new Rect(box.x, y, box.width, countHeight), stepCount, cloudSmallText);
+            y += countHeight;
+        }
+        GUI.Label(new Rect(box.x + pad, y, box.width - pad * 2f, textHeight), text, cloudText);
 
         float buttonY = box.yMax - pad - buttonHeight;
         float half = (box.width - pad * 3f) / 2f;
         if (GUI.Button(new Rect(box.x + pad, buttonY, half, buttonHeight), "Skip tutorial", topBarButton)) EndTutorial();
         bool answerWaiting = coachStep == CoachStep.Answer && !game.AllCluesFound; // the button isn't there yet
-        if (coachStep == CoachStep.Hints || coachStep == CoachStep.Look || coachStep == CoachStep.Zoom || answerWaiting)
+        if (tour || coachStep == CoachStep.Hints || coachStep == CoachStep.Look || coachStep == CoachStep.Zoom || answerWaiting)
         {
-            // Steps the player might not manage at once can also be passed with a button
-            string next = coachStep == CoachStep.Hints || answerWaiting ? "Got it!" : "Next";
+            // The tour, and steps the player might not manage at once, go on with a button
+            string next = coachStep == LastTourStep ? "Let's try!" : coachStep == CoachStep.Hints || answerWaiting ? "Got it!" : "Next";
             if (GUI.Button(new Rect(box.x + pad * 2f + half, buttonY, half, buttonHeight), next, topBarButton))
                 BeginCoachStep(game, coachStep + 1);
         }
+    }
+
+    // ---------- The cloud bubble (the tutorial's words) ----------
+    static readonly Color CloudFill = new Color(1f, 0.99f, 0.95f, 1f);
+    static readonly Color CloudEdge = new Color(0.3f, 0.22f, 0.45f, 1f);
+    static readonly Color CloudWords = new Color(0.15f, 0.12f, 0.25f, 1f);
+    GUIStyle cloudText, cloudSmallText;
+
+    // How big the cloud's round bumps are
+    static float CloudBump(float width, float height) => Mathf.Clamp(Mathf.Min(width, height) * 0.14f, 12f, Screen.height * 0.035f);
+
+    // Where a tour cloud goes: next to the button it is about (below the top buttons, left of the right-hand ones,
+    // above the walk circle), always on screen. No target: in the middle.
+    Rect PlaceCloud(Rect target, float width, float height, float bump)
+    {
+        float w = Screen.width, h = Screen.height;
+        float gap = bump * 3.5f; // room for the trail of puffs
+        float x, y;
+        if (target.width <= 0f) { x = (w - width) / 2f; y = h * 0.42f - height / 2f; }
+        else if (target.yMax < h * 0.3f) { x = target.center.x - width / 2f; y = target.yMax + gap; }       // a top button: below it
+        else if (target.x > w * 0.5f) { x = target.x - gap - width; y = target.center.y - height / 2f; }    // on the right: to its left
+        else { x = target.xMax + gap; y = target.center.y - height / 2f; }                                   // on the left: to its right
+        float margin = bump + w * 0.01f;
+        x = Mathf.Clamp(x, margin, w - margin - width);
+        y = Mathf.Clamp(y, margin, h - margin - height);
+        return new Rect(x, y, width, height);
+    }
+
+    // A white cloud with a dark outline around "box" (its bumps stick out by "bump"), and a trail of shrinking
+    // puffs from its edge towards the target (if there is one)
+    void DrawCloud(Rect box, float bump, Rect target)
+    {
+        if (circleTexture == null) circleTexture = MakeCircleTexture();
+        var puffs = new System.Collections.Generic.List<Vector3>(); // x, y = centre; z = radius
+
+        // Bumps all round the edge, a bit more than one bump apart
+        float step = bump * 1.5f;
+        int across = Mathf.Max(2, Mathf.RoundToInt(box.width / step));
+        int down = Mathf.Max(1, Mathf.RoundToInt(box.height / step));
+        for (int i = 0; i <= across; i++)
+        {
+            float x = box.x + box.width * i / across;
+            float wobble = (i % 2 == 0 ? 1f : 0.8f) * bump;
+            puffs.Add(new Vector3(x, box.y, wobble));
+            puffs.Add(new Vector3(x, box.yMax, wobble));
+        }
+        for (int i = 1; i < down; i++)
+        {
+            float y = box.y + box.height * i / down;
+            float wobble = (i % 2 == 0 ? 1f : 0.85f) * bump;
+            puffs.Add(new Vector3(box.x, y, wobble));
+            puffs.Add(new Vector3(box.xMax, y, wobble));
+        }
+
+        // The trail: three small puffs leading to the target, stopping a little short of it
+        if (target.width > 0f && !box.Overlaps(target))
+        {
+            Vector2 aim = target.center;
+            Vector2 from = new Vector2(Mathf.Clamp(aim.x, box.x, box.xMax), Mathf.Clamp(aim.y, box.y, box.yMax));
+            Vector2 edge = new Vector2(Mathf.Clamp(from.x, target.x, target.xMax), Mathf.Clamp(from.y, target.y, target.yMax));
+            Vector2 way = edge - from;
+            float length = way.magnitude;
+            if (length > bump * 1.5f)
+            {
+                Vector2 dir = way / length;
+                float[] sizes = { 0.6f, 0.42f, 0.28f };
+                for (int i = 0; i < sizes.Length; i++)
+                {
+                    Vector2 at = from + dir * (bump * 1.1f + (length - bump * 1.6f) * i / (sizes.Length - 1));
+                    puffs.Add(new Vector3(at.x, at.y, bump * sizes[i]));
+                }
+            }
+        }
+
+        // Outline first (everything a little bigger, in the dark colour), then the white on top
+        float line = Mathf.Max(2f, Screen.height * 0.004f);
+        DrawSolidRect(new Rect(box.x - line, box.y - line, box.width + line * 2f, box.height + line * 2f), CloudEdge);
+        foreach (Vector3 p in puffs) DrawCircle(new Vector2(p.x, p.y), p.z + line, CloudEdge);
+        DrawSolidRect(box, CloudFill);
+        foreach (Vector3 p in puffs) DrawCircle(new Vector2(p.x, p.y), p.z, CloudFill);
     }
 
     // ---------- Hidden frame-rate counter (for testing on phones) ----------
@@ -2125,6 +2247,16 @@ public class UIManager : MonoBehaviour
     }
 
     // Everything shown while exploring: counter, crosshair, prompt, message, accuse button
+    // Where the clue counter goes: the top middle. On a narrow window the top-left buttons may reach the middle:
+    // then it moves just below them.
+    Rect CounterRect()
+    {
+        Rect counter = new Rect(Screen.width * 0.37f, Screen.height * 0.02f, Screen.width * 0.26f, Screen.height * 0.06f);
+        Rect lastTopButton = NotebookButtonRect();
+        if (lastTopButton.xMax + TopBarGap > counter.x) counter.y = lastTopButton.yMax + TopBarGap;
+        return counter;
+    }
+
     void DrawHud(GameManager game)
     {
         float w = Screen.width, h = Screen.height;
@@ -2132,10 +2264,8 @@ public class UIManager : MonoBehaviour
 
         // Clue counter at the top, on its own solid panel.
         // On a narrow window the top-left buttons may reach the middle: then the counter moves just below them.
-        Rect counter = new Rect(w * 0.37f, h * 0.02f, w * 0.26f, h * 0.06f);
-        Rect lastTopButton = NotebookButtonRect();
-        float topBarEnd = lastTopButton.xMax;
-        if (topBarEnd + TopBarGap > counter.x) counter.y = lastTopButton.yMax + TopBarGap;
+        Rect counter = CounterRect();
+        float topBarEnd = NotebookButtonRect().xMax;
         string counterText = game.IsTask
             ? game.CurrentPuzzle.TaskCounterText + ": " + game.TaskStepsDone + "/" + game.TotalTaskSteps
             : "Clues found: " + game.CluesFound + "/" + game.TotalClues;
@@ -3143,6 +3273,9 @@ public class UIManager : MonoBehaviour
         normalText.normal.textColor = Color.white; // white text on the dark panels
         centerText = new GUIStyle(normalText) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
         bigText = new GUIStyle(centerText) { fontSize = baseSize * 2 };
+        cloudText = new GUIStyle(centerText);
+        cloudText.normal.textColor = CloudWords;
+        cloudSmallText = new GUIStyle(cloudText) { fontStyle = FontStyle.Normal, fontSize = Mathf.RoundToInt(centerText.fontSize * 0.8f) };
         labelText = new GUIStyle(centerText);
         labelText.normal.textColor = Color.yellow;
 

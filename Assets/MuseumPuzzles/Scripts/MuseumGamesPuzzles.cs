@@ -306,7 +306,7 @@ public class MuseumSoundsPuzzle : MuseumPuzzle
 
         // 4. The drinking fountain by the doors, going drip... drip... drip
         Vector3 tap = MuseumBuilder.WaterTap;
-        Shapes.Part(PrimitiveType.Sphere, "Water Drip", tap + new Vector3(0f, -0.04f, 0.02f), new Vector3(0.015f, 0.022f, 0.015f), new Color(0.6f, 0.8f, 1f), null, false, 1f);
+        DripDrops.Make(tap + new Vector3(0f, -0.04f, 0.02f), tap.y - 0.04f, new Color(0.6f, 0.8f, 1f)); // drops falling from the fountain
         Shapes.Part(PrimitiveType.Cylinder, "Water Puddle", new Vector3(tap.x, 0.005f, tap.z + 0.25f), new Vector3(0.3f, 0.002f, 0.24f), new Color(0.6f, 0.8f, 1f), null, false, 0.95f);
         hunt.AddSound(Sound(scene.game, "the dripping fountain", tap + new Vector3(0f, -0.1f, 0.1f), new Vector3(0.6f, 0.6f, 0.5f), "Found it: the drinking fountain by the doors, going drip... drip... drip!",
             "The dripping comes from the drinking fountain, near the guard's desk."), Load("drip"), "something dripping");

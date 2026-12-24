@@ -250,7 +250,7 @@ public class SchoolSoundsPuzzle : SchoolPuzzle
 
         // 2. The water cooler at the end of the veranda, dripping
         Vector3 tap = new Vector3(-11.88f, F + 0.97f, 2.52f);
-        Shapes.Part(PrimitiveType.Sphere, "Water Drip", tap + new Vector3(0f, -0.06f, 0f), new Vector3(0.015f, 0.025f, 0.015f), new Color(0.6f, 0.8f, 0.95f), null, false, 1f);
+        DripDrops.Make(tap + new Vector3(0f, -0.06f, 0f), tap.y - 0.06f - F, new Color(0.6f, 0.8f, 0.95f)); // drops falling from the cooler's tap
         hunt.AddSound(Sound(scene.game, "the dripping water cooler", new Vector3(-11.85f, F + 0.9f, 2.4f), new Vector3(0.4f, 0.6f, 0.7f), "Found it: the water cooler, going drip... drip... drip!",
             "The dripping comes from the water cooler on the veranda."), Load("drip"), "something dripping");
 
