@@ -262,7 +262,7 @@ public static partial class CarnivalBuilder
         CarnivalProps.Sign(box, new Vector3(0.235f, 0.45f, 0f), Vector3.right, new Vector2(0.5f, 0.32f), "RIDE CONTROL\nSTAFF ONLY", Yellow, Color.black, 0.06f);
         Shapes.Part(PrimitiveType.Cylinder, "Stool Seat", new Vector3(0f, 0.6f, 0.75f), new Vector3(0.35f, 0.03f, 0.35f), Red, box, false, 0.4f);
         Shapes.Part(PrimitiveType.Cylinder, "Stool Leg Steel", new Vector3(0f, 0.3f, 0.75f), new Vector3(0.05f, 0.3f, 0.05f), Steel, box, false, 0.6f);
-        CarnivalProps.SignOnPost(parent, ControlBoxSpot + new Vector3(0.2f, 0f, 1.6f), Vector3.right, 1.6f, new Vector2(1.3f, 0.45f), "CAROUSEL\n2 tickets", Red, Yellow, 0.14f);
+        CarnivalProps.SignOnPost(parent, ControlBoxSpot + new Vector3(0.2f, 0f, 1.6f), Vector3.right, 0.75f, new Vector2(1.3f, 0.45f), "CAROUSEL\n2 tickets", Red, Yellow, 0.14f);
     }
 
     // Put the carousel's lever down (the ride is stopped)
