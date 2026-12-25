@@ -73,10 +73,17 @@ public class SwimFlagsPuzzle : BeachPuzzle
     {
         Vector3 centre = new Vector3(0f, 0f, 9.4f); // where the flags stand (BeachPlaces), just past the wave foam
         Transform clue = ClueBuilder.MakeClueArea("Clue - Empty Flag Holes", null, centre, new Vector3(8.2f, 0.25f, 1f), new Vector3(0f, 0.08f, 0f));
+        // Each hole is easy to spot: a low ring of pale, dug-up dry sand on the darker wet sand, a deep dark hole
+        // in its middle, and a few lumps of dug sand beside it (the old flat little holes blended into the wet sand)
+        Color dugSand = BeachProps.SandColor * 1.05f;
         for (int side = -1; side <= 1; side += 2)
         {
-            Shapes.Part(PrimitiveType.Cylinder, "Flag Hole", new Vector3(side * 3.6f, 0.007f, 0f), new Vector3(0.12f, 0.004f, 0.12f), HoleSand * 0.6f, clue, false, 0.2f);
-            Shapes.Part(PrimitiveType.Cylinder, "Flag Hole Rim Sand", new Vector3(side * 3.6f, 0.006f, 0f), new Vector3(0.3f, 0.003f, 0.3f), HoleSand, clue, false, 0.2f);
+            float x = side * 3.6f;
+            Shapes.Part(PrimitiveType.Cylinder, "Flag Hole Rim Sand", new Vector3(x, 0.03f, 0f), new Vector3(0.6f, 0.03f, 0.6f), dugSand, clue, false, 0.1f);
+            Shapes.Part(PrimitiveType.Cylinder, "Flag Hole", new Vector3(x, 0.061f, 0f), new Vector3(0.24f, 0.002f, 0.24f), HoleSand * 0.3f, clue, false, 0.1f);
+            Shapes.Part(PrimitiveType.Sphere, "Dug Sand Lump", new Vector3(x + 0.42f, 0.02f, 0.12f), new Vector3(0.18f, 0.07f, 0.15f), dugSand, clue, false, 0.1f);
+            Shapes.Part(PrimitiveType.Sphere, "Dug Sand Lump", new Vector3(x - 0.38f, 0.02f, -0.18f), new Vector3(0.14f, 0.06f, 0.12f), dugSand, clue, false, 0.1f);
+            Shapes.Part(PrimitiveType.Sphere, "Dug Sand Lump", new Vector3(x + 0.1f, 0.02f, -0.4f), new Vector3(0.12f, 0.05f, 0.1f), dugSand, clue, false, 0.1f);
         }
 
         ClueBuilder.AddClue(clue.gameObject,

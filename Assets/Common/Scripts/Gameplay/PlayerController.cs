@@ -190,14 +190,50 @@ public class PlayerController : MonoBehaviour
             return;
         }
 
+        // An invisible wall (the sides of the beach pier) is in front of floor the player can walk to (the sand below
+        // the pier): the tap is for that floor, so walk there (down the pier's ramp), not to the wall
+        if (IsInvisibleWall(hit.collider) && TryFloorPastInvisibleWalls(ray, out Vector3 floorSpot))
+        {
+            StartWalk(floorSpot, StopOnFloor, null, floorSpot, false, true);
+            return;
+        }
+
         // The floor (or a wall or a piece of furniture): walk there
         Vector3 spot = hit.point;
         if (hit.normal.y < FloorNormal) spot += new Vector3(hit.normal.x, 0f, hit.normal.z).normalized * InFrontOfWall;
         StartWalk(spot, StopOnFloor, null, spot, false);
     }
 
+    // An invisible wall: a solid box with its picture switched off (not a clue's invisible click box)
+    static bool IsInvisibleWall(Collider c)
+    {
+        Renderer r = c.GetComponent<Renderer>();
+        return r != null && !r.enabled && c.GetComponentInParent<Interactable>() == null;
+    }
+
+    // Look past the invisible walls along the tap's ray: if the first real thing behind them is floor the player can
+    // walk to, that is the spot. Anything else (a person, a clue, a wall, the sea): false, and the tap works as before.
+    static readonly RaycastHit[] tapHits = new RaycastHit[32];
+    bool TryFloorPastInvisibleWalls(Ray ray, out Vector3 floorSpot)
+    {
+        floorSpot = Vector3.zero;
+        int count = Physics.RaycastNonAlloc(ray, tapHits, TooFarCheckDistance, ~0, QueryTriggerInteraction.Ignore);
+        System.Array.Sort(tapHits, 0, count, Comparer<RaycastHit>.Create((a, b) => a.distance.CompareTo(b.distance)));
+        for (int i = 0; i < count; i++)
+        {
+            Collider c = tapHits[i].collider;
+            if (c is CharacterController || IsInvisibleWall(c)) continue;
+            if (c.GetComponentInParent<Interactable>() != null || tapHits[i].normal.y < FloorNormal) return false;
+            if (!WalkPaths.CanReachFloor(transform.position, tapHits[i].point)) return false;
+            floorSpot = tapHits[i].point;
+            return true;
+        }
+        return false;
+    }
+
     // toThing = the walk is to a person or thing (at thingPoint), not just to a spot on the floor
-    void StartWalk(Vector3 target, float stopDistance, Interactable thing, Vector3 thingPoint, bool toThing)
+    // toFloorHere = target is a spot on the floor, maybe lower or higher than the player (the sand below the pier)
+    void StartWalk(Vector3 target, float stopDistance, Interactable thing, Vector3 thingPoint, bool toThing, bool toFloorHere = false)
     {
         walking = true;
         walkToThing = toThing;
@@ -212,12 +248,13 @@ public class PlayerController : MonoBehaviour
 
         // The way there, around furniture (no route found: straight there, as before)
         if (toThing) WalkPaths.TryRouteToSee(transform.position, target, thingPoint, route); // never behind a wall
-        else WalkPaths.TryRoute(transform.position, target, route);
+        else WalkPaths.TryRoute(transform.position, target, route, toFloorHere);
         routeIndex = 0;
 
         // A small gold ring on the floor shows where they are going
         Vector3 feet = Feet;
-        WalkMarker.Show(new Vector3(target.x, thing == null ? Mathf.Max(feet.y, target.y) : feet.y, target.z));
+        float markerY = toFloorHere ? target.y : thing == null ? Mathf.Max(feet.y, target.y) : feet.y;
+        WalkMarker.Show(new Vector3(target.x, markerY, target.z));
     }
 
     // One step of the walk to a tapped spot: the direction to walk in (world space, length 0 to 1)

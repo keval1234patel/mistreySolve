@@ -152,6 +152,29 @@ public class GiantHolePuzzle : BeachPuzzle
         Shapes.Part(PrimitiveType.Sphere, "Castle Sand Heap", new Vector3(0f, 0.055f, 0f), new Vector3(0.085f, 0.05f, 0.085f), BeachProps.SandColor, clue, false, 0.05f);
         Shapes.Part(PrimitiveType.Sphere, "Castle Sand Heap", new Vector3(0.03f, -0.04f, 0.042f), new Vector3(0.03f, 0.04f, 0.01f), BeachProps.SandColor, clue, false, 0.05f);
 
+        // A dirty mug, so the sand shows up on the white mug: darker wet lumps on the heap, sand spilt round the rim,
+        // and sandy smears and drips down the outside (not on the handle side, +x)
+        Color wetSand = BeachProps.WetSandColor, dirt = DeepSand;
+        Shapes.Part(PrimitiveType.Sphere, "Castle Sand Heap", new Vector3(-0.02f, 0.085f, 0.015f), new Vector3(0.035f, 0.025f, 0.035f), wetSand, clue, false, 0.05f);
+        Shapes.Part(PrimitiveType.Sphere, "Castle Sand Heap", new Vector3(0.02f, 0.075f, -0.02f), new Vector3(0.03f, 0.02f, 0.03f), dirt, clue, false, 0.05f);
+        Shapes.Part(PrimitiveType.Cylinder, "Castle Sand Heap", new Vector3(0f, 0.05f, 0f), new Vector3(0.092f, 0.006f, 0.092f), wetSand, clue, false, 0.05f);
+        float[] smearAngles = { -150f, -110f, -60f, -15f, 25f, 160f };
+        float[] smearHeights = { -0.01f, 0.02f, -0.025f, 0.015f, -0.03f, 0.025f };
+        for (int i = 0; i < smearAngles.Length; i++)
+        {
+            float a = smearAngles[i] * Mathf.Deg2Rad;
+            Vector3 onSide = new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)) * 0.041f;
+            Color c = i % 2 == 0 ? dirt : wetSand;
+            Shapes.Part(PrimitiveType.Sphere, "Castle Sand Heap", onSide + Vector3.up * smearHeights[i], new Vector3(0.028f, 0.022f, 0.006f), c, new Vector3(0f, smearAngles[i], 0f), clue, false, 0.05f);
+        }
+        float[] dripAngles = { -40f, 5f, 140f }; // sand running down from the rim
+        for (int i = 0; i < dripAngles.Length; i++)
+        {
+            float a = dripAngles[i] * Mathf.Deg2Rad;
+            Vector3 onSide = new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)) * 0.041f;
+            Shapes.Part(PrimitiveType.Cube, "Castle Sand Heap", onSide + Vector3.up * 0.03f, new Vector3(0.008f, 0.04f, 0.004f), dirt, new Vector3(0f, dripAngles[i], 0f), clue, false, 0.05f);
+        }
+
         ClueBuilder.AddClue(clue.gameObject,
             "Dad's coffee mug is full of sand, not coffee! It was used as a scoop.",
             "What is everyone holding?");

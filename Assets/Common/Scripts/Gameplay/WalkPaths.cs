@@ -72,19 +72,31 @@ public static class WalkPaths
 
     // A route from "from" to (near) "to": the corners to walk through, the last one at the end.
     // False = no route (walk in a straight line instead).
-    public static bool TryRoute(Vector3 from, Vector3 to, List<Vector3> corners)
+    // toIsFloor = "to" is a spot on the floor itself, maybe higher or lower than the player (the sand below the pier):
+    // look for the floor right there, not at the player's own height
+    public static bool TryRoute(Vector3 from, Vector3 to, List<Vector3> corners, bool toIsFloor = false)
     {
         corners.Clear();
         if (!Ready) return false;
         if (!NavMesh.SamplePosition(from, out NavMeshHit start, SnapToFloor, NavMesh.AllAreas)) return false;
         // Look for the floor under the tapped point (a thing on a table or a wall: the floor next to it). If it can't be
         // reached (on top of a table), the route ends at the nearest spot that can.
-        Vector3 floorUnder = new Vector3(to.x, start.position.y, to.z);
+        Vector3 floorUnder = toIsFloor ? to : new Vector3(to.x, start.position.y, to.z);
         if (!NavMesh.SamplePosition(floorUnder, out NavMeshHit end, SnapTarget, NavMesh.AllAreas)) return false;
         if (!NavMesh.CalculatePath(start.position, end.position, NavMesh.AllAreas, path)) return false;
         if (path.status == NavMeshPathStatus.PathInvalid || path.corners.Length < 2) return false;
         for (int i = 1; i < path.corners.Length; i++) corners.Add(path.corners[i]); // the first corner is where we stand
         return true;
+    }
+
+    // Can the player walk all the way from "from" to this spot on the floor? (False while the floor isn't worked out yet)
+    public static bool CanReachFloor(Vector3 from, Vector3 floorSpot)
+    {
+        if (!Ready) return false;
+        if (!NavMesh.SamplePosition(from, out NavMeshHit start, SnapToFloor, NavMesh.AllAreas)) return false;
+        if (!NavMesh.SamplePosition(floorSpot, out NavMeshHit end, 0.5f, NavMesh.AllAreas)) return false;
+        return NavMesh.CalculatePath(start.position, end.position, NavMesh.AllAreas, path)
+               && path.status == NavMeshPathStatus.PathComplete;
     }
 
     // ---------- A route to a thing the player must be able to SEE at the end ----------
