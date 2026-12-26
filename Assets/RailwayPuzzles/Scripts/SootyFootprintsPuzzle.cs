@@ -110,14 +110,27 @@ public class SootyFootprintsPuzzle : RailwayPuzzle
     static void BuildTrainersClue(PuzzleScene scene)
     {
         Transform clue = ClueOnPerson(scene, RailwayPeople.Rohan, "Clue - Black Trainers", new Vector3(0f, 0.07f, 0.04f), new Vector3(0.45f, 0.2f, 0.4f));
-        // A thin coat of coal dust over each shoe (a shell just bigger than the shoe, so it shows from every side;
-        // the white soles still peep out underneath)
+        // A thin coat of coal dust over each shoe (a shell just bigger than the shoe, so it shows from every side).
+        // Very dark and matte, so the trainers really look black; the laces are coated too (they stick up above
+        // the shoe, and were left white), and the white soles are grubby dark grey
+        Color coal = RailwayProps.Soot * 0.45f, grubbySole = RailwayProps.Soot * 2.2f;
         foreach (Renderer part in Person(scene, RailwayPeople.Rohan).GetComponentsInChildren<Renderer>())
         {
-            bool upper = part.name == "Shoe", toe = part.name == "Shoe Toe";
-            if (!upper && !toe) continue;
-            Shapes.Part(upper ? PrimitiveType.Cube : PrimitiveType.Sphere, "Coal Dust", Vector3.zero, new Vector3(1.08f, 1.1f, 1.05f),
-                RailwayProps.Soot, part.transform, false, 0.15f);
+            switch (part.name)
+            {
+                case "Shoe":
+                    Shapes.Part(PrimitiveType.Cube, "Coal Dust", Vector3.zero, new Vector3(1.08f, 1.15f, 1.05f), coal, part.transform, false, 0.02f);
+                    break;
+                case "Shoe Toe":
+                    Shapes.Part(PrimitiveType.Sphere, "Coal Dust", Vector3.zero, new Vector3(1.08f, 1.1f, 1.05f), coal, part.transform, false, 0.02f);
+                    break;
+                case "Laces":
+                    Shapes.Part(PrimitiveType.Cube, "Coal Dust", Vector3.zero, new Vector3(1.15f, 1.6f, 1.1f), coal, part.transform, false, 0.02f);
+                    break;
+                case "Shoe Sole":
+                    Shapes.Part(PrimitiveType.Cube, "Coal Dust", Vector3.zero, new Vector3(1.03f, 1.05f, 1.02f), grubbySole, part.transform, false, 0.02f);
+                    break;
+            }
         }
 
         ClueBuilder.AddClue(clue.gameObject,
