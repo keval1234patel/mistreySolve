@@ -72,9 +72,29 @@ public class TouchControls : MonoBehaviour
             return;
         }
 
+        ForgetLiftedFingers();
         if (Input.touchCount > 0)
             foreach (Touch touch in Input.touches) HandleFinger(touch.fingerId, touch.phase, touch.position);
         else if (Application.isEditor) HandleMouseAsFinger();
+    }
+
+    // Sometimes a finger is lifted without the game ever hearing "Ended" (the app lost focus, a video ad, a system
+    // swipe). The game then thought that finger was still looking around, and ignored every new touch outside the
+    // walk stick: no looking, no tapping clues. So forget any finger that is no longer on the screen.
+    // (A finger that has just been lifted is still in the list this frame, so its tap is not lost.)
+    void ForgetLiftedFingers()
+    {
+        if (lookFinger != NoFinger && !IsOnScreen(lookFinger)) lookFinger = NoFinger;
+        if (joystickFinger != NoFinger && !IsOnScreen(joystickFinger)) { joystickFinger = NoFinger; Move = Vector2.zero; }
+        if (ignoredFingers.Count > 0) ignoredFingers.RemoveWhere(id => !IsOnScreen(id));
+    }
+
+    static bool IsOnScreen(int id)
+    {
+        if (id == MouseFinger) return Input.GetMouseButton(0) || Input.GetMouseButtonUp(0); // the Editor's mouse
+        for (int i = 0; i < Input.touchCount; i++)
+            if (Input.GetTouch(i).fingerId == id) return true;
+        return false;
     }
 
     // In the Editor: the left mouse button acts as one finger

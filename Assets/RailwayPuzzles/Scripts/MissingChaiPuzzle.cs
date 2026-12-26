@@ -51,6 +51,11 @@ public class MissingChaiPuzzle : RailwayPuzzle
         // Three glasses are missing from Lata's tray
         HideGlasses();
 
+        // Dad has no coffee mug in his hand in this puzzle: he took a tea for himself, and his
+        // "I only drink coffee... mostly" should sound like a fib, not be backed up by a mug
+        foreach (Transform part in Person(scene, RailwayPeople.Dad).GetComponentsInChildren<Transform>())
+            if (part.name == "Coffee Mug" || part.name == "Coffee" || part.name == "Mug Handle") part.gameObject.SetActive(false);
+
         // What each person says (in RailwayPuzzles/Resources/MissingChai)
         Say(Person(scene, RailwayPeople.Dad), "dad", "Tea? Me? You know I only drink coffee. Mostly. Usually.");
         Say(Person(scene, RailwayPeople.Lata), "lata", "I poured three glasses, turned round to get the samosas, and whoosh - they were gone!");
