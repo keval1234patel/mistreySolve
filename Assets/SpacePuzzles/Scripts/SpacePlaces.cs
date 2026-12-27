@@ -29,7 +29,7 @@ public static partial class SpaceBuilder
     public static Vector3 LabTop(float x) => new Vector3(x, LabTopY, -8.3f);           // a spot on the lab bench
     public static readonly Vector3 MoonRockCaseSpot = new Vector3(-8.4f, LabTopY, -8.3f);
     public static readonly Vector3 AirlockDoor = new Vector3(0f, 1.3f, MinZ + 0.15f);
-    public static readonly Vector3 ClockCentre = new Vector3(0f, 3.1f, MinZ + 0.17f);
+    public static readonly Vector3 ClockCentre = new Vector3(0f, 3.23f, MinZ + 0.17f); // above the AIRLOCK sign, below the pipes
     public static readonly float[] SuitPegX = { -4.7f, -3.7f, -2.7f };
     public const float SuitPegY = 2.0f;
     public static readonly float[] HelmetX = { 2.7f, 3.7f, 4.7f };
@@ -353,7 +353,7 @@ public static partial class SpaceBuilder
             Shapes.Part(PrimitiveType.Cube, "Warning Stripe", d + Quaternion.Euler(0f, 0f, i * 45f) * new Vector3(0f, 1.25f, 0f) + new Vector3(0f, 0f, 0.07f), new Vector3(0.12f, 0.22f, 0.01f), Black, new Vector3(0f, 0f, i * 45f + 30f), a, false, 0.5f);
         Shapes.Part(PrimitiveType.Cylinder, "Airlock Door Steel", d + new Vector3(0f, 0f, 0.08f), new Vector3(2.2f, 0.08f, 2.2f), Steel, new Vector3(90f, 0f, 0f), a, false, 0.85f);
         Shapes.Part(PrimitiveType.Cylinder, "Airlock Wheel", d + new Vector3(0f, 0f, 0.14f), new Vector3(0.6f, 0.03f, 0.6f), new Color(0.85f, 0.15f, 0.15f), new Vector3(90f, 0f, 0f), a, false, 0.6f);
-        CarnivalProps.Sign(a, d + new Vector3(0f, 1.55f, 0.02f), Vector3.forward, new Vector2(1.6f, 0.3f), "AIRLOCK", Black, new Color(1f, 0.82f, 0.1f), 0.17f);
+        CarnivalProps.Sign(a, d + new Vector3(0f, 1.5f, 0.02f), Vector3.forward, new Vector2(1.6f, 0.3f), "AIRLOCK", Black, new Color(1f, 0.82f, 0.1f), 0.17f);
 
         // The big digital clock above the airlock
         Shapes.Part(PrimitiveType.Cube, "Clock Box", ClockCentre + new Vector3(0f, 0f, 0.02f), new Vector3(1.1f, 0.45f, 0.08f), Black, a, false, 0.6f);
