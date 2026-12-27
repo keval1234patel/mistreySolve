@@ -105,8 +105,14 @@ public class MissingSamosasPuzzle : RailwayPuzzle
     static void BuildFingerprintsClue(Transform basket)
     {
         Transform clue = ClueBuilder.MakeClueArea("Clue - Sooty Fingerprints", basket, Vector3.zero, new Vector3(0.45f, 0.25f, 0.45f), new Vector3(0f, 0.1f, 0f));
+        // The basket's own cloth lies under its wicker rim, so it (and prints on it) can't be seen: lay a white cloth
+        // on top of the rim, under the samosas, with the prints on it (on the side away from the samosas, so none hides them)
+        Shapes.Part(PrimitiveType.Cylinder, "Basket Cloth", new Vector3(0f, 0.1115f, 0f), new Vector3(0.29f, 0.0015f, 0.29f), new Color(0.95f, 0.9f, 0.85f), clue, false, 0.1f);
         for (int i = 0; i < 5; i++)
-            Shapes.Part(PrimitiveType.Sphere, "Sooty Fingerprint", Quaternion.Euler(0f, i * 25f - 40f, 0f) * new Vector3(0f, 0.098f, 0.1f), new Vector3(0.025f, 0.003f, 0.035f), RailwayProps.Soot, new Vector3(0f, i * 25f, 0f), clue, false, 0.1f);
+        {
+            float angle = i * 25f - 90f; // between the samosas at -144 and 72 degrees
+            Shapes.Part(PrimitiveType.Sphere, "Sooty Fingerprint", Quaternion.Euler(0f, angle, 0f) * new Vector3(0f, 0.1135f, 0.1f), new Vector3(0.028f, 0.002f, 0.04f), RailwayProps.Soot * 0.5f, new Vector3(0f, angle, 0f), clue, false, 0.05f);
+        }
 
         ClueBuilder.AddClue(clue.gameObject,
             "Black, sooty fingerprints are on the samosa cloth! The person had hands black with soot.",
