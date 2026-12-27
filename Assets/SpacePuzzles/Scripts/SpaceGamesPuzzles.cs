@@ -306,15 +306,15 @@ public class SpaceSoundsPuzzle : SpacePuzzle
 //   1. Read her note (on the bench by the big window, next to the box).
 //   2. Find the 3 clues and work out each number yourself:
 //        1st = how many PLANETS on the stands (8), 2nd = how many SLEEPING PODS (3),
-//        3rd = how many silver STRUTS divide the big window (5)
-//   3. Turn the wheels to 8-3-5 and press OPEN (a wrong try costs a star).
+//        3rd = how many STOOLS at the ROUND table in the middle of the hall (4; the kitchen table's stools don't count)
+//   3. Turn the wheels to 8-3-4 and press OPEN (a wrong try costs a star).
 public class MissionBoxPuzzle : SpacePuzzle
 {
     protected override string VoiceFolder => "SpaceCode/";
     static readonly Color BoxSilver = new Color(0.65f, 0.68f, 0.75f);
-    static readonly int[] Code = { 8, 3, 5 };
+    static readonly int[] Code = { 8, 3, 4 };
     const string NoteText =
-        "MISSION BOX CODE\n1st: how many PLANETS\non the stands?\n2nd: how many\nSLEEPING PODS?\n3rd: how many silver\nSTRUTS in the window?";
+        "MISSION BOX CODE\n1st: how many PLANETS\non the stands?\n2nd: how many\nSLEEPING PODS?\n3rd: how many STOOLS\nat the ROUND table?";
     // The box and the note sit on the bench by the window (the player stands between the bench and the window)
     static readonly Vector3 BoxSpot = SpaceBuilder.ObservationBench + new Vector3(-0.3f, SpaceBuilder.BenchSeatY, 0f);
     static readonly Vector3 NoteSpot = SpaceBuilder.ObservationBench + new Vector3(0.45f, SpaceBuilder.BenchSeatY + 0.002f, 0f);
@@ -329,7 +329,7 @@ public class MissionBoxPuzzle : SpacePuzzle
     public override string Question => "Can you crack the commander's code?";
     public override string Culprit => "Nobody";
     public override string SolvedText =>
-        "CLICK! It's open! The code was 8 - 3 - 5: eight planets, three pods and five window struts. Inside are " +
+        "CLICK! It's open! The code was 8 - 3 - 4: eight planets, three pods and four stools. Inside are " +
         "mission patches for the family!";
 
     public override CastSpot[] Cast => new[]
@@ -366,9 +366,10 @@ public class MissionBoxPuzzle : SpacePuzzle
                 new CodeClue { name = "the sleeping pods", position = new Vector3(SpaceBuilder.PodX[1], 1.0f, -7.45f), size = new Vector3(7.6f, 1.4f, 0.3f), prompt = "Count the pods",
                     foundText = "The sleeping pods! How many? That's the 2nd number.",
                     stepName = "2nd number: the pods", hint = "2nd number: count the sleeping pods." },
-                new CodeClue { name = "the window struts", position = new Vector3(0f, 2.1f, SpaceBuilder.MaxZ - 0.15f), size = new Vector3(16.4f, 2.8f, 0.25f), prompt = "Count the struts",
-                    foundText = "The big window! How many silver bars, counting both ends? That's the 3rd number.",
-                    stepName = "3rd number: the window", hint = "3rd number: count the tall silver bars in the big window, including both ends." },
+                // (was the silver struts of the big window: too hard to see and count, so now the 4 bright orange stools)
+                new CodeClue { name = "the stools", position = new Vector3(SpaceBuilder.MissionTableTop.x, 0.45f, SpaceBuilder.MissionTableTop.z), size = new Vector3(3.6f, 0.3f, 3.6f), prompt = "Count the stools",
+                    foundText = "The stools at the round table! How many? That's the 3rd number.",
+                    stepName = "3rd number: the stools", hint = "3rd number: count the stools at the ROUND table in the middle of the hall (not the kitchen table)." },
             });
     }
 }
