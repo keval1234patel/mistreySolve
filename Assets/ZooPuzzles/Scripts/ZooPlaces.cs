@@ -422,33 +422,71 @@ public static partial class ZooBuilder
         AnimalSign(pond, new Vector3(5.9f, 0f, 3.0f), Vector3.back, "DUCK POND", new Color(0.3f, 0.6f, 0.75f));
     }
 
-    // The animal photo board: a big painted tiger with a hole where its face should be, for funny photos
+    // The animal photo board: a big cartoon tiger painted on a jungle-green board, with a hole where its face should be,
+    // for funny photos. Its striped orange head goes round the hole, with round ears and a white muzzle and whiskers
+    // below it; its striped body, white tummy, paws and tail are below the head, standing on painted grass.
     static void BuildPhotoBoard()
     {
         Transform photo = new GameObject("Photo Board").transform;
         Vector3 c = PhotoBoardSpot;
-        Color orange = new Color(1f, 0.55f, 0.12f);
+        Color orange = new Color(1f, 0.55f, 0.12f), jungle = new Color(0.36f, 0.66f, 0.32f), white = new Color(0.98f, 0.97f, 0.93f);
         const float HoleBottom = 1.12f, HoleTop = 1.5f, HoleHalf = 0.19f, Width = 2.0f, Bottom = 0.2f, Top = 2.2f;
         // The board, built round the face hole (left, right, below and above it)
-        Shapes.Part(PrimitiveType.Cube, "Photo Board", new Vector3(c.x, (Bottom + Top) / 2f, c.z - (Width / 2f + HoleHalf) / 2f), new Vector3(0.06f, Top - Bottom, Width / 2f - HoleHalf), orange, photo, true, 0.3f);
-        Shapes.Part(PrimitiveType.Cube, "Photo Board", new Vector3(c.x, (Bottom + Top) / 2f, c.z + (Width / 2f + HoleHalf) / 2f), new Vector3(0.06f, Top - Bottom, Width / 2f - HoleHalf), orange, photo, true, 0.3f);
-        Shapes.Part(PrimitiveType.Cube, "Photo Board", new Vector3(c.x, (Bottom + HoleBottom) / 2f, c.z), new Vector3(0.06f, HoleBottom - Bottom, HoleHalf * 2f), orange, photo, true, 0.3f);
-        Shapes.Part(PrimitiveType.Cube, "Photo Board", new Vector3(c.x, (HoleTop + Top) / 2f, c.z), new Vector3(0.06f, Top - HoleTop, HoleHalf * 2f), orange, photo, true, 0.3f);
+        Shapes.Part(PrimitiveType.Cube, "Photo Board", new Vector3(c.x, (Bottom + Top) / 2f, c.z - (Width / 2f + HoleHalf) / 2f), new Vector3(0.06f, Top - Bottom, Width / 2f - HoleHalf), jungle, photo, true, 0.3f);
+        Shapes.Part(PrimitiveType.Cube, "Photo Board", new Vector3(c.x, (Bottom + Top) / 2f, c.z + (Width / 2f + HoleHalf) / 2f), new Vector3(0.06f, Top - Bottom, Width / 2f - HoleHalf), jungle, photo, true, 0.3f);
+        Shapes.Part(PrimitiveType.Cube, "Photo Board", new Vector3(c.x, (Bottom + HoleBottom) / 2f, c.z), new Vector3(0.06f, HoleBottom - Bottom, HoleHalf * 2f), jungle, photo, true, 0.3f);
+        Shapes.Part(PrimitiveType.Cube, "Photo Board", new Vector3(c.x, (HoleTop + Top) / 2f, c.z), new Vector3(0.06f, Top - HoleTop, HoleHalf * 2f), jungle, photo, true, 0.3f);
 
-        // The tiger painted on the front (west side): black stripes, white cheeks round the hole, round ears
+        // The painting on the front (west side). Flat painted shapes, nearer layers a little further out (more negative z)
         Transform face = SchoolProps.OnSurface(photo, "Tiger Picture", new Vector3(c.x - 0.035f, 0f, c.z), Vector3.left);
+        const float Paint = 0.004f;
         float midY = (HoleBottom + HoleTop) / 2f;
+        // Grass along the bottom
+        Shapes.Part(PrimitiveType.Cube, "Tiger Grass", new Vector3(0f, Bottom + 0.08f, 0.002f), new Vector3(Width, 0.16f, Paint), jungle * 0.7f, face, false, 0.3f);
+
+        // The body (behind the head), its white tummy, paws, stripes and a curly striped tail
+        Shapes.Part(PrimitiveType.Sphere, "Tiger Body", new Vector3(0f, 0.62f, 0f), new Vector3(1.1f, 0.75f, Paint), orange, face, false, 0.3f);
+        Shapes.Part(PrimitiveType.Sphere, "Tiger Tummy", new Vector3(0f, 0.56f, -0.004f), new Vector3(0.46f, 0.5f, Paint), white, face, false, 0.3f);
         for (int side = -1; side <= 1; side += 2)
         {
-            Shapes.Part(PrimitiveType.Sphere, "Tiger Ear", new Vector3(side * 0.42f, HoleTop + 0.42f, 0f), new Vector3(0.3f, 0.3f, 0.01f), orange * 0.9f, face, false, 0.3f);
-            Shapes.Part(PrimitiveType.Sphere, "Tiger Ear Inside", new Vector3(side * 0.42f, HoleTop + 0.42f, -0.006f), new Vector3(0.16f, 0.16f, 0.01f), Color.white, face, false, 0.3f);
-            Shapes.Part(PrimitiveType.Sphere, "Tiger Cheek", new Vector3(side * 0.3f, midY - 0.12f, 0f), new Vector3(0.26f, 0.22f, 0.01f), Color.white, face, false, 0.3f);
-            for (int s = 0; s < 3; s++)
-            {
-                Shapes.Part(PrimitiveType.Cube, "Tiger Stripe", new Vector3(side * (0.55f + s * 0.12f), midY + 0.1f - s * 0.12f, -0.004f), new Vector3(0.05f, 0.35f, 0.008f), Black, new Vector3(0f, 0f, side * 30f), face, false, 0.3f);
-                Shapes.Part(PrimitiveType.Cube, "Tiger Stripe", new Vector3(side * 0.6f, 0.45f + s * 0.18f, -0.004f), new Vector3(0.3f, 0.05f, 0.008f), Black, face, false, 0.3f);
-            }
+            Shapes.Part(PrimitiveType.Sphere, "Tiger Paw", new Vector3(side * 0.3f, 0.3f, -0.008f), new Vector3(0.28f, 0.15f, Paint), white, face, false, 0.3f);
+            for (int s = 0; s < 3; s++) // body stripes, curving round the sides
+                Shapes.Part(PrimitiveType.Cube, "Tiger Stripe", new Vector3(side * (0.34f + s * 0.06f), 0.48f + s * 0.14f, -0.006f), new Vector3(0.05f, 0.2f, Paint), Black, new Vector3(0f, 0f, side * (35f + s * 10f)), face, false, 0.3f);
         }
+        for (int t = 0; t < 4; t++) // the tail, rising from the body on the left (as you look at it), with black bands
+        {
+            Vector3 at = new Vector3(-0.58f - t * 0.09f, 0.62f + t * 0.1f, -0.002f);
+            Shapes.Part(PrimitiveType.Sphere, "Tiger Tail", at, new Vector3(0.12f, 0.12f, Paint), orange, face, false, 0.3f);
+            if (t % 2 == 1) Shapes.Part(PrimitiveType.Cube, "Tiger Stripe", at + new Vector3(0f, 0f, -0.004f), new Vector3(0.035f, 0.12f, Paint), Black, new Vector3(0f, 0f, 45f), face, false, 0.3f);
+        }
+        Shapes.Part(PrimitiveType.Sphere, "Tiger Tail Tip", new Vector3(-0.58f - 4 * 0.09f, 0.62f + 4 * 0.1f, -0.002f), new Vector3(0.11f, 0.11f, Paint), Black, face, false, 0.3f);
+
+        // The head, round the face hole: a band above it, one each side, rounded top corners and fluffy white cheeks
+        Shapes.Part(PrimitiveType.Cube, "Tiger Head", new Vector3(0f, HoleTop + 0.12f, -0.004f), new Vector3(0.66f, 0.24f, Paint), orange, face, false, 0.3f);
+        for (int side = -1; side <= 1; side += 2)
+        {
+            Shapes.Part(PrimitiveType.Cube, "Tiger Head", new Vector3(side * (HoleHalf + 0.12f), midY, -0.004f), new Vector3(0.24f, HoleTop - HoleBottom, Paint), orange, face, false, 0.3f);
+            Shapes.Part(PrimitiveType.Sphere, "Tiger Head", new Vector3(side * 0.3f, HoleTop + 0.12f, -0.004f), new Vector3(0.26f, 0.26f, Paint), orange, face, false, 0.3f);
+            Shapes.Part(PrimitiveType.Sphere, "Tiger Cheek", new Vector3(side * 0.42f, midY - 0.1f, -0.008f), new Vector3(0.2f, 0.3f, Paint), white, face, false, 0.3f);
+            // Round ears with a black rim and a white middle
+            Vector3 ear = new Vector3(side * 0.3f, HoleTop + 0.3f, -0.002f);
+            Shapes.Part(PrimitiveType.Sphere, "Tiger Ear", ear, new Vector3(0.22f, 0.22f, Paint), Black, face, false, 0.3f);
+            Shapes.Part(PrimitiveType.Sphere, "Tiger Ear", ear + new Vector3(0f, 0f, -0.003f), new Vector3(0.17f, 0.17f, Paint), orange, face, false, 0.3f);
+            Shapes.Part(PrimitiveType.Sphere, "Tiger Ear Inside", ear + new Vector3(0f, -0.01f, -0.006f), new Vector3(0.09f, 0.09f, Paint), white, face, false, 0.3f);
+            // Stripes on the sides of the head
+            for (int s = 0; s < 2; s++)
+                Shapes.Part(PrimitiveType.Cube, "Tiger Stripe", new Vector3(side * (HoleHalf + 0.15f), midY + 0.08f + s * 0.1f, -0.01f), new Vector3(0.16f, 0.035f, Paint), Black, new Vector3(0f, 0f, side * -15f), face, false, 0.3f);
+        }
+        for (int s = -1; s <= 1; s++) // stripes on the forehead
+            Shapes.Part(PrimitiveType.Cube, "Tiger Stripe", new Vector3(s * 0.09f, HoleTop + 0.13f, -0.008f), new Vector3(0.035f, 0.14f - Mathf.Abs(s) * 0.03f, Paint), Black, new Vector3(0f, 0f, s * -12f), face, false, 0.3f);
+
+        // The white muzzle under the hole, with a pink nose and whiskers
+        Shapes.Part(PrimitiveType.Sphere, "Tiger Muzzle", new Vector3(0f, HoleBottom - 0.145f, -0.01f), new Vector3(0.56f, 0.26f, Paint), white, face, false, 0.3f);
+        Shapes.Part(PrimitiveType.Sphere, "Tiger Nose", new Vector3(0f, HoleBottom - 0.03f, -0.014f), new Vector3(0.1f, 0.06f, Paint), new Color(0.95f, 0.5f, 0.55f), face, false, 0.3f);
+        for (int side = -1; side <= 1; side += 2)
+            for (int w = 0; w < 3; w++)
+                Shapes.Part(PrimitiveType.Cube, "Tiger Whisker", new Vector3(side * 0.3f, HoleBottom - 0.07f - w * 0.05f, -0.014f), new Vector3(0.28f, 0.012f, Paint), Black, new Vector3(0f, 0f, side * (w - 1) * -12f), face, false, 0.3f);
+
         SchoolProps.Write(face, "SAY ROAR!", new Vector2(0f, Top - 0.15f), 0.13f, Black).transform.localPosition += new Vector3(0f, 0f, -0.006f);
         for (int side = -1; side <= 1; side += 2)
             Shapes.Part(PrimitiveType.Cylinder, "Board Leg", new Vector3(c.x + 0.25f, 0.5f, c.z + side * 0.85f), new Vector3(0.07f, 0.5f, 0.07f), ZooProps.Wood, new Vector3(0f, 0f, 25f), photo, false, 0.2f);
