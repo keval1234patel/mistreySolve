@@ -280,7 +280,7 @@ public static class CharacterBuilder
         {
             GameObject blush = Shapes.Part(PrimitiveType.Sphere, "Cheek", new Vector3(side * 0.068f * w, 0.09f, 0.089f), new Vector3(0.055f, 0.035f, 0.022f) * w, cheek, head, false, SkinShine);
             Shapes.SeeThrough(blush, f.blush < 0.01f ? 0f : BlushAlpha); // no blush shows until they're embarrassed
-            blushes.Add(blush.GetComponent<Renderer>().material);
+            blushes.Add(Shapes.OwnMaterial(blush.GetComponent<Renderer>()));
         }
         expression.blush = blushes.ToArray();
 

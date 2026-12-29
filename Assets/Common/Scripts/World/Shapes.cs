@@ -54,10 +54,19 @@ public static class Shapes
         return obj;
     }
 
+    // The object's own material, to change its look.
+    // Every Part already gets its own copy (see MakeMaterial), so outside Play mode (editor tools such as
+    // the character photo exporter) we use it directly: asking for ".material" there makes Unity copy it
+    // again and print a "leak materials" message. In the game itself this is exactly ".material", as before.
+    public static Material OwnMaterial(Renderer renderer)
+    {
+        return Application.isPlaying ? renderer.material : renderer.sharedMaterial;
+    }
+
     // Make an object glow softly in a colour (for lamps, eyes of light, screens)
     public static void Glow(GameObject obj, Color color)
     {
-        Material m = obj.GetComponent<Renderer>().material;
+        Material m = OwnMaterial(obj.GetComponent<Renderer>());
         m.EnableKeyword("_EMISSION"); // the Standard shader needs this keyword to glow
         m.SetColor("_EmissionColor", color);
     }
@@ -66,7 +75,7 @@ public static class Shapes
     // This switches the Standard shader to its "Fade" mode.
     public static void SeeThrough(GameObject obj, float alpha)
     {
-        Material m = obj.GetComponent<Renderer>().material;
+        Material m = OwnMaterial(obj.GetComponent<Renderer>());
         Color c = m.color;
         c.a = alpha;
         m.color = c;
