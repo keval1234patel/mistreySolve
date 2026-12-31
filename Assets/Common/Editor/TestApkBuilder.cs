@@ -113,6 +113,9 @@ public static class TestApkBuilder
         {
             EditorUserBuildSettings.buildAppBundle = wasAppBundle; // keep the store setting as it was
             PlayerSettings.Android.useCustomKeystore = usedUploadKey; // and the store's upload key too
+            // The build wrote the project settings to disk with the upload key OFF. Save them again now, or a
+            // command-line build (which quits straight after) leaves androidUseCustomKeystore: 0 in ProjectSettings.asset
+            AssetDatabase.SaveAssets();
         }
     }
 
